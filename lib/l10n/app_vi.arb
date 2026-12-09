@@ -1015,5 +1015,109 @@
   "detailNote": "Ghi chú",
   "@detailNote": {
     "description": "Row label"
+  },
+  "detailStatus": "Trạng thái",
+  "@detailStatus": {
+    "description": "Row label"
+  },
+  "statusPending": "Chờ xác nhận",
+  "@statusPending": {
+    "description": "Pending status"
+  },
+  "statusPaid": "Đã trả",
+  "@statusPaid": {
+    "description": "Paid status"
+  },
+  "billsTitle": "Hoá đơn",
+  "@billsTitle": {
+    "description": "Bills grid title"
+  },
+  "billsEmpty": "Ảnh hoá đơn bạn thêm vào giao dịch sẽ nằm ở đây",
+  "@billsEmpty": {
+    "description": "Bills empty"
+  },
+  "photoFailed": "Chưa lưu được ảnh. Thử lại.",
+  "@photoFailed": {
+    "description": "Photo failure"
+  },
+  "exportTitle": "Xuất dữ liệu",
+  "@exportTitle": {
+    "description": "Export screen title"
+  },
+  "exportRange": "KHOẢNG THỜI GIAN",
+  "@exportRange": {
+    "description": "Section header"
+  },
+  "rangeThisMonth": "Tháng này",
+  "@rangeThisMonth": {
+    "description": "Range option"
+  },
+  "rangeLastMonth": "Tháng trước",
+  "@rangeLastMonth": {
+    "description": "Range option"
+  },
+  "rangeThreeMonths": "3 tháng",
+  "@rangeThreeMonths": {
+    "description": "Range option"
+  },
+  "rangeThisYear": "Năm nay",
+  "@rangeThisYear": {
+    "description": "Range option"
+  },
+  "exportFormat": "ĐỊNH DẠNG",
+  "@exportFormat": {
+    "description": "Section header"
+  },
+  "exportWarning": "Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.",
+  "@exportWarning": {
+    "description": "Unencrypted warning"
+  },
+  "exportButton": "Xuất",
+  "@exportButton": {
+    "description": "Export button"
+  },
+  "exportEmpty": "Không có giao dịch trong khoảng này",
+  "@exportEmpty": {
+    "description": "Nothing to export"
+  },
+  "exportDone": "Đã tạo tệp",
+  "@exportDone": {
+    "description": "After export"
+  },
+  "exportReportTitle": "Báo cáo chi tiêu",
+  "@exportReportTitle": {
+    "description": "PDF title"
+  },
+  "exportColumnDate": "Ngày",
+  "@exportColumnDate": {
+    "description": "Column"
+  },
+  "exportColumnKind": "Loại",
+  "@exportColumnKind": {
+    "description": "Column"
+  },
+  "exportColumnCategory": "Danh mục",
+  "@exportColumnCategory": {
+    "description": "Column"
+  },
+  "exportColumnAmount": "Số tiền",
+  "@exportColumnAmount": {
+    "description": "Column"
+  },
+  "exportColumnWallet": "Ví",
+  "@exportColumnWallet": {
+    "description": "Column"
+  },
+  "exportColumnNote": "Ghi chú",
+  "@exportColumnNote": {
+    "description": "Column"
+  },
+  "settingsData": "DỮ LIỆU",
+  "@settingsData": {
+    "description": "Settings section header"
+  },
+  "settingsManage": "QUẢN LÝ",
+  "@settingsManage": {
+    "description": "Settings section header"
   }
 }

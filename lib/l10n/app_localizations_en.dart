@@ -621,7 +621,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartDaily => 'By day';
 
   @override
-  String get chartTrend => '6 months';
+  String get chartTrend => 'Trend';
 
   @override
   String statsVsLastMonthUp(int percent) {

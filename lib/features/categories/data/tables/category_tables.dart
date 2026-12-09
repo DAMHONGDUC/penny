@@ -1,0 +1,42 @@
+import 'package:drift/drift.dart';
+
+/// The master list copied into each new month.
+@DataClassName('CategoryTemplateRow')
+class CategoryTemplates extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get iconKey => text()();
+  TextColumn get kind => text()();
+  TextColumn get role => text()();
+  IntColumn get sortOrder => integer()();
+  BoolColumn get inDailyBudget => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
+
+/// One row per category per month, keyed by (monthKey, id) — flat, no nesting.
+@DataClassName('MonthCategoryRow')
+class MonthCategories extends Table {
+  TextColumn get monthKey => text()();
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get iconKey => text()();
+  TextColumn get kind => text()();
+  TextColumn get role => text()();
+  IntColumn get sortOrder => integer()();
+  BoolColumn get inDailyBudget => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{monthKey, id};
+}
+
+/// A month exists once its categories were copied; `ensureMonth` checks this row.
+@DataClassName('MonthRow')
+class Months extends Table {
+  TextColumn get monthKey => text()();
+  DateTimeColumn get initializedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{monthKey};
+}

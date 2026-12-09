@@ -35,6 +35,18 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   final TextEditingController _custom = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // The big field shows the saved limit in ink, not as a grey hint.
+    ref.listenManual<AsyncValue<BudgetSettings>>(budgetSettingsProvider, (AsyncValue<BudgetSettings>? _, AsyncValue<BudgetSettings> next) {
+      final int? amount = next.value?.dailyAmount;
+      final String text = amount == null ? '' : MoneyUtils.format(amount);
+
+      if (_custom.text != text) _custom.text = text;
+    }, fireImmediately: true);
+  }
+
+  @override
   void dispose() {
     _custom.dispose();
     super.dispose();
@@ -77,7 +89,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                           controller: _custom,
                           plain: true,
                           textAlign: TextAlign.center,
-                          hint: settings.isOn ? MoneyUtils.format(settings.dailyAmount ?? 0) : '0',
+                          hint: '0',
                           keyboardType: TextInputType.number,
                           inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
                           textInputAction: TextInputAction.done,
@@ -222,8 +234,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool wasOff = !settings.isOn;
 
-    _custom.clear();
     FocusManager.instance.primaryFocus?.unfocus();
+    _custom.text = MoneyUtils.format(amount);
     await _save(settings.copyWith(dailyAmount: amount));
     if (!wasOff) return;
     final bool granted = await ref.read(notificationGatewayProvider).requestPermission();

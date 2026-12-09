@@ -43,3 +43,13 @@ tooling/
 **/GoogleService-Info.plist
 **/google-services.json
 lib/firebase_options*.dart
+
+# Fastlane output and credentials
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/README.md
+**/fastlane/test_output
+**/fastlane/screenshots
+*.p8
+*.mobileprovision
+play-service-account*.json

@@ -10,6 +10,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
@@ -39,6 +40,24 @@ class TransactionDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppHeaderBar(title: l10n.detailTitle),
+      bottomNavigationBar: record == null
+          ? null
+          : AppBottomActions(
+              above: record.isPending
+                  ? <Widget>[
+                      AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.secondary, onPressed: () => _reject(context, ref, record)),
+                      AppButton(label: l10n.pendingPaid, onPressed: () => _confirm(context, ref, record)),
+                    ]
+                  : const <Widget>[],
+              actions: record.billPhotoPath != null
+                  ? <Widget>[
+                      AppButton(label: l10n.detailRemovePhoto, variant: AppButtonVariant.text, onPressed: () => _removePhoto(context, ref, record)),
+                      AppButton(label: l10n.detailReplace, variant: AppButtonVariant.secondary, onPressed: () => _addPhoto(context, ref, record)),
+                    ]
+                  : <Widget>[
+                      AppButton(label: l10n.detailAddPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.camera, onPressed: () => _addPhoto(context, ref, record)),
+                    ],
+            ),
       body: record == null
           ? const SizedBox.shrink()
           : SafeArea(
@@ -104,32 +123,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (record.isPending) ...<Widget>[
-                    SizedBox(height: AppSpacing.h12),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.secondary, onPressed: () => _reject(context, ref, record)),
-                        ),
-                        SizedBox(width: AppSpacing.w8),
-                        Expanded(child: AppButton(label: l10n.pendingPaid, onPressed: () => _confirm(context, ref, record))),
-                      ],
-                    ),
-                  ],
-                  SizedBox(height: AppSpacing.h12),
-                  if (record.billPhotoPath != null)
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: AppButton(label: l10n.detailReplace, variant: AppButtonVariant.secondary, onPressed: () => _addPhoto(context, ref, record)),
-                        ),
-                        SizedBox(width: AppSpacing.w8),
-                        Expanded(child: AppButton(label: l10n.detailRemovePhoto, variant: AppButtonVariant.text, onPressed: () => _removePhoto(context, ref, record))),
-                      ],
-                    )
-                  else
-                    AppButton(label: l10n.detailAddPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.camera, onPressed: () => _addPhoto(context, ref, record)),
-                  SizedBox(height: AppSpacing.h24),
+                  SizedBox(height: AppSpacing.h16),
                   Center(
                     child: TextButton(
                       onPressed: () => _delete(context, ref, record),
@@ -231,7 +225,7 @@ class _SourceSheet extends StatelessWidget {
             width: double.infinity,
             child: AppButton(label: l10n.detailCamera, icon: AppIcons.camera, onPressed: () => context.pop(ImageSource.camera)),
           ),
-          SizedBox(height: AppSpacing.h8),
+          SizedBox(height: AppSpacing.actionGap),
           SizedBox(
             width: double.infinity,
             child: AppButton(label: l10n.detailLibrary, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: () => context.pop(ImageSource.gallery)),

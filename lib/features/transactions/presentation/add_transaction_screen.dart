@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -29,7 +33,10 @@ import 'widgets/wallet_picker.dart';
 
 /// Add transaction (03): Chi / Thu, amount, a category from the month's grid, wallet, date, note.
 class AddTransactionScreen extends ConsumerStatefulWidget {
-  const AddTransactionScreen({super.key});
+  const AddTransactionScreen({super.key, this.camera = false});
+
+  /// Opened from "Chụp hoá đơn": the camera comes first and the photo is saved as the bill.
+  final bool camera;
 
   @override
   ConsumerState<AddTransactionScreen> createState() => _AddTransactionScreenState();
@@ -46,6 +53,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   DateTime _date = DateTime.now();
   bool _showErrors = false;
   bool _saving = false;
+  Uint8List? _photo;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.camera) WidgetsBinding.instance.addPostFrameCallback((Duration _) => unawaited(_takePhoto()));
+  }
 
   @override
   void dispose() {
@@ -66,54 +80,64 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(tooltip: l10n.commonClose, onPressed: () => context.pop(), icon: const AppIcon(AppIcons.close, size: AppIconSize.large)),
-        title: Text(l10n.navAdd, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
       body: SafeArea(
         child: Column(
           children: <Widget>[
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.w16, AppSpacing.h12, AppSpacing.w16, 0),
+              child: Row(
+                children: <Widget>[
+                  AppRoundButton(icon: AppIcons.close, label: l10n.commonClose, onTap: () => context.pop()),
+                  Expanded(
+                    child: Center(
+                      child: AppSegmented<CategoryKind>(
+                        compact: true,
+                        segments: <AppSegment<CategoryKind>>[
+                          AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
+                          AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
+                        ],
+                        selected: _kind,
+                        onChanged: (CategoryKind kind) => setState(() {
+                          _kind = kind;
+                          _category = null;
+                        }),
+                      ),
+                    ),
+                  ),
+                  // Keeps the segment centred against the close button.
+                  SizedBox(width: AppSpacing.touchTarget),
+                ],
+              ),
+            ),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h16),
                 children: <Widget>[
-                  AppSegmented<CategoryKind>(
-                    segments: <AppSegment<CategoryKind>>[
-                      AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
-                      AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
-                    ],
-                    selected: _kind,
-                    onChanged: (CategoryKind kind) => setState(() {
-                      _kind = kind;
-                      _category = null;
-                    }),
-                  ),
-                  SizedBox(height: AppSpacing.h24),
-                  Text(l10n.addAmountLabel, style: AppTypography.overline(palette)),
+                  Text(l10n.addAmountLabel, textAlign: TextAlign.center, style: AppTypography.overline(palette)),
                   SizedBox(height: AppSpacing.h8),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: <Widget>[
-                      Expanded(
+                      IntrinsicWidth(
                         child: AppTextField(
                           controller: _amount,
-                          autofocus: true,
+                          autofocus: !widget.camera,
+                          plain: true,
+                          textAlign: TextAlign.center,
                           hint: '0',
                           keyboardType: TextInputType.number,
                           inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                          errorText: _showErrors && missingAmount ? l10n.addAmountMissing : null,
                           style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
                           onChanged: (String _) => setState(() {}),
                         ),
                       ),
-                      SizedBox(width: AppSpacing.w8),
+                      SizedBox(width: AppSpacing.w4),
                       Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
                     ],
                   ),
+                  if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h4), Center(child: AppErrorLine(text: l10n.addAmountMissing))],
                   SizedBox(height: AppSpacing.h24),
                   CategoryGrid(
                     categories: categories,
@@ -142,10 +166,24 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           ),
                         ),
                         const AppDivider(),
-                        Padding(
-                          padding: EdgeInsets.all(AppSpacing.w12),
-                          child: AppTextField(controller: _note, hint: '${l10n.addNote} · ${l10n.addNoteHint}', textInputAction: TextInputAction.done),
+                        AppRow(
+                          label: l10n.addNote,
+                          trailing: SizedBox(
+                            width: AppSpacing.valueMaxWidth,
+                            child: AppTextField(controller: _note, plain: true, textAlign: TextAlign.end, hint: l10n.addNoteHint, textInputAction: TextInputAction.done),
+                          ),
                         ),
+                        if (_photo != null) ...<Widget>[
+                          const AppDivider(),
+                          AppRow(
+                            label: l10n.billsTitle,
+                            onTap: _takePhoto,
+                            trailing: ClipRRect(
+                              borderRadius: BorderRadius.circular(AppSpacing.r4),
+                              child: Image.memory(_photo!, width: AppSpacing.rowIcon, height: AppSpacing.rowIcon, fit: BoxFit.cover),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -160,6 +198,20 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _takePhoto() async {
+    try {
+      final XFile? picked = await ImagePicker().pickImage(source: ImageSource.camera);
+
+      if (picked == null || !mounted) return;
+      final Uint8List bytes = await picked.readAsBytes();
+
+      if (mounted) setState(() => _photo = bytes);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.bills, 'bill photo not taken', error, stackTrace, <String, Object?>{'from': 'add'});
+      if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+    }
   }
 
   Future<void> _pickDate() async {
@@ -189,7 +241,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     }
     setState(() => _saving = true);
     try {
-      await ref.read(transactionRepositoryProvider).add(
+      final String id = await ref.read(transactionRepositoryProvider).add(
             TransactionDraft(
               kind: _kind,
               amount: amount,
@@ -202,6 +254,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               occurredAt: _date,
             ),
           );
+      final TransactionRecord? saved = _photo == null ? null : await ref.read(transactionRepositoryProvider).get(id);
+
+      if (saved != null) await ref.read(transactionActionsProvider).attachPhoto(saved, _photo!);
       await AppMotion.success();
       if (mounted) context.pop();
     } catch (error) {

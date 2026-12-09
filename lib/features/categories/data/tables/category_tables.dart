@@ -11,6 +11,9 @@ class CategoryTemplates extends Table {
   IntColumn get sortOrder => integer()();
   BoolColumn get inDailyBudget => boolean()();
 
+  /// Hidden from pickers; past transactions keep their snapshot (v2).
+  BoolColumn get hidden => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
@@ -26,6 +29,9 @@ class MonthCategories extends Table {
   TextColumn get role => text()();
   IntColumn get sortOrder => integer()();
   BoolColumn get inDailyBudget => boolean()();
+
+  /// Hidden from pickers; past transactions keep their snapshot (v2).
+  BoolColumn get hidden => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{monthKey, id};

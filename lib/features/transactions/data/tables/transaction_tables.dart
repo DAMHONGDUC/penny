@@ -17,6 +17,16 @@ class LedgerTransactions extends Table {
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
+  /// `paid`, or `pending` while a QR payment waits for the user's "did you pay?" (v2).
+  TextColumn get status => text().withDefault(const Constant('paid'))();
+
+  /// The fixed bill this paid, if any (v2).
+  TextColumn get savedQrId => text().nullable()();
+
+  /// Bill photo and its thumbnail, relative to the app documents folder (v2).
+  TextColumn get billPhotoPath => text().nullable()();
+  TextColumn get billThumbPath => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }

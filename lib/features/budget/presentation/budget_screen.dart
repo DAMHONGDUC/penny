@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/notifications/providers.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
@@ -47,41 +48,69 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     final List<Category> categories = (ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), CategoryKind.expense))).value ?? const <Category>[])
         .where((Category c) => c.role == CategoryRole.spending)
         .toList();
+    final TodayBudget? today = ref.watch(todayBudgetProvider);
+    final List<String> excludedNames =
+        categories.where((Category c) => settings.excludedCategoryIds.contains(c.id) || !c.inDailyBudget).map((Category c) => c.name).toList();
 
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppHeaderBar(title: l10n.budgetTitle, large: true),
       body: SafeArea(
+        top: false,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
+          padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
           children: <Widget>[
-            AppSectionHeader(l10n.budgetAmount),
+            Text(l10n.budgetDailyMax, textAlign: TextAlign.center, style: AppTypography.overline(palette)),
             SizedBox(height: AppSpacing.h8),
+            Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: palette.primary, width: AppSpacing.h2))),
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: AppSpacing.h4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: <Widget>[
+                      IntrinsicWidth(
+                        child: AppTextField(
+                          controller: _custom,
+                          plain: true,
+                          textAlign: TextAlign.center,
+                          hint: settings.isOn ? MoneyUtils.format(settings.dailyAmount ?? 0) : '0',
+                          keyboardType: TextInputType.number,
+                          inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
+                          textInputAction: TextInputAction.done,
+                          style: AppTypography.display(palette),
+                          onSubmitted: (String text) {
+                            final int? amount = MoneyUtils.parse(text);
+
+                            if (amount != null && amount > 0) _setAmount(settings, amount);
+                          },
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.w4),
+                      Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: AppSpacing.h16),
             Wrap(
+              alignment: WrapAlignment.center,
               spacing: AppSpacing.w8,
               runSpacing: AppSpacing.h8,
               children: <Widget>[
                 for (final int amount in BudgetMath.quickPicks)
-                  AppChoiceChip(
+                  Semantics(
                     label: '${MoneyUtils.format(amount)}${l10n.currencySuffix}',
-                    selected: settings.dailyAmount == amount,
-                    onTap: () => _setAmount(settings, amount),
+                    excludeSemantics: true,
+                    child: AppChoiceChip(label: _short(l10n, amount), selected: settings.dailyAmount == amount, onTap: () => _setAmount(settings, amount)),
                   ),
               ],
             ),
-            SizedBox(height: AppSpacing.h12),
-            AppTextField(
-              controller: _custom,
-              hint: l10n.budgetCustomHint,
-              keyboardType: TextInputType.number,
-              inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-              textInputAction: TextInputAction.done,
-              onSubmitted: (String text) {
-                final int? amount = MoneyUtils.parse(text);
-
-                if (amount != null && amount > 0) _setAmount(settings, amount);
-              },
-            ),
+            if (today != null) ...<Widget>[SizedBox(height: AppSpacing.h20), _TodayCard(today: today)],
             SizedBox(height: AppSpacing.sectionGap),
             AppSectionHeader(l10n.budgetAlerts),
             SizedBox(height: AppSpacing.h8),
@@ -90,43 +119,59 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                 children: <Widget>[
                   AppRow(
                     label: l10n.budgetAlert80,
+                    emphasized: true,
                     trailing: AppSwitch(value: settings.alertAt80, semanticLabel: l10n.budgetAlert80, onChanged: (bool v) => _save(settings.copyWith(alertAt80: v))),
                   ),
                   const AppDivider(),
                   AppRow(
                     label: l10n.budgetAlertOver,
+                    emphasized: true,
                     trailing: AppSwitch(value: settings.alertOver, semanticLabel: l10n.budgetAlertOver, onChanged: (bool v) => _save(settings.copyWith(alertOver: v))),
                   ),
                   const AppDivider(),
                   AppRow(
                     label: l10n.budgetHideAmounts,
+                    emphasized: true,
                     trailing: AppSwitch(
                       value: settings.hideAmounts,
                       semanticLabel: l10n.budgetHideAmounts,
                       onChanged: (bool v) => _save(settings.copyWith(hideAmounts: v)),
                     ),
                   ),
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.budgetExcludedRow,
+                    emphasized: true,
+                    onTap: () => _pickExcluded(categories),
+                    trailing: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              excludedNames.isEmpty ? l10n.budgetExcludedNone : excludedNames.join(', '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.body(palette).copyWith(color: palette.muted),
+                            ),
+                          ),
+                          AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-            SizedBox(height: AppSpacing.sectionGap),
-            AppSectionHeader(l10n.budgetExcluded),
-            SizedBox(height: AppSpacing.h8),
-            Wrap(
-              spacing: AppSpacing.w8,
-              runSpacing: AppSpacing.h8,
-              children: <Widget>[
-                for (final Category category in categories)
-                  AppChoiceChip(
-                    label: category.name,
-                    selected: settings.excludedCategoryIds.contains(category.id) || !category.inDailyBudget,
-                    onTap: () => _toggleExcluded(settings, category.id),
-                  ),
-              ],
-            ),
             if (settings.isOn) ...<Widget>[
-              SizedBox(height: AppSpacing.h32),
-              Center(child: AppButton(label: l10n.budgetOff, variant: AppButtonVariant.danger, onPressed: () => _turnOff(settings))),
+              SizedBox(height: AppSpacing.h24),
+              Center(
+                child: TextButton(
+                  onPressed: () => _turnOff(settings),
+                  child: Text(l10n.budgetOff, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+                ),
+              ),
             ],
           ],
         ),
@@ -134,11 +179,51 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     );
   }
 
+  /// "300k", "1 tr": the chips stay on one line.
+  String _short(AppLocalizations l10n, int amount) =>
+      amount >= _million ? l10n.budgetChipMillion(amount ~/ _million) : l10n.budgetChipThousand(amount ~/ _thousand);
+
+  static const int _thousand = 1000;
+  static const int _million = 1000000;
+
+  /// Categories left out, as chips in a sheet; each tap saves.
+  Future<void> _pickExcluded(List<Category> categories) => AppSheet(
+        child: Consumer(
+          builder: (BuildContext context, WidgetRef ref, Widget? _) {
+            final AppPalette palette = context.palette;
+            final AppLocalizations l10n = AppLocalizations.of(context);
+            final BudgetSettings settings = ref.watch(budgetSettingsProvider).value ?? const BudgetSettings();
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(l10n.budgetExcluded, style: AppTypography.overline(palette)),
+                SizedBox(height: AppSpacing.h12),
+                Wrap(
+                  spacing: AppSpacing.w8,
+                  runSpacing: AppSpacing.h8,
+                  children: <Widget>[
+                    for (final Category category in categories)
+                      AppChoiceChip(
+                        label: category.name,
+                        selected: settings.excludedCategoryIds.contains(category.id) || !category.inDailyBudget,
+                        onTap: () => _toggleExcluded(settings, category.id),
+                      ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+      ).show<void>(context);
+
   Future<void> _setAmount(BudgetSettings settings, int amount) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool wasOff = !settings.isOn;
 
     _custom.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
     await _save(settings.copyWith(dailyAmount: amount));
     if (!wasOff) return;
     final bool granted = await ref.read(notificationGatewayProvider).requestPermission();
@@ -173,5 +258,68 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       // Logged with its stack by the repository.
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     }
+  }
+}
+
+/// Today against the budget (12): spent / limit, a bar, and what is left or over in words.
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({required this.today});
+
+  final TodayBudget today;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Color bar = today.isOver ? palette.danger : palette.primary;
+    final String gap = '${MoneyUtils.format((today.limit - today.spent).abs())} ${l10n.currencySuffix}';
+
+    return AppCard(
+      radius: AppSpacing.r20,
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.w16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(child: Text(l10n.budgetHomeToday, style: AppTypography.bodyStrong(palette))),
+                Text.rich(
+                  TextSpan(
+                    text: MoneyUtils.format(today.spent),
+                    style: AppTypography.amount(palette).copyWith(color: today.isOver ? palette.danger : palette.ink),
+                    children: <InlineSpan>[TextSpan(text: ' / ${MoneyUtils.format(today.limit)}', style: AppTypography.body(palette).copyWith(color: palette.muted))],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: AppSpacing.h8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.rPill),
+              child: SizedBox(
+                height: AppSpacing.h8,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    ColoredBox(color: palette.track),
+                    FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: today.fraction, child: ColoredBox(color: bar)),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: AppSpacing.h8),
+            Row(
+              children: <Widget>[
+                if (today.isOver) ...<Widget>[AppIcon(AppIcons.warning, size: AppIconSize.small, color: palette.danger), SizedBox(width: AppSpacing.w4)],
+                Text(
+                  today.isOver ? l10n.budgetOverToday(gap) : l10n.budgetLeftToday(gap),
+                  style: AppTypography.caption(palette).copyWith(color: today.isOver ? palette.danger : palette.muted),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

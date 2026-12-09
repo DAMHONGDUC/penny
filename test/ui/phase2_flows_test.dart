@@ -34,7 +34,7 @@ void main() {
 
     await tester.tap(find.text('Đặt ngân sách ngày'));
     await TestApp.settle(tester);
-    await tester.tap(find.text('300.000đ'));
+    await tester.tap(find.text('300k'));
     await TestApp.settle(tester);
     expect(find.text('Tắt ngân sách ngày'), findsOneWidget);
 

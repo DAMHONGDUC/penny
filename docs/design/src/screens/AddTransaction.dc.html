@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Penny – Thêm giao dịch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{opacity:.8}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="{{ theme }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; padding: 56px 20px 36px; gap: 20px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="Main.dc.html" aria-label="Đóng" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--surface); box-shadow: 0 1px 2px rgba(17,20,24,0.06)"><svg style="color: var(--ink)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></a>
+    <div style="display: flex; background: var(--seg); border-radius: 999px; padding: 4px">
+      <button onClick="{{ setExpense }}" style="{{ expenseTab }}">Chi</button>
+      <button onClick="{{ setIncome }}" style="{{ incomeTab }}">Thu</button>
+    </div>
+    <div style="width: 44px"></div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 0">
+    <h1 style="margin: 0; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0.4px">SỐ TIỀN</h1>
+    <span class="num" style="{{ amountStyle }}">{{ amount }}<span style="font-size: 20px; color: var(--muted); letter-spacing: 0"> đ</span></span>
+    <span style="font-size: 12px; color: var(--muted)">Bàn phím số của hệ thống</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 4px">
+    <sc-for list="{{ cats }}" as="c" hint-placeholder-count="13">
+      <button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <span style="{{ c.ring }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: {{ c.stroke }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.icon }}"/></svg></span>
+        <span style="{{ c.label }}">{{ c.name }}</span>
+      </button>
+    </sc-for>
+    <a href="AddCategory.dc.html" aria-label="Thêm danh mục" style="text-decoration: none; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <span style="width: 48px; height: 48px; border-radius: 24px; box-sizing: border-box; border: 1.5px dashed var(--dash); display: flex; align-items: center; justify-content: center"><svg style="color: var(--muted)" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span style="font-size: 12px; color: var(--muted)">Thêm</span>
+    </a>
+  </div>
+
+  <div style="background: var(--surface); border-radius: 24px; padding: 0 20px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04)">
+    <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid var(--line)">
+      <span style="font-size: 15px; color: var(--muted)">Ví</span><span style="font-size: 15px; font-weight: 600">Vietcombank</span>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid var(--line)">
+      <span style="font-size: 15px; color: var(--muted)">Ngày</span><span style="font-size: 15px; font-weight: 600">Hôm nay</span>
+    </div>
+    <label style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: 12px">
+      <span style="font-size: 15px; color: var(--muted)">Ghi chú</span>
+      <input placeholder="Không bắt buộc" style="border: 0; outline: 0; text-align: right; font: inherit; font-size: 15px; flex-grow: 1; background: transparent; color: var(--ink)">
+    </label>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <a href="Main.dc.html" style="height: 56px; border-radius: 28px; background: var(--primary); color: var(--on-primary); text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 20px rgba(194,65,12,0.28)">Lưu</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { type: 'expense', cat: 'an' }; }
+  themeVars() {
+    const t = (this.props.dark ?? false)
+      ? { 'bg': '#0E1013', 'surface': '#181B20', 'ink': '#F2F3F0', 'muted': '#9AA1AB', 'faint': '#7F8690', 'line': '#262A30', 'track': '#2A2E35', 'seg': '#1E2126', 'seg-on': '#33383F', 'chip': '#24282E', 'primary': '#F2884B', 'on-primary': '#111418', 'on-accent': '#0E1013', 'accent': '#F2884B', 'accent-soft': '#3A2416', 'income': '#4CC79A', 'income-soft': '#15302A', 'warn': '#F97066', 'danger': '#F97066', 'dash': '#454A52', 'c2': '#D46A36', 'c3': '#AE5529', 'c4': '#8A4321', 'c4b': '#77391C', 'c5': '#4A2716' }
+      : { 'bg': '#F7F7F4', 'surface': '#FFFFFF', 'ink': '#111418', 'muted': '#646B76', 'faint': '#8B919B', 'line': '#EFEFEA', 'track': '#E6E7E1', 'seg': '#ECEDE8', 'seg-on': '#FFFFFF', 'chip': '#F2F2EE', 'primary': '#C2410C', 'on-primary': '#FFFFFF', 'on-accent': '#FFFFFF', 'accent': '#C2410C', 'accent-soft': '#FCEDE3', 'income': '#12805C', 'income-soft': '#E7F4EE', 'warn': '#B42318', 'danger': '#B42318', 'dash': '#B8BCC2', 'c2': '#D9652E', 'c3': '#EE9A6A', 'c4': '#F5BE9B', 'c4b': '#F8CDB2', 'c5': '#FBE3D3' };
+    return Object.keys(t).map((k) => '--' + k + ': ' + t[k]).join('; ');
+  }
+  renderVals() {
+    const exp = this.state.type === 'expense';
+    const tab = (on) => 'all: unset; cursor: pointer; min-width: 64px; min-height: 36px; text-align: center; border-radius: 999px; font-size: 15px; font-weight: 600; ' + (on ? 'background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 3px rgba(17,20,24,0.1)' : 'color: var(--muted)');
+    const I = {
+      an: 'M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v2M10 2v2M14 2v2',
+      di: 'M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5ZM7 17v2M17 17v2',
+      mua: 'M6 7h12l-1 13H7ZM9 7a3 3 0 0 1 6 0',
+      nha: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z',
+      hd: 'M13 2 4 14h7l-1 8 9-12h-7Z',
+      sk: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
+      tk: 'M19 9.5V8a2 2 0 0 0-2-2h-1.5A6 6 0 0 0 5 9.5c0 2 1 3.5 2 4.5v4h3v-2h4v2h3v-3.5a4 4 0 0 0 2-2.5h2v-3ZM15 10h.01M9 6.5h3',
+      no: 'M2 6h20v12H2ZM2 10h20M6 15h4',
+      hen: 'M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 22l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z',
+      hoc: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
+      hieu: 'M20 12v10H4V12M2 7h20v5H2ZM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z',
+      gt: 'M6 12h4M8 10v4M15 13h.01M18 11h.01M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.4 2L9 15h6l1.6 2A3 3 0 0 0 22 15l-.7-6.4a4 4 0 0 0-4-3.6Z',
+      khac: 'M5 12h.01M12 12h.01M19 12h.01',
+      luong: 'M2 7h20v10H2ZM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
+      thuong: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.5l-6.2 3.6 1.4-7L2 9.3l7-.8Z',
+      ban: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8ZM7 7h.01'
+    };
+    const list = exp
+      ? [['an', 'Ăn uống'], ['di', 'Di chuyển'], ['mua', 'Mua sắm'], ['nha', 'Nhà cửa'], ['hd', 'Hoá đơn'], ['sk', 'Sức khoẻ'], ['gt', 'Giải trí'], ['hen', 'Hẹn hò'], ['hoc', 'Học tập'], ['hieu', 'Hiếu hỉ'], ['tk', 'Tiết kiệm'], ['no', 'Trả nợ thẻ'], ['khac', 'Khác']]
+      : [['luong', 'Lương'], ['thuong', 'Thưởng'], ['ban', 'Bán đồ'], ['khac', 'Khác']];
+    const cats = list.map(([id, name]) => {
+      const on = id === this.state.cat;
+      return { name, icon: I[id], on: on ? 'true' : 'false',
+        stroke: on ? 'var(--on-accent)' : 'var(--ink)',
+        ring: 'width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; ' + (on ? 'background: var(--accent); box-shadow: 0 8px 20px rgba(194,65,12,0.28)' : 'background: var(--surface); box-shadow: 0 1px 2px rgba(17,20,24,0.06)'),
+        label: 'font-size: 12px; white-space: nowrap; ' + (on ? 'font-weight: 600; color: var(--ink)' : 'color: var(--muted)'),
+        pick: () => this.setState({ cat: id }) };
+    });
+    return {
+      theme: this.themeVars(),
+      expenseTab: tab(exp), incomeTab: tab(!exp),
+      setExpense: () => this.setState({ type: 'expense', cat: 'an' }),
+      setIncome: () => this.setState({ type: 'income', cat: 'luong' }),
+      amount: exp ? '125.000' : '+125.000',
+      amountStyle: 'font-size: 44px; font-weight: 600; letter-spacing: -1.2px; line-height: 1.1; color: ' + (exp ? 'var(--ink)' : 'var(--income)'),
+      cats
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -39,43 +39,11 @@ class SettingsScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h16, AppSpacing.gutter, AppSpacing.h24),
+        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance),
         children: <Widget>[
           Text(l10n.navSettings, style: AppTypography.title(palette)),
           SizedBox(height: AppSpacing.h16),
-          AppCard(
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.w20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      AppIcon(AppIcons.phone, color: palette.primary),
-                      SizedBox(width: AppSpacing.w12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(l10n.storageLocalTitle, style: AppTypography.bodyStrong(palette)),
-                            Text(l10n.settingsStorageBody, style: AppTypography.caption(palette)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: AppSpacing.h16),
-                  Row(
-                    children: <Widget>[
-                      Expanded(child: AppButton(label: l10n.settingsBackup, variant: AppButtonVariant.secondary, onPressed: () => _backup(context, ref))),
-                      SizedBox(width: AppSpacing.w8),
-                      Expanded(child: AppButton(label: l10n.settingsRestore, variant: AppButtonVariant.secondary, onPressed: () => _restore(context, ref))),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const _StorageCard(),
           SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(l10n.settingsManage),
           SizedBox(height: AppSpacing.h8),
@@ -118,42 +86,47 @@ class SettingsScreen extends ConsumerWidget {
               trailing: AppSwitch(value: lockEnabled, semanticLabel: l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
             ),
           ),
-          SizedBox(height: AppSpacing.sectionGap),
-          AppCard(
-            child: AppRow(
-              label: l10n.settingsAppearance,
-              emphasized: true,
-              trailing: AppSegmented<ThemeMode>(
-                compact: true,
-                segments: <AppSegment<ThemeMode>>[
-                  AppSegment<ThemeMode>(ThemeMode.system, l10n.themeSystem),
-                  AppSegment<ThemeMode>(ThemeMode.light, l10n.themeLight),
-                  AppSegment<ThemeMode>(ThemeMode.dark, l10n.themeDark),
-                ],
-                selected: themeMode,
-                onChanged: (ThemeMode mode) => ref.read(themeModeProvider.notifier).select(mode),
-              ),
-            ),
-          ),
           SizedBox(height: AppSpacing.h12),
           AppCard(
-            child: AppRow(
-              label: l10n.settingsLanguage,
-              emphasized: true,
-              trailing: AppSegmented<AppLanguage>(
-                compact: true,
-                segments: <AppSegment<AppLanguage>>[
-                  AppSegment<AppLanguage>(AppLanguage.vi, l10n.languageVi),
-                  AppSegment<AppLanguage>(AppLanguage.en, l10n.languageEn),
-                ],
-                selected: language,
-                onChanged: (AppLanguage value) => ref.read(languageProvider.notifier).select(value),
-              ),
+            child: Column(
+              children: <Widget>[
+                AppRow(
+                  label: l10n.settingsAppearance,
+                  emphasized: true,
+                  trailing: AppSegmented<ThemeMode>(
+                    compact: true,
+                    segments: <AppSegment<ThemeMode>>[
+                      AppSegment<ThemeMode>(ThemeMode.system, l10n.themeSystem, icon: AppIcons.themeAuto),
+                      AppSegment<ThemeMode>(ThemeMode.light, l10n.themeLight, icon: AppIcons.themeLight),
+                      AppSegment<ThemeMode>(ThemeMode.dark, l10n.themeDark, icon: AppIcons.themeDark),
+                    ],
+                    selected: themeMode,
+                    onChanged: (ThemeMode mode) => ref.read(themeModeProvider.notifier).select(mode),
+                  ),
+                ),
+                const AppDivider(),
+                AppRow(
+                  label: l10n.settingsLanguage,
+                  emphasized: true,
+                  trailing: AppSegmented<AppLanguage>(
+                    compact: true,
+                    segments: <AppSegment<AppLanguage>>[
+                      AppSegment<AppLanguage>(AppLanguage.vi, l10n.languageVi),
+                      AppSegment<AppLanguage>(AppLanguage.en, l10n.languageEn),
+                    ],
+                    selected: language,
+                    onChanged: (AppLanguage value) => ref.read(languageProvider.notifier).select(value),
+                  ),
+                ),
+              ],
             ),
           ),
-          SizedBox(height: AppSpacing.h32),
+          SizedBox(height: AppSpacing.h24),
           Center(
-            child: AppButton(label: l10n.settingsDeleteAll, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: () => _deleteAll(context, ref)),
+            child: TextButton(
+              onPressed: () => _deleteAll(context, ref),
+              child: Text(l10n.settingsDeleteAll, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+            ),
           ),
         ],
       ),
@@ -177,7 +150,7 @@ class SettingsScreen extends ConsumerWidget {
     if (!done) await AppMotion.failure();
   }
 
-  Future<void> _backup(BuildContext context, WidgetRef ref) async {
+  static Future<void> _backup(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String? password = await AppSheet(
       child: BackupPasswordSheet(title: l10n.backupPasswordTitle, body: l10n.backupPasswordBody, confirmLabel: l10n.backupExport),
@@ -194,7 +167,7 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+  static Future<void> _restore(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Uint8List? bytes;
 
@@ -269,6 +242,65 @@ class _LinkRow extends StatelessWidget {
           children: <Widget>[
             AppIcon(icon, color: palette.primary),
             Expanded(child: AppRow(label: label, trailing: AppIcon(AppIcons.chevron, color: palette.muted))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Storage card (10): where the data lives, when it was last backed up, then back up / restore.
+class _StorageCard extends ConsumerWidget {
+  const _StorageCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateTime? last = ref.watch(lastBackupProvider);
+
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.w16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Container(
+                  width: AppSpacing.rowIcon,
+                  height: AppSpacing.rowIcon,
+                  decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
+                  child: Center(child: AppIcon(AppIcons.phone, size: AppIconSize.small, color: palette.primary)),
+                ),
+                SizedBox(width: AppSpacing.w12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(l10n.storageLocalTitle, style: AppTypography.bodyStrong(palette)),
+                      Text(l10n.settingsStorageBody, style: AppTypography.caption(palette)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: AppSpacing.h12),
+            const AppDivider(),
+            SizedBox(height: AppSpacing.h12),
+            Text(l10n.settingsLastBackup, style: AppTypography.body(palette)),
+            Text(
+              last == null ? l10n.settingsLastBackupNever : l10n.settingsLastBackupAgo(DateTime.now().difference(last).inDays),
+              style: AppTypography.caption(palette),
+            ),
+            SizedBox(height: AppSpacing.h12),
+            Row(
+              children: <Widget>[
+                Expanded(child: AppButton(label: l10n.settingsBackup, onPressed: () => SettingsScreen._backup(context, ref))),
+                SizedBox(width: AppSpacing.w8),
+                Expanded(child: AppButton(label: l10n.settingsRestore, variant: AppButtonVariant.secondary, onPressed: () => SettingsScreen._restore(context, ref))),
+              ],
+            ),
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/bootstrap/core_providers.dart';
+import '../../core/constants/preference_keys.dart';
 import '../../core/logging/app_logger.dart';
 import '../categories/providers.dart';
 import 'data/backup_files.dart';
@@ -10,6 +11,30 @@ import 'data/local_backup_service.dart';
 import 'domain/backup_service.dart';
 
 final Provider<BackupService> backupServiceProvider = Provider<BackupService>((Ref ref) => LocalBackupService(ref.watch(databaseProvider)));
+
+/// When this device last made a backup file; null until the first one.
+final NotifierProvider<LastBackupController, DateTime?> lastBackupProvider = NotifierProvider<LastBackupController, DateTime?>(LastBackupController.new);
+
+final class LastBackupController extends Notifier<DateTime?> {
+  @override
+  DateTime? build() {
+    final int? millis = ref.read(preferencesProvider).getInt(PreferenceKeys.lastBackupAt);
+
+    return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+  }
+
+  Future<void> markNow() async {
+    final DateTime now = DateTime.now();
+
+    try {
+      await ref.read(preferencesProvider).setInt(PreferenceKeys.lastBackupAt, now.millisecondsSinceEpoch);
+      state = now;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.backup, 'last backup time not saved', error, stackTrace);
+      rethrow;
+    }
+  }
+}
 
 final Provider<DataActions> dataActionsProvider = Provider<DataActions>(DataActions.new);
 
@@ -23,6 +48,7 @@ final class DataActions {
     final Uint8List bytes = await _ref.read(backupServiceProvider).export(password);
 
     await BackupFiles.share(bytes);
+    await _ref.read(lastBackupProvider.notifier).markNow();
   }
 
   /// How many transactions came back.

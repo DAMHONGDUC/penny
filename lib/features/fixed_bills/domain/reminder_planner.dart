@@ -57,6 +57,14 @@ final class ReminderPlanner {
     return alerts.take(perBill).toList();
   }
 
+  /// The earliest due date not yet paid, looking back one month so an overdue bill still shows.
+  static DateTime? nextUnpaidDue(SavedQr bill, DateTime now) => dueDates(bill, from: DateTime(now.year, now.month - 1))
+      .where((DateTime due) => !_isPaid(bill, MonthUtils.keyOf(due)))
+      .firstOrNull;
+
+  /// The current period is paid.
+  static bool paidThisPeriod(SavedQr bill, DateTime now) => _isPaid(bill, MonthUtils.keyOf(now));
+
   /// Due dates from the month of [from] on, in order.
   static List<DateTime> dueDates(SavedQr bill, {required DateTime from}) {
     switch (bill.repeat) {

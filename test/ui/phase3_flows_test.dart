@@ -25,6 +25,19 @@ void main() {
         ),
       ))!;
 
+  testWidgets('Statistics with no data keeps the tab and picker and shows the empty state for every chart', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.tap(find.bySemanticsLabel('Thống kê'));
+    await TestApp.settle(tester);
+    for (final String chart in <String>['Tròn', 'Cột', 'Theo ngày', '6 tháng']) {
+      await tester.tap(find.text(chart));
+      await TestApp.settle(tester);
+      expect(find.text('Chưa có khoản chi nào trong tháng này'), findsOneWidget, reason: chart);
+    }
+    await app.close(tester);
+  });
+
   testWidgets('the chart picked on Statistics is kept for next time', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 

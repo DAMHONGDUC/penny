@@ -30,6 +30,8 @@ class StatsScreen extends ConsumerWidget {
     final String monthKey = ref.watch(selectedMonthProvider);
     final SpendingBreakdown breakdown = ref.watch(spendingBreakdownProvider(monthKey)).value ?? const SpendingBreakdown(total: 0, slices: <CategorySpend>[]);
     final StatsChart chart = ref.watch(statsChartProvider);
+    final List<MonthSpend> trend = ref.watch(trendProvider(monthKey));
+    final bool empty = chart == StatsChart.trend ? trend.every((MonthSpend m) => m.amount == 0) : breakdown.slices.isEmpty;
 
     return SafeArea(
       bottom: false,
@@ -50,14 +52,15 @@ class StatsScreen extends ConsumerWidget {
             onChanged: (StatsChart value) => ref.read(statsChartProvider.notifier).select(value),
           ),
           SizedBox(height: AppSpacing.h16),
-          if (breakdown.slices.isEmpty && chart != StatsChart.trend) _EmptyStats(text: l10n.statsEmpty),
-          if (breakdown.slices.isNotEmpty || chart == StatsChart.trend)
+          // With nothing recorded, every chart shows the same empty state; the picker stays so the tab never looks broken.
+          if (empty) _EmptyStats(text: l10n.statsEmpty),
+          if (!empty)
             Center(
               child: switch (chart) {
                 StatsChart.donut => _Donut(breakdown: breakdown),
                 StatsChart.bars => _Total(amount: breakdown.total),
                 StatsChart.daily => DailyChart(days: ref.watch(dailySpendProvider(monthKey))),
-                StatsChart.trend => TrendChart(months: ref.watch(trendProvider(monthKey))),
+                StatsChart.trend => TrendChart(months: trend),
               },
             ),
           if (breakdown.slices.isNotEmpty) ...<Widget>[SizedBox(height: AppSpacing.h12), _Change(percent: ref.watch(monthChangeProvider(monthKey)))],

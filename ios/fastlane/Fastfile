@@ -1,0 +1,37 @@
+# Penny iOS lanes. Run from ios/: bundle exec fastlane <lane>
+# Uploads read an App Store Connect API key from the environment; nothing secret lives in this repo.
+default_platform(:ios)
+
+FLUTTER = ENV.fetch("FLUTTER", "fvm flutter")
+ROOT = File.expand_path("../..", __dir__)
+IPA_DIR = File.join(ROOT, "build/ios/ipa")
+
+platform :ios do
+  desc "Analyze and run the tests"
+  lane :check do
+    sh("cd #{ROOT} && #{FLUTTER} analyze --fatal-infos && #{FLUTTER} test")
+  end
+
+  desc "Build a signed release .ipa (options: build_number:42)"
+  lane :build do |options|
+    number = options[:build_number] ? "--build-number=#{options[:build_number]}" : ""
+    sh("cd #{ROOT} && #{FLUTTER} build ipa --release #{number}")
+  end
+
+  desc "Build, then upload to TestFlight (needs ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH)"
+  lane :beta do |options|
+    ensure_env_vars(env_vars: %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_PATH])
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_filepath: ENV["ASC_KEY_PATH"]
+    )
+    number = options[:build_number] || latest_testflight_build_number(api_key: api_key) + 1
+    build(build_number: number)
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: Dir[File.join(IPA_DIR, "*.ipa")].first,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end

@@ -245,5 +245,8 @@
   "exportColumnWallet": "Wallet",
   "exportColumnNote": "Note",
   "settingsData": "DATA",
-  "settingsManage": "MANAGE"
+  "settingsManage": "MANAGE",
+  "settingsDemo": "Sample data",
+  "settingsDemoBody": "Try Penny with three months of sample transactions. Your real data stays as it is; turn off to go back.",
+  "homeDemoBanner": "Showing sample data"
 }

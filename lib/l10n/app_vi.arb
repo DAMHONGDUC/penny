@@ -1119,5 +1119,17 @@
   "settingsManage": "QUẢN LÝ",
   "@settingsManage": {
     "description": "Settings section header"
+  },
+  "settingsDemo": "Dữ liệu mẫu",
+  "@settingsDemo": {
+    "description": "Settings switch for demo data"
+  },
+  "settingsDemoBody": "Xem thử Penny với 3 tháng giao dịch mẫu. Dữ liệu thật vẫn giữ nguyên, tắt để quay lại.",
+  "@settingsDemoBody": {
+    "description": "Demo switch description"
+  },
+  "homeDemoBanner": "Đang xem dữ liệu mẫu",
+  "@homeDemoBanner": {
+    "description": "Home banner while demo data is on"
   }
 }

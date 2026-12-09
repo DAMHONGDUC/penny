@@ -12,6 +12,7 @@ import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/saved_qr.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 import 'fixed_bill_tile.dart';
 
 /// Fixed bills, most used first: tap to pay, the pencil to edit.
@@ -27,12 +28,7 @@ class FixedBillsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.fixedBillsTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
+      appBar: AppHeaderBar(title: l10n.fixedBillsTitle, large: true),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),

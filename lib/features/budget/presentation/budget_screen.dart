@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/notifications/providers.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
@@ -21,6 +20,7 @@ import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
 import '../domain/budget.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 
 /// Daily budget (PLAN.md §2.4): the amount, alerts, privacy, and categories left out. Each change saves at once.
 class BudgetScreen extends ConsumerStatefulWidget {
@@ -50,12 +50,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.budgetTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
+      appBar: AppHeaderBar(title: l10n.budgetTitle, large: true),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),

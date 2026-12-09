@@ -33,6 +33,7 @@ import '../../transactions/presentation/widgets/wallet_picker.dart';
 import '../../transactions/providers.dart';
 import '../domain/saved_qr.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 import 'due_day_sheet.dart';
 
 /// Add (21) or edit (19) a fixed bill: its QR, name, amount mode, category, wallet, deadline and reminders.
@@ -125,14 +126,11 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(tooltip: l10n.commonClose, onPressed: () => context.pop(), icon: const AppIcon(AppIcons.close, size: AppIconSize.large)),
-        title: Text(editing ? l10n.fixedBillEditTitle : l10n.fixedBillAdd, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
+      appBar: AppHeaderBar(
+        title: editing ? l10n.fixedBillEditTitle : l10n.fixedBillAdd,
+        close: true,
         actions: <Widget>[
-          if (editing) IconButton(tooltip: l10n.commonDelete, onPressed: _delete, icon: AppIcon(AppIcons.delete, size: AppIconSize.large, color: palette.danger)),
+          if (editing) IconButton(tooltip: l10n.commonDelete, onPressed: _delete, icon: AppIcon(AppIcons.delete, color: palette.danger)),
         ],
       ),
       body: _loading

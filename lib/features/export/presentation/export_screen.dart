@@ -17,6 +17,7 @@ import '../data/export_service.dart';
 import '../domain/csv_export.dart';
 import '../domain/export_range.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 
 /// Export (PLAN.md §3): a range, CSV or PDF, and a plain warning that the file is not encrypted.
 class ExportScreen extends ConsumerStatefulWidget {
@@ -40,12 +41,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.exportTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
+      appBar: AppHeaderBar(title: l10n.exportTitle, large: true),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),

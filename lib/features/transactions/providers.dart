@@ -54,3 +54,10 @@ final Provider<TransactionActions> transactionActionsProvider = Provider<Transac
     ref.watch(billPhotoStoreProvider),
   ),
 );
+
+/// Every transaction, newest first, for search; read again each time the search opens.
+final FutureProvider<List<TransactionRecord>> allTransactionsProvider = FutureProvider<List<TransactionRecord>>((Ref ref) async {
+  final List<TransactionRecord> records = await ref.watch(transactionRepositoryProvider).listBetween(DateTime(2000), DateTime.now().add(const Duration(days: 1)));
+
+  return records..sort((TransactionRecord a, TransactionRecord b) => b.occurredAt.compareTo(a.occurredAt));
+});

@@ -25,6 +25,7 @@ import '../../categories/presentation/category_grid.dart';
 import '../../categories/providers.dart';
 import '../domain/entities/transaction_record.dart';
 import '../providers.dart';
+import 'widgets/wallet_picker.dart';
 
 /// Add transaction (03): Chi / Thu, amount, a category from the month's grid, wallet, date, note.
 class AddTransactionScreen extends ConsumerStatefulWidget {
@@ -122,14 +123,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
                   ),
                   if (_showErrors && _category == null) SizedBox(height: AppSpacing.h8),
-                  if (_showErrors && _category == null) _ErrorLine(text: l10n.addCategoryMissing),
+                  if (_showErrors && _category == null) AppErrorLine(text: l10n.addCategoryMissing),
                   SizedBox(height: AppSpacing.h24),
                   AppCard(
                     child: Column(
                       children: <Widget>[
                         AppRow(
                           label: l10n.addWallet,
-                          trailing: _WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
+                          trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
                         ),
                         const AppDivider(),
                         AppRow(
@@ -209,54 +210,5 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       setState(() => _saving = false);
       AppNotice(message: l10n.addSaveFailed, kind: AppNoticeKind.error).show(context);
     }
-  }
-}
-
-class _WalletPicker extends StatelessWidget {
-  const _WalletPicker({required this.wallets, required this.selectedId, required this.onChanged});
-
-  final List<Wallet> wallets;
-  final String selectedId;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final Wallet? selected = wallets.where((Wallet wallet) => wallet.id == selectedId).firstOrNull;
-
-    return PopupMenuButton<String>(
-      initialValue: selectedId,
-      onSelected: onChanged,
-      color: palette.surface,
-      itemBuilder: (BuildContext _) => <PopupMenuEntry<String>>[
-        for (final Wallet wallet in wallets) PopupMenuItem<String>(value: wallet.id, child: Text(wallet.name, style: AppTypography.body(palette))),
-      ],
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(selected?.name ?? '', style: AppTypography.bodyStrong(palette)),
-          AppIcon(AppIcons.chevron, color: palette.muted),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorLine extends StatelessWidget {
-  const _ErrorLine({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-
-    return Row(
-      children: <Widget>[
-        AppIcon(AppIcons.warning, size: AppIconSize.small, color: palette.danger),
-        SizedBox(width: AppSpacing.w4),
-        Text(text, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
-      ],
-    );
   }
 }

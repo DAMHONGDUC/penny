@@ -14,15 +14,30 @@ final class LocalTransactionRepository implements TransactionRepository {
   final AppDatabase _db;
 
   @override
-  Stream<List<TransactionRecord>> watchMonth(String monthKey) {
-    final SimpleSelectStatement<$LedgerTransactionsTable, TransactionRow> query = _db.select(_db.ledgerTransactions)
-      ..where(($LedgerTransactionsTable t) => t.monthKey.equals(monthKey))
-      ..orderBy(<OrderClauseGenerator<$LedgerTransactionsTable>>[
-        ($LedgerTransactionsTable t) => OrderingTerm.desc(t.occurredAt),
-        ($LedgerTransactionsTable t) => OrderingTerm.desc(t.createdAt),
-      ]);
+  Stream<List<TransactionRecord>> watchMonth(String monthKey) =>
+      _newestFirst(($LedgerTransactionsTable t) => t.monthKey.equals(monthKey)).watch().map(_toDomainList);
 
-    return query.watch().map((List<TransactionRow> rows) => rows.map(_toDomain).toList());
+  @override
+  Stream<List<TransactionRecord>> watchPending() =>
+      _newestFirst(($LedgerTransactionsTable t) => t.status.equals(TransactionStatus.pending.name)).watch().map(_toDomainList);
+
+  @override
+  Stream<List<TransactionRecord>> watchWithBills() => _newestFirst(($LedgerTransactionsTable t) => t.billPhotoPath.isNotNull()).watch().map(_toDomainList);
+
+  @override
+  Future<List<TransactionRecord>> listBetween(DateTime start, DateTime end) async {
+    final SimpleSelectStatement<$LedgerTransactionsTable, TransactionRow> query = _db.select(_db.ledgerTransactions)
+      ..where(($LedgerTransactionsTable t) => t.occurredAt.isBiggerOrEqualValue(start) & t.occurredAt.isSmallerThanValue(end))
+      ..orderBy(<OrderClauseGenerator<$LedgerTransactionsTable>>[($LedgerTransactionsTable t) => OrderingTerm.asc(t.occurredAt)]);
+
+    return _toDomainList(await query.get());
+  }
+
+  @override
+  Future<TransactionRecord?> get(String id) async {
+    final TransactionRow? row = await (_db.select(_db.ledgerTransactions)..where(($LedgerTransactionsTable t) => t.id.equals(id))).getSingleOrNull();
+
+    return row == null ? null : _toDomain(row);
   }
 
   @override
@@ -42,6 +57,8 @@ final class LocalTransactionRepository implements TransactionRepository {
       'amount': draft.amount,
       'category': draft.categoryId,
       'wallet': draft.walletId,
+      'status': draft.status.name,
+      'savedQr': draft.savedQrId,
     };
 
     try {
@@ -60,6 +77,8 @@ final class LocalTransactionRepository implements TransactionRepository {
               occurredAt: draft.occurredAt,
               createdAt: now,
               updatedAt: now,
+              status: Value<String>(draft.status.name),
+              savedQrId: Value<String?>(draft.savedQrId),
             ),
           );
       AppLogger.info(LogFlow.transactions, 'add transaction', <String, Object?>{...logData, 'id': id});
@@ -70,6 +89,24 @@ final class LocalTransactionRepository implements TransactionRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<void> confirm(String id) => _update(
+        id,
+        'confirm transaction',
+        LedgerTransactionsCompanion(status: Value<String>(TransactionStatus.paid.name), updatedAt: Value<DateTime>(DateTime.now())),
+      );
+
+  @override
+  Future<void> setBillPhoto(String id, {required String? photoPath, required String? thumbPath}) => _update(
+        id,
+        'set bill photo',
+        LedgerTransactionsCompanion(
+          billPhotoPath: Value<String?>(photoPath),
+          billThumbPath: Value<String?>(thumbPath),
+          updatedAt: Value<DateTime>(DateTime.now()),
+        ),
+      );
 
   @override
   Future<void> delete(String id) async {
@@ -83,6 +120,27 @@ final class LocalTransactionRepository implements TransactionRepository {
     }
   }
 
+  Future<void> _update(String id, String action, LedgerTransactionsCompanion changes) async {
+    try {
+      final int updated = await (_db.update(_db.ledgerTransactions)..where(($LedgerTransactionsTable t) => t.id.equals(id))).write(changes);
+
+      AppLogger.info(LogFlow.transactions, action, <String, Object?>{'id': id, 'updated': updated});
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.transactions, '$action failed', error, stackTrace, <String, Object?>{'id': id});
+      rethrow;
+    }
+  }
+
+  SimpleSelectStatement<$LedgerTransactionsTable, TransactionRow> _newestFirst(Expression<bool> Function($LedgerTransactionsTable) filter) =>
+      _db.select(_db.ledgerTransactions)
+        ..where(filter)
+        ..orderBy(<OrderClauseGenerator<$LedgerTransactionsTable>>[
+          ($LedgerTransactionsTable t) => OrderingTerm.desc(t.occurredAt),
+          ($LedgerTransactionsTable t) => OrderingTerm.desc(t.createdAt),
+        ]);
+
+  List<TransactionRecord> _toDomainList(List<TransactionRow> rows) => rows.map(_toDomain).toList();
+
   TransactionRecord _toDomain(TransactionRow row) => TransactionRecord(
         id: row.id,
         kind: CategoryKind.values.byName(row.kind),
@@ -94,5 +152,9 @@ final class LocalTransactionRepository implements TransactionRepository {
         walletId: row.walletId,
         note: row.note,
         occurredAt: row.occurredAt,
+        status: TransactionStatus.values.byName(row.status),
+        savedQrId: row.savedQrId,
+        billPhotoPath: row.billPhotoPath,
+        billThumbPath: row.billThumbPath,
       );
 }

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "app.penny.penny"
+    namespace = "com.dd.penny"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "app.penny.penny"
+        applicationId = "com.dd.penny"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

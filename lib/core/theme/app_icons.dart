@@ -37,6 +37,9 @@ final class AppIcons {
   static const IconData pending = Icons.schedule_rounded;
   static const IconData categories = Icons.category_outlined;
   static const IconData restore = Icons.restart_alt_rounded;
+  static const IconData up = Icons.arrow_upward_rounded;
+  static const IconData down = Icons.arrow_downward_rounded;
+  static const IconData flat = Icons.remove_rounded;
 
   /// Category icons by the key stored on each category; unknown keys fall back to [other].
   static const Map<String, IconData> category = <String, IconData>{

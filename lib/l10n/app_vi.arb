@@ -16,6 +16,10 @@
   "@commonBack": {
     "description": "Back button label"
   },
+  "commonFailed": "Chưa xong. Thử lại.",
+  "@commonFailed": {
+    "description": "Generic failure with a retry hint"
+  },
   "currencySuffix": "đ",
   "@currencySuffix": {
     "description": "Currency after an amount"

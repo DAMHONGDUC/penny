@@ -4,6 +4,7 @@
   "commonCancel": "Cancel",
   "commonClose": "Close",
   "commonBack": "Back",
+  "commonFailed": "Not done. Try again.",
   "currencySuffix": "₫",
   "storageTitle": "Where should your data live?",
   "storageSubtitle": "You can change this later in Settings.",

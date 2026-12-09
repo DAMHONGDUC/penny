@@ -1,0 +1,66 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../app.dart';
+import '../logging/app_logger.dart';
+import '../logging/crash_reporter.dart';
+import 'core_providers.dart';
+
+/// Startup as separately guarded steps; crash reporting first, and only preferences may stop it.
+final class AppBootstrap {
+  static Future<void> run() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    _guard('crash reporter', () => AppLogger.attach(const NoopCrashReporter()));
+    _guard('error hooks', _hookErrors);
+    await _guardAsync('date symbols', () => initializeDateFormatting('vi'));
+
+    final SharedPreferences preferences;
+
+    try {
+      preferences = await SharedPreferences.getInstance();
+    } catch (error, stackTrace) {
+      // Every gate reads preferences; without them there is no safe first screen.
+      AppLogger.error(LogFlow.startup, 'preferences failed', error, stackTrace);
+      rethrow;
+    }
+    AppLogger.info(LogFlow.startup, 'ready');
+    runApp(ProviderScope(overrides: <Override>[preferencesProvider.overrideWithValue(preferences)], child: const PennyApp()));
+  }
+
+  static void _hookErrors() {
+    FlutterError.onError = (FlutterErrorDetails details) {
+      AppLogger.error(LogFlow.startup, 'flutter error', details.exception, details.stack ?? StackTrace.current, <String, Object?>{
+        'library': details.library,
+      });
+    };
+    PlatformDispatcher.instance.onError = (Object error, StackTrace stackTrace) {
+      AppLogger.error(LogFlow.startup, 'uncaught error', error, stackTrace);
+
+      return true;
+    };
+  }
+
+  static void _guard(String step, VoidCallback body) {
+    try {
+      body();
+      AppLogger.info(LogFlow.startup, step);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.startup, '$step failed', error, stackTrace);
+    }
+  }
+
+  static Future<void> _guardAsync(String step, Future<void> Function() body) async {
+    try {
+      await body();
+      AppLogger.info(LogFlow.startup, step);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.startup, '$step failed', error, stackTrace);
+    }
+  }
+}

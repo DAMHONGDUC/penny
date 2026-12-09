@@ -1,0 +1,83 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/router/app_router.dart';
+import 'core/theme/app_theme.dart';
+import 'core/widgets/app_presenters.dart';
+import 'features/lock/providers.dart';
+import 'features/settings/providers.dart';
+import 'l10n/app_localizations.dart';
+
+class PennyApp extends ConsumerStatefulWidget {
+  const PennyApp({super.key});
+
+  /// The design frame every size is scaled from.
+  static const Size designSize = Size(390, 844);
+
+  static const Locale fallbackLocale = Locale('vi');
+
+  static Locale resolveLocale(List<Locale>? preferred, Iterable<Locale> supported) {
+    for (final Locale locale in preferred ?? const <Locale>[]) {
+      for (final Locale candidate in supported) {
+        if (candidate.languageCode == locale.languageCode) return candidate;
+      }
+    }
+
+    return fallbackLocale;
+  }
+
+  @override
+  ConsumerState<PennyApp> createState() => _PennyAppState();
+}
+
+class _PennyAppState extends ConsumerState<PennyApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () => ref.read(lockProvider.notifier).appPaused(),
+      onShow: () => ref.read(lockProvider.notifier).appResumed(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final GoRouter router = ref.watch(routerProvider);
+    final ThemeMode themeMode = ref.watch(themeModeProvider);
+
+    return ScreenUtilInit(
+      designSize: PennyApp.designSize,
+      minTextAdapt: true,
+      builder: (BuildContext _, Widget? _) => MaterialApp.router(
+        onGenerateTitle: (BuildContext context) => AppLocalizations.of(context).appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: themeMode,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // Vietnamese unless the phone asks for a language Penny has.
+        localeListResolutionCallback: (List<Locale>? preferred, Iterable<Locale> supported) => PennyApp.resolveLocale(preferred, supported),
+        localizationsDelegates: <LocalizationsDelegate<Object>>[
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        routerConfig: router,
+        builder: (BuildContext _, Widget? child) => KeyboardDismiss(child: child ?? const SizedBox.shrink()),
+      ),
+    );
+  }
+}

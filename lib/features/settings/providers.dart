@@ -5,6 +5,32 @@ import '../../core/bootstrap/core_providers.dart';
 import '../../core/constants/preference_keys.dart';
 import '../../core/logging/app_logger.dart';
 
+/// Languages the app ships; the code is the ARB locale.
+enum AppLanguage {
+  vi,
+  en;
+
+  Locale get locale => Locale(name);
+}
+
+final NotifierProvider<LanguageController, AppLanguage?> languageProvider = NotifierProvider<LanguageController, AppLanguage?>(LanguageController.new);
+
+/// The language picked in Settings; null follows the phone (Vietnamese when the phone's is not shipped).
+class LanguageController extends Notifier<AppLanguage?> {
+  @override
+  AppLanguage? build() => AppLanguage.values.asNameMap()[ref.read(preferencesProvider).getString(PreferenceKeys.language)];
+
+  Future<void> select(AppLanguage language) async {
+    state = language;
+    try {
+      await ref.read(preferencesProvider).setString(PreferenceKeys.language, language.name);
+      AppLogger.info(LogFlow.settings, 'language', <String, Object?>{'language': language.name});
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.settings, 'language not saved', error, stackTrace, <String, Object?>{'language': language.name});
+    }
+  }
+}
+
 final NotifierProvider<ThemeModeController, ThemeMode> themeModeProvider =
     NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
 

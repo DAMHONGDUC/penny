@@ -3,4 +3,5 @@ final class PreferenceKeys {
   static const String storageMode = 'storage_mode';
   static const String themeMode = 'theme_mode';
   static const String biometricLock = 'biometric_lock';
+  static const String language = 'language';
 }

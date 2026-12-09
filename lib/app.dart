@@ -56,6 +56,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
   Widget build(BuildContext context) {
     final GoRouter router = ref.watch(routerProvider);
     final ThemeMode themeMode = ref.watch(themeModeProvider);
+    final AppLanguage? language = ref.watch(languageProvider);
 
     return ScreenUtilInit(
       designSize: PennyApp.designSize,
@@ -66,6 +67,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: themeMode,
+        locale: language?.locale,
         supportedLocales: AppLocalizations.supportedLocales,
         // Vietnamese unless the phone asks for a language Penny has.
         localeListResolutionCallback: (List<Locale>? preferred, Iterable<Locale> supported) => PennyApp.resolveLocale(preferred, supported),

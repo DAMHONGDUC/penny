@@ -30,6 +30,7 @@ class SettingsScreen extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool lockEnabled = ref.watch(lockProvider).enabled;
     final ThemeMode themeMode = ref.watch(themeModeProvider);
+    final AppLanguage language = ref.watch(languageProvider) ?? AppLanguage.values.asNameMap()[Localizations.localeOf(context).languageCode] ?? AppLanguage.vi;
 
     return SafeArea(
       bottom: false,
@@ -95,6 +96,22 @@ class SettingsScreen extends ConsumerWidget {
                 ],
                 selected: themeMode,
                 onChanged: (ThemeMode mode) => ref.read(themeModeProvider.notifier).select(mode),
+              ),
+            ),
+          ),
+          SizedBox(height: AppSpacing.h12),
+          AppCard(
+            child: AppRow(
+              label: l10n.settingsLanguage,
+              emphasized: true,
+              trailing: AppSegmented<AppLanguage>(
+                compact: true,
+                segments: <AppSegment<AppLanguage>>[
+                  AppSegment<AppLanguage>(AppLanguage.vi, l10n.languageVi),
+                  AppSegment<AppLanguage>(AppLanguage.en, l10n.languageEn),
+                ],
+                selected: language,
+                onChanged: (AppLanguage value) => ref.read(languageProvider.notifier).select(value),
               ),
             ),
           ),

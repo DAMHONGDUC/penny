@@ -29,6 +29,8 @@ fvm flutter analyze --fatal-infos
 fvm flutter test
 ```
 
+Logic tests sit next to their feature under `test/features/`; widget tests that drive the whole app on an in-memory database are in `test/ui/` (harness: `test/helpers/test_app.dart`).
+
 ## Layout
 
 | Folder | Holds |
@@ -42,6 +44,21 @@ fvm flutter test
 ## Data
 
 Phone-only mode keeps everything in an on-device SQLite database (drift). Backups are `.penny` files: AES-256-GCM, with the key derived from the user's password by Argon2id. Cloud sync needs the Firebase projects and is not wired yet.
+
+## Sample data
+
+Settings → Data → **Sample data** switches every screen to a second database, `penny_demo`, filled with three months of spending, two fixed bills, a daily budget and one pending QR payment (`lib/features/demo/data/demo_seeder.dart`). The user's own database is never touched; turning the switch off goes back to it. Home shows a banner while it is on.
+
+## App icon
+
+Drawn in code with the app font by `tool/app_icon/render_app_icon_test.dart`, which writes `assets/icon/`. To change it, edit that file, then:
+
+```bash
+fvm flutter test tool/app_icon/render_app_icon_test.dart
+fvm dart run flutter_launcher_icons
+```
+
+The second command also edits `ios/Runner.xcodeproj/project.pbxproj` (`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`); discard that change.
 
 ## Fonts
 

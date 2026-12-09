@@ -1,0 +1,187 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_presenters.dart';
+import '../../../core/widgets/app_primitives.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../backup/data/backup_files.dart';
+import '../../backup/domain/backup_service.dart';
+import '../../backup/presentation/backup_password_sheet.dart';
+import '../../backup/providers.dart';
+import '../../lock/providers.dart';
+import '../providers.dart';
+
+/// Settings (07): storage and backup, security, appearance, delete everything.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool lockEnabled = ref.watch(lockProvider).enabled;
+    final ThemeMode themeMode = ref.watch(themeModeProvider);
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h16, AppSpacing.gutter, AppSpacing.h24),
+        children: <Widget>[
+          Text(l10n.navSettings, style: AppTypography.title(palette)),
+          SizedBox(height: AppSpacing.h16),
+          AppCard(
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.w20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      AppIcon(AppIcons.phone, color: palette.primary),
+                      SizedBox(width: AppSpacing.w12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(l10n.storageLocalTitle, style: AppTypography.bodyStrong(palette)),
+                            Text(l10n.settingsStorageBody, style: AppTypography.caption(palette)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.h16),
+                  Row(
+                    children: <Widget>[
+                      Expanded(child: AppButton(label: l10n.settingsBackup, variant: AppButtonVariant.secondary, onPressed: () => _backup(context, ref))),
+                      SizedBox(width: AppSpacing.w8),
+                      Expanded(child: AppButton(label: l10n.settingsRestore, variant: AppButtonVariant.secondary, onPressed: () => _restore(context, ref))),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: AppSpacing.sectionGap),
+          AppSectionHeader(l10n.settingsSecurity),
+          SizedBox(height: AppSpacing.h8),
+          AppCard(
+            child: AppRow(
+              label: l10n.settingsBiometric,
+              emphasized: true,
+              trailing: AppSwitch(value: lockEnabled, semanticLabel: l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
+            ),
+          ),
+          SizedBox(height: AppSpacing.sectionGap),
+          AppCard(
+            child: AppRow(
+              label: l10n.settingsAppearance,
+              emphasized: true,
+              trailing: AppSegmented<ThemeMode>(
+                compact: true,
+                segments: <AppSegment<ThemeMode>>[
+                  AppSegment<ThemeMode>(ThemeMode.system, l10n.themeSystem),
+                  AppSegment<ThemeMode>(ThemeMode.light, l10n.themeLight),
+                  AppSegment<ThemeMode>(ThemeMode.dark, l10n.themeDark),
+                ],
+                selected: themeMode,
+                onChanged: (ThemeMode mode) => ref.read(themeModeProvider.notifier).select(mode),
+              ),
+            ),
+          ),
+          SizedBox(height: AppSpacing.h32),
+          Center(
+            child: AppButton(label: l10n.settingsDeleteAll, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: () => _deleteAll(context, ref)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _setLock(BuildContext context, WidgetRef ref, bool enabled) async {
+    final bool done = await ref.read(lockProvider.notifier).setEnabled(enabled, AppLocalizations.of(context).lockReason);
+
+    if (!done) await AppMotion.failure();
+  }
+
+  Future<void> _backup(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? password = await AppSheet(
+      child: BackupPasswordSheet(title: l10n.backupPasswordTitle, body: l10n.backupPasswordBody, confirmLabel: l10n.backupExport),
+    ).show<String>(context);
+
+    if (password == null || !context.mounted) return;
+    try {
+      await ref.read(dataActionsProvider).exportAndShare(password);
+      await AppMotion.success();
+      if (context.mounted) AppNotice(message: l10n.backupDone).show(context);
+    } catch (error) {
+      // Logged with its stack where it failed.
+      if (context.mounted) AppNotice(message: l10n.backupFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Uint8List? bytes;
+
+    try {
+      bytes = await BackupFiles.pick();
+    } catch (error) {
+      // Logged with its stack by BackupFiles.
+      if (context.mounted) AppNotice(message: l10n.backupFailed, kind: AppNoticeKind.error).show(context);
+
+      return;
+    }
+    if (bytes == null || !context.mounted) return;
+    final String? password = await AppSheet(
+      child: BackupPasswordSheet(title: l10n.restorePasswordTitle, body: l10n.restoreWarning, confirmLabel: l10n.settingsRestore),
+    ).show<String>(context);
+
+    if (password == null || !context.mounted) return;
+    try {
+      final int count = await ref.read(dataActionsProvider).restore(bytes, password);
+
+      await AppMotion.success();
+      if (context.mounted) AppNotice(message: l10n.restoreDone(count)).show(context);
+    } catch (error) {
+      // Logged with its stack by the backup service; here only the message is chosen.
+      final String message = switch (error) {
+        BackupWrongPassword() => l10n.backupWrongPassword,
+        BackupInvalidFile() => l10n.backupInvalid,
+        _ => l10n.backupFailed,
+      };
+
+      await AppMotion.failure();
+      if (context.mounted) AppNotice(message: message, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<void> _deleteAll(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool confirmed = await AppConfirmDialog(
+      title: l10n.deleteAllTitle,
+      body: l10n.deleteAllBody,
+      confirmLabel: l10n.deleteAllConfirm,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
+
+    if (!confirmed || !context.mounted) return;
+    try {
+      await ref.read(dataActionsProvider).deleteAll();
+      if (context.mounted) AppNotice(message: l10n.deleteAllDone).show(context);
+    } catch (error) {
+      // Logged with its stack by DataActions.
+      if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+}

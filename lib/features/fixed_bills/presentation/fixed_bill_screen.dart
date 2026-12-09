@@ -423,3 +423,51 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
   }
 }
 
+class _QrCard extends StatelessWidget {
+  const _QrCard({required this.qr, required this.onScan});
+
+  final VietQr? qr;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final VietQr? code = qr;
+
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.w16),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: AppSpacing.qrPreview,
+              height: AppSpacing.qrPreview,
+              padding: EdgeInsets.all(AppSpacing.w4),
+              decoration: BoxDecoration(color: AppPalette.qrPaper, borderRadius: BorderRadius.circular(AppSpacing.r12)),
+              child: code == null
+                  ? Center(child: AppIcon(AppIcons.qr, size: AppIconSize.large, color: palette.muted))
+                  : QrImageView(data: code.payload, padding: EdgeInsets.zero, semanticsLabel: l10n.fixedBillQr),
+            ),
+            SizedBox(width: AppSpacing.w16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    code == null ? l10n.fixedBillNoQr : (BankDirectory.byBin(code.bankBin)?.name ?? code.bankBin),
+                    style: AppTypography.bodyStrong(palette),
+                  ),
+                  if (code != null) Text(code.accountNumber, style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                  if (code?.accountName != null) Text(code!.accountName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
+                  SizedBox(height: AppSpacing.h8),
+                  AppButton(label: code == null ? l10n.fixedBillScan : l10n.fixedBillRescan, variant: AppButtonVariant.secondary, icon: AppIcons.qr, onPressed: onScan),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

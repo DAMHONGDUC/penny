@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' hide LockState;
 import '../../features/categories/domain/enums/category_enums.dart';
 import '../../features/budget/presentation/budget_screen.dart';
 import '../../features/categories/presentation/add_category_screen.dart';
+import '../../features/categories/presentation/manage_categories_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bill_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
@@ -20,6 +21,7 @@ import '../../features/storage_mode/presentation/storage_mode_screen.dart';
 import '../../features/storage_mode/providers.dart';
 import '../../features/transactions/presentation/add_transaction_screen.dart';
 import '../../features/transactions/presentation/home_screen.dart';
+import '../../features/transactions/presentation/search_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 
@@ -80,6 +82,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) => const FixedBillsScreen()),
       GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) => const BudgetScreen()),
+      GoRoute(path: AppRoutes.search, builder: (BuildContext _, GoRouterState _) => const SearchScreen()),
+      GoRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) => const ManageCategoriesScreen()),
       GoRoute(
         path: AppRoutes.addCategory,
         builder: (BuildContext _, GoRouterState state) => AddCategoryScreen(

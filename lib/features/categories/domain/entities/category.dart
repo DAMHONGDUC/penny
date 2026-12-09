@@ -10,6 +10,7 @@ final class Category {
     required this.role,
     required this.sortOrder,
     required this.inDailyBudget,
+    this.hidden = false,
   });
 
   final String id;
@@ -21,4 +22,7 @@ final class Category {
   final CategoryRole role;
   final int sortOrder;
   final bool inDailyBudget;
+
+  /// Left out of pickers; past transactions keep their snapshot.
+  final bool hidden;
 }

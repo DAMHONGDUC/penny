@@ -6,6 +6,7 @@ import '../../../../core/utils/id_utils.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/enums/category_enums.dart';
 import '../../domain/repositories/category_repository.dart';
+import '../default_categories.dart';
 
 /// Categories stored in the on-device database (local-only mode, and the offline copy later).
 final class LocalCategoryRepository implements CategoryRepository {
@@ -41,9 +42,12 @@ final class LocalCategoryRepository implements CategoryRepository {
   }
 
   @override
-  Stream<List<Category>> watchMonth(String monthKey, CategoryKind kind) {
+  Stream<List<Category>> watchMonth(String monthKey, CategoryKind kind, {bool includeHidden = false}) {
     final SimpleSelectStatement<$MonthCategoriesTable, MonthCategoryRow> query = _db.select(_db.monthCategories)
-      ..where(($MonthCategoriesTable c) => c.monthKey.equals(monthKey) & c.kind.equals(kind.name))
+      ..where(
+        ($MonthCategoriesTable c) =>
+            c.monthKey.equals(monthKey) & c.kind.equals(kind.name) & (includeHidden ? const Constant<bool>(true) : c.hidden.equals(false)),
+      )
       ..orderBy(<OrderClauseGenerator<$MonthCategoriesTable>>[($MonthCategoriesTable c) => OrderingTerm.asc(c.sortOrder)]);
 
     return query.watch().map((List<MonthCategoryRow> rows) => rows.map(_toDomain).toList());
@@ -105,6 +109,82 @@ final class LocalCategoryRepository implements CategoryRepository {
     }
   }
 
+  @override
+  Future<void> update({required String monthKey, required String id, String? name, String? iconKey, bool? hidden}) async {
+    final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'id': id, 'renamed': name != null, 'icon': iconKey, 'hidden': hidden};
+
+    try {
+      final int updated = await _db.transaction(() async {
+        final int months = await (_db.update(_db.monthCategories)
+              ..where(($MonthCategoriesTable c) => c.id.equals(id) & c.monthKey.isBiggerOrEqualValue(monthKey)))
+            .write(
+          MonthCategoriesCompanion(
+            name: name == null ? const Value<String>.absent() : Value<String>(name),
+            iconKey: iconKey == null ? const Value<String>.absent() : Value<String>(iconKey),
+            hidden: hidden == null ? const Value<bool>.absent() : Value<bool>(hidden),
+          ),
+        );
+
+        // A "this month only" category has no template; the write then touches nothing.
+        await (_db.update(_db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(id))).write(
+          CategoryTemplatesCompanion(
+            name: name == null ? const Value<String>.absent() : Value<String>(name),
+            iconKey: iconKey == null ? const Value<String>.absent() : Value<String>(iconKey),
+            hidden: hidden == null ? const Value<bool>.absent() : Value<bool>(hidden),
+          ),
+        );
+
+        return months;
+      });
+
+      AppLogger.info(LogFlow.categories, 'update category', <String, Object?>{...logData, 'months': updated});
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.categories, 'update category failed', error, stackTrace, logData);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> reorder({required String monthKey, required List<String> orderedIds}) async {
+    final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'count': orderedIds.length};
+
+    try {
+      await _db.transaction(() async {
+        for (final (int index, String id) in orderedIds.indexed) {
+          await (_db.update(_db.monthCategories)..where(($MonthCategoriesTable c) => c.id.equals(id) & c.monthKey.isBiggerOrEqualValue(monthKey)))
+              .write(MonthCategoriesCompanion(sortOrder: Value<int>(index)));
+          await (_db.update(_db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(id)))
+              .write(CategoryTemplatesCompanion(sortOrder: Value<int>(index)));
+        }
+      });
+      AppLogger.info(LogFlow.categories, 'reorder categories', logData);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.categories, 'reorder categories failed', error, stackTrace, logData);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> restoreDefaults(String monthKey) async {
+    try {
+      await _db.transaction(() async {
+        await (_db.update(_db.monthCategories)..where(($MonthCategoriesTable c) => c.monthKey.isBiggerOrEqualValue(monthKey)))
+            .write(const MonthCategoriesCompanion(hidden: Value<bool>(false)));
+        await _db.update(_db.categoryTemplates).write(const CategoryTemplatesCompanion(hidden: Value<bool>(false)));
+        for (final DefaultCategory category in DefaultCategories.all) {
+          await (_db.update(_db.monthCategories)..where(($MonthCategoriesTable c) => c.id.equals(category.id) & c.monthKey.isBiggerOrEqualValue(monthKey)))
+              .write(MonthCategoriesCompanion(name: Value<String>(category.name), iconKey: Value<String>(category.iconKey)));
+          await (_db.update(_db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(category.id)))
+              .write(CategoryTemplatesCompanion(name: Value<String>(category.name), iconKey: Value<String>(category.iconKey)));
+        }
+      });
+      AppLogger.info(LogFlow.categories, 'restore defaults', <String, Object?>{'month': monthKey});
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.categories, 'restore defaults failed', error, stackTrace, <String, Object?>{'month': monthKey});
+      rethrow;
+    }
+  }
+
   Future<int> _nextSortOrder(String monthKey, CategoryKind kind) async {
     final Expression<int> maxOrder = _db.monthCategories.sortOrder.max();
     final TypedResult result = await (_db.selectOnly(_db.monthCategories)
@@ -124,6 +204,7 @@ final class LocalCategoryRepository implements CategoryRepository {
         role: template.role,
         sortOrder: template.sortOrder,
         inDailyBudget: template.inDailyBudget,
+        hidden: Value<bool>(template.hidden),
       );
 
   Category _toDomain(MonthCategoryRow row) => Category(
@@ -134,5 +215,6 @@ final class LocalCategoryRepository implements CategoryRepository {
         role: CategoryRole.values.byName(row.role),
         sortOrder: row.sortOrder,
         inDailyBudget: row.inDailyBudget,
+        hidden: row.hidden,
       );
 }

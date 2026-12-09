@@ -1,0 +1,115 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:penny/core/router/app_router.dart';
+import 'package:penny/core/router/app_routes.dart';
+import 'package:penny/features/categories/domain/enums/category_enums.dart';
+import 'package:penny/features/fixed_bills/data/repositories/local_saved_qr_repository.dart';
+import 'package:penny/features/fixed_bills/domain/saved_qr.dart';
+import 'package:penny/features/qr/domain/viet_qr.dart';
+import 'package:penny/features/transactions/data/repositories/local_transaction_repository.dart';
+import 'package:penny/features/transactions/domain/entities/transaction_record.dart';
+
+import '../helpers/test_app.dart';
+
+void main() {
+  Future<String> addPending(TestApp app, WidgetTester tester) async => (await tester.runAsync(
+        () => LocalTransactionRepository(app.db).add(
+          TransactionDraft(
+            kind: CategoryKind.expense,
+            amount: 250000,
+            categoryId: 'bills',
+            categoryName: 'Hoá đơn',
+            categoryIcon: 'bills',
+            categoryRole: CategoryRole.spending,
+            walletId: 'vcb',
+            note: 'Tiền điện',
+            occurredAt: DateTime.now(),
+            status: TransactionStatus.pending,
+          ),
+        ),
+      ))!;
+
+  testWidgets('daily budget: set from Home, asks for notifications, Home shows today', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.tap(find.text('Đặt ngân sách ngày'));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('300.000đ'));
+    await TestApp.settle(tester);
+    expect(find.text('Tắt ngân sách ngày'), findsOneWidget);
+
+    app.container(tester).read(routerProvider).pop();
+    await TestApp.settle(tester);
+    expect(find.text('Hôm nay'), findsOneWidget);
+    expect(find.textContaining('300.000đ'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('a pending QR payment shows under Needs confirmation until Paid is tapped', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await addPending(app, tester);
+    await TestApp.settle(tester);
+    expect(find.text('CẦN XÁC NHẬN'), findsOneWidget);
+
+    await tester.tap(find.text('Đã trả').first);
+    await TestApp.settle(tester);
+    expect(find.text('CẦN XÁC NHẬN'), findsNothing);
+    expect(find.text('Đã ghi nhận thanh toán'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('Not this one removes the pending payment', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await addPending(app, tester);
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Không phải'));
+    await TestApp.settle(tester);
+    expect(find.text('CẦN XÁC NHẬN'), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('a one-time code cannot become a fixed bill', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+    final VietQr qr = VietQrCodec.parse(VietQrCodec.encode(bankBin: '970436', accountNumber: '0123456789', amount: 150000, reference: 'HD1'));
+
+    app.container(tester).read(routerProvider).push(AppRoutes.qrConfirm, extra: qr);
+    await TestApp.settle(tester);
+    expect(find.text('Xác nhận thanh toán'), findsOneWidget);
+    expect(find.text('150.000'), findsOneWidget);
+    await TestApp.scrollTo(tester, find.textContaining('chỉ dùng cho một lần'));
+    expect(find.textContaining('chỉ dùng cho một lần'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('the fixed bill switch on a static code saves the bill', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+    final VietQr qr = VietQrCodec.parse(VietQrCodec.encode(bankBin: '970436', accountNumber: '0123456789', accountName: 'CHU NHA'));
+    final GoRouter router = app.container(tester).read(routerProvider);
+
+    router.push(AppRoutes.qrConfirm, extra: qr);
+    await TestApp.settle(tester);
+    await TestApp.scrollTo(tester, find.byType(Switch));
+    await tester.tap(find.byType(Switch));
+    await TestApp.settle(tester);
+
+    final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
+
+    expect(saved.single.accountNumber, '0123456789');
+    expect(saved.single.name, 'CHU NHA');
+    expect(find.text('Sửa tên, số tiền, hạn, nhắc nhở'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('fixed bills list starts empty with a way to add one', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    app.container(tester).read(routerProvider).push(AppRoutes.fixedBills);
+    await TestApp.settle(tester);
+    expect(find.textContaining('Lưu mã QR tiền nhà'), findsOneWidget);
+    expect(find.text('Thêm hoá đơn cố định'), findsOneWidget);
+    await app.close(tester);
+  });
+}

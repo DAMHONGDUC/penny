@@ -18,7 +18,7 @@ final class AppSegment<T> {
 
 /// Pill segmented control (Chi / Thu, theme mode).
 class AppSegmented<T> extends StatelessWidget {
-  const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.compact = false});
+  const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.compact = false, this.stacked = false});
 
   final List<AppSegment<T>> segments;
   final T selected;
@@ -27,19 +27,28 @@ class AppSegmented<T> extends StatelessWidget {
   /// Small text, for a control that sits at the end of a row.
   final bool compact;
 
+  /// Icon above a small label in rounded tiles, for the chart picker (07).
+  final bool stacked;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
 
     return DecoratedBox(
-      decoration: BoxDecoration(color: palette.segment, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+      decoration: BoxDecoration(color: palette.segment, borderRadius: BorderRadius.circular(stacked ? AppSpacing.r16 : AppSpacing.rPill)),
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.w4),
         child: Row(
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
           children: <Widget>[
             for (final AppSegment<T> segment in segments)
-              _SegmentPill<T>(segment: segment, selected: segment.value == selected, compact: compact, onTap: () => onChanged(segment.value)),
+              _SegmentPill<T>(
+                segment: segment,
+                selected: segment.value == selected,
+                compact: compact,
+                stacked: stacked,
+                onTap: () => onChanged(segment.value),
+              ),
           ],
         ),
       ),
@@ -48,17 +57,18 @@ class AppSegmented<T> extends StatelessWidget {
 }
 
 class _SegmentPill<T> extends StatelessWidget {
-  const _SegmentPill({required this.segment, required this.selected, required this.compact, required this.onTap});
+  const _SegmentPill({required this.segment, required this.selected, required this.compact, required this.stacked, required this.onTap});
 
   final AppSegment<T> segment;
   final bool selected;
   final bool compact;
+  final bool stacked;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final TextStyle base = compact ? AppTypography.captionStrong(palette) : AppTypography.bodyStrong(palette);
+    final TextStyle base = compact || stacked ? AppTypography.captionStrong(palette) : AppTypography.bodyStrong(palette);
     final Color foreground = selected ? palette.ink : palette.muted;
     final Widget pill = Semantics(
       selected: selected,
@@ -72,13 +82,23 @@ class _SegmentPill<T> extends StatelessWidget {
         child: AnimatedContainer(
           duration: AppMotion.of(context, AppMotion.fast),
           curve: AppMotion.enter,
-          height: compact ? AppSpacing.h32 : AppSpacing.touchTarget - AppSpacing.h8,
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12),
+          height: stacked ? AppSpacing.h56 : (compact ? AppSpacing.h32 : AppSpacing.touchTarget - AppSpacing.h8),
+          padding: EdgeInsets.symmetric(horizontal: stacked ? AppSpacing.w4 : (compact && segment.icon != null ? AppSpacing.w8 : AppSpacing.w12)),
           decoration: BoxDecoration(
             color: selected ? palette.segmentOn : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppSpacing.rPill),
+            borderRadius: BorderRadius.circular(stacked ? AppSpacing.r12 : AppSpacing.rPill),
+            boxShadow: selected && stacked ? <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))] : null,
           ),
-          child: Row(
+          child: stacked
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    if (segment.icon != null) AppIcon(segment.icon!, size: AppIconSize.small, color: foreground),
+                    SizedBox(height: AppSpacing.h4),
+                    Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: base.copyWith(color: foreground)),
+                  ],
+                )
+              : Row(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[

@@ -20,6 +20,8 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.onSubmitted,
     this.onChanged,
+    this.textAlign = TextAlign.start,
+    this.plain = false,
   });
 
   final TextEditingController controller;
@@ -33,6 +35,10 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
+  final TextAlign textAlign;
+
+  /// No fill and no border: the field sits inside a row or under a big amount.
+  final bool plain;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,7 @@ class AppTextField extends StatelessWidget {
       textInputAction: textInputAction,
       onSubmitted: onSubmitted,
       onChanged: onChanged,
+      textAlign: textAlign,
       cursorColor: palette.primary,
       style: style ?? AppTypography.body(palette),
       decoration: InputDecoration(
@@ -56,12 +63,13 @@ class AppTextField extends StatelessWidget {
         hintStyle: (style ?? AppTypography.body(palette)).copyWith(color: palette.faint),
         errorText: errorText,
         errorStyle: AppTypography.caption(palette).copyWith(color: palette.danger),
-        filled: true,
+        filled: !plain,
         fillColor: palette.chip,
-        contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
+        isDense: plain,
+        contentPadding: plain ? EdgeInsets.zero : EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
         border: border,
         enabledBorder: border,
-        focusedBorder: border.copyWith(borderSide: BorderSide(color: palette.primary)),
+        focusedBorder: plain ? border : border.copyWith(borderSide: BorderSide(color: palette.primary)),
         errorBorder: border.copyWith(borderSide: BorderSide(color: palette.danger)),
         focusedErrorBorder: border.copyWith(borderSide: BorderSide(color: palette.danger)),
       ),

@@ -5,6 +5,8 @@ import '../theme/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../utils/money_utils.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Icon at a size from [AppIconSize]; never a raw `Icon` in feature code.
 class AppIcon extends StatelessWidget {
@@ -21,26 +23,29 @@ class AppIcon extends StatelessWidget {
 
 /// Surface + radius + soft shadow. No padding and no margin: the content and the parent own those.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.color, this.onTap});
+  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius});
 
   final Widget child;
   final Color? color;
   final VoidCallback? onTap;
 
+  /// Corner radius; cards are 24, single rows 20.
+  final double? radius;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final BorderRadius radius = BorderRadius.circular(AppSpacing.r24);
+    final BorderRadius corners = BorderRadius.circular(radius ?? AppSpacing.r24);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color ?? palette.surface,
-        borderRadius: radius,
+        borderRadius: corners,
         boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r24, offset: Offset(0, AppSpacing.h8))],
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(borderRadius: radius, onTap: onTap, child: child),
+        child: InkWell(borderRadius: corners, onTap: onTap, child: child),
       ),
     );
   }
@@ -70,6 +75,75 @@ class AppErrorLine extends StatelessWidget {
         SizedBox(width: AppSpacing.w4),
         Text(text, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
       ],
+    );
+  }
+}
+
+/// A big amount with a smaller, muted "đ" after it (02, 04, 06, 07): the figure is what the eye lands on.
+class AmountText extends StatelessWidget {
+  const AmountText({super.key, required this.amount, required this.style, this.negative = false, this.sign = ''});
+
+  final int amount;
+  final TextStyle style;
+
+  /// Draws "−" before the figure; [amount] is shown as its absolute value.
+  final bool negative;
+
+  /// An explicit sign such as "+" or "−", used instead of [negative].
+  final String sign;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final String prefix = sign.isNotEmpty ? sign : (negative ? '−' : '');
+    final TextStyle suffixStyle = AppTypography.title(palette).copyWith(color: palette.muted, letterSpacing: 0);
+
+    return Text.rich(
+      TextSpan(
+        text: '$prefix${MoneyUtils.format(amount.abs())}',
+        style: style.copyWith(fontFeatures: AppTypography.tabular),
+        children: <InlineSpan>[TextSpan(text: ' ${AppLocalizations.of(context).currencySuffix}', style: suffixStyle)],
+      ),
+      maxLines: 1,
+    );
+  }
+}
+
+/// 40 round surface button with a soft shadow: back, close, search in the designs. The tap area is 44.
+class AppRoundButton extends StatelessWidget {
+  const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: AppSpacing.touchTarget / 2,
+        child: SizedBox.square(
+          dimension: AppSpacing.touchTarget,
+          child: Center(
+            child: Container(
+              width: AppSpacing.rowIcon,
+              height: AppSpacing.rowIcon,
+              decoration: BoxDecoration(
+                color: palette.surface,
+                shape: BoxShape.circle,
+                boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
+              ),
+              child: Center(child: AppIcon(icon, size: AppIconSize.small)),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

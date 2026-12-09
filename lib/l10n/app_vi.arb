@@ -582,5 +582,207 @@
   "fixedBillRemindAt": "Giờ nhắc",
   "@fixedBillRemindAt": {
     "description": "Reminder time row"
+  },
+  "fixedBillOverdue": "Nhắc mỗi sáng khi quá hạn",
+  "@fixedBillOverdue": {
+    "description": "Overdue switch"
+  },
+  "fixedBillOverdueBody": "Tối đa 7 ngày",
+  "@fixedBillOverdueBody": {
+    "description": "Overdue switch description"
+  },
+  "fixedBillNeedQr": "Cần mã QR và tên",
+  "@fixedBillNeedQr": {
+    "description": "Save disabled reason"
+  },
+  "fixedBillDeleteTitle": "Xoá hoá đơn cố định?",
+  "@fixedBillDeleteTitle": {
+    "description": "Delete confirm title"
+  },
+  "fixedBillDeleteBody": "Các giao dịch đã trả vẫn giữ nguyên.",
+  "@fixedBillDeleteBody": {
+    "description": "Delete confirm body"
+  },
+  "fixedBillAccountChangeTitle": "Đổi tài khoản nhận tiền?",
+  "@fixedBillAccountChangeTitle": {
+    "description": "Account change confirm title"
+  },
+  "fixedBillAccountChangeBody": "Từ {from} sang {to}. Các lần trả sau sẽ chuyển vào tài khoản mới.",
+  "@fixedBillAccountChangeBody": {
+    "description": "Account change confirm body",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedBillAccountChangeConfirm": "Đổi tài khoản",
+  "@fixedBillAccountChangeConfirm": {
+    "description": "Account change confirm button"
+  },
+  "fixedBillPaidThisPeriod": "Đã trả kỳ này",
+  "@fixedBillPaidThisPeriod": {
+    "description": "Badge on a fixed bill row"
+  },
+  "fixedBillDueIn": "Hạn {date}",
+  "@fixedBillDueIn": {
+    "description": "Due label on a row",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedBillSaved": "Đã lưu hoá đơn cố định",
+  "@fixedBillSaved": {
+    "description": "After save"
+  },
+  "confirmTitle": "Xác nhận thanh toán",
+  "@confirmTitle": {
+    "description": "QR confirm screen title"
+  },
+  "confirmTo": "Chuyển đến",
+  "@confirmTo": {
+    "description": "Recipient label"
+  },
+  "confirmPayButton": "Lưu & mở {bank}",
+  "@confirmPayButton": {
+    "description": "Primary button",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmPayNoBank": "Lưu & mở ngân hàng",
+  "@confirmPayNoBank": {
+    "description": "Primary button without a known bank"
+  },
+  "confirmFixedSwitch": "Hoá đơn cố định",
+  "@confirmFixedSwitch": {
+    "description": "Switch on the confirm screen"
+  },
+  "confirmFixedSwitchBody": "Lưu mã này để trả nhanh lần sau",
+  "@confirmFixedSwitchBody": {
+    "description": "Switch description"
+  },
+  "confirmEditFixed": "Sửa tên, số tiền, hạn, nhắc nhở",
+  "@confirmEditFixed": {
+    "description": "Edit row on the confirm screen"
+  },
+  "confirmRemoveFixedTitle": "Bỏ hoá đơn cố định này?",
+  "@confirmRemoveFixedTitle": {
+    "description": "Switch off confirm"
+  },
+  "confirmAmountCopied": "Đã chép số tiền, dán vào ứng dụng ngân hàng",
+  "@confirmAmountCopied": {
+    "description": "After opening the bank app"
+  },
+  "confirmBankMissing": "Không mở được ứng dụng ngân hàng. Mở thủ công và quét lại mã.",
+  "@confirmBankMissing": {
+    "description": "Bank app launch failed"
+  },
+  "pendingHeader": "CẦN XÁC NHẬN",
+  "@pendingHeader": {
+    "description": "Home section header"
+  },
+  "pendingQuestion": "Đã trả {amount} cho {name}?",
+  "@pendingQuestion": {
+    "description": "Resume sheet question",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingPaid": "Đã trả",
+  "@pendingPaid": {
+    "description": "Confirm button"
+  },
+  "pendingNotThis": "Không phải",
+  "@pendingNotThis": {
+    "description": "Reject pending"
+  },
+  "pendingConfirmed": "Đã ghi nhận thanh toán",
+  "@pendingConfirmed": {
+    "description": "After confirming"
+  },
+  "pendingRemoved": "Đã bỏ giao dịch chờ",
+  "@pendingRemoved": {
+    "description": "After rejecting"
+  },
+  "budgetTitle": "Ngân sách ngày",
+  "@budgetTitle": {
+    "description": "Budget screen title"
+  },
+  "budgetAmount": "MỖI NGÀY",
+  "@budgetAmount": {
+    "description": "Section header"
+  },
+  "budgetCustomHint": "Số khác",
+  "@budgetCustomHint": {
+    "description": "Custom amount hint"
+  },
+  "budgetAlerts": "CẢNH BÁO",
+  "@budgetAlerts": {
+    "description": "Section header"
+  },
+  "budgetAlert80": "Khi dùng 80%",
+  "@budgetAlert80": {
+    "description": "Switch"
+  },
+  "budgetAlertOver": "Khi vượt ngân sách",
+  "@budgetAlertOver": {
+    "description": "Switch"
+  },
+  "budgetHideAmounts": "Ẩn số tiền trên màn hình khoá",
+  "@budgetHideAmounts": {
+    "description": "Switch"
+  },
+  "budgetExcluded": "KHÔNG TÍNH VÀO NGÂN SÁCH",
+  "@budgetExcluded": {
+    "description": "Section header"
+  },
+  "budgetOff": "Tắt ngân sách ngày",
+  "@budgetOff": {
+    "description": "Destructive link"
+  },
+  "budgetPermissionDenied": "Chưa có quyền thông báo. Penny vẫn hiện trạng thái trên Tổng quan.",
+  "@budgetPermissionDenied": {
+    "description": "Permission denied"
+  },
+  "budgetHomeToday": "Hôm nay",
+  "@budgetHomeToday": {
+    "description": "Home row label"
+  },
+  "budgetHomeValue": "{spent} / {limit}",
+  "@budgetHomeValue": {
+    "description": "Home row value",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetHomeSet": "Đặt ngân sách ngày",
+  "@budgetHomeSet": {
+    "description": "Home row when off"
+  },
+  "budgetNotice80Hidden": "Đã dùng 80% ngân sách hôm nay",
+  "@budgetNotice80Hidden": {
+    "description": "Notification body, amounts hidden"
+  },
+  "budgetNoticeOverHidden": "Vượt ngân sách hôm nay — mở Penny để xem",
+  "@budgetNoticeOverHidden": {
+    "description": "Notification body, amounts hidden"
   }
 }

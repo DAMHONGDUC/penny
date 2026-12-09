@@ -784,5 +784,236 @@
   "budgetNoticeOverHidden": "Vượt ngân sách hôm nay — mở Penny để xem",
   "@budgetNoticeOverHidden": {
     "description": "Notification body, amounts hidden"
+  },
+  "budgetNotice80": "Đã chi {spent} trên {limit} hôm nay",
+  "@budgetNotice80": {
+    "description": "Notification body with amounts",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoticeOver": "Đã chi {spent}, vượt {over}",
+  "@budgetNoticeOver": {
+    "description": "Notification body with amounts",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoticeBefore": "{name} đến hạn sau {days} ngày",
+  "@billNoticeBefore": {
+    "description": "Bill reminder before the due day",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billNoticeTomorrow": "{name} đến hạn ngày mai",
+  "@billNoticeTomorrow": {
+    "description": "Bill reminder one day before",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoticeDue": "{name} đến hạn hôm nay",
+  "@billNoticeDue": {
+    "description": "Bill reminder on the day",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoticeOverdue": "{name} đã quá hạn",
+  "@billNoticeOverdue": {
+    "description": "Overdue reminder",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chartDonut": "Tròn",
+  "@chartDonut": {
+    "description": "Chart picker"
+  },
+  "chartBars": "Cột",
+  "@chartBars": {
+    "description": "Chart picker"
+  },
+  "chartDaily": "Theo ngày",
+  "@chartDaily": {
+    "description": "Chart picker"
+  },
+  "chartTrend": "6 tháng",
+  "@chartTrend": {
+    "description": "Chart picker"
+  },
+  "statsVsLastMonthUp": "Nhiều hơn tháng trước {percent}%",
+  "@statsVsLastMonthUp": {
+    "description": "Comparison",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastMonthDown": "Ít hơn tháng trước {percent}%",
+  "@statsVsLastMonthDown": {
+    "description": "Comparison",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastMonthSame": "Bằng tháng trước",
+  "@statsVsLastMonthSame": {
+    "description": "Comparison"
+  },
+  "statsDailySummary": "Chi theo ngày, cao nhất ngày {day}: {amount}",
+  "@statsDailySummary": {
+    "description": "Text alternative for the daily chart",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTrendSummary": "Chi 6 tháng gần nhất: {summary}",
+  "@statsTrendSummary": {
+    "description": "Text alternative for the trend chart",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAverage": "Trung bình {amount}",
+  "@statsAverage": {
+    "description": "Trend average label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTitle": "Tìm giao dịch",
+  "@searchTitle": {
+    "description": "Search screen title"
+  },
+  "searchHint": "Ghi chú hoặc danh mục",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+  "searchAllWallets": "Mọi ví",
+  "@searchAllWallets": {
+    "description": "Filter chip"
+  },
+  "searchAllCategories": "Mọi danh mục",
+  "@searchAllCategories": {
+    "description": "Filter chip"
+  },
+  "searchEmpty": "Không có giao dịch nào khớp",
+  "@searchEmpty": {
+    "description": "Search empty"
+  },
+  "categoriesTitle": "Danh mục",
+  "@categoriesTitle": {
+    "description": "Manage categories title"
+  },
+  "categoriesHint": "Giữ và kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.",
+  "@categoriesHint": {
+    "description": "Manage categories hint"
+  },
+  "categoriesRestore": "Khôi phục mặc định",
+  "@categoriesRestore": {
+    "description": "Restore button"
+  },
+  "categoriesRestoreBody": "Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.",
+  "@categoriesRestoreBody": {
+    "description": "Restore confirm body"
+  },
+  "categoriesHidden": "Đã ẩn",
+  "@categoriesHidden": {
+    "description": "Hidden badge"
+  },
+  "categoriesShow": "Hiện",
+  "@categoriesShow": {
+    "description": "Show action"
+  },
+  "categoriesHide": "Ẩn",
+  "@categoriesHide": {
+    "description": "Hide action"
+  },
+  "detailTitle": "Chi tiết",
+  "@detailTitle": {
+    "description": "Transaction detail title"
+  },
+  "detailBill": "HOÁ ĐƠN",
+  "@detailBill": {
+    "description": "Bill section header"
+  },
+  "detailAddPhoto": "Thêm ảnh hoá đơn",
+  "@detailAddPhoto": {
+    "description": "Add photo button"
+  },
+  "detailCamera": "Chụp ảnh",
+  "@detailCamera": {
+    "description": "Camera option"
+  },
+  "detailLibrary": "Chọn từ thư viện",
+  "@detailLibrary": {
+    "description": "Library option"
+  },
+  "detailReplace": "Thay ảnh",
+  "@detailReplace": {
+    "description": "Replace photo"
+  },
+  "detailRemovePhoto": "Xoá ảnh",
+  "@detailRemovePhoto": {
+    "description": "Remove photo"
+  },
+  "detailDeleteTitle": "Xoá giao dịch?",
+  "@detailDeleteTitle": {
+    "description": "Delete confirm title"
+  },
+  "detailDeleteBody": "Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.",
+  "@detailDeleteBody": {
+    "description": "Delete confirm body"
+  },
+  "detailWallet": "Ví",
+  "@detailWallet": {
+    "description": "Row label"
+  },
+  "detailCategory": "Danh mục",
+  "@detailCategory": {
+    "description": "Row label"
+  },
+  "detailWhen": "Thời gian",
+  "@detailWhen": {
+    "description": "Row label"
+  },
+  "detailNote": "Ghi chú",
+  "@detailNote": {
+    "description": "Row label"
   }
 }

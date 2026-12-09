@@ -23,7 +23,7 @@ final class SpendingBreakdown {
     final Map<String, int> amounts = <String, int>{};
 
     for (final TransactionRecord record in records) {
-      if (record.isIncome || record.categoryRole != CategoryRole.spending) continue;
+      if (!isSpending(record)) continue;
       firstSeen.putIfAbsent(record.categoryId, () => record);
       amounts.update(record.categoryId, (int sum) => sum + record.amount, ifAbsent: () => record.amount);
     }
@@ -44,4 +44,6 @@ final class SpendingBreakdown {
 
   final int total;
   final List<CategorySpend> slices;
+
+  static bool isSpending(TransactionRecord record) => !record.isIncome && record.categoryRole == CategoryRole.spending;
 }

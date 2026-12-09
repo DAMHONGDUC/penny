@@ -99,7 +99,6 @@ class TransactionDetailScreen extends ConsumerWidget {
                         AppRow(label: l10n.detailCategory, trailing: _Value(record.categoryName)),
                         const AppDivider(),
                         AppRow(label: l10n.detailWallet, trailing: _Value(wallets.where((Wallet w) => w.id == record.walletId).firstOrNull?.name ?? record.walletId)),
-                        if (record.note.isNotEmpty) ...<Widget>[const AppDivider(), AppRow(label: l10n.detailNote, trailing: _Value(record.note))],
                         const AppDivider(),
                         AppRow(label: l10n.detailStatus, trailing: _Value(record.isPending ? l10n.statusPending : l10n.statusPaid)),
                       ],

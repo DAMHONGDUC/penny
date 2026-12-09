@@ -9,7 +9,7 @@ import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/month_summary.dart';
 
-/// "Còn lại tháng này" card: what is left big, then in / out and the used bar.
+/// "Còn lại tháng này" card (02): what is left big, the used bar, then in and out on one line.
 class BalanceCard extends StatelessWidget {
   const BalanceCard({super.key, required this.summary});
 
@@ -23,26 +23,27 @@ class BalanceCard extends StatelessWidget {
 
     return AppCard(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.w24),
+        padding: EdgeInsets.all(AppSpacing.w20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(l10n.homeRemaining, style: AppTypography.overline(palette)),
-            SizedBox(height: AppSpacing.h8),
+            SizedBox(height: AppSpacing.h12),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(end: summary.remaining.toDouble()),
               duration: AppMotion.of(context, AppMotion.slow),
               curve: AppMotion.enter,
-              builder: (BuildContext _, double value, Widget? _) => Text(
-                '${negative ? '−' : ''}${MoneyUtils.format(value.round().abs())}${l10n.currencySuffix}',
-                style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular, color: negative ? palette.danger : palette.ink),
+              builder: (BuildContext _, double value, Widget? _) => AmountText(
+                amount: value.round(),
+                negative: negative,
+                style: AppTypography.display(palette).copyWith(color: negative ? palette.danger : palette.ink),
               ),
             ),
-            SizedBox(height: AppSpacing.h16),
+            SizedBox(height: AppSpacing.h20),
             ClipRRect(
               borderRadius: BorderRadius.circular(AppSpacing.rPill),
               child: SizedBox(
-                height: AppSpacing.h8,
+                height: AppSpacing.h4,
                 width: double.infinity,
                 child: Stack(
                   fit: StackFit.expand,
@@ -61,21 +62,24 @@ class BalanceCard extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: AppSpacing.h16),
+            SizedBox(height: AppSpacing.h12),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Expanded(child: _Figure(label: l10n.homeIncome, value: _signed(summary.income, isIncome: true), color: palette.income)),
-                Expanded(child: _Figure(label: l10n.homeSpent, value: _signed(summary.spent, isIncome: false), color: palette.ink)),
+                _Figure(label: l10n.homeIncome, value: _signed(summary.income, isIncome: true), color: palette.income),
+                _Figure(label: l10n.homeSpent, value: _signed(summary.spent, isIncome: false), color: palette.ink),
               ],
             ),
-            if (summary.savings > 0 || summary.cardPayments > 0) SizedBox(height: AppSpacing.h12),
-            if (summary.savings > 0 || summary.cardPayments > 0)
+            if (summary.savings > 0 || summary.cardPayments > 0) ...<Widget>[
+              SizedBox(height: AppSpacing.h4),
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Expanded(child: _Figure(label: l10n.homeSaved, value: MoneyUtils.format(summary.savings), color: palette.muted)),
-                  Expanded(child: _Figure(label: l10n.homeCard, value: MoneyUtils.format(summary.cardPayments), color: palette.muted)),
+                  _Figure(label: l10n.homeSaved, value: MoneyUtils.format(summary.savings), color: palette.muted),
+                  _Figure(label: l10n.homeCard, value: MoneyUtils.format(summary.cardPayments), color: palette.muted),
                 ],
               ),
+            ],
           ],
         ),
       ),
@@ -86,6 +90,7 @@ class BalanceCard extends StatelessWidget {
   String _signed(int amount, {required bool isIncome}) => amount == 0 ? MoneyUtils.format(0) : MoneyUtils.signed(amount, isIncome: isIncome);
 }
 
+/// "Thu +18.000.000": caption label, then the figure in its colour.
 class _Figure extends StatelessWidget {
   const _Figure({required this.label, required this.value, required this.color});
 
@@ -97,13 +102,12 @@ class _Figure extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(label, style: AppTypography.caption(palette)),
-        SizedBox(height: AppSpacing.h2),
-        Text(value, style: AppTypography.amount(palette).copyWith(color: color)),
-      ],
+    return Text.rich(
+      TextSpan(
+        text: '$label ',
+        style: AppTypography.caption(palette),
+        children: <InlineSpan>[TextSpan(text: value, style: AppTypography.captionStrong(palette).copyWith(color: color, fontFeatures: AppTypography.tabular))],
+      ),
     );
   }
 }

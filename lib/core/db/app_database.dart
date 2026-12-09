@@ -27,11 +27,14 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: fileName));
+  AppDatabase({String name = fileName}) : super(driftDatabase(name: name));
 
   AppDatabase.forTesting(super.executor);
 
   static const String fileName = 'penny';
+
+  /// Sample data lives in its own file, so turning it on never touches the user's records.
+  static const String demoFileName = 'penny_demo';
 
   @override
   int get schemaVersion => 2;

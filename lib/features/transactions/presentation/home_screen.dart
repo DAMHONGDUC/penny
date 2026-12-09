@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/logging/app_logger.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -10,6 +12,8 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../budget/presentation/budget_home_row.dart';
+import '../../qr/presentation/pending_section.dart';
 import '../domain/entities/month_summary.dart';
 import '../domain/entities/transaction_record.dart';
 import '../providers.dart';
@@ -36,11 +40,28 @@ class HomeScreen extends ConsumerWidget {
         slivers: <Widget>[
           SliverPadding(
             padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h16, AppSpacing.w8, AppSpacing.h8),
-            sliver: const SliverToBoxAdapter(child: MonthHeader()),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: <Widget>[
+                  const Expanded(child: MonthHeader()),
+                  IconButton(tooltip: l10n.searchTitle, onPressed: () => context.push(AppRoutes.search), icon: const AppIcon(AppIcons.search, size: AppIconSize.large)),
+                  IconButton(tooltip: l10n.scanTitle, onPressed: () => context.push(AppRoutes.scan), icon: AppIcon(AppIcons.qr, size: AppIconSize.large, color: palette.primary)),
+                ],
+              ),
+            ),
           ),
           SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
-            sliver: SliverToBoxAdapter(child: BalanceCard(summary: summary)),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: <Widget>[
+                  BalanceCard(summary: summary),
+                  SizedBox(height: AppSpacing.h12),
+                  const BudgetHomeRow(),
+                  const PendingSection(),
+                ],
+              ),
+            ),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.sectionGap, AppSpacing.gutter, AppSpacing.h8),
@@ -64,7 +85,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 // The row goes only once the delete landed; on failure it stays where it was.
                 confirmDismiss: (DismissDirection _) => _delete(context, ref, items[index]),
-                child: TransactionTile(record: items[index]),
+                child: TransactionTile(record: items[index], onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${items[index].id}')),
               ),
             ),
           ),
@@ -77,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     try {
-      await ref.read(transactionRepositoryProvider).delete(record.id);
+      await ref.read(transactionActionsProvider).delete(record);
       if (context.mounted) AppNotice(message: l10n.homeDeleted).show(context);
 
       return true;

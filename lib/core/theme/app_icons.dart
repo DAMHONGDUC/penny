@@ -1,0 +1,66 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Every icon the app draws, and the sizes they come in.
+final class AppIcons {
+  static const IconData back = Icons.chevron_left_rounded;
+  static const IconData chevron = Icons.chevron_right_rounded;
+  static const IconData close = Icons.close_rounded;
+  static const IconData add = Icons.add_rounded;
+  static const IconData home = Icons.home_outlined;
+  static const IconData stats = Icons.bar_chart_rounded;
+  static const IconData settings = Icons.tune_rounded;
+  static const IconData lock = Icons.lock_outline_rounded;
+  static const IconData faceId = Icons.face_retouching_natural_outlined;
+  static const IconData phone = Icons.smartphone_rounded;
+  static const IconData cloud = Icons.cloud_outlined;
+  static const IconData check = Icons.check_rounded;
+  static const IconData info = Icons.info_outline_rounded;
+  static const IconData warning = Icons.error_outline_rounded;
+  static const IconData delete = Icons.delete_outline_rounded;
+  static const IconData themeAuto = Icons.smartphone_outlined;
+  static const IconData themeLight = Icons.light_mode_outlined;
+  static const IconData themeDark = Icons.dark_mode_outlined;
+
+  /// Category icons by the key stored on each category; unknown keys fall back to [other].
+  static const Map<String, IconData> category = <String, IconData>{
+    'food': Icons.local_cafe_outlined,
+    'transport': Icons.directions_car_outlined,
+    'shopping': Icons.shopping_bag_outlined,
+    'housing': Icons.home_outlined,
+    'bills': Icons.bolt_outlined,
+    'health': Icons.medical_services_outlined,
+    'entertainment': Icons.sports_esports_outlined,
+    'dating': Icons.favorite_border_rounded,
+    'education': Icons.menu_book_outlined,
+    'gifts': Icons.card_giftcard_outlined,
+    'savings': Icons.savings_outlined,
+    'card': Icons.credit_card_outlined,
+    'salary': Icons.payments_outlined,
+    'bonus': Icons.star_border_rounded,
+    'selling': Icons.sell_outlined,
+    'travel': Icons.flight_outlined,
+    'pets': Icons.pets_outlined,
+    'kids': Icons.child_friendly_outlined,
+    'beauty': Icons.spa_outlined,
+    'sport': Icons.fitness_center_outlined,
+    'phone': Icons.phone_iphone_outlined,
+    'coffee': Icons.coffee_outlined,
+    'other': Icons.more_horiz_rounded,
+  };
+
+  /// Choices on the Add category screen, in display order.
+  static const List<String> pickable = <String>['travel', 'pets', 'kids', 'beauty', 'sport', 'phone', 'coffee', 'gifts'];
+
+  static IconData forCategory(String key) => category[key] ?? category['other']!;
+}
+
+/// Icon sizes; a widget never types a number for an icon.
+enum AppIconSize {
+  small(16),
+  medium(20),
+  large(24);
+
+  const AppIconSize(this.value);
+
+  final double value;
+}

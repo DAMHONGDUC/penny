@@ -51,21 +51,30 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
                     ],
                   ),
-                  SizedBox(height: AppSpacing.h16),
-                  AppSegmented<TransactionsView>(
-                    segments: <AppSegment<TransactionsView>>[
-                      AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
-                      AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
-                    ],
-                    selected: _view,
-                    onChanged: (TransactionsView view) => setState(() => _view = view),
-                  ),
-                  SizedBox(height: AppSpacing.h12),
-                  const Align(alignment: Alignment.centerLeft, child: MonthHeader(compact: true)),
-                  SizedBox(height: AppSpacing.h4),
                 ],
               ),
             ),
+          ),
+          // The list / bills switch stays on top while the month scrolls under it.
+          PinnedHeaderSliver(
+            child: ColoredBox(
+              color: palette.background,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
+                child: AppSegmented<TransactionsView>(
+                  segments: <AppSegment<TransactionsView>>[
+                    AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
+                    AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
+                  ],
+                  selected: _view,
+                  onChanged: (TransactionsView view) => setState(() => _view = view),
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppSpacing.h4),
+            sliver: const SliverToBoxAdapter(child: Align(alignment: Alignment.centerLeft, child: MonthHeader(compact: true))),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.navClearance),

@@ -7,6 +7,23 @@ final class AppRoutes {
   static const String settings = '/settings';
   static const String add = '/add';
   static const String addCategory = '/add-category';
+  static const String scan = '/scan';
+  static const String qrConfirm = '/qr-confirm';
+  static const String fixedBill = '/fixed-bill';
+  static const String fixedBills = '/fixed-bills';
+  static const String budget = '/budget';
+  static const String search = '/search';
+  static const String categories = '/categories';
+  static const String transaction = '/transaction';
+  static const String bills = '/bills';
+  static const String export = '/export';
+
+  /// Query parameter carrying an id ([fixedBill], [transaction]).
+  static const String idParam = 'id';
+
+  /// Query parameter of [scan]: `pick` returns the payload instead of opening the confirm screen.
+  static const String modeParam = 'mode';
+  static const String pickMode = 'pick';
 
   /// Query parameter of [addCategory]: `expense` or `income`.
   static const String kindParam = 'kind';

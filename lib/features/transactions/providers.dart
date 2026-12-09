@@ -26,6 +26,8 @@ class SelectedMonthController extends Notifier<String> {
   void previous() => state = MonthUtils.previous(state);
 
   void next() => state = MonthUtils.next(state);
+
+  void select(String monthKey) => state = monthKey;
 }
 
 final StreamProviderFamily<List<TransactionRecord>, String> monthTransactionsProvider =

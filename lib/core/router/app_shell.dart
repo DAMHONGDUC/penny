@@ -10,9 +10,15 @@ import '../theme/app_spacing.dart';
 import '../widgets/app_primitives.dart';
 import 'app_routes.dart';
 
-/// Bottom bar of the three tabs with the add button in the middle (thumb zone).
+/// Floating bar (02): Overview, Transactions, add in the middle (thumb zone), Statistics, Settings.
+/// Screens scroll under it and end with [AppSpacing.navClearance] so the last row stays reachable.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
+
+  static const int home = 0;
+  static const int transactions = 1;
+  static const int stats = 2;
+  static const int settings = 3;
 
   final StatefulNavigationShell shell;
 
@@ -23,19 +29,28 @@ class AppShell extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: palette.background,
+      extendBody: true,
       body: PendingPrompt(child: shell),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(color: palette.surface, border: Border(top: BorderSide(color: palette.line))),
-        child: SafeArea(
-          top: false,
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.fromLTRB(AppSpacing.navInset, 0, AppSpacing.navInset, AppSpacing.navBottom),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(AppSpacing.r32),
+            boxShadow: <BoxShadow>[
+              BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2)),
+              BoxShadow(color: palette.floatShadow, blurRadius: AppSpacing.r32, offset: Offset(0, AppSpacing.h12)),
+            ],
+          ),
           child: SizedBox(
-            height: AppSpacing.buttonHeight + AppSpacing.h8,
+            height: AppSpacing.navHeight,
             child: Row(
               children: <Widget>[
-                _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == 0, onTap: () => _go(0)),
-                _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == 1, onTap: () => _go(1)),
+                _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == home, onTap: () => _go(home)),
+                _Tab(icon: AppIcons.list, label: l10n.navTransactions, selected: shell.currentIndex == transactions, onTap: () => _go(transactions)),
                 Expanded(child: Center(child: _AddButton(label: l10n.navAdd))),
-                _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == 2, onTap: () => _go(2)),
+                _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == stats, onTap: () => _go(stats)),
+                _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == settings, onTap: () => _go(settings)),
               ],
             ),
           ),
@@ -50,6 +65,7 @@ class AppShell extends StatelessWidget {
   }
 }
 
+/// Icon only; the selected tab turns primary and gets a dot under it, so colour is not the only signal.
 class _Tab extends StatelessWidget {
   const _Tab({required this.icon, required this.label, required this.selected, required this.onTap});
 
@@ -70,12 +86,22 @@ class _Tab extends StatelessWidget {
         excludeSemantics: true,
         child: InkResponse(
           onTap: onTap,
-          child: Center(
-            child: AnimatedContainer(
-              duration: AppMotion.of(context, AppMotion.fast),
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h8),
-              decoration: BoxDecoration(color: selected ? palette.accentSoft : Colors.transparent, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
-              child: AppIcon(icon, size: AppIconSize.large, color: selected ? palette.primary : palette.muted),
+          child: SizedBox(
+            height: AppSpacing.navHeight,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                AppIcon(icon, color: selected ? palette.primary : palette.muted),
+                SizedBox(height: AppSpacing.h4),
+                AnimatedOpacity(
+                  opacity: selected ? 1 : 0,
+                  duration: AppMotion.of(context, AppMotion.fast),
+                  child: SizedBox.square(
+                    dimension: AppSpacing.h4,
+                    child: DecoratedBox(decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle)),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -103,7 +129,7 @@ class _AddButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () => context.push(AppRoutes.add),
-          child: SizedBox.square(dimension: AppSpacing.buttonHeight, child: Center(child: AppIcon(AppIcons.add, size: AppIconSize.large, color: palette.onPrimary))),
+          child: SizedBox.square(dimension: AppSpacing.navAddButton, child: Center(child: AppIcon(AppIcons.add, color: palette.onPrimary))),
         ),
       ),
     );

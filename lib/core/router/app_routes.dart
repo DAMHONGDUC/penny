@@ -3,7 +3,9 @@ final class AppRoutes {
   static const String storage = '/storage';
   static const String lock = '/lock';
   static const String home = '/home';
+  static const String transactions = '/transactions';
   static const String stats = '/stats';
+  static const String pending = '/pending';
   static const String settings = '/settings';
   static const String add = '/add';
   static const String addCategory = '/add-category';
@@ -24,6 +26,10 @@ final class AppRoutes {
   /// Query parameter of [scan]: `pick` returns the payload instead of opening the confirm screen.
   static const String modeParam = 'mode';
   static const String pickMode = 'pick';
+
+  /// Query parameter of [add]: `camera` opens the camera first and attaches the photo as the bill.
+  static const String photoParam = 'photo';
+  static const String cameraPhoto = 'camera';
 
   /// Query parameter of [addCategory]: `expense` or `income`.
   static const String kindParam = 'kind';

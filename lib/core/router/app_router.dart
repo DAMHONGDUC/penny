@@ -14,6 +14,7 @@ import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
 import '../../features/lock/providers.dart';
 import '../../features/qr/domain/viet_qr.dart';
+import '../../features/qr/presentation/pending_screen.dart';
 import '../../features/qr/presentation/qr_confirm_screen.dart';
 import '../../features/qr/presentation/scan_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -25,6 +26,7 @@ import '../../features/transactions/presentation/add_transaction_screen.dart';
 import '../../features/transactions/presentation/home_screen.dart';
 import '../../features/transactions/presentation/search_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
+import '../../features/transactions/presentation/transactions_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 
@@ -52,6 +54,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext _, GoRouterState _, StatefulNavigationShell shell) => AppShell(shell: shell),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.home, builder: (BuildContext _, GoRouterState _) => const HomeScreen())]),
+          StatefulShellBranch(
+            routes: <RouteBase>[GoRoute(path: AppRoutes.transactions, builder: (BuildContext _, GoRouterState _) => const TransactionsScreen())],
+          ),
           StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.stats, builder: (BuildContext _, GoRouterState _) => const StatsScreen())]),
           StatefulShellBranch(
             routes: <RouteBase>[GoRoute(path: AppRoutes.settings, builder: (BuildContext _, GoRouterState _) => const SettingsScreen())],
@@ -60,7 +65,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.add,
-        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: const AddTransactionScreen()),
+        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: AddTransactionScreen(camera: state.uri.queryParameters[AppRoutes.photoParam] == AppRoutes.cameraPhoto)),
       ),
       GoRoute(
         path: AppRoutes.scan,
@@ -84,6 +89,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: FixedBillScreen(id: state.uri.queryParameters[AppRoutes.idParam])),
       ),
       GoRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) => const FixedBillsScreen()),
+      GoRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) => const PendingScreen()),
       GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) => const BudgetScreen()),
       GoRoute(path: AppRoutes.search, builder: (BuildContext _, GoRouterState _) => const SearchScreen()),
       GoRoute(

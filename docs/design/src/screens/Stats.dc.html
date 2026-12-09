@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Penny – Thống kê</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{opacity:.8}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="{{ theme }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; padding: 56px 20px 36px; gap: 20px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">Thống kê</h1>
+    <button style="all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 600">Tháng 12<svg style="color: var(--muted)" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; color: var(--muted); letter-spacing: 0.4px">ĐÃ CHI</span>
+    <span class="num" style="font-size: 44px; font-weight: 600; letter-spacing: -1.2px; line-height: 1">9.550.000<span style="font-size: 20px; color: var(--muted); letter-spacing: 0"> đ</span></span>
+    <span style="font-size: 12px; color: var(--muted)"><span style="color: var(--warn); font-weight: 600">▲ 12%</span> so với tháng 11</span>
+  </div>
+
+  <div role="tablist" aria-label="Kiểu biểu đồ" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: var(--seg); border-radius: 18px; padding: 4px">
+    <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4">
+      <button role="tab" aria-selected="{{ k.on }}" data-chart="{{ k.id }}" onClick="{{ k.show }}" style="{{ k.style }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ k.icon }}"/></svg>
+        <span style="font-size: 12px">{{ k.name }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ isDonut }}" hint-placeholder-val="{{ true }}">
+    <div style="background: var(--surface); border-radius: 24px; padding: 20px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04); display: flex; flex-direction: column; gap: 12px">
+      <div role="img" aria-label="Biểu đồ tròn chi tiêu theo danh mục" style="{{ donut }}">
+        <div style="width: 124px; height: 124px; border-radius: 62px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+          <span style="font-size: 12px; color: var(--muted)">{{ sel.name }}</span>
+          <span class="num" style="font-size: 20px; font-weight: 600">{{ sel.pct }}</span>
+          <span class="num" style="font-size: 12px; color: var(--muted)">{{ sel.amt }} đ</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+          <button onClick="{{ c.select }}" aria-pressed="{{ c.on }}" style="all: unset; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 44px">
+            <span style="{{ c.dot }}"></span>
+            <span style="{{ c.label }}">{{ c.name }}</span>
+            <span class="num" style="font-size: 15px; font-weight: 600">{{ c.amt }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isBar }}" hint-placeholder-val="{{ false }}">
+    <div style="background: var(--surface); border-radius: 24px; padding: 20px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04); display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px 0">
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <span style="font-size: 15px; flex-grow: 1">{{ c.name }}</span>
+            <span style="font-size: 12px; color: var(--muted)">{{ c.pct }}</span>
+            <span class="num" style="font-size: 15px; font-weight: 600; min-width: 92px; text-align: right">{{ c.amt }}</span>
+          </div>
+          <div style="height: 8px; border-radius: 4px; background: var(--track)"><div style="{{ c.bar }}"></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDay }}" hint-placeholder-val="{{ false }}">
+    <div style="background: var(--surface); border-radius: 24px; padding: 20px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04); display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between">
+        <span style="font-size: 12px; color: var(--muted)">1–9 tháng 12</span>
+        <span style="font-size: 12px; color: var(--muted)">TB <span class="num">1,06 tr</span>/ngày</span>
+      </div>
+      <div role="img" aria-label="Biểu đồ cột chi tiêu 9 ngày đầu tháng, cao nhất ngày 6" style="height: 200px; display: flex; align-items: flex-end; gap: 10px">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="9"><div style="{{ d.bar }}"></div></sc-for>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="9"><span style="{{ d.lab }}">{{ d.label }}</span></sc-for>
+      </div>
+      <div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 15px">Nhiều nhất · Thứ Sáu 06/12</span>
+        <span class="num" style="font-size: 15px; font-weight: 600">2.480.000</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isTrend }}" hint-placeholder-val="{{ false }}">
+    <div style="background: var(--surface); border-radius: 24px; padding: 20px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04); display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between">
+        <span style="font-size: 12px; color: var(--muted)">6 tháng gần nhất</span>
+        <span style="font-size: 12px; color: var(--muted)">TB <span class="num">8,53 tr</span>/tháng</span>
+      </div>
+      <svg role="img" aria-label="Đường chi tiêu 6 tháng, tháng 12 cao nhất 9,55 triệu" width="310" height="180" viewBox="0 0 310 180" style="color: var(--accent); overflow: visible">
+        <line x1="0" x2="310" y1="{{ avgY }}" y2="{{ avgY }}" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 6"></line>
+        <path d="{{ area }}" fill="currentColor" fill-opacity="0.10"></path>
+        <polyline points="{{ line }}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <circle cx="{{ lastX }}" cy="{{ lastY }}" r="6" fill="currentColor"></circle>
+      </svg>
+      <div style="display: flex; justify-content: space-between">
+        <sc-for list="{{ months }}" as="m" hint-placeholder-count="6"><span style="{{ m.lab }}">{{ m.label }}</span></sc-for>
+      </div>
+      <div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 15px">Thấp nhất · Tháng 9</span>
+        <span class="num" style="font-size: 15px; font-weight: 600">7.600.000</span>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'donut', sel: 0 }; }
+  themeVars() {
+    const t = (this.props.dark ?? false)
+      ? { 'bg': '#0E1013', 'surface': '#181B20', 'ink': '#F2F3F0', 'muted': '#9AA1AB', 'faint': '#7F8690', 'line': '#262A30', 'track': '#2A2E35', 'seg': '#1E2126', 'seg-on': '#33383F', 'chip': '#24282E', 'primary': '#F2884B', 'on-primary': '#111418', 'on-accent': '#0E1013', 'accent': '#F2884B', 'accent-soft': '#3A2416', 'income': '#4CC79A', 'income-soft': '#15302A', 'warn': '#F97066', 'danger': '#F97066', 'dash': '#454A52', 'c2': '#D46A36', 'c3': '#AE5529', 'c4': '#8A4321', 'c4b': '#77391C', 'c5': '#4A2716' }
+      : { 'bg': '#F7F7F4', 'surface': '#FFFFFF', 'ink': '#111418', 'muted': '#646B76', 'faint': '#8B919B', 'line': '#EFEFEA', 'track': '#E6E7E1', 'seg': '#ECEDE8', 'seg-on': '#FFFFFF', 'chip': '#F2F2EE', 'primary': '#C2410C', 'on-primary': '#FFFFFF', 'on-accent': '#FFFFFF', 'accent': '#C2410C', 'accent-soft': '#FCEDE3', 'income': '#12805C', 'income-soft': '#E7F4EE', 'warn': '#B42318', 'danger': '#B42318', 'dash': '#B8BCC2', 'c2': '#D9652E', 'c3': '#EE9A6A', 'c4': '#F5BE9B', 'c4b': '#F8CDB2', 'c5': '#FBE3D3' };
+    return Object.keys(t).map((k) => '--' + k + ': ' + t[k]).join('; ');
+  }
+  renderVals() {
+    const view = this.state.view;
+    const cols = ['var(--accent)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
+    const data = [['Ăn uống', 38, '3.629.000'], ['Di chuyển', 20, '1.910.000'], ['Mua sắm', 16, '1.528.000'], ['Hoá đơn', 14, '1.337.000'], ['Khác', 12, '1.146.000']];
+    const kinds = [
+      ['donut', 'Tròn', 'M21 12a9 9 0 1 1-9-9M21 12a9 9 0 0 0-9-9v9Z'],
+      ['bar', 'Thanh', 'M4 6h16M4 12h10M4 18h6'],
+      ['day', 'Theo ngày', 'M5 20v-6M10 20V8M15 20v-9M20 20V4'],
+      ['trend', '6 tháng', 'M3 17l5-5 4 3 8-8M15 7h5v5']
+    ].map(([id, name, icon]) => {
+      const on = id === view;
+      return { id, name, icon, on: on ? 'true' : 'false', show: () => this.setState({ view: id }),
+        style: 'all: unset; cursor: pointer; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 14px; ' +
+          (on ? 'background: var(--seg-on); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(17,20,24,0.1)' : 'color: var(--muted)') };
+    });
+    let acc = 0;
+    const stops = [];
+    const cats = data.map(([name, p, amt], i) => {
+      const on = i === this.state.sel;
+      stops.push(cols[i] + ' ' + (acc + 0.5) + '% ' + (acc + p - 0.5) + '%', 'var(--surface) ' + (acc + p - 0.5) + '% ' + (acc + p + 0.5) + '%');
+      acc += p;
+      return { name, amt, pct: p + '%', on: on ? 'true' : 'false',
+        select: () => this.setState({ sel: i }),
+        dot: 'width: 10px; height: 10px; border-radius: 5px; flex-shrink: 0; background: ' + cols[i] + (i > 2 ? '; box-shadow: inset 0 0 0 1px var(--c3)' : ''),
+        label: 'font-size: 15px; flex-grow: 1; ' + (on ? 'font-weight: 600' : ''),
+        bar: 'height: 8px; border-radius: 4px; width: ' + Math.round(p / 38 * 100) + '%; background: ' + cols[i] };
+    });
+    const sel = cats[this.state.sel];
+    const vals = [62, 35, 48, 90, 28, 100, 54, 40, 22];
+    const days = vals.map((v, i) => ({ label: String(i + 1),
+      bar: 'flex: 1; border-radius: 8px; height: ' + v + '%; background: ' + (v === 100 ? 'var(--accent)' : 'var(--c5)'),
+      lab: 'flex: 1; text-align: center; font-size: 12px; ' + (v === 100 ? 'color: var(--ink); font-weight: 600' : 'color: var(--muted)') }));
+    const m = [8.1, 9.0, 7.6, 8.4, 8.53, 9.55];
+    const y = (v) => Math.round(170 - (v - 7) / 3 * 160);
+    const pts = m.map((v, i) => [i * 62, y(v)]);
+    const line = pts.map((p) => p.join(',')).join(' ');
+    return {
+      theme: this.themeVars(),
+      kinds, cats, sel, days,
+      isDonut: view === 'donut', isBar: view === 'bar', isDay: view === 'day', isTrend: view === 'trend',
+      donut: 'width: 176px; height: 176px; border-radius: 88px; align-self: center; display: flex; align-items: center; justify-content: center; background: conic-gradient(' + stops.join(', ') + ')',
+      line, area: 'M0,180 L' + pts.map((p) => p.join(',')).join(' L') + ' L310,180 Z',
+      lastX: pts[5][0], lastY: pts[5][1], avgY: y(8.53),
+      months: ['T7', 'T8', 'T9', 'T10', 'T11', 'T12'].map((label, i) => ({ label,
+        lab: 'width: 32px; text-align: center; font-size: 12px; ' + (i === 5 ? 'color: var(--ink); font-weight: 600' : 'color: var(--muted)') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

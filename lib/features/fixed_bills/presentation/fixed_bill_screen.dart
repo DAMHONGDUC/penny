@@ -16,6 +16,7 @@ import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
@@ -310,12 +311,10 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: AppButton(label: editing ? l10n.commonSave : l10n.fixedBillSaveNew, onPressed: _saving ? null : () => _save(walletId, categories)),
-                    ),
+                  AppBottomActions(
+                    actions: <Widget>[
+                      AppButton(label: editing ? l10n.commonSave : l10n.fixedBillSaveNew, onPressed: _saving ? null : () => _save(walletId, categories)),
+                    ],
                   ),
                 ],
               ),

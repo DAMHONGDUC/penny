@@ -8,6 +8,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
@@ -128,10 +129,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                 ],
               ),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16),
-              child: SizedBox(width: double.infinity, child: AppButton(label: l10n.catAdd, onPressed: _saving ? null : _add)),
-            ),
+            AppBottomActions(actions: <Widget>[AppButton(label: l10n.catAdd, onPressed: _saving ? null : _add)]),
           ],
         ),
       ),

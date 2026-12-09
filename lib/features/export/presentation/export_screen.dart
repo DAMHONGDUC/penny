@@ -6,6 +6,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
@@ -87,22 +88,15 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                 ],
               ),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16),
-              child: Column(
-                children: <Widget>[
-                  SizedBox(
-                    width: double.infinity,
-                    child: AppButton(
-                      label: _choice == _Choice.backup ? l10n.backupExport : l10n.exportButton,
-                      icon: AppIcons.export,
-                      onPressed: _busy ? null : (_choice == _Choice.backup ? _backup : _export),
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.h8),
-                  Text(l10n.exportWhereHint, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-                ],
-              ),
+            AppBottomActions(
+              footer: l10n.exportWhereHint,
+              actions: <Widget>[
+                AppButton(
+                  label: _choice == _Choice.backup ? l10n.backupExport : l10n.exportButton,
+                  icon: AppIcons.export,
+                  onPressed: _busy ? null : (_choice == _Choice.backup ? _backup : _export),
+                ),
+              ],
             ),
           ],
         ),

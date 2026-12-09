@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
@@ -55,6 +56,16 @@ class HomeScreen extends ConsumerWidget {
             sliver: SliverToBoxAdapter(
               child: Column(
                 children: <Widget>[
+                  if (ref.watch(demoDataProvider)) ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
+                        SizedBox(width: AppSpacing.w4),
+                        Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                      ],
+                    ),
+                    SizedBox(height: AppSpacing.h8),
+                  ],
                   BalanceCard(summary: summary),
                   SizedBox(height: AppSpacing.h12),
                   const BudgetHomeRow(),

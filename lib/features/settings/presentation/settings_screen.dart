@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -19,6 +20,7 @@ import '../../backup/data/backup_files.dart';
 import '../../backup/domain/backup_service.dart';
 import '../../backup/presentation/backup_password_sheet.dart';
 import '../../backup/providers.dart';
+import '../../demo/providers.dart';
 import '../../lock/providers.dart';
 import '../providers.dart';
 
@@ -97,6 +99,12 @@ class SettingsScreen extends ConsumerWidget {
                 _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
                 const AppDivider(),
                 _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
+                const AppDivider(),
+                AppRow(
+                  label: l10n.settingsDemo,
+                  subtitle: l10n.settingsDemoBody,
+                  trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
+                ),
               ],
             ),
           ),
@@ -150,6 +158,17 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _setDemo(BuildContext context, WidgetRef ref, bool on) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    try {
+      await ref.read(demoActionsProvider).set(on, l10n);
+    } catch (error) {
+      // Logged with its stack where it failed.
+      if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
   }
 
   Future<void> _setLock(BuildContext context, WidgetRef ref, bool enabled) async {

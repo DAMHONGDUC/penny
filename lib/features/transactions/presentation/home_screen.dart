@@ -3,18 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/bootstrap/core_providers.dart';
-import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/widgets/app_controls.dart';
-import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../budget/presentation/budget_home_row.dart';
-import '../../qr/presentation/pending_section.dart';
 import '../domain/entities/month_summary.dart';
 import '../domain/entities/transaction_record.dart';
 import '../providers.dart';
@@ -22,9 +18,12 @@ import 'widgets/balance_card.dart';
 import 'widgets/month_header.dart';
 import 'widgets/transaction_tile.dart';
 
-/// Overview (02): the month's balance card, then its transactions newest first.
+/// Overview (02): balance, today's budget, three ways to record, what waits for confirmation, the latest rows.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
+
+  /// Rows under "Gần đây"; the Transactions tab has the rest.
+  static const int recentCount = 5;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,93 +32,133 @@ class HomeScreen extends ConsumerWidget {
     final String monthKey = ref.watch(selectedMonthProvider);
     final AsyncValue<List<TransactionRecord>> records = ref.watch(monthTransactionsProvider(monthKey));
     final MonthSummary summary = ref.watch(monthSummaryProvider(monthKey)).value ?? MonthSummary.of(const <TransactionRecord>[]);
-    final List<TransactionRecord> items = records.value ?? const <TransactionRecord>[];
+    final List<TransactionRecord> recent = (records.value ?? const <TransactionRecord>[]).take(recentCount).toList();
+    final int pending = (ref.watch(pendingTransactionsProvider).value ?? const <TransactionRecord>[]).length;
 
     return SafeArea(
       bottom: false,
-      child: CustomScrollView(
-        slivers: <Widget>[
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h16, AppSpacing.w8, AppSpacing.h8),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                children: <Widget>[
-                  const Expanded(child: MonthHeader()),
-                  IconButton(tooltip: l10n.searchTitle, onPressed: () => context.push(AppRoutes.search), icon: const AppIcon(AppIcons.search, size: AppIconSize.large)),
-                  IconButton(tooltip: l10n.scanTitle, onPressed: () => context.push(AppRoutes.scan), icon: AppIcon(AppIcons.qr, size: AppIconSize.large, color: palette.primary)),
-                ],
-              ),
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance),
+        children: <Widget>[
+          const Align(alignment: Alignment.centerLeft, child: MonthHeader()),
+          if (ref.watch(demoDataProvider)) ...<Widget>[
+            SizedBox(height: AppSpacing.h4),
+            Row(
+              children: <Widget>[
+                AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
+                SizedBox(width: AppSpacing.w4),
+                Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+              ],
             ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                children: <Widget>[
-                  if (ref.watch(demoDataProvider)) ...<Widget>[
-                    Row(
-                      children: <Widget>[
-                        AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
-                        SizedBox(width: AppSpacing.w4),
-                        Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
-                      ],
-                    ),
-                    SizedBox(height: AppSpacing.h8),
-                  ],
-                  BalanceCard(summary: summary),
-                  SizedBox(height: AppSpacing.h12),
-                  const BudgetHomeRow(),
-                  const PendingSection(),
-                ],
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.sectionGap, AppSpacing.gutter, AppSpacing.h8),
-            sliver: SliverToBoxAdapter(child: AppSectionHeader(l10n.homeRecent.toUpperCase())),
-          ),
-          if (records.hasValue && items.isEmpty) const SliverFillRemaining(hasScrollBody: false, child: _EmptyMonth()),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.h24),
-            sliver: SliverList.separated(
-              itemCount: items.length,
-              separatorBuilder: (BuildContext _, int _) => const AppDivider(),
-              itemBuilder: (BuildContext context, int index) => Dismissible(
-                key: ValueKey<String>(items[index].id),
-                direction: DismissDirection.endToStart,
-                background: ColoredBox(
-                  color: palette.danger,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
-                  ),
+          ],
+          SizedBox(height: AppSpacing.h16),
+          BalanceCard(summary: summary),
+          SizedBox(height: AppSpacing.h16),
+          const BudgetHomeRow(),
+          SizedBox(height: AppSpacing.h16),
+          Row(
+            children: <Widget>[
+              Expanded(child: _QuickAction(icon: AppIcons.qr, label: l10n.homeQuickScan, onTap: () => context.push(AppRoutes.scan))),
+              SizedBox(width: AppSpacing.w12),
+              Expanded(
+                child: _QuickAction(
+                  icon: AppIcons.receipt,
+                  label: l10n.homeQuickBill,
+                  onTap: () => context.push('${AppRoutes.add}?${AppRoutes.photoParam}=${AppRoutes.cameraPhoto}'),
                 ),
-                // The row goes only once the delete landed; on failure it stays where it was.
-                confirmDismiss: (DismissDirection _) => _delete(context, ref, items[index]),
-                child: TransactionTile(record: items[index], onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${items[index].id}')),
               ),
-            ),
+              SizedBox(width: AppSpacing.w12),
+              Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
+            ],
           ),
+          if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h8), _PendingBanner(count: pending)],
+          SizedBox(height: AppSpacing.h16),
+          Row(
+            children: <Widget>[
+              Expanded(child: Text(l10n.homeRecentTitle, style: AppTypography.bodyStrong(palette))),
+              if (recent.isNotEmpty)
+                TextButton(
+                  onPressed: () => context.go(AppRoutes.transactions),
+                  child: Text(l10n.homeSeeAll, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                ),
+            ],
+          ),
+          if (records.hasValue && recent.isEmpty) const _EmptyMonth(),
+          for (final TransactionRecord record in recent)
+            TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
         ],
       ),
     );
   }
+}
 
-  Future<bool> _delete(BuildContext context, WidgetRef ref, TransactionRecord record) async {
+/// One of the three tiles: Quét QR, Chụp hoá đơn, Nhập tay.
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: AppCard(
+        radius: AppSpacing.r20,
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8, vertical: AppSpacing.h16),
+          child: Column(
+            children: <Widget>[
+              AppIcon(icon),
+              SizedBox(height: AppSpacing.h8),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "2 khoản chờ xác nhận": opens the confirmation screen (05).
+class _PendingBanner extends StatelessWidget {
+  const _PendingBanner({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    try {
-      await ref.read(transactionActionsProvider).delete(record);
-      if (context.mounted) AppNotice(message: l10n.homeDeleted).show(context);
-
-      return true;
-    } catch (error) {
-      // The repository logged it with its stack.
-      AppLogger.warning(LogFlow.transactions, 'delete not done', <String, Object?>{'id': record.id, 'error': error.toString()});
-      if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
-
-      return false;
-    }
+    return Material(
+      color: palette.accentSoft,
+      borderRadius: BorderRadius.circular(AppSpacing.r16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.r16),
+        onTap: () => context.push(AppRoutes.pending),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: AppSpacing.bannerHeight),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16),
+            child: Row(
+              children: <Widget>[
+                SizedBox.square(dimension: AppSpacing.w8, child: DecoratedBox(decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle))),
+                SizedBox(width: AppSpacing.w12),
+                Expanded(child: Text(l10n.homePendingCount(count), style: AppTypography.body(palette))),
+                AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.ink),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -132,11 +171,9 @@ class _EmptyMonth extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h32),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.h32),
       child: Column(
         children: <Widget>[
-          AppIcon(AppIcons.add, size: AppIconSize.large, color: palette.primary),
-          SizedBox(height: AppSpacing.h12),
           Text(l10n.homeEmptyTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette)),
           SizedBox(height: AppSpacing.h4),
           Text(l10n.homeEmptyBody, textAlign: TextAlign.center, style: AppTypography.caption(palette)),

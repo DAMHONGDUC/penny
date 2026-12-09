@@ -646,6 +646,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa xong. Thử lại.'**
   String get backupFailed;
+
+  /// Settings row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngôn ngữ'**
+  String get settingsLanguage;
+
+  /// Vietnamese, always written in Vietnamese
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếng Việt'**
+  String get languageVi;
+
+  /// English, always written in English
+  ///
+  /// In vi, this message translates to:
+  /// **'English'**
+  String get languageEn;
 }
 
 class _AppLocalizationsDelegate

@@ -301,4 +301,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupFailed => 'Not done. Try again.';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get languageVi => 'Tiếng Việt';
+
+  @override
+  String get languageEn => 'English';
 }

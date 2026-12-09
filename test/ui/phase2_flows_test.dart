@@ -40,8 +40,8 @@ void main() {
 
     app.container(tester).read(routerProvider).pop();
     await TestApp.settle(tester);
-    expect(find.text('Hôm nay'), findsOneWidget);
-    expect(find.textContaining('300.000đ'), findsOneWidget);
+    expect(find.textContaining('Hôm nay'), findsOneWidget);
+    expect(find.textContaining('còn 300.000 đ'), findsOneWidget);
     await app.close(tester);
   });
 
@@ -50,12 +50,16 @@ void main() {
 
     await addPending(app, tester);
     await TestApp.settle(tester);
-    expect(find.text('CẦN XÁC NHẬN'), findsOneWidget);
+    expect(find.text('1 khoản chờ xác nhận'), findsOneWidget);
 
+    await tester.tap(find.text('1 khoản chờ xác nhận'));
+    await TestApp.settle(tester);
+    expect(find.text('Cần xác nhận'), findsOneWidget);
     await tester.tap(find.text('Đã trả').first);
     await TestApp.settle(tester);
-    expect(find.text('CẦN XÁC NHẬN'), findsNothing);
     expect(find.text('Đã ghi nhận thanh toán'), findsOneWidget);
+    // Nothing left to confirm: the screen closes and Home drops the banner.
+    expect(find.text('1 khoản chờ xác nhận'), findsNothing);
     await app.close(tester);
   });
 
@@ -64,9 +68,11 @@ void main() {
 
     await addPending(app, tester);
     await TestApp.settle(tester);
+    await tester.tap(find.text('1 khoản chờ xác nhận'));
+    await TestApp.settle(tester);
     await tester.tap(find.text('Không phải'));
     await TestApp.settle(tester);
-    expect(find.text('CẦN XÁC NHẬN'), findsNothing);
+    expect(find.text('1 khoản chờ xác nhận'), findsNothing);
     await app.close(tester);
   });
 

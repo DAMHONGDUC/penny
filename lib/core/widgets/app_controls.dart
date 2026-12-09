@@ -171,3 +171,48 @@ class AppSwitch extends StatelessWidget {
     );
   }
 }
+
+/// A pill that toggles on its own, for multi-select choices; the check icon marks it on.
+class AppChoiceChip extends StatelessWidget {
+  const AppChoiceChip({super.key, required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? palette.accentSoft : palette.chip,
+        shape: StadiumBorder(side: BorderSide(color: selected ? palette.primary : Colors.transparent)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () {
+            AppMotion.selection();
+            onTap();
+          },
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (selected) ...<Widget>[AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.primary), SizedBox(width: AppSpacing.w4)],
+                  Text(label, style: AppTypography.captionStrong(palette).copyWith(color: selected ? palette.ink : palette.muted)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
 
 /// Icon at a size from [AppIconSize]; never a raw `Icon` in feature code.
 class AppIcon extends StatelessWidget {
@@ -51,4 +52,24 @@ class AppDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(height: 1, child: ColoredBox(color: context.palette.line));
+}
+
+/// A form error: an icon and red text, so colour is not the only signal.
+class AppErrorLine extends StatelessWidget {
+  const AppErrorLine({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Row(
+      children: <Widget>[
+        AppIcon(AppIcons.warning, size: AppIconSize.small, color: palette.danger),
+        SizedBox(width: AppSpacing.w4),
+        Text(text, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+      ],
+    );
+  }
 }

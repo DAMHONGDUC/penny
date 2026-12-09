@@ -51,6 +51,9 @@ final class AppSpacing {
   /// Category circle in the picker.
   static double get categoryCircle => 48.r;
 
+  /// Saved QR shown on the fixed bill screen.
+  static double get qrPreview => 112.r;
+
   /// Donut chart diameter on the statistics screen.
   static double get donutSize => 200.r;
 }

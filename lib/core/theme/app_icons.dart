@@ -20,6 +20,23 @@ final class AppIcons {
   static const IconData themeAuto = Icons.smartphone_outlined;
   static const IconData themeLight = Icons.light_mode_outlined;
   static const IconData themeDark = Icons.dark_mode_outlined;
+  static const IconData qr = Icons.qr_code_scanner_rounded;
+  static const IconData photo = Icons.photo_library_outlined;
+  static const IconData camera = Icons.photo_camera_outlined;
+  static const IconData bell = Icons.notifications_none_rounded;
+  static const IconData search = Icons.search_rounded;
+  static const IconData export = Icons.ios_share_rounded;
+  static const IconData receipt = Icons.receipt_long_outlined;
+  static const IconData edit = Icons.edit_outlined;
+  static const IconData budget = Icons.speed_rounded;
+  static const IconData drag = Icons.drag_handle_rounded;
+  static const IconData hidden = Icons.visibility_off_outlined;
+  static const IconData visible = Icons.visibility_outlined;
+  static const IconData calendar = Icons.event_outlined;
+  static const IconData bank = Icons.account_balance_outlined;
+  static const IconData pending = Icons.schedule_rounded;
+  static const IconData categories = Icons.category_outlined;
+  static const IconData restore = Icons.restart_alt_rounded;
 
   /// Category icons by the key stored on each category; unknown keys fall back to [other].
   static const Map<String, IconData> category = <String, IconData>{

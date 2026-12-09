@@ -23,6 +23,9 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     required this.chart,
   });
 
+  /// QR codes stay dark on white in both themes so every scanner reads them.
+  static const Color qrPaper = Color(0xFFFFFFFF);
+
   static const AppPalette light = AppPalette(
     background: Color(0xFFF7F7F4),
     surface: Color(0xFFFFFFFF),

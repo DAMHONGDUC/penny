@@ -207,3 +207,194 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     );
   }
 
+  Future<void> _setFixed(bool on, String payee, String walletId) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final SavedQr? current = _bill;
+
+    try {
+      if (on) {
+        final SavedQr bill = SavedQr(
+          id: IdUtils.newId(),
+          name: payee,
+          iconKey: 'bills',
+          payload: _qr.payload,
+          bankBin: _qr.bankBin,
+          accountNumber: _qr.accountNumber,
+          accountName: _qr.accountName ?? '',
+          amountMode: AmountMode.last,
+          amount: MoneyUtils.parse(_amount.text),
+          categoryId: _categoryId ?? 'bills',
+          walletId: walletId,
+          repeat: BillRepeat.none,
+          createdAt: DateTime.now(),
+        );
+
+        await ref.read(savedQrRepositoryProvider).save(bill);
+        setState(() => _bill = bill);
+
+        return;
+      }
+      if (current == null) return;
+      final bool confirmed = await AppConfirmDialog(
+        title: l10n.confirmRemoveFixedTitle,
+        body: l10n.fixedBillDeleteBody,
+        confirmLabel: l10n.commonDelete,
+        cancelLabel: l10n.commonCancel,
+      ).show(context);
+
+      if (!confirmed || !mounted) return;
+      await ref.read(savedQrRepositoryProvider).delete(current.id);
+      await ref.read(billReminderServiceProvider).reschedule(l10n);
+      setState(() => _bill = null);
+    } catch (error) {
+      // Logged with its stack by the repository.
+      if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<void> _editFixed() async {
+    final SavedQr? bill = _bill;
+
+    if (bill == null) return;
+    await context.push('${AppRoutes.fixedBill}?${AppRoutes.idParam}=${bill.id}');
+    final SavedQr? updated = await ref.read(savedQrRepositoryProvider).get(bill.id);
+
+    if (mounted) setState(() => _bill = updated);
+  }
+
+  Future<void> _pay(String walletId, List<Category> categories) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final int amount = MoneyUtils.parse(_amount.text) ?? 0;
+    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
+
+    if (amount == 0 || category == null) {
+      setState(() => _showErrors = true);
+      await AppMotion.failure();
+
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final String id = await ref.read(transactionActionsProvider).add(
+            TransactionDraft(
+              kind: CategoryKind.expense,
+              amount: amount,
+              categoryId: category.id,
+              categoryName: category.name,
+              categoryIcon: category.iconKey,
+              categoryRole: category.role,
+              walletId: walletId,
+              note: _note.text.trim(),
+              occurredAt: DateTime.now(),
+              status: TransactionStatus.pending,
+              savedQrId: _bill?.id,
+            ),
+            categories: categories,
+            l10n: l10n,
+          );
+
+      await ref.read(merchantRepositoryProvider).remember(_qr.merchantKey, categoryId: category.id, displayName: _qr.accountName ?? '');
+      ref.read(pendingPromptProvider.notifier).ask(id);
+      await Clipboard.setData(ClipboardData(text: '$amount'));
+      final bool opened = await _openBank(walletId);
+
+      if (!mounted) return;
+      AppNotice(message: opened ? l10n.confirmAmountCopied : l10n.confirmBankMissing, kind: opened ? AppNoticeKind.success : AppNoticeKind.error).show(context);
+      context.go(AppRoutes.home);
+    } catch (error) {
+      // Logged with its stack where it failed.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppNotice(message: l10n.addSaveFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<bool> _openBank(String walletId) async {
+    final Uri? link = BankDirectory.deeplink(walletId);
+
+    if (link == null) return false;
+    try {
+      final bool opened = await launchUrl(link, mode: LaunchMode.externalApplication);
+
+      AppLogger.info(LogFlow.qr, 'open bank', <String, Object?>{'wallet': walletId, 'opened': opened});
+
+      return opened;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.qr, 'open bank failed', error, stackTrace, <String, Object?>{'wallet': walletId});
+
+      return false;
+    }
+  }
+}
+
+class _Payee extends StatelessWidget {
+  const _Payee({required this.name, required this.qr});
+
+  /// Digits of the account shown; the rest is masked.
+  static const int visibleDigits = 4;
+
+  final String name;
+  final VietQr qr;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String bank = BankDirectory.byBin(qr.bankBin)?.name ?? qr.bankBin;
+    final String account = qr.accountNumber.length <= visibleDigits ? qr.accountNumber : '•••• ${qr.accountNumber.substring(qr.accountNumber.length - visibleDigits)}';
+
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.w16),
+        child: Row(
+          children: <Widget>[
+            AppIcon(AppIcons.bank, size: AppIconSize.large, color: palette.primary),
+            SizedBox(width: AppSpacing.w12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(l10n.confirmTo, style: AppTypography.caption(palette)),
+                  Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
+                  Text('$bank · $account', style: AppTypography.caption(palette)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens the confirm screen for a scanned code ([qr]) or a saved fixed bill ([savedQrId]).
+class QrConfirmRoute extends ConsumerWidget {
+  const QrConfirmRoute({super.key, this.qr, this.savedQrId});
+
+  final VietQr? qr;
+  final String? savedQrId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPalette palette = context.palette;
+    final VietQr? scanned = qr;
+
+    if (scanned != null) return QrConfirmScreen(qr: scanned);
+    final SavedQr? bill = (ref.watch(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr b) => b.id == savedQrId).firstOrNull;
+    final VietQr? saved = bill == null ? null : _parse(bill.payload);
+
+    if (bill == null || saved == null) return Scaffold(backgroundColor: palette.background);
+
+    return QrConfirmScreen(qr: saved, bill: bill);
+  }
+
+  static VietQr? _parse(String payload) {
+    try {
+      return VietQrCodec.parse(payload);
+    } on VietQrInvalid catch (error) {
+      AppLogger.warning(LogFlow.qr, 'saved code unreadable', <String, Object?>{'problem': error.problem.name});
+
+      return null;
+    }
+  }
+}

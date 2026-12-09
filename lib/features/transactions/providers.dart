@@ -61,3 +61,7 @@ final FutureProvider<List<TransactionRecord>> allTransactionsProvider = FuturePr
 
   return records..sort((TransactionRecord a, TransactionRecord b) => b.occurredAt.compareTo(a.occurredAt));
 });
+
+/// One transaction for the detail screen; invalidated after each change there.
+final FutureProviderFamily<TransactionRecord?, String> transactionProvider =
+    FutureProvider.family<TransactionRecord?, String>((Ref ref, String id) => ref.watch(transactionRepositoryProvider).get(id));

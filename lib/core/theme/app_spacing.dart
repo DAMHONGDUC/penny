@@ -52,6 +52,12 @@ final class AppSpacing {
   /// Category circle in the picker.
   static double get categoryCircle => 48.r;
 
+  /// Bill photo on the transaction detail screen.
+  static double get billPreview => 240.h;
+
+  /// Widest a value may grow at the end of a row before it wraps.
+  static double get valueMaxWidth => 200.w;
+
   /// Saved QR shown on the fixed bill screen.
   static double get qrPreview => 112.r;
 

@@ -18,6 +18,18 @@ final class LocalBackupService implements BackupService {
   static const String keyMonths = 'months';
   static const String keyTransactions = 'transactions';
   static const String keyWallets = 'wallets';
+  static const String keySavedQrs = 'savedQrs';
+  static const String keyBudget = 'budgetSettings';
+  static const String keyBudgetExcluded = 'budgetExcluded';
+  static const String keyBudgetAlerts = 'budgetAlerts';
+  static const String keyMerchants = 'merchants';
+
+  /// Tables added in schema v2; a v1 backup has none of them.
+  static const List<String> sinceV2 = <String>[keySavedQrs, keyBudget, keyBudgetExcluded, keyBudgetAlerts, keyMerchants];
+
+  /// Values for columns a v1 backup does not carry.
+  static const Map<String, Object?> transactionDefaultsV1 = <String, Object?>{'status': 'paid'};
+  static const Map<String, Object?> categoryDefaultsV1 = <String, Object?>{'hidden': false};
 
   @override
   Future<Uint8List> export(String password) async {
@@ -30,6 +42,11 @@ final class LocalBackupService implements BackupService {
         keyMonths: _json(await _db.select(_db.months).get()),
         keyTransactions: _json(transactions),
         keyWallets: _json(await _db.select(_db.wallets).get()),
+        keySavedQrs: _json(await _db.select(_db.savedQrs).get()),
+        keyBudget: _json(await _db.select(_db.budgetSettingsRows).get()),
+        keyBudgetExcluded: _json(await _db.select(_db.budgetExcludedCategories).get()),
+        keyBudgetAlerts: _json(await _db.select(_db.budgetAlerts).get()),
+        keyMerchants: _json(await _db.select(_db.merchantCategories).get()),
       };
       final Uint8List bytes = await PennyBackupCodec.encode(payload, password);
 
@@ -46,16 +63,21 @@ final class LocalBackupService implements BackupService {
   Future<int> restore(Uint8List bytes, String password) async {
     try {
       final Map<String, Object?> payload = await PennyBackupCodec.decode(bytes, password);
-      final List<Map<String, Object?>> transactions = _rows(payload, keyTransactions);
+      final List<Map<String, Object?>> transactions = _withDefaults(_rows(payload, keyTransactions), transactionDefaultsV1);
 
       await _db.transaction(() async {
         await _db.wipe(reseed: false);
         await _db.batch((Batch batch) {
-          batch.insertAll(_db.categoryTemplates, _rows(payload, keyTemplates).map(CategoryTemplateRow.fromJson));
-          batch.insertAll(_db.monthCategories, _rows(payload, keyMonthCategories).map(MonthCategoryRow.fromJson));
+          batch.insertAll(_db.categoryTemplates, _withDefaults(_rows(payload, keyTemplates), categoryDefaultsV1).map(CategoryTemplateRow.fromJson));
+          batch.insertAll(_db.monthCategories, _withDefaults(_rows(payload, keyMonthCategories), categoryDefaultsV1).map(MonthCategoryRow.fromJson));
           batch.insertAll(_db.months, _rows(payload, keyMonths).map(MonthRow.fromJson));
           batch.insertAll(_db.ledgerTransactions, transactions.map(TransactionRow.fromJson));
           batch.insertAll(_db.wallets, _rows(payload, keyWallets).map(WalletRow.fromJson));
+          batch.insertAll(_db.savedQrs, _optionalRows(payload, keySavedQrs).map(SavedQrRow.fromJson));
+          batch.insertAll(_db.budgetSettingsRows, _optionalRows(payload, keyBudget).map(BudgetSettingsRow.fromJson));
+          batch.insertAll(_db.budgetExcludedCategories, _optionalRows(payload, keyBudgetExcluded).map(BudgetExcludedCategoryRow.fromJson));
+          batch.insertAll(_db.budgetAlerts, _optionalRows(payload, keyBudgetAlerts).map(BudgetAlertRow.fromJson));
+          batch.insertAll(_db.merchantCategories, _optionalRows(payload, keyMerchants).map(MerchantCategoryRow.fromJson));
         });
       });
       AppLogger.info(LogFlow.backup, 'restore', <String, Object?>{'transactions': transactions.length, 'bytes': bytes.length});
@@ -71,6 +93,12 @@ final class LocalBackupService implements BackupService {
   }
 
   List<Map<String, Object?>> _json(List<DataClass> rows) => rows.map((DataClass row) => row.toJson()).toList();
+
+  /// v2 tables: a v1 backup simply has none.
+  List<Map<String, Object?>> _optionalRows(Map<String, Object?> payload, String key) => payload.containsKey(key) ? _rows(payload, key) : <Map<String, Object?>>[];
+
+  List<Map<String, Object?>> _withDefaults(List<Map<String, Object?>> rows, Map<String, Object?> defaults) =>
+      rows.map((Map<String, Object?> row) => <String, Object?>{...defaults, ...row}).toList();
 
   List<Map<String, Object?>> _rows(Map<String, Object?> payload, String key) {
     final Object? value = payload[key];

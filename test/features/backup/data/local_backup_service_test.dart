@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/features/backup/data/local_backup_service.dart';
+import 'package:penny/features/backup/data/penny_backup_codec.dart';
 import 'package:penny/features/backup/domain/backup_service.dart';
 import 'package:penny/features/categories/data/repositories/local_category_repository.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
@@ -50,6 +51,37 @@ void main() {
     expect(await db.select(db.monthCategories).get(), hasLength(17));
   });
 
+  test('a v1 backup (no v2 tables, no status column) restores as paid', () async {
+    final Map<String, Object?> payload = <String, Object?>{
+      LocalBackupService.keySchema: 1,
+      LocalBackupService.keyTemplates: <Object?>[],
+      LocalBackupService.keyMonthCategories: <Object?>[],
+      LocalBackupService.keyMonths: <Object?>[],
+      LocalBackupService.keyWallets: <Object?>[],
+      LocalBackupService.keyTransactions: <Object?>[
+        <String, Object?>{
+          'id': 'old',
+          'monthKey': '2026-11',
+          'kind': 'expense',
+          'amount': 30000,
+          'categoryId': 'food',
+          'categoryName': 'Ăn uống',
+          'categoryIcon': 'food',
+          'categoryRole': 'spending',
+          'walletId': 'cash',
+          'note': '',
+          'occurredAt': DateTime(2026, 11, 2).millisecondsSinceEpoch,
+          'createdAt': DateTime(2026, 11, 2).millisecondsSinceEpoch,
+          'updatedAt': DateTime(2026, 11, 2).millisecondsSinceEpoch,
+        },
+      ],
+    };
+
+    await backup.restore(await PennyBackupCodec.encode(payload, password), password);
+
+    expect((await db.select(db.ledgerTransactions).getSingle()).status, 'paid');
+  });
+
   test('a wrong password is refused and leaves the data untouched', () async {
     final Uint8List bytes = await backup.export(password);
 
@@ -70,8 +102,21 @@ void main() {
         LocalBackupService.keyMonths,
         LocalBackupService.keyTransactions,
         LocalBackupService.keyWallets,
+        ...LocalBackupService.sinceV2,
       ],
-      <String>['schemaVersion', 'categoryTemplates', 'monthCategories', 'months', 'transactions', 'wallets'],
+      <String>[
+        'schemaVersion',
+        'categoryTemplates',
+        'monthCategories',
+        'months',
+        'transactions',
+        'wallets',
+        'savedQrs',
+        'budgetSettings',
+        'budgetExcluded',
+        'budgetAlerts',
+        'merchants',
+      ],
     );
   });
 }

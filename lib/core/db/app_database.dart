@@ -1,15 +1,31 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/budget/data/tables/budget_tables.dart';
 import '../../features/categories/data/default_categories.dart';
 import '../../features/categories/data/tables/category_tables.dart';
+import '../../features/fixed_bills/data/tables/saved_qr_tables.dart';
+import '../../features/qr/data/tables/merchant_tables.dart';
 import '../../features/transactions/data/default_wallets.dart';
 import '../../features/transactions/data/tables/transaction_tables.dart';
 
 part 'app_database.g.dart';
 
 /// The on-device database. Tables live with their features; this only composes them.
-@DriftDatabase(tables: <Type>[CategoryTemplates, MonthCategories, Months, LedgerTransactions, Wallets])
+@DriftDatabase(
+  tables: <Type>[
+    CategoryTemplates,
+    MonthCategories,
+    Months,
+    LedgerTransactions,
+    Wallets,
+    SavedQrs,
+    BudgetSettingsRows,
+    BudgetExcludedCategories,
+    BudgetAlerts,
+    MerchantCategories,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: fileName));
 
@@ -18,13 +34,29 @@ class AppDatabase extends _$AppDatabase {
   static const String fileName = 'penny';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (Migrator migrator) async {
           await migrator.createAll();
           await seedDefaults();
+        },
+        onUpgrade: (Migrator migrator, int from, int to) async {
+          // v2: QR payments, fixed bills, daily budget, bill photos, hidden categories.
+          if (from < 2) {
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.status);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.savedQrId);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.billPhotoPath);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.billThumbPath);
+            await migrator.addColumn(categoryTemplates, categoryTemplates.hidden);
+            await migrator.addColumn(monthCategories, monthCategories.hidden);
+            await migrator.createTable(savedQrs);
+            await migrator.createTable(budgetSettingsRows);
+            await migrator.createTable(budgetExcludedCategories);
+            await migrator.createTable(budgetAlerts);
+            await migrator.createTable(merchantCategories);
+          }
         },
       );
 

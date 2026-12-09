@@ -1,0 +1,138 @@
+import 'package:drift/drift.dart';
+
+import '../../../../core/db/app_database.dart';
+import '../../../../core/logging/app_logger.dart';
+import '../../../../core/utils/id_utils.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/enums/category_enums.dart';
+import '../../domain/repositories/category_repository.dart';
+
+/// Categories stored in the on-device database (local-only mode, and the offline copy later).
+final class LocalCategoryRepository implements CategoryRepository {
+  const LocalCategoryRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Future<void> ensureMonth(String monthKey) async {
+    try {
+      final bool created = await _db.transaction(() async {
+        final MonthRow? existing = await (_db.select(_db.months)..where(($MonthsTable m) => m.monthKey.equals(monthKey))).getSingleOrNull();
+
+        if (existing != null) return false;
+
+        final List<CategoryTemplateRow> templates = await _db.select(_db.categoryTemplates).get();
+
+        await _db.batch((Batch batch) {
+          for (final CategoryTemplateRow template in templates) {
+            batch.insert(_db.monthCategories, _monthRowFromTemplate(monthKey, template), mode: InsertMode.insertOrIgnore);
+          }
+          batch.insert(_db.months, MonthsCompanion.insert(monthKey: monthKey, initializedAt: DateTime.now()));
+        });
+
+        return true;
+      });
+
+      AppLogger.info(LogFlow.categories, 'ensureMonth', <String, Object?>{'month': monthKey, 'created': created});
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.categories, 'ensureMonth failed', error, stackTrace, <String, Object?>{'month': monthKey});
+      rethrow;
+    }
+  }
+
+  @override
+  Stream<List<Category>> watchMonth(String monthKey, CategoryKind kind) {
+    final SimpleSelectStatement<$MonthCategoriesTable, MonthCategoryRow> query = _db.select(_db.monthCategories)
+      ..where(($MonthCategoriesTable c) => c.monthKey.equals(monthKey) & c.kind.equals(kind.name))
+      ..orderBy(<OrderClauseGenerator<$MonthCategoriesTable>>[($MonthCategoriesTable c) => OrderingTerm.asc(c.sortOrder)]);
+
+    return query.watch().map((List<MonthCategoryRow> rows) => rows.map(_toDomain).toList());
+  }
+
+  @override
+  Future<String> add({
+    required String monthKey,
+    required String name,
+    required String iconKey,
+    required CategoryKind kind,
+    required bool inDailyBudget,
+    required CategoryScope scope,
+  }) async {
+    final String id = IdUtils.newId();
+    final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'kind': kind.name, 'scope': scope.name};
+
+    try {
+      await _db.transaction(() async {
+        final int sortOrder = await _nextSortOrder(monthKey, kind);
+        final CategoryTemplatesCompanion template = CategoryTemplatesCompanion.insert(
+          id: id,
+          name: name,
+          iconKey: iconKey,
+          kind: kind.name,
+          role: CategoryRole.spending.name,
+          sortOrder: sortOrder,
+          inDailyBudget: inDailyBudget,
+        );
+        final List<String> months = <String>[monthKey];
+
+        if (scope == CategoryScope.thisMonthAndLater) {
+          await _db.into(_db.categoryTemplates).insert(template);
+          final List<MonthRow> later = await (_db.select(_db.months)..where(($MonthsTable m) => m.monthKey.isBiggerThanValue(monthKey))).get();
+          months.addAll(later.map((MonthRow row) => row.monthKey));
+        }
+        for (final String month in months) {
+          await _db.into(_db.monthCategories).insert(
+                MonthCategoriesCompanion.insert(
+                  monthKey: month,
+                  id: id,
+                  name: name,
+                  iconKey: iconKey,
+                  kind: kind.name,
+                  role: CategoryRole.spending.name,
+                  sortOrder: sortOrder,
+                  inDailyBudget: inDailyBudget,
+                ),
+              );
+        }
+        logData['months'] = months.length;
+      });
+      AppLogger.info(LogFlow.categories, 'add category', logData);
+
+      return id;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.categories, 'add category failed', error, stackTrace, logData);
+      rethrow;
+    }
+  }
+
+  Future<int> _nextSortOrder(String monthKey, CategoryKind kind) async {
+    final Expression<int> maxOrder = _db.monthCategories.sortOrder.max();
+    final TypedResult result = await (_db.selectOnly(_db.monthCategories)
+          ..addColumns(<Expression<Object>>[maxOrder])
+          ..where(_db.monthCategories.monthKey.equals(monthKey) & _db.monthCategories.kind.equals(kind.name)))
+        .getSingle();
+
+    return (result.read(maxOrder) ?? -1) + 1;
+  }
+
+  MonthCategoriesCompanion _monthRowFromTemplate(String monthKey, CategoryTemplateRow template) => MonthCategoriesCompanion.insert(
+        monthKey: monthKey,
+        id: template.id,
+        name: template.name,
+        iconKey: template.iconKey,
+        kind: template.kind,
+        role: template.role,
+        sortOrder: template.sortOrder,
+        inDailyBudget: template.inDailyBudget,
+      );
+
+  Category _toDomain(MonthCategoryRow row) => Category(
+        id: row.id,
+        name: row.name,
+        iconKey: row.iconKey,
+        kind: CategoryKind.values.byName(row.kind),
+        role: CategoryRole.values.byName(row.role),
+        sortOrder: row.sortOrder,
+        inDailyBudget: row.inDailyBudget,
+      );
+}

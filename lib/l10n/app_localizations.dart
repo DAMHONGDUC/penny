@@ -119,6 +119,12 @@ abstract class AppLocalizations {
   /// **'Quay lại'**
   String get commonBack;
 
+  /// Generic failure with a retry hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xong. Thử lại.'**
+  String get commonFailed;
+
   /// Currency after an amount
   ///
   /// In vi, this message translates to:

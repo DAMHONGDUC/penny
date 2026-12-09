@@ -22,6 +22,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonBack => 'Quay lại';
 
   @override
+  String get commonFailed => 'Chưa xong. Thử lại.';
+
+  @override
   String get currencySuffix => 'đ';
 
   @override

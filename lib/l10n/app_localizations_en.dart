@@ -22,6 +22,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonBack => 'Back';
 
   @override
+  String get commonFailed => 'Not done. Try again.';
+
+  @override
   String get currencySuffix => '₫';
 
   @override

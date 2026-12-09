@@ -1231,5 +1231,117 @@
         "type": "int"
       }
     }
+  },
+  "budgetDailyMax": "MỖI NGÀY TỐI ĐA",
+  "@budgetDailyMax": {
+    "description": "Budget screen: label over the big amount"
+  },
+  "budgetChipThousand": "{n}k",
+  "@budgetChipThousand": {
+    "description": "Short budget chip, thousands",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetChipMillion": "{n} tr",
+  "@budgetChipMillion": {
+    "description": "Short budget chip, millions",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetExcludedRow": "Không tính",
+  "@budgetExcludedRow": {
+    "description": "Budget screen row: categories not counted"
+  },
+  "budgetExcludedNone": "Không có",
+  "@budgetExcludedNone": {
+    "description": "Budget screen: no category left out"
+  },
+  "budgetLeftToday": "Còn {amount}",
+  "@budgetLeftToday": {
+    "description": "Budget screen today card",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOverToday": "Vượt {amount}",
+  "@budgetOverToday": {
+    "description": "Budget screen today card when over",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCsvTitle": "Bảng tính CSV",
+  "@exportCsvTitle": {
+    "description": "Export format option"
+  },
+  "exportCsvBody": "Mở bằng Excel, Google Sheets, Numbers",
+  "@exportCsvBody": {
+    "description": "Export format option"
+  },
+  "exportPdfTitle": "Báo cáo PDF",
+  "@exportPdfTitle": {
+    "description": "Export format option"
+  },
+  "exportPdfBody": "Tổng chi tiêu và danh sách giao dịch",
+  "@exportPdfBody": {
+    "description": "Export format option"
+  },
+  "exportBackupTitle": "Sao lưu đầy đủ (.penny)",
+  "@exportBackupTitle": {
+    "description": "Export format option"
+  },
+  "exportBackupBody": "Mã hoá bằng mật khẩu, nhập lại được",
+  "@exportBackupBody": {
+    "description": "Export format option"
+  },
+  "exportWhereHint": "Chọn nơi lưu: Tệp, Google Drive, AirDrop…",
+  "@exportWhereHint": {
+    "description": "Under the export button"
+  },
+  "confirmSuggested": "Gợi ý",
+  "@confirmSuggested": {
+    "description": "Tag beside a category Penny picked from the last payment to this payee"
+  },
+  "confirmPayFrom": "Trả từ",
+  "@confirmPayFrom": {
+    "description": "QR confirm: wallet row"
+  },
+  "confirmPickCategory": "Chọn danh mục",
+  "@confirmPickCategory": {
+    "description": "QR confirm: category row before one is chosen"
+  },
+  "fixedBillQrRead": "Đã đọc VietQR",
+  "@fixedBillQrRead": {
+    "description": "Fixed bill: the code was read"
+  },
+  "fixedBillPerPeriod": "Mỗi kỳ",
+  "@fixedBillPerPeriod": {
+    "description": "Fixed bill: amount row"
+  },
+  "fixedBillSaveNew": "Lưu hoá đơn cố định",
+  "@fixedBillSaveNew": {
+    "description": "Fixed bill add: save button"
+  },
+  "fixedBillDeleteLink": "Xoá QR này",
+  "@fixedBillDeleteLink": {
+    "description": "Fixed bill edit: quiet delete link"
+  },
+  "detailDeleteLink": "Xoá giao dịch",
+  "@detailDeleteLink": {
+    "description": "Detail: quiet delete link at the bottom"
+  },
+  "detailZoom": "Phóng to",
+  "@detailZoom": {
+    "description": "Detail: label on the bill photo"
   }
 }

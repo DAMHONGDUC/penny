@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// Every dimension in the app, scaled from the 390 × 844 design frame.
 /// `w*` horizontal, `h*` vertical, `r*` radius, `sp*` font.
 final class AppSpacing {
+  static double get w2 => 2.w;
   static double get w4 => 4.w;
   static double get w8 => 8.w;
   static double get w12 => 12.w;

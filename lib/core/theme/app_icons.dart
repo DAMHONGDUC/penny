@@ -9,6 +9,11 @@ final class AppIcons {
   static const IconData home = Icons.home_outlined;
   static const IconData stats = Icons.bar_chart_rounded;
   static const IconData list = Icons.format_list_bulleted_rounded;
+  static const IconData table = Icons.table_chart_outlined;
+  static const IconData document = Icons.description_outlined;
+  static const IconData shield = Icons.shield_outlined;
+  static const IconData radioOn = Icons.radio_button_checked_rounded;
+  static const IconData radioOff = Icons.radio_button_unchecked_rounded;
   static const IconData chartDonut = Icons.donut_large_rounded;
   static const IconData chartBars = Icons.sort_rounded;
   static const IconData chartTrend = Icons.trending_up_rounded;

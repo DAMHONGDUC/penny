@@ -1131,5 +1131,105 @@
   "homeDemoBanner": "Đang xem dữ liệu mẫu",
   "@homeDemoBanner": {
     "description": "Home banner while demo data is on"
+  },
+  "navTransactions": "Giao dịch",
+  "@navTransactions": {
+    "description": "Bottom bar tab: transactions list and bills"
+  },
+  "homeQuickScan": "Quét QR",
+  "@homeQuickScan": {
+    "description": "Home quick action"
+  },
+  "homeQuickBill": "Chụp hoá đơn",
+  "@homeQuickBill": {
+    "description": "Home quick action: photo of a bill, then the add screen"
+  },
+  "homeQuickManual": "Nhập tay",
+  "@homeQuickManual": {
+    "description": "Home quick action: the add screen"
+  },
+  "homePendingCount": "{count} khoản chờ xác nhận",
+  "@homePendingCount": {
+    "description": "Home banner for pending QR payments",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRecentTitle": "Gần đây",
+  "@homeRecentTitle": {
+    "description": "Home: latest transactions"
+  },
+  "homeSeeAll": "Tất cả",
+  "@homeSeeAll": {
+    "description": "Home: opens the Transactions tab"
+  },
+  "homePickMonth": "Chọn tháng",
+  "@homePickMonth": {
+    "description": "Month picker sheet title and button label"
+  },
+  "budgetHomeLeft": "Ngân sách ngày · còn {amount}",
+  "@budgetHomeLeft": {
+    "description": "Home budget row subtitle",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetHomeOver": "Ngân sách ngày · vượt {amount}",
+  "@budgetHomeOver": {
+    "description": "Home budget row subtitle when over",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "txList": "Danh sách",
+  "@txList": {
+    "description": "Transactions tab segment"
+  },
+  "txBills": "Hoá đơn",
+  "@txBills": {
+    "description": "Transactions tab segment"
+  },
+  "txMonthBills": "{month} · {count} HOÁ ĐƠN",
+  "@txMonthBills": {
+    "description": "Bills grid header",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingTitle": "Cần xác nhận",
+  "@pendingTitle": {
+    "description": "Pending screen title"
+  },
+  "pendingShareHint": "Trong app ngân hàng, bấm Chia sẻ biên lai rồi chọn Penny",
+  "@pendingShareHint": {
+    "description": "Pending screen footer"
+  },
+  "settingsLastBackup": "Sao lưu gần nhất",
+  "@settingsLastBackup": {
+    "description": "Settings storage card"
+  },
+  "settingsLastBackupNever": "Chưa sao lưu lần nào",
+  "@settingsLastBackupNever": {
+    "description": "Settings storage card when no backup was made on this device"
+  },
+  "settingsLastBackupAgo": "{days, plural, =0{Hôm nay} other{{days} ngày trước}}",
+  "@settingsLastBackupAgo": {
+    "description": "Age of the last backup",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -188,7 +188,7 @@
   "chartDonut": "Donut",
   "chartBars": "Bars",
   "chartDaily": "By day",
-  "chartTrend": "6 months",
+  "chartTrend": "Trend",
   "statsVsLastMonthUp": "{percent}% more than last month",
   "statsVsLastMonthDown": "{percent}% less than last month",
   "statsVsLastMonthSame": "Same as last month",

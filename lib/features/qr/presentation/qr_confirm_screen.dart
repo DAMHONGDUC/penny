@@ -84,10 +84,18 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     super.dispose();
   }
 
+  /// The category came from the last payment to this payee, not from the user; the row says so.
+  bool _suggested = false;
+
   Future<void> _suggestCategory() async {
     final MerchantCategoryRow? remembered = await ref.read(merchantRepositoryProvider).lookup(_qr.merchantKey);
 
-    if (remembered != null && mounted && _categoryId == null) setState(() => _categoryId = remembered.categoryId);
+    if (remembered != null && mounted && _categoryId == null) {
+      setState(() {
+        _categoryId = remembered.categoryId;
+        _suggested = true;
+      });
+    }
   }
 
   @override
@@ -100,6 +108,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     final String walletId = wallets.any((Wallet w) => w.id == _walletId) ? _walletId! : (wallets.isEmpty ? '' : wallets.first.id);
     final BankApp? payBank = BankDirectory.byWallet(walletId);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
+    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
     final String payee = _bill?.name ?? _qr.accountName ?? BankDirectory.byBin(_qr.bankBin)?.name ?? _qr.bankBin;
 
     return Scaffold(
@@ -113,56 +122,72 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
                   _Payee(name: payee, qr: _qr),
-                  SizedBox(height: AppSpacing.h24),
-                  Text(l10n.addAmountLabel, style: AppTypography.overline(palette)),
-                  SizedBox(height: AppSpacing.h8),
+                  SizedBox(height: AppSpacing.h16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: <Widget>[
-                      Expanded(
+                      IntrinsicWidth(
                         child: _amountLocked
                             ? Text(_amount.text, style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular))
                             : AppTextField(
                                 controller: _amount,
                                 autofocus: _amount.text.isEmpty,
+                                plain: true,
                                 hint: '0',
                                 keyboardType: TextInputType.number,
                                 inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                                errorText: _showErrors && missingAmount ? l10n.addAmountMissing : null,
                                 style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
                                 onChanged: (String _) => setState(() {}),
                               ),
                       ),
-                      SizedBox(width: AppSpacing.w8),
+                      SizedBox(width: AppSpacing.w4),
                       Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
                     ],
                   ),
-                  SizedBox(height: AppSpacing.h24),
-                  CategoryGrid(
-                    categories: categories,
-                    selectedId: _categoryId,
-                    addLabel: l10n.addNewCategory,
-                    onSelected: (Category category) => setState(() => _categoryId = category.id),
-                    onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${CategoryKind.expense.name}'),
-                  ),
-                  if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
-                  SizedBox(height: AppSpacing.h24),
+                  if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h4), AppErrorLine(text: l10n.addAmountMissing)],
+                  SizedBox(height: AppSpacing.h20),
                   AppCard(
                     child: Column(
                       children: <Widget>[
                         AppRow(
-                          label: l10n.addWallet,
+                          label: l10n.detailCategory,
+                          onTap: () => _pickCategory(categories),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              if (_suggested && category != null) ...<Widget>[
+                                DecoratedBox(
+                                  decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8, vertical: AppSpacing.h2),
+                                    child: Text(l10n.confirmSuggested, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                                  ),
+                                ),
+                                SizedBox(width: AppSpacing.w8),
+                              ],
+                              Text(category?.name ?? l10n.confirmPickCategory, style: AppTypography.bodyStrong(palette).copyWith(color: category == null ? palette.muted : palette.ink)),
+                              AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                            ],
+                          ),
+                        ),
+                        const AppDivider(),
+                        AppRow(
+                          label: l10n.confirmPayFrom,
                           trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
                         ),
                         const AppDivider(),
-                        Padding(
-                          padding: EdgeInsets.all(AppSpacing.w12),
-                          child: AppTextField(controller: _note, hint: '${l10n.addNote} · ${l10n.addNoteHint}', textInputAction: TextInputAction.done),
+                        AppRow(
+                          label: l10n.addNote,
+                          trailing: SizedBox(
+                            width: AppSpacing.valueMaxWidth,
+                            child: AppTextField(controller: _note, plain: true, textAlign: TextAlign.end, hint: l10n.addNoteHint, textInputAction: TextInputAction.done),
+                          ),
                         ),
                       ],
                     ),
                   ),
+                  if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                   SizedBox(height: AppSpacing.h12),
                   AppCard(
                     child: Column(
@@ -200,6 +225,31 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
         ),
       ),
     );
+  }
+
+  /// The month's categories in a sheet; a pick replaces any suggestion.
+  Future<void> _pickCategory(List<Category> categories) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Category? picked = await AppSheet(
+      child: Builder(
+        builder: (BuildContext sheet) => CategoryGrid(
+          categories: categories,
+          selectedId: _categoryId,
+          addLabel: l10n.addNewCategory,
+          onSelected: (Category category) => Navigator.of(sheet).pop(category),
+          onAdd: () {
+            Navigator.of(sheet).pop();
+            context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${CategoryKind.expense.name}');
+          },
+        ),
+      ),
+    ).show<Category>(context);
+
+    if (picked == null || !mounted) return;
+    setState(() {
+      _categoryId = picked.id;
+      _suggested = false;
+    });
   }
 
   Future<void> _setFixed(bool on, String payee, String walletId) async {
@@ -336,28 +386,35 @@ class _Payee extends StatelessWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String bank = BankDirectory.byBin(qr.bankBin)?.name ?? qr.bankBin;
-    final String account = qr.accountNumber.length <= visibleDigits ? qr.accountNumber : '•••• ${qr.accountNumber.substring(qr.accountNumber.length - visibleDigits)}';
+    final String account = qr.accountNumber.length <= visibleDigits ? qr.accountNumber : '••• ${qr.accountNumber.substring(qr.accountNumber.length - visibleDigits)}';
 
-    return AppCard(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.w16),
-        child: Row(
-          children: <Widget>[
-            AppIcon(AppIcons.bank, size: AppIconSize.large, color: palette.primary),
-            SizedBox(width: AppSpacing.w12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(l10n.confirmTo, style: AppTypography.caption(palette)),
-                  Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
-                  Text('$bank · $account', style: AppTypography.caption(palette)),
-                ],
-              ),
-            ),
-          ],
+    return Row(
+      children: <Widget>[
+        Container(
+          width: AppSpacing.rowIcon,
+          height: AppSpacing.rowIcon,
+          decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
+          child: Center(
+            child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
+          ),
         ),
-      ),
+        SizedBox(width: AppSpacing.w12),
+        Expanded(
+          child: Semantics(
+            label: '${l10n.confirmTo} $name',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
+                Text('$bank · $account', style: AppTypography.caption(palette)),
+              ],
+            ),
+          ),
+        ),
+        AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.income),
+        SizedBox(width: AppSpacing.w4),
+        Text('VietQR', style: AppTypography.captionStrong(palette).copyWith(color: palette.income)),
+      ],
     );
   }
 }

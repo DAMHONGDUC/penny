@@ -13,6 +13,9 @@ final class Notice {
 
 /// The OS notification centre, behind a contract so logic and widget tests run without it.
 abstract interface class NotificationGateway {
+  /// Early setup, so a notice that launched the app is routed.
+  Future<void> start();
+
   /// Asked when the user first turns on the budget or a deadline, never at launch.
   Future<bool> requestPermission();
 

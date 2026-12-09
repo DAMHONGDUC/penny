@@ -10,6 +10,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/app_presenters.dart';
 import 'features/lock/providers.dart';
 import 'features/settings/providers.dart';
+import 'features/fixed_bills/presentation/reminder_sync.dart';
 import 'l10n/app_localizations.dart';
 
 class PennyApp extends ConsumerStatefulWidget {
@@ -78,7 +79,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: router,
-        builder: (BuildContext _, Widget? child) => KeyboardDismiss(child: child ?? const SizedBox.shrink()),
+        builder: (BuildContext _, Widget? child) => ReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink())),
       ),
     );
   }

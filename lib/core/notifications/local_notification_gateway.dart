@@ -44,7 +44,7 @@ final class LocalNotificationGateway implements NotificationGateway {
     if (launch?.didNotificationLaunchApp ?? false) onTap(launchPayload ?? '');
   }
 
-  /// Starts the plugin early so a notice that launched the app is handled.
+  @override
   Future<void> start() async {
     try {
       await _ensureReady();

@@ -16,6 +16,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/enums/category_enums.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 import 'category_badge.dart';
 
 /// Add category (20): name, icon, which months it applies to, and the daily budget switch.
@@ -50,13 +51,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(tooltip: l10n.commonBack, onPressed: () => context.pop(), icon: const AppIcon(AppIcons.back, size: AppIconSize.large)),
-        title: Text(l10n.catTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
+      appBar: AppHeaderBar(title: l10n.catTitle, close: true),
       body: SafeArea(
         child: Column(
           children: <Widget>[

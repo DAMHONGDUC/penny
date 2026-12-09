@@ -13,6 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_filter.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 import 'widgets/transaction_tile.dart';
 
 /// Find transactions across every month by note or category, narrowed by wallet and category.
@@ -52,12 +53,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.searchTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
+      appBar: AppHeaderBar(title: l10n.searchTitle, large: true),
       body: SafeArea(
         child: Column(
           children: <Widget>[

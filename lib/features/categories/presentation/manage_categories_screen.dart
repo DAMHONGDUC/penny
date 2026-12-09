@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/entities/category.dart';
 import '../domain/enums/category_enums.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 import 'category_badge.dart';
 
 /// Manage categories: hide, rename, change icon, drag to reorder, restore defaults. Changes apply from this month on.
@@ -39,13 +40,11 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.categoriesTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
+      appBar: AppHeaderBar(
+        title: l10n.categoriesTitle,
+        large: true,
         actions: <Widget>[
-          IconButton(tooltip: l10n.categoriesRestore, onPressed: _restore, icon: AppIcon(AppIcons.restore, size: AppIconSize.large, color: palette.muted)),
+          IconButton(tooltip: l10n.categoriesRestore, onPressed: _restore, icon: AppIcon(AppIcons.restore, color: palette.muted)),
         ],
       ),
       body: SafeArea(

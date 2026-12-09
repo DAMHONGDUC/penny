@@ -21,6 +21,7 @@ import '../../categories/presentation/category_badge.dart';
 import '../../qr/presentation/pending_section.dart';
 import '../domain/entities/transaction_record.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 
 /// One transaction: its details, the pending answer, the bill photo, delete.
 class TransactionDetailScreen extends ConsumerWidget {
@@ -39,12 +40,7 @@ class TransactionDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        title: Text(l10n.detailTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
+      appBar: AppHeaderBar(title: l10n.detailTitle),
       body: record == null
           ? const SizedBox.shrink()
           : SafeArea(

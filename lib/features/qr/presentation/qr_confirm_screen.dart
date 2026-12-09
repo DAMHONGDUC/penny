@@ -34,6 +34,7 @@ import '../../transactions/providers.dart';
 import '../domain/bank_directory.dart';
 import '../domain/viet_qr.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_header.dart';
 
 /// Confirm payment (04): payee, amount, category, wallet, the fixed bill switch, then save as pending and open the bank app.
 class QrConfirmScreen extends ConsumerStatefulWidget {
@@ -103,13 +104,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(tooltip: l10n.commonClose, onPressed: () => context.pop(), icon: const AppIcon(AppIcons.close, size: AppIconSize.large)),
-        title: Text(l10n.confirmTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
+      appBar: AppHeaderBar(title: l10n.confirmTitle),
       body: SafeArea(
         child: Column(
           children: <Widget>[

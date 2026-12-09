@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../../core/bootstrap/core_providers.dart';
 import '../../core/utils/month_utils.dart';
+import '../bills/data/bill_photo_store.dart';
+import '../budget/providers.dart';
+import '../fixed_bills/providers.dart';
 import 'data/repositories/local_transaction_repository.dart';
+import 'data/transaction_actions.dart';
 import 'domain/entities/month_summary.dart';
 import 'domain/entities/transaction_record.dart';
 import 'domain/repositories/transaction_repository.dart';
@@ -32,3 +36,21 @@ final ProviderFamily<AsyncValue<MonthSummary>, String> monthSummaryProvider = Pr
 );
 
 final StreamProvider<List<Wallet>> walletsProvider = StreamProvider<List<Wallet>>((Ref ref) => ref.watch(transactionRepositoryProvider).watchWallets());
+
+final StreamProvider<List<TransactionRecord>> pendingTransactionsProvider =
+    StreamProvider<List<TransactionRecord>>((Ref ref) => ref.watch(transactionRepositoryProvider).watchPending());
+
+final StreamProvider<List<TransactionRecord>> billTransactionsProvider =
+    StreamProvider<List<TransactionRecord>>((Ref ref) => ref.watch(transactionRepositoryProvider).watchWithBills());
+
+final Provider<BillPhotoStore> billPhotoStoreProvider = Provider<BillPhotoStore>((Ref ref) => BillPhotoStore());
+
+final Provider<TransactionActions> transactionActionsProvider = Provider<TransactionActions>(
+  (Ref ref) => TransactionActions(
+    ref.watch(transactionRepositoryProvider),
+    ref.watch(budgetAlertServiceProvider),
+    ref.watch(savedQrRepositoryProvider),
+    ref.watch(billReminderServiceProvider),
+    ref.watch(billPhotoStoreProvider),
+  ),
+);

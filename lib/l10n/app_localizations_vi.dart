@@ -310,4 +310,502 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get languageEn => 'English';
+
+  @override
+  String get commonSave => 'Lưu';
+
+  @override
+  String get commonDelete => 'Xoá';
+
+  @override
+  String get commonEdit => 'Sửa';
+
+  @override
+  String get commonShare => 'Chia sẻ';
+
+  @override
+  String get commonDone => 'Xong';
+
+  @override
+  String get scanTitle => 'Quét QR';
+
+  @override
+  String get scanHint => 'Đưa mã VietQR vào khung';
+
+  @override
+  String get scanFromPhoto => 'Từ ảnh';
+
+  @override
+  String get scanNoCode => 'Không thấy mã QR trong ảnh';
+
+  @override
+  String get scanCameraDenied =>
+      'Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.';
+
+  @override
+  String get qrInvalidEmv => 'Đây không phải mã thanh toán';
+
+  @override
+  String get qrInvalidChecksum => 'Mã bị hỏng, thử quét lại';
+
+  @override
+  String get qrInvalidNetwork => 'Mã này không phải VietQR chuyển khoản';
+
+  @override
+  String get qrOneTime =>
+      'Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được';
+
+  @override
+  String get fixedBillsTitle => 'Hoá đơn cố định';
+
+  @override
+  String get fixedBillsEmpty =>
+      'Lưu mã QR tiền nhà, điện, nước để trả nhanh mỗi tháng';
+
+  @override
+  String get fixedBillAdd => 'Thêm hoá đơn cố định';
+
+  @override
+  String get fixedBillEditTitle => 'Sửa hoá đơn cố định';
+
+  @override
+  String get fixedBillQr => 'MÃ QR';
+
+  @override
+  String get fixedBillRescan => 'Quét lại';
+
+  @override
+  String get fixedBillNoQr => 'Chưa có mã QR';
+
+  @override
+  String get fixedBillScan => 'Quét mã';
+
+  @override
+  String get fixedBillName => 'Tên';
+
+  @override
+  String get fixedBillNameHint => 'Ví dụ: Tiền nhà';
+
+  @override
+  String get fixedBillAmountMode => 'SỐ TIỀN';
+
+  @override
+  String get amountFixed => 'Cố định';
+
+  @override
+  String get amountLast => 'Như lần trước';
+
+  @override
+  String get amountAsk => 'Hỏi mỗi lần';
+
+  @override
+  String get fixedBillDeadline => 'HẠN TRẢ';
+
+  @override
+  String get repeatMonthly => 'Hằng tháng';
+
+  @override
+  String get repeatQuarterly => 'Hằng quý';
+
+  @override
+  String get repeatOnce => 'Một lần';
+
+  @override
+  String get repeatNone => 'Không';
+
+  @override
+  String get fixedBillDueDay => 'Ngày';
+
+  @override
+  String fixedBillDueDayValue(int day) {
+    return 'Ngày $day';
+  }
+
+  @override
+  String get fixedBillDueDate => 'Ngày đến hạn';
+
+  @override
+  String get fixedBillPick => 'Chọn';
+
+  @override
+  String get fixedBillRemind => 'NHẮC NHỞ';
+
+  @override
+  String get remind3Days => '3 ngày trước';
+
+  @override
+  String get remind1Day => '1 ngày trước';
+
+  @override
+  String get remindDueDay => 'Đúng hạn';
+
+  @override
+  String get fixedBillRemindAt => 'Giờ nhắc';
+
+  @override
+  String get fixedBillOverdue => 'Nhắc mỗi sáng khi quá hạn';
+
+  @override
+  String get fixedBillOverdueBody => 'Tối đa 7 ngày';
+
+  @override
+  String get fixedBillNeedQr => 'Cần mã QR và tên';
+
+  @override
+  String get fixedBillDeleteTitle => 'Xoá hoá đơn cố định?';
+
+  @override
+  String get fixedBillDeleteBody => 'Các giao dịch đã trả vẫn giữ nguyên.';
+
+  @override
+  String get fixedBillAccountChangeTitle => 'Đổi tài khoản nhận tiền?';
+
+  @override
+  String fixedBillAccountChangeBody(String from, String to) {
+    return 'Từ $from sang $to. Các lần trả sau sẽ chuyển vào tài khoản mới.';
+  }
+
+  @override
+  String get fixedBillAccountChangeConfirm => 'Đổi tài khoản';
+
+  @override
+  String get fixedBillPaidThisPeriod => 'Đã trả kỳ này';
+
+  @override
+  String fixedBillDueIn(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String get fixedBillSaved => 'Đã lưu hoá đơn cố định';
+
+  @override
+  String get confirmTitle => 'Xác nhận thanh toán';
+
+  @override
+  String get confirmTo => 'Chuyển đến';
+
+  @override
+  String confirmPayButton(String bank) {
+    return 'Lưu & mở $bank';
+  }
+
+  @override
+  String get confirmPayNoBank => 'Lưu & mở ngân hàng';
+
+  @override
+  String get confirmFixedSwitch => 'Hoá đơn cố định';
+
+  @override
+  String get confirmFixedSwitchBody => 'Lưu mã này để trả nhanh lần sau';
+
+  @override
+  String get confirmEditFixed => 'Sửa tên, số tiền, hạn, nhắc nhở';
+
+  @override
+  String get confirmRemoveFixedTitle => 'Bỏ hoá đơn cố định này?';
+
+  @override
+  String get confirmAmountCopied =>
+      'Đã chép số tiền, dán vào ứng dụng ngân hàng';
+
+  @override
+  String get confirmBankMissing =>
+      'Không mở được ứng dụng ngân hàng. Mở thủ công và quét lại mã.';
+
+  @override
+  String get pendingHeader => 'CẦN XÁC NHẬN';
+
+  @override
+  String pendingQuestion(String amount, String name) {
+    return 'Đã trả $amount cho $name?';
+  }
+
+  @override
+  String get pendingPaid => 'Đã trả';
+
+  @override
+  String get pendingNotThis => 'Không phải';
+
+  @override
+  String get pendingConfirmed => 'Đã ghi nhận thanh toán';
+
+  @override
+  String get pendingRemoved => 'Đã bỏ giao dịch chờ';
+
+  @override
+  String get budgetTitle => 'Ngân sách ngày';
+
+  @override
+  String get budgetAmount => 'MỖI NGÀY';
+
+  @override
+  String get budgetCustomHint => 'Số khác';
+
+  @override
+  String get budgetAlerts => 'CẢNH BÁO';
+
+  @override
+  String get budgetAlert80 => 'Khi dùng 80%';
+
+  @override
+  String get budgetAlertOver => 'Khi vượt ngân sách';
+
+  @override
+  String get budgetHideAmounts => 'Ẩn số tiền trên màn hình khoá';
+
+  @override
+  String get budgetExcluded => 'KHÔNG TÍNH VÀO NGÂN SÁCH';
+
+  @override
+  String get budgetOff => 'Tắt ngân sách ngày';
+
+  @override
+  String get budgetPermissionDenied =>
+      'Chưa có quyền thông báo. Penny vẫn hiện trạng thái trên Tổng quan.';
+
+  @override
+  String get budgetHomeToday => 'Hôm nay';
+
+  @override
+  String budgetHomeValue(String spent, String limit) {
+    return '$spent / $limit';
+  }
+
+  @override
+  String get budgetHomeSet => 'Đặt ngân sách ngày';
+
+  @override
+  String get budgetNotice80Hidden => 'Đã dùng 80% ngân sách hôm nay';
+
+  @override
+  String get budgetNoticeOverHidden =>
+      'Vượt ngân sách hôm nay — mở Penny để xem';
+
+  @override
+  String budgetNotice80(String spent, String limit) {
+    return 'Đã chi $spent trên $limit hôm nay';
+  }
+
+  @override
+  String budgetNoticeOver(String spent, String over) {
+    return 'Đã chi $spent, vượt $over';
+  }
+
+  @override
+  String billNoticeBefore(String name, int days) {
+    return '$name đến hạn sau $days ngày';
+  }
+
+  @override
+  String billNoticeTomorrow(String name) {
+    return '$name đến hạn ngày mai';
+  }
+
+  @override
+  String billNoticeDue(String name) {
+    return '$name đến hạn hôm nay';
+  }
+
+  @override
+  String billNoticeOverdue(String name) {
+    return '$name đã quá hạn';
+  }
+
+  @override
+  String get chartDonut => 'Tròn';
+
+  @override
+  String get chartBars => 'Cột';
+
+  @override
+  String get chartDaily => 'Theo ngày';
+
+  @override
+  String get chartTrend => '6 tháng';
+
+  @override
+  String statsVsLastMonthUp(int percent) {
+    return 'Nhiều hơn tháng trước $percent%';
+  }
+
+  @override
+  String statsVsLastMonthDown(int percent) {
+    return 'Ít hơn tháng trước $percent%';
+  }
+
+  @override
+  String get statsVsLastMonthSame => 'Bằng tháng trước';
+
+  @override
+  String statsDailySummary(int day, String amount) {
+    return 'Chi theo ngày, cao nhất ngày $day: $amount';
+  }
+
+  @override
+  String statsTrendSummary(String summary) {
+    return 'Chi 6 tháng gần nhất: $summary';
+  }
+
+  @override
+  String statsAverage(String amount) {
+    return 'Trung bình $amount';
+  }
+
+  @override
+  String get searchTitle => 'Tìm giao dịch';
+
+  @override
+  String get searchHint => 'Ghi chú hoặc danh mục';
+
+  @override
+  String get searchAllWallets => 'Mọi ví';
+
+  @override
+  String get searchAllCategories => 'Mọi danh mục';
+
+  @override
+  String get searchEmpty => 'Không có giao dịch nào khớp';
+
+  @override
+  String get categoriesTitle => 'Danh mục';
+
+  @override
+  String get categoriesHint =>
+      'Giữ và kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.';
+
+  @override
+  String get categoriesRestore => 'Khôi phục mặc định';
+
+  @override
+  String get categoriesRestoreBody =>
+      'Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.';
+
+  @override
+  String get categoriesHidden => 'Đã ẩn';
+
+  @override
+  String get categoriesShow => 'Hiện';
+
+  @override
+  String get categoriesHide => 'Ẩn';
+
+  @override
+  String get detailTitle => 'Chi tiết';
+
+  @override
+  String get detailBill => 'HOÁ ĐƠN';
+
+  @override
+  String get detailAddPhoto => 'Thêm ảnh hoá đơn';
+
+  @override
+  String get detailCamera => 'Chụp ảnh';
+
+  @override
+  String get detailLibrary => 'Chọn từ thư viện';
+
+  @override
+  String get detailReplace => 'Thay ảnh';
+
+  @override
+  String get detailRemovePhoto => 'Xoá ảnh';
+
+  @override
+  String get detailDeleteTitle => 'Xoá giao dịch?';
+
+  @override
+  String get detailDeleteBody =>
+      'Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.';
+
+  @override
+  String get detailWallet => 'Ví';
+
+  @override
+  String get detailCategory => 'Danh mục';
+
+  @override
+  String get detailWhen => 'Thời gian';
+
+  @override
+  String get detailNote => 'Ghi chú';
+
+  @override
+  String get detailStatus => 'Trạng thái';
+
+  @override
+  String get statusPending => 'Chờ xác nhận';
+
+  @override
+  String get statusPaid => 'Đã trả';
+
+  @override
+  String get billsTitle => 'Hoá đơn';
+
+  @override
+  String get billsEmpty => 'Ảnh hoá đơn bạn thêm vào giao dịch sẽ nằm ở đây';
+
+  @override
+  String get photoFailed => 'Chưa lưu được ảnh. Thử lại.';
+
+  @override
+  String get exportTitle => 'Xuất dữ liệu';
+
+  @override
+  String get exportRange => 'KHOẢNG THỜI GIAN';
+
+  @override
+  String get rangeThisMonth => 'Tháng này';
+
+  @override
+  String get rangeLastMonth => 'Tháng trước';
+
+  @override
+  String get rangeThreeMonths => '3 tháng';
+
+  @override
+  String get rangeThisYear => 'Năm nay';
+
+  @override
+  String get exportFormat => 'ĐỊNH DẠNG';
+
+  @override
+  String get exportWarning =>
+      'Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.';
+
+  @override
+  String get exportButton => 'Xuất';
+
+  @override
+  String get exportEmpty => 'Không có giao dịch trong khoảng này';
+
+  @override
+  String get exportDone => 'Đã tạo tệp';
+
+  @override
+  String get exportReportTitle => 'Báo cáo chi tiêu';
+
+  @override
+  String get exportColumnDate => 'Ngày';
+
+  @override
+  String get exportColumnKind => 'Loại';
+
+  @override
+  String get exportColumnCategory => 'Danh mục';
+
+  @override
+  String get exportColumnAmount => 'Số tiền';
+
+  @override
+  String get exportColumnWallet => 'Ví';
+
+  @override
+  String get exportColumnNote => 'Ghi chú';
+
+  @override
+  String get settingsData => 'DỮ LIỆU';
+
+  @override
+  String get settingsManage => 'QUẢN LÝ';
 }

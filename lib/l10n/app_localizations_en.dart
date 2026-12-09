@@ -310,4 +310,500 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEn => 'English';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get scanTitle => 'Scan QR';
+
+  @override
+  String get scanHint => 'Fit the VietQR code in the frame';
+
+  @override
+  String get scanFromPhoto => 'From photo';
+
+  @override
+  String get scanNoCode => 'No QR code in that picture';
+
+  @override
+  String get scanCameraDenied =>
+      'Penny needs the camera to scan. Turn it on in the phone\'s Settings.';
+
+  @override
+  String get qrInvalidEmv => 'This is not a payment code';
+
+  @override
+  String get qrInvalidChecksum => 'The code is damaged, scan again';
+
+  @override
+  String get qrInvalidNetwork => 'This is not a VietQR transfer code';
+
+  @override
+  String get qrOneTime =>
+      'This code is for one payment only, so it cannot be a fixed bill';
+
+  @override
+  String get fixedBillsTitle => 'Fixed bills';
+
+  @override
+  String get fixedBillsEmpty =>
+      'Save the QR for rent, power or water to pay fast each month';
+
+  @override
+  String get fixedBillAdd => 'Add fixed bill';
+
+  @override
+  String get fixedBillEditTitle => 'Edit fixed bill';
+
+  @override
+  String get fixedBillQr => 'QR CODE';
+
+  @override
+  String get fixedBillRescan => 'Scan again';
+
+  @override
+  String get fixedBillNoQr => 'No QR code yet';
+
+  @override
+  String get fixedBillScan => 'Scan code';
+
+  @override
+  String get fixedBillName => 'Name';
+
+  @override
+  String get fixedBillNameHint => 'For example: Rent';
+
+  @override
+  String get fixedBillAmountMode => 'AMOUNT';
+
+  @override
+  String get amountFixed => 'Fixed';
+
+  @override
+  String get amountLast => 'Like last time';
+
+  @override
+  String get amountAsk => 'Ask each time';
+
+  @override
+  String get fixedBillDeadline => 'DUE DATE';
+
+  @override
+  String get repeatMonthly => 'Monthly';
+
+  @override
+  String get repeatQuarterly => 'Quarterly';
+
+  @override
+  String get repeatOnce => 'Once';
+
+  @override
+  String get repeatNone => 'None';
+
+  @override
+  String get fixedBillDueDay => 'Day';
+
+  @override
+  String fixedBillDueDayValue(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get fixedBillDueDate => 'Due date';
+
+  @override
+  String get fixedBillPick => 'Pick';
+
+  @override
+  String get fixedBillRemind => 'REMINDERS';
+
+  @override
+  String get remind3Days => '3 days before';
+
+  @override
+  String get remind1Day => '1 day before';
+
+  @override
+  String get remindDueDay => 'On the day';
+
+  @override
+  String get fixedBillRemindAt => 'Time';
+
+  @override
+  String get fixedBillOverdue => 'Remind each morning when overdue';
+
+  @override
+  String get fixedBillOverdueBody => 'Up to 7 days';
+
+  @override
+  String get fixedBillNeedQr => 'Needs a QR code and a name';
+
+  @override
+  String get fixedBillDeleteTitle => 'Delete fixed bill?';
+
+  @override
+  String get fixedBillDeleteBody => 'Payments already made stay as they are.';
+
+  @override
+  String get fixedBillAccountChangeTitle => 'Change the receiving account?';
+
+  @override
+  String fixedBillAccountChangeBody(String from, String to) {
+    return 'From $from to $to. Later payments go to the new account.';
+  }
+
+  @override
+  String get fixedBillAccountChangeConfirm => 'Change account';
+
+  @override
+  String get fixedBillPaidThisPeriod => 'Paid this period';
+
+  @override
+  String fixedBillDueIn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get fixedBillSaved => 'Fixed bill saved';
+
+  @override
+  String get confirmTitle => 'Confirm payment';
+
+  @override
+  String get confirmTo => 'Pay to';
+
+  @override
+  String confirmPayButton(String bank) {
+    return 'Save & open $bank';
+  }
+
+  @override
+  String get confirmPayNoBank => 'Save & open bank';
+
+  @override
+  String get confirmFixedSwitch => 'Fixed bill';
+
+  @override
+  String get confirmFixedSwitchBody => 'Save this code to pay fast next time';
+
+  @override
+  String get confirmEditFixed => 'Edit name, amount, due date, reminders';
+
+  @override
+  String get confirmRemoveFixedTitle => 'Remove this fixed bill?';
+
+  @override
+  String get confirmAmountCopied => 'Amount copied, paste it in the bank app';
+
+  @override
+  String get confirmBankMissing =>
+      'Could not open the bank app. Open it yourself and scan the code.';
+
+  @override
+  String get pendingHeader => 'NEEDS CONFIRMATION';
+
+  @override
+  String pendingQuestion(String amount, String name) {
+    return 'Paid $amount to $name?';
+  }
+
+  @override
+  String get pendingPaid => 'Paid';
+
+  @override
+  String get pendingNotThis => 'Not this one';
+
+  @override
+  String get pendingConfirmed => 'Payment recorded';
+
+  @override
+  String get pendingRemoved => 'Pending payment removed';
+
+  @override
+  String get budgetTitle => 'Daily budget';
+
+  @override
+  String get budgetAmount => 'PER DAY';
+
+  @override
+  String get budgetCustomHint => 'Other amount';
+
+  @override
+  String get budgetAlerts => 'ALERTS';
+
+  @override
+  String get budgetAlert80 => 'At 80%';
+
+  @override
+  String get budgetAlertOver => 'When over';
+
+  @override
+  String get budgetHideAmounts => 'Hide amounts on the lock screen';
+
+  @override
+  String get budgetExcluded => 'LEFT OUT OF THE BUDGET';
+
+  @override
+  String get budgetOff => 'Turn off daily budget';
+
+  @override
+  String get budgetPermissionDenied =>
+      'Notifications are off. Penny still shows the state on Overview.';
+
+  @override
+  String get budgetHomeToday => 'Today';
+
+  @override
+  String budgetHomeValue(String spent, String limit) {
+    return '$spent / $limit';
+  }
+
+  @override
+  String get budgetHomeSet => 'Set a daily budget';
+
+  @override
+  String get budgetNotice80Hidden => '80% of today\'s budget used';
+
+  @override
+  String get budgetNoticeOverHidden =>
+      'Over today\'s budget — open Penny for details';
+
+  @override
+  String budgetNotice80(String spent, String limit) {
+    return 'Spent $spent of $limit today';
+  }
+
+  @override
+  String budgetNoticeOver(String spent, String over) {
+    return 'Spent $spent, $over over';
+  }
+
+  @override
+  String billNoticeBefore(String name, int days) {
+    return '$name is due in $days days';
+  }
+
+  @override
+  String billNoticeTomorrow(String name) {
+    return '$name is due tomorrow';
+  }
+
+  @override
+  String billNoticeDue(String name) {
+    return '$name is due today';
+  }
+
+  @override
+  String billNoticeOverdue(String name) {
+    return '$name is overdue';
+  }
+
+  @override
+  String get chartDonut => 'Donut';
+
+  @override
+  String get chartBars => 'Bars';
+
+  @override
+  String get chartDaily => 'By day';
+
+  @override
+  String get chartTrend => '6 months';
+
+  @override
+  String statsVsLastMonthUp(int percent) {
+    return '$percent% more than last month';
+  }
+
+  @override
+  String statsVsLastMonthDown(int percent) {
+    return '$percent% less than last month';
+  }
+
+  @override
+  String get statsVsLastMonthSame => 'Same as last month';
+
+  @override
+  String statsDailySummary(int day, String amount) {
+    return 'Spending by day, highest on day $day: $amount';
+  }
+
+  @override
+  String statsTrendSummary(String summary) {
+    return 'Last 6 months: $summary';
+  }
+
+  @override
+  String statsAverage(String amount) {
+    return 'Average $amount';
+  }
+
+  @override
+  String get searchTitle => 'Find transactions';
+
+  @override
+  String get searchHint => 'Note or category';
+
+  @override
+  String get searchAllWallets => 'All wallets';
+
+  @override
+  String get searchAllCategories => 'All categories';
+
+  @override
+  String get searchEmpty => 'No matching transactions';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoriesHint =>
+      'Hold and drag to reorder. Changes apply from this month.';
+
+  @override
+  String get categoriesRestore => 'Restore defaults';
+
+  @override
+  String get categoriesRestoreBody =>
+      'Shows every category again with default names and icons.';
+
+  @override
+  String get categoriesHidden => 'Hidden';
+
+  @override
+  String get categoriesShow => 'Show';
+
+  @override
+  String get categoriesHide => 'Hide';
+
+  @override
+  String get detailTitle => 'Details';
+
+  @override
+  String get detailBill => 'BILL';
+
+  @override
+  String get detailAddPhoto => 'Add bill photo';
+
+  @override
+  String get detailCamera => 'Take photo';
+
+  @override
+  String get detailLibrary => 'Choose from library';
+
+  @override
+  String get detailReplace => 'Replace photo';
+
+  @override
+  String get detailRemovePhoto => 'Remove photo';
+
+  @override
+  String get detailDeleteTitle => 'Delete transaction?';
+
+  @override
+  String get detailDeleteBody => 'Its bill photo is removed from Penny too.';
+
+  @override
+  String get detailWallet => 'Wallet';
+
+  @override
+  String get detailCategory => 'Category';
+
+  @override
+  String get detailWhen => 'Time';
+
+  @override
+  String get detailNote => 'Note';
+
+  @override
+  String get detailStatus => 'Status';
+
+  @override
+  String get statusPending => 'Waiting for confirmation';
+
+  @override
+  String get statusPaid => 'Paid';
+
+  @override
+  String get billsTitle => 'Bills';
+
+  @override
+  String get billsEmpty => 'Bill photos you add to transactions show up here';
+
+  @override
+  String get photoFailed => 'Photo not saved. Try again.';
+
+  @override
+  String get exportTitle => 'Export data';
+
+  @override
+  String get exportRange => 'RANGE';
+
+  @override
+  String get rangeThisMonth => 'This month';
+
+  @override
+  String get rangeLastMonth => 'Last month';
+
+  @override
+  String get rangeThreeMonths => '3 months';
+
+  @override
+  String get rangeThisYear => 'This year';
+
+  @override
+  String get exportFormat => 'FORMAT';
+
+  @override
+  String get exportWarning =>
+      'CSV and PDF files are not encrypted; anyone with the file can read it. To move phones, use Back up.';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get exportEmpty => 'No transactions in this range';
+
+  @override
+  String get exportDone => 'File created';
+
+  @override
+  String get exportReportTitle => 'Spending report';
+
+  @override
+  String get exportColumnDate => 'Date';
+
+  @override
+  String get exportColumnKind => 'Type';
+
+  @override
+  String get exportColumnCategory => 'Category';
+
+  @override
+  String get exportColumnAmount => 'Amount';
+
+  @override
+  String get exportColumnWallet => 'Wallet';
+
+  @override
+  String get exportColumnNote => 'Note';
+
+  @override
+  String get settingsData => 'DATA';
+
+  @override
+  String get settingsManage => 'MANAGE';
 }

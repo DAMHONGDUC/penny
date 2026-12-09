@@ -129,3 +129,150 @@ penny/
 
 Each feature exposes only its public surface (repository interface + providers); no feature imports another feature's `data/`. Each repository has two implementations, `Cloud…Repository` (Firestore) and `Local…Repository` (drift); only the `storage_mode` provider chooses between them.
 
+### 2.3 Local-only mode
+
+The user picks a mode on the first screen: **Only on this device** (no account) or **Sync to the cloud** (Google / Apple sign-in, several devices). Data never leaves the device in local mode, except a bill photo sent to AI after the user agrees.
+
+**Decided:** two repository implementations behind one interface, not a local-first database that syncs. A home-made sync engine (conflicts, deletes, two devices offline) is weeks of work and the main source of bugs in apps like this; Firestore already syncs cloud mode.
+
+| Area | Cloud mode | Local-only mode |
+|---|---|---|
+| Account | Google / Apple | None. Firebase Auth is never called |
+| Source of truth | Firestore (offline cache) | drift (SQLite) in the app's documents folder |
+| `ensureMonth()` | `WriteBatch` + fixed IDs (§1.1 #2) | One SQLite transaction, same fixed IDs |
+| Bill photos | Storage `users/{uid}/` | App documents folder |
+| Face ID / fingerprint | Server challenge + custom token (§2.1) | `local_auth` gate only, see below |
+| Receipt dedupe | `receipts/{bankKey_txId}` doc | `receipts` table, primary key `bankKey_txId` |
+| Statistics | Computed on the client (§1.2 #12) | Same code, SQL `GROUP BY` |
+| Bill scan (Gemini) | Allowed | Off until the user agrees, see below |
+| Backup | Firestore | Encrypted export file the user saves where they want |
+| OS backups (iCloud Backup, Android Auto Backup) | Not needed | **Excluded by default**; a setting turns them on |
+| Delete | Delete account (§1.1 #6) | Delete all data on this device |
+
+**Biometric lock in local mode.** `local_auth` (Face ID / BiometricPrompt) gates the UI on launch and on resume after 5 minutes. The database key is **not** bound to biometrics: re-enrolling Face ID or a fingerprint invalidates such a key, and with no cloud copy that would destroy the user's data. The database file relies on the OS encryption (iOS Data Protection, Android file-based encryption), as in §1.2 #7.
+
+**Bill scan in local mode.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings. Firebase AI Logic still needs App Check; if its per-user rate limit needs a user, use Anonymous Auth for that call only — it writes nothing to Firestore. Verify this in the week 1 spike.
+
+**Backup and migration.**
+
+| Action | How |
+|---|---|
+| Full backup | All tables + photos → one `.penny` file (zip), encrypted with AES-GCM using a key from the user's passphrase (Argon2id). Saved through the share sheet (Files, iCloud Drive, Google Drive — the user's choice, not ours) |
+| Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, wallet, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
+| Import | Into an empty local database only; otherwise ask "Replace all data on this device?" |
+| Reminder | Banner on Home when the last export is older than 30 days |
+| Local → cloud | Sign in, then upload with the same IDs in batches of 400 (`set` is idempotent, so a retry after a failure is safe), then switch the mode and keep the local file until the first successful sync |
+| Cloud → local | Download every collection into drift, switch the mode, then offer to delete the cloud account (§1.1 #6) |
+
+Data export lives in Settings of local mode, as asked. The CSV / PDF code has no storage dependency, so cloud mode can show the same screen later at no extra cost.
+
+**Privacy.** In local mode turn off Analytics collection; keep Crashlytics only if it is opt-in, as it is a network call. App Privacy labels and the Play Data safety form describe the whole app, so they still list what cloud mode collects; the store description and the privacy policy say that local mode sends nothing.
+
+### 2.4 Daily budget and alerts
+
+One spending limit per day. The user picks an amount (quick picks 200k / 300k / 500k / 1tr) and can leave some categories out (rent, bills), since fixed costs would break the limit on day one.
+
+| Item | Decision |
+|---|---|
+| What counts | Expenses with `occurredAt` today (device time zone), status `paid` or `pending` — a pending QR payment is money the user meant to spend; it stops counting when they answer "Not this one" |
+| Thresholds | 80% and 100%, each switchable. Each fires **at most once per day**: the day key + threshold is stored (`budget_alerts` table / shared preferences) |
+| When it is checked | Right after a transaction is saved, edited or confirmed, on the device that did it. A past-date entry never alerts |
+| How it is sent | **Local notification** (`flutter_local_notifications`) — no server, so it works in local-only mode and offline |
+| Permission | Asked when the user first turns the budget on (iOS prompt, Android 13+ `POST_NOTIFICATIONS`), never at launch. Denied → the Home row still shows the state |
+| Lock screen | "Hide amounts" on by default: "Over today's budget — open Penny for details". Off: "Spent 540,000 đ, 40,000 đ over" |
+| Actions | Android: "See details" and "Mute today"; iOS: the same as notification actions |
+| Home | "Today 420,000 / 500,000" row with a progress ring, opens the budget screen |
+| Cloud mode, two devices | MVP: only the device that saved alerts. v1.1: a Firestore-triggered function sends FCM to the user's other devices |
+
+Data: cloud `users/{uid}/settings/budget` {`dailyAmount`, `excludedCategoryIds`, `alertAt80`, `alertOver`, `hideAmounts`}; local, the same fields in a `settings` table.
+
+### 2.5 Statistics chart types
+
+The Statistics screen has a chart picker; the choice is saved per device (shared preferences).
+
+| Type | Shows |
+|---|---|
+| Donut (default) | Share by category; tap a category to show its amount in the centre |
+| Bars | One horizontal bar per category, longest first |
+| By day | One column per day of the month, the highest day highlighted |
+| 6 months | Monthly totals as a line with the 6-month average dashed |
+
+All four come from the same month query (§1.2 #12), plus one query for the last 6 months' totals, so the picker adds no data work.
+
+### 2.6 Bill photos: in-app viewer and "Penny" album
+
+Every bill photo the app receives — taken in bill scan (week 10) or shared in from a bank app or Photos (Share Extension / Android share intent) — is kept with its transaction, can be viewed again inside Penny, and can also be saved to a **"Penny" album** in the phone's photo library.
+
+```text
+Camera / share ──(1) image──▶ Penny ──(2) compress 1600px + thumb 320px──▶ app documents/bills/{txId}.jpg
+                                 │                                        (cloud mode: also Storage users/{uid}/bills/)
+                                 ├──(3) link──▶ transaction.billPhoto {path, thumbPath, sha256, source}
+                                 └──(4) if album on──▶ Photos / MediaStore album "Penny"
+```
+
+| Step | Decision |
+|---|---|
+| 1 | Sources: bill scan camera, bill scan "pick from library", shared receipt images. QR images saved for the bank app (week 6) are **not** bills and stay out of the album |
+| 2 | Two files per bill: 1600px JPEG (q 80) to read small print, 320px thumbnail for lists. Gemini still gets its own ~1024px copy (week 10) |
+| 3 | The transaction keeps `billPhoto`. Cloud mode uploads to Storage and **keeps the local copy** so the viewer works offline; a second device downloads on first view and caches it |
+| 4 | Album, opt-in: asked once after the first bill is saved, then a setting. `sha256` is stored so the same image is never added twice |
+
+**In-app viewer.**
+
+| Where | What |
+|---|---|
+| Transactions tab → "Bills" segment | Grid of thumbnails grouped by month, merchant and amount under each, filter by wallet / category |
+| Transaction detail | Bill thumbnail; tap → full screen with pinch zoom (`InteractiveViewer`), share, "Open in Photos" when it is in the album, replace, delete |
+| Bill scan review | The photo stays visible at the top while the user checks the lines AI read |
+
+**The "Penny" album per platform.**
+
+| | iOS | Android |
+|---|---|---|
+| API | `PHAssetCollectionChangeRequest` (create "Penny" once, keep its `localIdentifier`) + `PHAssetCreationRequest`, creation date = bill time | `MediaStore` with `RELATIVE_PATH = Pictures/Penny` (Android 10+); Google Photos and the gallery show it as an album |
+| Permission | Creating and filling an album needs **`.readWrite`** access, not add-only — this reverses "no full Photos access in MVP" (§1.2 #8), but only when the user turns the album on. Limited access: verify in the week 1 spike whether the album can be created; if not, fall back to add-only (photo goes to Recents, no album) and say so | None on Android 10+; `WRITE_EXTERNAL_STORAGE` with `maxSdkVersion 28` below |
+| Package | `photo_manager` (album + date), or a small Swift / Kotlin method channel if it cannot set the date | same |
+
+**Local-only mode.** Photos in the album are part of the photo library, so **iCloud Photos / Google Photos may upload them** — outside Penny's control. The prompt and the setting say this in local mode, and the album stays off by default there; the in-app copy never leaves the device.
+
+**Delete.** Deleting a transaction deletes Penny's copies; the album copy belongs to the user's library and stays (the dialog says so). "Delete all data on this device" / account deletion likewise leave the album alone.
+
+### 2.7 Motion
+
+Motion explains where things go and confirms that money was recorded; it never decorates. Rules:
+
+1. **Short and calm**: 150–400 ms, ease-out on enter, ease-in on exit. Nothing flashes, pulses, shimmers or loops — a loading state is a still skeleton plus text, not a shimmer.
+2. **One owner**: durations and curves live in `app/theme/motion.dart` (`Motion.fast` 150 ms, `Motion.base` 250 ms, `Motion.slow` 400 ms; `Easing.emphasizedDecelerate` / `emphasizedAccelerate` from Material 3). No literal `Duration(...)` in feature code.
+3. **Reduce Motion respected**: when `MediaQuery.disableAnimationsOf(context)` is true (iOS Reduce Motion, Android "Remove animations"), every transition becomes a 150 ms cross-fade or nothing, and numbers appear at their final value.
+4. **Platform navigation stays native**: go_router uses the platform's page transition — Cupertino slide with the edge swipe back on iOS, predictive back (`PredictiveBackPageTransitionsBuilder`) on Android 14+.
+5. **Haptics carry the important moments**, matched to the platform: selection tick on picks, a light impact on save, an error pattern on a failed unlock. Off when the system turns haptics off.
+
+| # | Moment | Animation | Time | Flutter |
+|---|---|---|---|---|
+| 1 | Unlock succeeds | Face ID icon settles, lock screen fades through to Home | 300 ms | `FadeThroughTransition` (`animations`) |
+| 2 | Unlock fails | Icon shakes sideways 3 times, 6 px, + error haptic | 300 ms | `TweenAnimationBuilder` offset |
+| 3 | Home opens | Balance counts up from the last value seen (not from 0); progress bar and budget ring grow to their value | 400 ms | `TweenAnimationBuilder<int>` + tabular figures so digits do not jump |
+| 4 | Budget crosses 80% / 100% | Ring colour blends from orange to red; no pulse | 250 ms | `AnimatedContainer` / `ColorTween` |
+| 5 | + button → Add transaction | Button grows into the full screen | 350 ms | `OpenContainer` (container transform) |
+| 6 | Chi / Thu switch | Selected pill slides, amount colour cross-fades | 200 ms | `AnimatedAlign` + `AnimatedDefaultTextStyle` |
+| 7 | Category picked | Circle fills orange and settles from 0.92 to 1.0 scale, selection haptic | 200 ms | `AnimatedScale` + `AnimatedContainer` |
+| 8 | **Save** (the peak moment) | Button turns into a check, light haptic, screen closes, the new row slides into the list and its highlight fades out | 250 ms + 400 ms | `AnimatedSwitcher`, `SliverAnimatedList.insertItem` |
+| 9 | QR found | Viewfinder corners close onto the code, haptic, confirm screen slides in | 200 ms + platform push | `AnimatedPositioned` |
+| 10 | Receipt matched → "Paid" | Card collapses, the list closes the gap | 250 ms | `SizeTransition` + `SliverAnimatedList.removeItem` |
+| 11 | AI reads a bill | Still skeleton; status text steps "Reading…" → "Sorting into categories…"; rows appear one after another, 40 ms apart, 400 ms in all | ≤ 400 ms | `AnimatedSwitcher` for text, staggered `FadeTransition` |
+| 12 | Chart type change | Old chart fades out, new one fades in | 250 ms | `FadeThroughTransition` |
+| 13 | Chart first shown | Donut sweeps clockwise; bars grow; line draws left to right | 400 ms | `fl_chart` built-in `duration` / `curve` |
+| 14 | Donut legend tap | Segment moves 4 px outward, centre text cross-fades | 200 ms | `fl_chart` `radius` + `AnimatedSwitcher` |
+| 15 | Month change | Content slides in the swipe direction | 300 ms | `SharedAxisTransition` (horizontal) |
+| 16 | Swipe to delete | Row slides out, "Deleted · Undo" snackbar for 4 s | platform | `Dismissible` + `SnackBar` |
+| 17 | Light ⇄ dark | Colours blend | 200 ms | `AnimatedTheme` (MaterialApp default) |
+| 18 | Storage mode / export format pick | Border and radio dot animate | 200 ms | `AnimatedContainer` |
+| 19 | `.penny` export | Determinate progress while encrypting, then the share sheet | — | `LinearProgressIndicator(value:)` |
+
+Not used: Lottie or other full-screen animations, confetti, parallax, looping shimmer — they add weight and break rule 1. The peak moment (8) is the only one with a second beat.
+
+**Performance.** Test in profile mode on a low-end Android phone (the slowest one available) and an older iPhone: no dropped frames on 3, 5, 8 and 13. Wrap the charts and the list in `RepaintBoundary`; never animate `Opacity` on a large subtree — use `FadeTransition`.
+
+---
+
+

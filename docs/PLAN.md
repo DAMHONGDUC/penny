@@ -417,6 +417,22 @@ Each phase ends with a build real users can install, so feedback arrives before 
 
 Face ID stays in **week 3**: every data rule depends on its claims, so building it later means rewriting the rules and the sign-in flow. If a phase runs late, its last week's extras move to the next phase; the phase's build still ships.
 
+### Status (2026-12-09)
+
+Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real device or a third-party service waits for those.
+
+| Area | Built | Waiting |
+|---|---|---|
+| Phase 2 · QR | VietQR parse/encode with CRC, confirm screen, merchant category memory, pending → Paid / Not this one, one-time codes refused | Bank deeplink prefill checked on real bank apps, QR image saved to Photos |
+| Phase 2 · Fixed bills | Add/edit, amount modes, monthly/quarterly/yearly, due-day clamp, reminders (60-alert cap), mark paid | Notification actions Trả ngay / Đã trả |
+| Phase 2 · Receipts | — | Share Extension, OCR, matching (week 8) |
+| Phase 2 · Budget | Daily amount, excluded categories, Home row, once-a-day alerts | — |
+| Phase 3 · Stats | Donut, bars, by day, 6-month trend, kept per device; month comparison; one empty state for all | Chart motion §2.7 #12–15 |
+| Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore | Icon/colour change |
+| Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer; CSV (BOM, CRLF) and PDF with range and warning | AI bill scan, "Penny" album, cloud ↔ local migration |
+| Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon | — |
+| Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |
+
 ### Phase 1 – Core ledger (weeks 1–5)
 
 #### Week 1 – Foundation + spikes

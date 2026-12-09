@@ -10,14 +10,12 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../bills/presentation/bill_image.dart';
-import '../../categories/presentation/category_badge.dart';
 import '../../qr/presentation/pending_section.dart';
 import '../domain/entities/transaction_record.dart';
 import '../providers.dart';
@@ -27,7 +25,6 @@ import '../../../core/widgets/app_header.dart';
 class TransactionDetailScreen extends ConsumerWidget {
   const TransactionDetailScreen({super.key, required this.id});
 
-  static final DateFormat _when = DateFormat('dd/MM/yyyy · HH:mm');
 
   final String id;
 
@@ -37,6 +34,7 @@ class TransactionDetailScreen extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TransactionRecord? record = ref.watch(transactionProvider(id)).value;
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
+    final DateFormat when = DateFormat('EEEE, dd/MM/yyyy · HH:mm', Localizations.localeOf(context).languageCode);
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -45,25 +43,62 @@ class TransactionDetailScreen extends ConsumerWidget {
           ? const SizedBox.shrink()
           : SafeArea(
               child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
+                padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
                 children: <Widget>[
-                  Center(child: CategoryBadge(iconKey: record.categoryIcon)),
-                  SizedBox(height: AppSpacing.h8),
-                  Center(
-                    child: Text(
-                      '${MoneyUtils.signed(record.amount, isIncome: record.isIncome)}${l10n.currencySuffix}',
-                      style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular, color: record.isIncome ? palette.income : null),
+                  Text(record.note.isEmpty ? record.categoryName : record.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.title(palette)),
+                  SizedBox(height: AppSpacing.h4),
+                  AmountText(amount: record.amount, sign: record.isIncome ? '+' : '−', style: AppTypography.display(palette).copyWith(color: record.isIncome ? palette.income : palette.ink)),
+                  SizedBox(height: AppSpacing.h4),
+                  Text(when.format(record.occurredAt), style: AppTypography.caption(palette)),
+                  SizedBox(height: AppSpacing.h16),
+                  if (record.billPhotoPath != null) ...<Widget>[
+                    Semantics(
+                      button: true,
+                      label: '${l10n.detailBill} · ${l10n.detailZoom}',
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        onTap: () => BillViewer.show(context, record.billPhotoPath!),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(AppSpacing.r20),
+                          child: SizedBox(
+                            height: AppSpacing.billPreview,
+                            width: double.infinity,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: <Widget>[
+                                BillImage(path: record.billPhotoPath!),
+                                Positioned(
+                                  right: AppSpacing.w12,
+                                  bottom: AppSpacing.h12,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12, vertical: AppSpacing.h4),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          const AppIcon(AppIcons.expand, size: AppIconSize.small),
+                                          SizedBox(width: AppSpacing.w4),
+                                          Text(l10n.detailZoom, style: AppTypography.captionStrong(palette)),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: AppSpacing.sectionGap),
+                    SizedBox(height: AppSpacing.h12),
+                  ],
                   AppCard(
                     child: Column(
                       children: <Widget>[
                         AppRow(label: l10n.detailCategory, trailing: _Value(record.categoryName)),
                         const AppDivider(),
                         AppRow(label: l10n.detailWallet, trailing: _Value(wallets.where((Wallet w) => w.id == record.walletId).firstOrNull?.name ?? record.walletId)),
-                        const AppDivider(),
-                        AppRow(label: l10n.detailWhen, trailing: _Value(_when.format(record.occurredAt))),
                         if (record.note.isNotEmpty) ...<Widget>[const AppDivider(), AppRow(label: l10n.detailNote, trailing: _Value(record.note))],
                         const AppDivider(),
                         AppRow(label: l10n.detailStatus, trailing: _Value(record.isPending ? l10n.statusPending : l10n.statusPaid)),
@@ -82,22 +117,8 @@ class TransactionDetailScreen extends ConsumerWidget {
                       ],
                     ),
                   ],
-                  SizedBox(height: AppSpacing.sectionGap),
-                  AppSectionHeader(l10n.detailBill),
-                  SizedBox(height: AppSpacing.h8),
-                  if (record.billPhotoPath != null) ...<Widget>[
-                    Semantics(
-                      button: true,
-                      label: l10n.detailBill,
-                      child: GestureDetector(
-                        onTap: () => BillViewer.show(context, record.billPhotoPath!),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppSpacing.r20),
-                          child: SizedBox(height: AppSpacing.billPreview, width: double.infinity, child: BillImage(path: record.billPhotoPath!)),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.h8),
+                  SizedBox(height: AppSpacing.h12),
+                  if (record.billPhotoPath != null)
                     Row(
                       children: <Widget>[
                         Expanded(
@@ -106,11 +127,16 @@ class TransactionDetailScreen extends ConsumerWidget {
                         SizedBox(width: AppSpacing.w8),
                         Expanded(child: AppButton(label: l10n.detailRemovePhoto, variant: AppButtonVariant.text, onPressed: () => _removePhoto(context, ref, record))),
                       ],
-                    ),
-                  ] else
+                    )
+                  else
                     AppButton(label: l10n.detailAddPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.camera, onPressed: () => _addPhoto(context, ref, record)),
-                  SizedBox(height: AppSpacing.h32),
-                  Center(child: AppButton(label: l10n.commonDelete, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: () => _delete(context, ref, record))),
+                  SizedBox(height: AppSpacing.h24),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => _delete(context, ref, record),
+                      child: Text(l10n.detailDeleteLink, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+                    ),
+                  ),
                 ],
               ),
             ),

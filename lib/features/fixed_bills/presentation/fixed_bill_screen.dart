@@ -293,3 +293,133 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
     );
   }
 
+  TimeOfDay get _time => TimeOfDay(hour: _remindMinutes ~/ Duration.minutesPerHour, minute: _remindMinutes % Duration.minutesPerHour);
+
+  Future<void> _scan() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final VietQr? scanned = await context.push<VietQr>('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.pickMode}');
+
+    if (scanned == null || !mounted) return;
+    if (scanned.isOneTime) {
+      await AppMotion.failure();
+      if (mounted) AppNotice(message: l10n.qrOneTime, kind: AppNoticeKind.error).show(context);
+
+      return;
+    }
+    setState(() {
+      _qr = scanned;
+      if (_name.text.trim().isEmpty) _name.text = scanned.accountName ?? BankDirectory.byBin(scanned.bankBin)?.name ?? '';
+      _walletId ??= BankDirectory.byBin(scanned.bankBin)?.walletId;
+    });
+  }
+
+  Future<void> _pickDay() async {
+    final int? day = await AppSheet(child: DueDaySheet(selected: _dueDay)).show<int>(context);
+
+    if (day != null && mounted) setState(() => _dueDay = day);
+  }
+
+  Future<void> _pickDate() async {
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await showDatePicker(context: context, initialDate: _dueDate ?? now, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 5));
+
+    if (picked != null && mounted) setState(() => _dueDate = picked);
+  }
+
+  Future<void> _pickTime() async {
+    final TimeOfDay? picked = await showTimePicker(context: context, initialTime: _time);
+
+    if (picked != null && mounted) setState(() => _remindMinutes = picked.hour * Duration.minutesPerHour + picked.minute);
+  }
+
+  Future<void> _save(String walletId, List<Category> categories) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final VietQr? qr = _qr;
+    final String name = _name.text.trim();
+    final SavedQr? original = _original;
+
+    if (qr == null || name.isEmpty) {
+      setState(() => _showErrors = true);
+      await AppMotion.failure();
+
+      return;
+    }
+    if (original != null && original.accountNumber != qr.accountNumber && !await _confirmAccountChange(original, qr)) return;
+    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
+    final DateTime now = DateTime.now();
+    final SavedQr bill = SavedQr(
+      id: original?.id ?? IdUtils.newId(),
+      name: name,
+      iconKey: category?.iconKey ?? original?.iconKey ?? 'bills',
+      payload: qr.payload,
+      bankBin: qr.bankBin,
+      accountNumber: qr.accountNumber,
+      accountName: qr.accountName ?? '',
+      amountMode: _mode,
+      amount: MoneyUtils.parse(_amount.text),
+      categoryId: category?.id ?? original?.categoryId ?? 'bills',
+      walletId: walletId,
+      repeat: _repeat,
+      dueDay: _repeat == BillRepeat.monthly || _repeat == BillRepeat.quarterly ? _dueDay : null,
+      // Quarterly bills count their cycle from the month they were set up in.
+      dueDate: _repeat == BillRepeat.once ? _dueDate : (_repeat == BillRepeat.quarterly ? original?.dueDate ?? DateTime(now.year, now.month) : null),
+      remindOffsets: _offsets.toList()..sort((int a, int b) => b.compareTo(a)),
+      remindMinutes: _remindMinutes,
+      remindOverdue: _remindOverdue,
+      lastPaidPeriod: original?.lastPaidPeriod,
+      useCount: original?.useCount ?? 0,
+      createdAt: original?.createdAt ?? now,
+    );
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(savedQrRepositoryProvider).save(bill);
+      if (bill.hasDeadline) await ref.read(notificationGatewayProvider).requestPermission();
+      await ref.read(billReminderServiceProvider).reschedule(l10n);
+      await AppMotion.success();
+      if (!mounted) return;
+      AppNotice(message: l10n.fixedBillSaved).show(context);
+      context.pop();
+    } catch (error) {
+      // Logged with its stack by the repository.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<bool> _confirmAccountChange(SavedQr original, VietQr qr) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return AppConfirmDialog(
+      title: l10n.fixedBillAccountChangeTitle,
+      body: l10n.fixedBillAccountChangeBody(original.accountNumber, qr.accountNumber),
+      confirmLabel: l10n.fixedBillAccountChangeConfirm,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
+  }
+
+  Future<void> _delete() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final SavedQr? original = _original;
+
+    if (original == null) return;
+    final bool confirmed = await AppConfirmDialog(
+      title: l10n.fixedBillDeleteTitle,
+      body: l10n.fixedBillDeleteBody,
+      confirmLabel: l10n.commonDelete,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
+
+    if (!confirmed || !mounted) return;
+    try {
+      await ref.read(savedQrRepositoryProvider).delete(original.id);
+      await ref.read(billReminderServiceProvider).reschedule(l10n);
+      if (mounted) context.pop();
+    } catch (error) {
+      // Logged with its stack by the repository.
+      if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+}
+

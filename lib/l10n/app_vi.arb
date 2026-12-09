@@ -188,5 +188,210 @@
   "addSaveFailed": "Chưa lưu được. Thử lại.",
   "@addSaveFailed": {
     "description": "Save failed"
+  },
+  "catTitle": "Thêm danh mục",
+  "@catTitle": {
+    "description": "Add category screen title"
+  },
+  "catNameLabel": "Tên danh mục",
+  "@catNameLabel": {
+    "description": "Field label"
+  },
+  "catNameHint": "Ví dụ: Du lịch",
+  "@catNameHint": {
+    "description": "Field hint"
+  },
+  "catNameMissing": "Nhập tên danh mục",
+  "@catNameMissing": {
+    "description": "Validation"
+  },
+  "catIconLabel": "Biểu tượng {index}",
+  "@catIconLabel": {
+    "description": "Semantics label of one icon choice",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "catScopeHeader": "ÁP DỤNG",
+  "@catScopeHeader": {
+    "description": "Section header"
+  },
+  "catScopeLater": "Tháng này và các tháng sau",
+  "@catScopeLater": {
+    "description": "Default scope"
+  },
+  "catScopeLaterBody": "Tháng mới vẫn có danh mục này",
+  "@catScopeLaterBody": {
+    "description": "Default scope body"
+  },
+  "catScopeDefault": "Mặc định",
+  "@catScopeDefault": {
+    "description": "Badge on the default scope"
+  },
+  "catScopeOnly": "Chỉ tháng {month}",
+  "@catScopeOnly": {
+    "description": "One-month scope",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "catScopeOnlyBody": "Sang tháng sau sẽ không còn",
+  "@catScopeOnlyBody": {
+    "description": "One-month scope body"
+  },
+  "catBudget": "Tính vào ngân sách ngày",
+  "@catBudget": {
+    "description": "Switch label"
+  },
+  "catBudgetBody": "Tắt cho khoản lớn, không thường xuyên",
+  "@catBudgetBody": {
+    "description": "Switch description"
+  },
+  "catAdd": "Thêm danh mục",
+  "@catAdd": {
+    "description": "Primary button"
+  },
+  "catAddFailed": "Chưa thêm được. Thử lại.",
+  "@catAddFailed": {
+    "description": "Add category failed"
+  },
+  "statsSpent": "ĐÃ CHI",
+  "@statsSpent": {
+    "description": "Statistics total label"
+  },
+  "statsEmpty": "Chưa có khoản chi nào trong tháng này",
+  "@statsEmpty": {
+    "description": "Statistics empty state"
+  },
+  "statsChartSummary": "Chi tiêu theo danh mục: {summary}",
+  "@statsChartSummary": {
+    "description": "Text alternative for the donut",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPercent": "{percent}%",
+  "@statsPercent": {
+    "description": "Share of the month",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsStorageBody": "Không đồng bộ lên cloud",
+  "@settingsStorageBody": {
+    "description": "Under the storage mode in Settings"
+  },
+  "settingsBackup": "Sao lưu",
+  "@settingsBackup": {
+    "description": "Backup button"
+  },
+  "settingsRestore": "Khôi phục",
+  "@settingsRestore": {
+    "description": "Restore button"
+  },
+  "settingsSecurity": "BẢO MẬT",
+  "@settingsSecurity": {
+    "description": "Section header"
+  },
+  "settingsBiometric": "Face ID / vân tay",
+  "@settingsBiometric": {
+    "description": "Switch label"
+  },
+  "settingsAppearance": "Giao diện",
+  "@settingsAppearance": {
+    "description": "Row label"
+  },
+  "themeSystem": "Tự động",
+  "@themeSystem": {
+    "description": "Theme follows the system"
+  },
+  "themeLight": "Sáng",
+  "@themeLight": {
+    "description": "Light theme"
+  },
+  "themeDark": "Tối",
+  "@themeDark": {
+    "description": "Dark theme"
+  },
+  "settingsDeleteAll": "Xoá toàn bộ dữ liệu trên máy",
+  "@settingsDeleteAll": {
+    "description": "Destructive link"
+  },
+  "deleteAllTitle": "Xoá toàn bộ dữ liệu?",
+  "@deleteAllTitle": {
+    "description": "Confirm title"
+  },
+  "deleteAllBody": "Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn có bản sao lưu.",
+  "@deleteAllBody": {
+    "description": "Confirm body"
+  },
+  "deleteAllConfirm": "Xoá hết",
+  "@deleteAllConfirm": {
+    "description": "Confirm button"
+  },
+  "deleteAllDone": "Đã xoá toàn bộ dữ liệu",
+  "@deleteAllDone": {
+    "description": "After deleting"
+  },
+  "backupPasswordTitle": "Đặt mật khẩu cho bản sao lưu",
+  "@backupPasswordTitle": {
+    "description": "Export sheet title"
+  },
+  "backupPasswordBody": "Cần mật khẩu này để khôi phục. Penny không lưu lại và không lấy lại được.",
+  "@backupPasswordBody": {
+    "description": "Export sheet body"
+  },
+  "backupPasswordHint": "Mật khẩu (ít nhất 8 ký tự)",
+  "@backupPasswordHint": {
+    "description": "Password field hint"
+  },
+  "backupPasswordShort": "Cần ít nhất 8 ký tự",
+  "@backupPasswordShort": {
+    "description": "Validation"
+  },
+  "backupExport": "Tạo bản sao lưu",
+  "@backupExport": {
+    "description": "Export sheet button"
+  },
+  "restorePasswordTitle": "Nhập mật khẩu bản sao lưu",
+  "@restorePasswordTitle": {
+    "description": "Restore sheet title"
+  },
+  "restoreWarning": "Dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu trong bản sao lưu.",
+  "@restoreWarning": {
+    "description": "Restore sheet body"
+  },
+  "backupDone": "Đã tạo bản sao lưu",
+  "@backupDone": {
+    "description": "After export"
+  },
+  "restoreDone": "Đã khôi phục {count} giao dịch",
+  "@restoreDone": {
+    "description": "After restore",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWrongPassword": "Sai mật khẩu",
+  "@backupWrongPassword": {
+    "description": "Restore failed: password"
+  },
+  "backupInvalid": "Tệp này không phải bản sao lưu Penny",
+  "@backupInvalid": {
+    "description": "Restore failed: file"
+  },
+  "backupFailed": "Chưa xong. Thử lại.",
+  "@backupFailed": {
+    "description": "Backup or restore failed"
   }
 }

@@ -6,6 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Penny dùng camera để quét mã VietQR và chụp ảnh hoá đơn.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Penny đọc ảnh bạn chọn để lấy mã QR hoặc lưu ảnh hoá đơn.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Penny dùng Face ID để mở khoá sổ chi tiêu của bạn.</string>
 	<key>CFBundleDisplayName</key>

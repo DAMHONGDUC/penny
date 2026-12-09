@@ -20,6 +20,7 @@ final class AppSpacing {
   static double get h32 => 32.h;
   static double get h48 => 48.h;
 
+  static double get r4 => 4.r;
   static double get r12 => 12.r;
   static double get r20 => 20.r;
   static double get r24 => 24.r;
@@ -53,6 +54,12 @@ final class AppSpacing {
 
   /// Saved QR shown on the fixed bill screen.
   static double get qrPreview => 112.r;
+
+  /// Height of the bar charts on the statistics screen.
+  static double get barChartHeight => 180.h;
+
+  /// Thickness of one bar.
+  static double get barWidth => 6.w;
 
   /// Donut chart diameter on the statistics screen.
   static double get donutSize => 200.r;

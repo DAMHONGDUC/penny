@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:penny/core/constants/preference_keys.dart';
-import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/transactions/data/repositories/local_transaction_repository.dart';
@@ -48,8 +47,7 @@ void main() {
 
     await addExpense(app, tester);
     await addExpense(app, tester, note: 'Taxi', amount: 120000);
-    app.container(tester).read(routerProvider).push(AppRoutes.search);
-    await TestApp.settle(tester);
+    await app.open(tester, AppRoutes.search);
     await tester.enterText(find.byType(EditableText), 'pho');
     await TestApp.settle(tester);
     expect(find.textContaining('Phở bò'), findsOneWidget);
@@ -66,8 +64,7 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
     final String id = await addExpense(app, tester);
 
-    app.container(tester).read(routerProvider).push('${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
-    await TestApp.settle(tester);
+    await app.open(tester, '${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
     await TestApp.scrollTo(tester, find.text('Xoá'));
     await tester.tap(find.text('Xoá'));
     await TestApp.settle(tester);
@@ -84,8 +81,7 @@ void main() {
   testWidgets('hiding a category marks it hidden on the manage screen', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
-    app.container(tester).read(routerProvider).push(AppRoutes.categories);
-    await TestApp.settle(tester);
+    await app.open(tester, AppRoutes.categories);
     expect(find.text('Đã ẩn'), findsNothing);
 
     await tester.tap(find.byTooltip('Ẩn').first);
@@ -97,8 +93,7 @@ void main() {
   testWidgets('export warns the file is not encrypted and says when the range is empty', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
-    app.container(tester).read(routerProvider).push(AppRoutes.export);
-    await TestApp.settle(tester);
+    await app.open(tester, AppRoutes.export);
     expect(find.textContaining('không được mã hoá'), findsOneWidget);
 
     await tester.tap(find.text('Tháng trước'));

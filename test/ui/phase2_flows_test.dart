@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/router/app_routes.dart';
@@ -75,8 +74,7 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
     final VietQr qr = VietQrCodec.parse(VietQrCodec.encode(bankBin: '970436', accountNumber: '0123456789', amount: 150000, reference: 'HD1'));
 
-    app.container(tester).read(routerProvider).push(AppRoutes.qrConfirm, extra: qr);
-    await TestApp.settle(tester);
+    await app.open(tester, AppRoutes.qrConfirm, extra: qr);
     expect(find.text('Xác nhận thanh toán'), findsOneWidget);
     expect(find.text('150.000'), findsOneWidget);
     await TestApp.scrollTo(tester, find.textContaining('chỉ dùng cho một lần'));
@@ -87,10 +85,8 @@ void main() {
   testWidgets('the fixed bill switch on a static code saves the bill', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     final VietQr qr = VietQrCodec.parse(VietQrCodec.encode(bankBin: '970436', accountNumber: '0123456789', accountName: 'CHU NHA'));
-    final GoRouter router = app.container(tester).read(routerProvider);
 
-    router.push(AppRoutes.qrConfirm, extra: qr);
-    await TestApp.settle(tester);
+    await app.open(tester, AppRoutes.qrConfirm, extra: qr);
     await TestApp.scrollTo(tester, find.byType(Switch));
     await tester.tap(find.byType(Switch));
     await TestApp.settle(tester);
@@ -106,8 +102,7 @@ void main() {
   testWidgets('fixed bills list starts empty with a way to add one', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
-    app.container(tester).read(routerProvider).push(AppRoutes.fixedBills);
-    await TestApp.settle(tester);
+    await app.open(tester, AppRoutes.fixedBills);
     expect(find.textContaining('Lưu mã QR tiền nhà'), findsOneWidget);
     expect(find.text('Thêm hoá đơn cố định'), findsOneWidget);
     await app.close(tester);

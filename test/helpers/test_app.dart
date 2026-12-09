@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,7 @@ import 'package:penny/core/bootstrap/core_providers.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/notifications/providers.dart';
+import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/widgets/app_presenters.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,6 +59,12 @@ final class TestApp {
   }
 
   ProviderContainer container(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(PennyApp)));
+
+  /// Pushes [location] the way a tap would; the push only completes when the page pops, so it is not awaited.
+  Future<void> open(WidgetTester tester, String location, {Object? extra}) async {
+    unawaited(container(tester).read(routerProvider).push<Object?>(location, extra: extra));
+    await settle(tester);
+  }
 
   /// Scrolls the scroll view on screen (not one kept offstage by the tab shell) until [finder] shows.
   static Future<void> scrollTo(WidgetTester tester, Finder finder) async {

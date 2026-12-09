@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Penny – Hoá đơn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{opacity:.8}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="{{ theme }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); position: relative; overflow: hidden">
+  <div style="height: 844px; box-sizing: border-box; padding: 56px 20px 0; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">Giao dịch</h1>
+      <button aria-label="Tìm kiếm" style="all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 22px; background: var(--surface); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(17,20,24,0.06)"><svg style="color: var(--ink)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    </div>
+
+    <div role="tablist" aria-label="Xem theo" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: var(--seg); border-radius: 999px; padding: 4px">
+      <button role="tab" aria-selected="false" style="all: unset; cursor: pointer; text-align: center; min-height: 36px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--muted)">Danh sách</button>
+      <button role="tab" aria-selected="true" style="all: unset; cursor: pointer; text-align: center; min-height: 36px; border-radius: 999px; font-size: 15px; font-weight: 600; background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 3px rgba(17,20,24,0.1)">Hoá đơn</button>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0.4px">THÁNG 12 · 6 HOÁ ĐƠN</h2>
+      <span style="font-size: 12px; color: var(--muted)">Tất cả ví</span>
+    </div>
+
+    <div style="flex: 1; min-height: 0; overflow: hidden">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ bills }}" as="b" hint-placeholder-count="6">
+          <a href="BillDetail.dc.html" style="text-decoration: none; color: var(--ink); background: var(--surface); border-radius: 20px; padding: 8px 8px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04)">
+            <div style="height: 132px; border-radius: 14px; background: var(--chip); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden">
+              <div aria-hidden="true" style="{{ b.paper }}">
+                <div style="height: 5px; width: 60%; background: #5E6168; border-radius: 3px; align-self: center"></div>
+                <div style="height: 3px; background: #CFCBC2; border-radius: 2px"></div>
+                <div style="height: 3px; width: 75%; background: #CFCBC2; border-radius: 2px"></div>
+                <div style="height: 3px; background: #CFCBC2; border-radius: 2px"></div>
+                <div style="height: 3px; width: 60%; background: #CFCBC2; border-radius: 2px"></div>
+                <div style="flex-grow: 1"></div>
+                <div style="height: 5px; width: 45%; background: #5E6168; border-radius: 3px; align-self: flex-end"></div>
+              </div>
+              <sc-if value="{{ b.album }}" hint-placeholder-val="{{ false }}">
+                <span aria-label="Đã lưu vào album Penny" style="position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 12px; background: var(--surface); display: flex; align-items: center; justify-content: center"><svg style="color: var(--accent)" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>
+              </sc-if>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 4px">
+              <span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ b.name }}</span>
+              <span style="font-size: 12px; color: var(--muted)"><span class="num" style="color: var(--ink); font-weight: 600">{{ b.amt }}</span> · {{ b.date }}</span>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Điều hướng chính" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 64px; border-radius: 32px; background: var(--surface); box-shadow: 0 1px 2px rgba(17,20,24,0.06), 0 12px 32px rgba(17,20,24,0.10); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+    <a href="Main.dc.html" aria-label="Tổng quan" style="height: 64px; display: flex; align-items: center; justify-content: center"><svg style="color: var(--faint)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></a>
+    <a href="Bills.dc.html" aria-label="Giao dịch" style="height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg style="color: var(--ink)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span style="width: 4px; height: 4px; border-radius: 2px; background: var(--accent)"></span></a>
+    <a href="AddTransaction.dc.html" aria-label="Thêm giao dịch" style="justify-self: center; width: 48px; height: 48px; border-radius: 24px; background: var(--primary); display: flex; align-items: center; justify-content: center"><svg style="color: var(--on-primary)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+    <a href="Stats.dc.html" aria-label="Thống kê" style="height: 64px; display: flex; align-items: center; justify-content: center"><svg style="color: var(--faint)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></a>
+    <a href="Settings.dc.html" aria-label="Cài đặt" style="height: 64px; display: flex; align-items: center; justify-content: center"><svg style="color: var(--faint)" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a>
+  </nav>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  themeVars() {
+    const t = (this.props.dark ?? false)
+      ? { 'bg': '#0E1013', 'surface': '#181B20', 'ink': '#F2F3F0', 'muted': '#9AA1AB', 'faint': '#7F8690', 'line': '#262A30', 'track': '#2A2E35', 'seg': '#1E2126', 'seg-on': '#33383F', 'chip': '#24282E', 'primary': '#F2884B', 'on-primary': '#111418', 'on-accent': '#0E1013', 'accent': '#F2884B', 'accent-soft': '#3A2416', 'income': '#4CC79A', 'income-soft': '#15302A', 'warn': '#F97066', 'danger': '#F97066', 'dash': '#454A52', 'c2': '#D46A36', 'c3': '#AE5529', 'c4': '#8A4321', 'c4b': '#77391C', 'c5': '#4A2716' }
+      : { 'bg': '#F7F7F4', 'surface': '#FFFFFF', 'ink': '#111418', 'muted': '#646B76', 'faint': '#8B919B', 'line': '#EFEFEA', 'track': '#E6E7E1', 'seg': '#ECEDE8', 'seg-on': '#FFFFFF', 'chip': '#F2F2EE', 'primary': '#C2410C', 'on-primary': '#FFFFFF', 'on-accent': '#FFFFFF', 'accent': '#C2410C', 'accent-soft': '#FCEDE3', 'income': '#12805C', 'income-soft': '#E7F4EE', 'warn': '#B42318', 'danger': '#B42318', 'dash': '#B8BCC2', 'c2': '#D9652E', 'c3': '#EE9A6A', 'c4': '#F5BE9B', 'c4b': '#F8CDB2', 'c5': '#FBE3D3' };
+    return Object.keys(t).map((k) => '--' + k + ': ' + t[k]).join('; ');
+  }
+  renderVals() {
+    const bills = [
+      ['WinMart Times City', '412.500', '08/12', -4, true],
+      ['Bún chả Hàng Mành', '85.000', '09/12', 3, true],
+      ['Pharmacity', '150.000', '07/12', -2, false],
+      ['Điện lực Hà Nội', '640.000', '05/12', 2, true],
+      ['Highlands Coffee', '55.000', '04/12', -3, false],
+      ['Circle K', '32.000', '02/12', 4, false]
+    ].map(([name, amt, date, rot, album]) => ({ name, amt: '−' + amt, date, album,
+      paper: 'width: 72px; height: 104px; box-sizing: border-box; padding: 10px 8px; border-radius: 4px; background: #F4F1EA; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 12px rgba(17,20,24,0.12); transform: rotate(' + rot + 'deg)' }));
+    return { theme: this.themeVars(), bills };
+  }
+}
+</script>
+</body>
+</html>

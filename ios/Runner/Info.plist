@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Penny dùng Face ID để mở khoá sổ chi tiêu của bạn.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Penny</string>
 	<key>CFBundleExecutable</key>

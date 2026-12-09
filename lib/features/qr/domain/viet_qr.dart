@@ -108,15 +108,17 @@ final class VietQrCodec {
     final String beneficiary = _field('00', bankBin) + _field('01', accountNumber);
     final String merchant = _field('00', napasGuid) + _field('01', beneficiary) + _field('02', serviceToAccount);
     final String additional = (reference == null ? '' : _field('01', reference)) + (purpose == null ? '' : _field('08', purpose));
-    final String body = _field(tagFormat, '01') +
-        _field(tagInitiation, amount == null ? staticInitiation : dynamicInitiation) +
-        _field(tagMerchantAccount, merchant) +
-        _field(tagCurrency, currencyVnd) +
-        (amount == null ? '' : _field(tagAmount, '$amount')) +
-        _field(tagCountry, 'VN') +
-        (accountName == null ? '' : _field(tagName, accountName)) +
-        (additional.isEmpty ? '' : _field(tagAdditional, additional)) +
-        '${tagCrc}04';
+    final String body = <String>[
+      _field(tagFormat, '01'),
+      _field(tagInitiation, amount == null ? staticInitiation : dynamicInitiation),
+      _field(tagMerchantAccount, merchant),
+      _field(tagCurrency, currencyVnd),
+      if (amount != null) _field(tagAmount, '$amount'),
+      _field(tagCountry, 'VN'),
+      if (accountName != null) _field(tagName, accountName),
+      if (additional.isNotEmpty) _field(tagAdditional, additional),
+      '${tagCrc}04',
+    ].join();
 
     return body + crc16(body);
   }

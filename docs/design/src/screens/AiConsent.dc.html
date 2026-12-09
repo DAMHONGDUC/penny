@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Penny – Đồng ý gửi ảnh cho AI</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="{{ theme }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #1A1C1F; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; left: 95px; top: 110px; width: 200px; height: 300px; border-radius: 8px; background: #F4F1EA; transform: rotate(-4deg); padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 10px; width: 55%; background: #5E6168; border-radius: 5px; align-self: center"></div>
+    <div style="height: 6px; background: #CFCBC2; border-radius: 3px"></div>
+    <div style="height: 6px; width: 80%; background: #CFCBC2; border-radius: 3px"></div>
+    <div style="height: 6px; background: #CFCBC2; border-radius: 3px"></div>
+    <div style="height: 6px; width: 65%; background: #CFCBC2; border-radius: 3px"></div>
+    <div style="height: 6px; width: 85%; background: #CFCBC2; border-radius: 3px"></div>
+    <div style="flex-grow: 1"></div>
+    <div style="height: 10px; width: 45%; background: #5E6168; border-radius: 5px; align-self: flex-end"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.45)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="ai-title" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 32px 32px 0 0; padding: 12px 24px 36px; display: flex; flex-direction: column; gap: 20px">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: var(--track); align-self: center"></div>
+    <span style="width: 48px; height: 48px; border-radius: 24px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center"><svg style="color: var(--accent)" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2Z"/></svg></span>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 id="ai-title" style="margin: 0; font-size: 20px; font-weight: 600">Gửi ảnh này cho AI đọc?</h1>
+      <p style="margin: 0; font-size: 15px; color: var(--muted); line-height: 1.5">Bạn đang dùng chế độ chỉ trên máy. Để chia món theo danh mục, ảnh hoá đơn sẽ được gửi tới Google Gemini để đọc rồi không được lưu lại. Giao dịch vẫn chỉ lưu trên máy này.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <a href="BillScan.dc.html" style="height: 56px; border-radius: 28px; background: var(--primary); color: var(--on-primary); text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Gửi lần này</a>
+      <a href="BillScan.dc.html" style="height: 56px; border-radius: 28px; background: var(--chip); color: var(--ink); text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Luôn gửi, đừng hỏi lại</a>
+      <a href="BillScan.dc.html" style="min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--ink)">
+        <span style="font-size: 15px; font-weight: 600">Đọc ngay trên máy</span>
+        <span style="font-size: 12px; color: var(--muted)">Chỉ lấy tổng tiền, không chia theo danh mục</span>
+      </a>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  themeVars() {
+    const t = (this.props.dark ?? false)
+      ? { 'bg': '#0E1013', 'surface': '#181B20', 'ink': '#F2F3F0', 'muted': '#9AA1AB', 'faint': '#7F8690', 'line': '#262A30', 'track': '#2A2E35', 'seg': '#1E2126', 'seg-on': '#33383F', 'chip': '#24282E', 'primary': '#F2884B', 'on-primary': '#111418', 'on-accent': '#0E1013', 'accent': '#F2884B', 'accent-soft': '#3A2416', 'income': '#4CC79A', 'income-soft': '#15302A', 'warn': '#F97066', 'danger': '#F97066', 'dash': '#454A52', 'c2': '#D46A36', 'c3': '#AE5529', 'c4': '#8A4321', 'c4b': '#77391C', 'c5': '#4A2716' }
+      : { 'bg': '#F7F7F4', 'surface': '#FFFFFF', 'ink': '#111418', 'muted': '#646B76', 'faint': '#8B919B', 'line': '#EFEFEA', 'track': '#E6E7E1', 'seg': '#ECEDE8', 'seg-on': '#FFFFFF', 'chip': '#F2F2EE', 'primary': '#C2410C', 'on-primary': '#FFFFFF', 'on-accent': '#FFFFFF', 'accent': '#C2410C', 'accent-soft': '#FCEDE3', 'income': '#12805C', 'income-soft': '#E7F4EE', 'warn': '#B42318', 'danger': '#B42318', 'dash': '#B8BCC2', 'c2': '#D9652E', 'c3': '#EE9A6A', 'c4': '#F5BE9B', 'c4b': '#F8CDB2', 'c5': '#FBE3D3' };
+    return Object.keys(t).map((k) => '--' + k + ': ' + t[k]).join('; ');
+  }
+  renderVals() { return { theme: this.themeVars() }; }
+}
+</script>
+</body>
+</html>

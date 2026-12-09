@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Penny – Cài đặt (chỉ trên máy)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{opacity:.8}
+</style>
+</helmet>
+<div style="{{ theme }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; padding: 56px 20px 32px; gap: 16px">
+  <h1 style="margin: 0; font-size: 20px; font-weight: 600; min-height: 44px; display: flex; align-items: center">Cài đặt</h1>
+
+  <div style="background: var(--surface); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04)">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 40px; height: 40px; border-radius: 20px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center"><svg style="color: var(--accent)" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+        <span style="font-size: 15px; font-weight: 600">Chỉ trên máy này</span>
+        <span style="font-size: 12px; color: var(--muted)">Không đồng bộ lên cloud</span>
+      </div>
+    </div>
+    <div style="height: 1px; background: var(--line)"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px">Sao lưu gần nhất</span>
+        <span style="font-size: 12px; color: var(--muted)">12 ngày trước · penny-2026-11-27.penny</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <a href="Export.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 22px; background: var(--primary); color: var(--on-primary); font-size: 15px; font-weight: 600; text-decoration: none">Xuất dữ liệu</a>
+      <button style="all: unset; cursor: pointer; flex: 1; text-align: center; min-height: 44px; border-radius: 22px; background: var(--chip); font-size: 15px; font-weight: 600">Nhập</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; padding: 0 4px; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0.4px">QUYỀN RIÊNG TƯ</h2>
+    <div style="background: var(--surface); border-radius: 24px; padding: 0 20px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04)">
+      <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid var(--line)">
+        <span style="font-size: 15px">Face ID / vân tay</span>
+        <span role="switch" aria-checked="true" aria-label="Khoá bằng sinh trắc học" style="width: 48px; height: 28px; border-radius: 14px; background: var(--accent); display: flex; align-items: center; justify-content: flex-end; padding: 2px; box-sizing: border-box"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(17,20,24,0.2)"></span></span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-bottom: 1px solid var(--line)">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px">Sao lưu của hệ thống</span>
+          <span style="font-size: 12px; color: var(--muted)">iCloud / Google Drive tự sao lưu app</span>
+        </div>
+        <span role="switch" aria-checked="false" aria-label="Sao lưu của hệ thống" style="width: 48px; height: 28px; border-radius: 14px; background: var(--track); display: flex; align-items: center; justify-content: flex-start; padding: 2px; box-sizing: border-box; flex-shrink: 0"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(17,20,24,0.2)"></span></span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px">
+        <span style="font-size: 15px">Đọc hoá đơn bằng AI</span><span style="font-size: 15px; color: var(--muted)">Hỏi mỗi lần</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-top: 1px solid var(--line)">
+        <span style="font-size: 15px">Album “Penny” trong Ảnh</span><span style="font-size: 15px; color: var(--muted)">Tắt</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: var(--surface); border-radius: 24px; padding: 0 20px; box-shadow: 0 1px 2px rgba(17,20,24,0.04), 0 8px 24px rgba(17,20,24,0.04)">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px">
+      <span style="font-size: 15px">Giao diện</span><span role="radiogroup" aria-label="Giao diện" style="display: flex; gap: 2px; background: var(--seg); border-radius: 999px; padding: 3px">
+        <span role="radio" aria-checked="true" style="min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--seg-on); box-shadow: 0 1px 3px rgba(17,20,24,0.1); display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>Tự động</span>
+        <span role="radio" aria-checked="false" style="min-height: 32px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Sáng</span>
+        <span role="radio" aria-checked="false" style="min-height: 32px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>Tối</span>
+      </span>
+    </div>
+    <a href="StorageMode.dc.html" style="text-decoration: none; color: var(--ink); min-height: 56px; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line)">
+      <svg style="color: var(--ink)" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a6 6 0 1 1 5.7-7.9A4.5 4.5 0 1 1 17.5 19Z"/></svg>
+      <span style="font-size: 15px; flex-grow: 1">Chuyển sang đồng bộ đám mây</span>
+      <svg style="color: var(--muted)" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <a href="#" style="align-self: center; min-height: 44px; display: flex; align-items: center; font-size: 12px; text-decoration: none; color: var(--danger)">Xoá toàn bộ dữ liệu trên máy</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  themeVars() {
+    const t = (this.props.dark ?? false)
+      ? { 'bg': '#0E1013', 'surface': '#181B20', 'ink': '#F2F3F0', 'muted': '#9AA1AB', 'faint': '#7F8690', 'line': '#262A30', 'track': '#2A2E35', 'seg': '#1E2126', 'seg-on': '#33383F', 'chip': '#24282E', 'primary': '#F2884B', 'on-primary': '#111418', 'on-accent': '#0E1013', 'accent': '#F2884B', 'accent-soft': '#3A2416', 'income': '#4CC79A', 'income-soft': '#15302A', 'warn': '#F97066', 'danger': '#F97066', 'dash': '#454A52', 'c2': '#D46A36', 'c3': '#AE5529', 'c4': '#8A4321', 'c4b': '#77391C', 'c5': '#4A2716' }
+      : { 'bg': '#F7F7F4', 'surface': '#FFFFFF', 'ink': '#111418', 'muted': '#646B76', 'faint': '#8B919B', 'line': '#EFEFEA', 'track': '#E6E7E1', 'seg': '#ECEDE8', 'seg-on': '#FFFFFF', 'chip': '#F2F2EE', 'primary': '#C2410C', 'on-primary': '#FFFFFF', 'on-accent': '#FFFFFF', 'accent': '#C2410C', 'accent-soft': '#FCEDE3', 'income': '#12805C', 'income-soft': '#E7F4EE', 'warn': '#B42318', 'danger': '#B42318', 'dash': '#B8BCC2', 'c2': '#D9652E', 'c3': '#EE9A6A', 'c4': '#F5BE9B', 'c4b': '#F8CDB2', 'c5': '#FBE3D3' };
+    return Object.keys(t).map((k) => '--' + k + ': ' + t[k]).join('; ');
+  }
+  renderVals() { return { theme: this.themeVars() }; }
+}
+</script>
+</body>
+</html>

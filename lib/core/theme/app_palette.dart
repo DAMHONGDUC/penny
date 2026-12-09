@@ -18,6 +18,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     required this.onPrimary,
     required this.accentSoft,
     required this.income,
+    required this.incomeSoft,
     required this.danger,
     required this.dash,
     required this.chart,
@@ -44,6 +45,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     onPrimary: Color(0xFFFFFFFF),
     accentSoft: Color(0xFFFCEDE3),
     income: Color(0xFF12805C),
+    incomeSoft: Color(0xFFE7F4EE),
     danger: Color(0xFFB42318),
     dash: Color(0xFFB8BCC2),
     chart: <Color>[Color(0xFFC2410C), Color(0xFFD9652E), Color(0xFFEE9A6A), Color(0xFFF5BE9B), Color(0xFFFBE3D3)],
@@ -64,6 +66,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     onPrimary: Color(0xFF111418),
     accentSoft: Color(0xFF3A2416),
     income: Color(0xFF4CC79A),
+    incomeSoft: Color(0xFF15302A),
     danger: Color(0xFFF97066),
     dash: Color(0xFF454A52),
     chart: <Color>[Color(0xFFF2884B), Color(0xFFD46A36), Color(0xFFAE5529), Color(0xFF8A4321), Color(0xFF4A2716)],
@@ -83,6 +86,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   final Color onPrimary;
   final Color accentSoft;
   final Color income;
+  final Color incomeSoft;
   final Color danger;
   final Color dash;
 
@@ -91,6 +95,9 @@ final class AppPalette extends ThemeExtension<AppPalette> {
 
   /// Shadow tint under cards, matched to ink rather than pure black.
   Color get shadow => ink.withValues(alpha: 0.06);
+
+  /// Deeper shadow under the floating bottom bar.
+  Color get floatShadow => ink.withValues(alpha: 0.10);
 
   @override
   AppPalette copyWith() => this;
@@ -114,6 +121,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
       income: Color.lerp(income, other.income, t)!,
+      incomeSoft: Color.lerp(incomeSoft, other.incomeSoft, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       dash: Color.lerp(dash, other.dash, t)!,
       chart: t < 0.5 ? chart : other.chart,

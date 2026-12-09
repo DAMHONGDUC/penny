@@ -19,11 +19,14 @@ final class AppSpacing {
   static double get h24 => 24.h;
   static double get h32 => 32.h;
   static double get h48 => 48.h;
+  static double get h56 => 56.h;
 
   static double get r4 => 4.r;
   static double get r12 => 12.r;
+  static double get r16 => 16.r;
   static double get r20 => 20.r;
   static double get r24 => 24.r;
+  static double get r32 => 32.r;
   static double get rPill => 999.r;
 
   static double get sp12 => 12.sp;
@@ -66,6 +69,26 @@ final class AppSpacing {
 
   /// Thickness of one bar.
   static double get barWidth => 6.w;
+
+  /// Floating bottom bar: height, side inset and gap above the home indicator.
+  static double get navHeight => 64.h;
+  static double get navInset => 20.w;
+  static double get navBottom => 28.h;
+
+  /// Space a scroll view leaves at its end so the floating bar never covers the last row.
+  static double get navClearance => navHeight + navBottom + h24;
+
+  /// The round add button inside the bar.
+  static double get navAddButton => 48.r;
+
+  /// Round icon or avatar at the start of a list row.
+  static double get rowIcon => 40.r;
+
+  /// Budget ring on the Home row.
+  static double get budgetRing => 36.r;
+
+  /// Height of a banner row ("2 payments to confirm").
+  static double get bannerHeight => 52.h;
 
   /// Donut chart diameter on the statistics screen.
   static double get donutSize => 200.r;

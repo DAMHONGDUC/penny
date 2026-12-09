@@ -8,6 +8,13 @@ final class AppIcons {
   static const IconData add = Icons.add_rounded;
   static const IconData home = Icons.home_outlined;
   static const IconData stats = Icons.bar_chart_rounded;
+  static const IconData list = Icons.format_list_bulleted_rounded;
+  static const IconData chartDonut = Icons.donut_large_rounded;
+  static const IconData chartBars = Icons.sort_rounded;
+  static const IconData chartTrend = Icons.trending_up_rounded;
+  static const IconData expand = Icons.keyboard_arrow_down_rounded;
+  static const IconData manual = Icons.edit_outlined;
+  static const IconData incomeArrow = Icons.south_rounded;
   static const IconData settings = Icons.tune_rounded;
   static const IconData lock = Icons.lock_outline_rounded;
   static const IconData faceId = Icons.face_retouching_natural_outlined;

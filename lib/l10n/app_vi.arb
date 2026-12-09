@@ -409,5 +409,178 @@
   "languageEn": "English",
   "@languageEn": {
     "description": "English, always written in English"
+  },
+  "commonSave": "Lưu",
+  "@commonSave": {
+    "description": "Save button"
+  },
+  "commonDelete": "Xoá",
+  "@commonDelete": {
+    "description": "Delete button"
+  },
+  "commonEdit": "Sửa",
+  "@commonEdit": {
+    "description": "Edit button"
+  },
+  "commonShare": "Chia sẻ",
+  "@commonShare": {
+    "description": "Share button"
+  },
+  "commonDone": "Xong",
+  "@commonDone": {
+    "description": "Done button"
+  },
+  "scanTitle": "Quét QR",
+  "@scanTitle": {
+    "description": "QR scan screen title"
+  },
+  "scanHint": "Đưa mã VietQR vào khung",
+  "@scanHint": {
+    "description": "Under the viewfinder"
+  },
+  "scanFromPhoto": "Từ ảnh",
+  "@scanFromPhoto": {
+    "description": "Decode a QR from a picture"
+  },
+  "scanNoCode": "Không thấy mã QR trong ảnh",
+  "@scanNoCode": {
+    "description": "Picked image had no code"
+  },
+  "scanCameraDenied": "Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.",
+  "@scanCameraDenied": {
+    "description": "Camera permission denied"
+  },
+  "qrInvalidEmv": "Đây không phải mã thanh toán",
+  "@qrInvalidEmv": {
+    "description": "Not an EMV code"
+  },
+  "qrInvalidChecksum": "Mã bị hỏng, thử quét lại",
+  "@qrInvalidChecksum": {
+    "description": "Checksum failed"
+  },
+  "qrInvalidNetwork": "Mã này không phải VietQR chuyển khoản",
+  "@qrInvalidNetwork": {
+    "description": "Not VietQR"
+  },
+  "qrOneTime": "Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được",
+  "@qrOneTime": {
+    "description": "One-time QR refused for a fixed bill"
+  },
+  "fixedBillsTitle": "Hoá đơn cố định",
+  "@fixedBillsTitle": {
+    "description": "Fixed bills list and section title"
+  },
+  "fixedBillsEmpty": "Lưu mã QR tiền nhà, điện, nước để trả nhanh mỗi tháng",
+  "@fixedBillsEmpty": {
+    "description": "Empty fixed bills list"
+  },
+  "fixedBillAdd": "Thêm hoá đơn cố định",
+  "@fixedBillAdd": {
+    "description": "Add fixed bill screen title and button"
+  },
+  "fixedBillEditTitle": "Sửa hoá đơn cố định",
+  "@fixedBillEditTitle": {
+    "description": "Edit screen title"
+  },
+  "fixedBillQr": "MÃ QR",
+  "@fixedBillQr": {
+    "description": "Section header"
+  },
+  "fixedBillRescan": "Quét lại",
+  "@fixedBillRescan": {
+    "description": "Replace the QR by camera"
+  },
+  "fixedBillNoQr": "Chưa có mã QR",
+  "@fixedBillNoQr": {
+    "description": "Placeholder before a code is scanned"
+  },
+  "fixedBillScan": "Quét mã",
+  "@fixedBillScan": {
+    "description": "Scan the first QR"
+  },
+  "fixedBillName": "Tên",
+  "@fixedBillName": {
+    "description": "Field label"
+  },
+  "fixedBillNameHint": "Ví dụ: Tiền nhà",
+  "@fixedBillNameHint": {
+    "description": "Name hint"
+  },
+  "fixedBillAmountMode": "SỐ TIỀN",
+  "@fixedBillAmountMode": {
+    "description": "Section header"
+  },
+  "amountFixed": "Cố định",
+  "@amountFixed": {
+    "description": "Same amount each time"
+  },
+  "amountLast": "Như lần trước",
+  "@amountLast": {
+    "description": "Prefill last amount"
+  },
+  "amountAsk": "Hỏi mỗi lần",
+  "@amountAsk": {
+    "description": "No prefill"
+  },
+  "fixedBillDeadline": "HẠN TRẢ",
+  "@fixedBillDeadline": {
+    "description": "Section header"
+  },
+  "repeatMonthly": "Hằng tháng",
+  "@repeatMonthly": {
+    "description": "Repeat option"
+  },
+  "repeatQuarterly": "Hằng quý",
+  "@repeatQuarterly": {
+    "description": "Repeat option"
+  },
+  "repeatOnce": "Một lần",
+  "@repeatOnce": {
+    "description": "Repeat option"
+  },
+  "repeatNone": "Không",
+  "@repeatNone": {
+    "description": "Repeat option"
+  },
+  "fixedBillDueDay": "Ngày",
+  "@fixedBillDueDay": {
+    "description": "Due day row"
+  },
+  "fixedBillDueDayValue": "Ngày {day}",
+  "@fixedBillDueDayValue": {
+    "description": "Due day value",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "fixedBillDueDate": "Ngày đến hạn",
+  "@fixedBillDueDate": {
+    "description": "Due date row for once"
+  },
+  "fixedBillPick": "Chọn",
+  "@fixedBillPick": {
+    "description": "Value not chosen yet"
+  },
+  "fixedBillRemind": "NHẮC NHỞ",
+  "@fixedBillRemind": {
+    "description": "Section header"
+  },
+  "remind3Days": "3 ngày trước",
+  "@remind3Days": {
+    "description": "Reminder chip"
+  },
+  "remind1Day": "1 ngày trước",
+  "@remind1Day": {
+    "description": "Reminder chip"
+  },
+  "remindDueDay": "Đúng hạn",
+  "@remindDueDay": {
+    "description": "Reminder chip"
+  },
+  "fixedBillRemindAt": "Giờ nhắc",
+  "@fixedBillRemindAt": {
+    "description": "Reminder time row"
   }
 }

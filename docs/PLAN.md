@@ -276,3 +276,132 @@ Not used: Lottie or other full-screen animations, confetti, parallax, looping sh
 ---
 
 
+### 2.8 Fixed bills (saved QR codes)
+
+Bills paid to the same QR every month — rent, electricity, water, internet, school fees — are a feature of their own: saved once, with a deadline and reminders, then paid from a list instead of scanned again.
+
+**One way in: the "Thêm hoá đơn cố định" screen.** A QR becomes a fixed bill only on that screen; nothing is saved silently. Three doors open it:
+
+| Door | Opens with |
+|---|---|
+| "+ Thêm" above the list on the QR scan screen | Camera |
+| Settings → Hoá đơn cố định → "+ Thêm" | Camera |
+| "Hoá đơn cố định" switch on the QR confirm screen, turned on | QR, recipient and amount already filled; back to the confirm screen after "Lưu" |
+
+**Editing** (screen 19) opens from: the "Sửa tên, số tiền, hạn, nhắc nhở" row on the confirm screen when paying a fixed bill, a long press on a row in the scan screen's list, and Settings → Hoá đơn cố định. Turning the confirm screen's switch off asks before deleting the fixed bill; the switch is hidden for a dynamic one-time QR.
+
+```text
+"+ Thêm" ──▶ Thêm hoá đơn cố định ──(1) QR: Quét / Từ ảnh ──▶ parse VietQR (static only)
+                                   ├─(2) name, category, wallet, amount mode
+                                   ├─(3) deadline + reminders
+                                   └─(4) "Lưu" ──▶ saved_qrs ──▶ ReminderScheduler
+
+Home "Quét QR" ──▶ QR scan ──(5) tap a fixed bill ──▶ QR confirm (prefilled) ──▶ pending + bank app
+```
+
+| Step | Decision |
+|---|---|
+| 1 | The screen opens on the camera; "Từ ảnh" decodes a QR image the landlord or utility sent (`google_mlkit_barcode_scanning`, system picker, no full Photos access). A dynamic one-time QR (tag 54 amount + tag 62 reference) is refused with the reason |
+| 2 | Name is suggested from the account name (tag 59); category suggested from `merchants/{bin_account}` |
+| 3 | Defaults: monthly, due day empty (no reminders until set), reminders 1 day before + due day at 09:00 |
+| 4 | "Lưu" is enabled once there is a QR and a name; nothing is written before |
+| 5 | The scan screen lists fixed bills under the viewfinder, sorted by **due soon**, then most used. Tap → the confirm screen filled in, with the switch on and the edit row under it; the transaction links `savedQrId` |
+
+**What is stored.** The raw EMVCo payload (so the same QR image can be shown again to the bank app, rendered with `qr_flutter`), parsed bank BIN + account + account name, and the user's own fields:
+
+| Field | Meaning |
+|---|---|
+| `name`, `icon` | "Tiền nhà", picked from the category icons |
+| `amountMode` | `fixed` (rent: same every month, prefilled) · `last` (electricity: prefill last month's amount, user edits) · `ask` |
+| `categoryId`, `walletId` | Defaults for the confirm screen |
+| `repeat`, `dueDay`, `dueDate` | Deadline: monthly / quarterly by day (1–31, clamped to month end), or one date |
+| `remindOffsets`, `remindAt`, `remindOverdue` | e.g. `[1, 0]` days before, `09:00`, `true` |
+| `lastPaidMonth`, `useCount` | "Paid this month" tick and sorting |
+
+A dynamic QR that already carries an amount (tag 54) and a one-time reference (tag 62) is for one payment: the switch is hidden for it, since paying it twice would fail or pay the wrong order.
+
+**Changing the QR image.** The edit screen shows the QR itself (rendered from the stored payload with `qr_flutter`, tap → full screen at max brightness so it can be scanned from another phone) with two actions: **Quét lại** (camera) and **Từ ảnh** (system picker + ML Kit decode). The new code must parse as a valid VietQR, static (no one-time amount/reference). Then:
+
+| New QR vs old | What happens |
+|---|---|
+| Same bank BIN + account | Replaced silently; name, amount, deadline and reminders kept |
+| Different account (landlord changed bank) | Confirm sheet showing old → new account and name before saving, since money will go elsewhere |
+| Not a VietQR / dynamic one-time QR | Refused with the reason; the old QR stays |
+
+Past transactions keep the account they were paid to; only later payments use the new QR.
+
+**Deadline and reminders.** Each saved QR can carry a deadline, set on the add screen and changed on its edit screen:
+
+| Setting | Values |
+|---|---|
+| Repeat | Monthly · Quarterly · Once (a date) · None |
+| Due | Day 1–31; a day past the month's end means the last day |
+| Remind | Any of 3 days before · 1 day before · on the due day (default: 1 day before + due day) |
+| Time | Default 09:00 |
+| Overdue | On by default: every morning until marked paid, at most 7 days |
+
+```text
+save / pay / edit QR ──(1)──▶ ReminderScheduler ──(2) next 2 alerts per QR──▶ flutter_local_notifications
+app opens, timezone change ──(1)──▶            └─(3) skip if lastPaidMonth = this period
+notification tap ──(4) "Trả ngay" → QR confirm, prefilled · "Đã trả" → records the payment, cancels the rest
+```
+
+1. Rescheduling runs after every change and on each app start, so alerts survive reboots, timezone changes and app updates (Android: `RECEIVE_BOOT_COMPLETED` is handled by the plugin).
+2. Only the next 2 alerts per QR are scheduled: iOS keeps at most **64 pending** local notifications, and with ~10 saved QRs that leaves room for the §2.4 budget alerts.
+3. A period counts as paid when a transaction with that `savedQrId` is confirmed paid in it, or the user taps "Đã trả".
+4. "Đã trả" from the notification needs the amount: for `fixed` and `last` it uses the saved amount; for `ask` it opens the app instead. Android shows both actions; iOS shows them on long press.
+5. Text follows the §2.4 "hide amounts" setting: "Tiền nhà đến hạn ngày mai" without the amount by default.
+6. Permission is asked the first time a deadline is set, the same prompt as the budget (§2.4). Cloud mode with several devices: each device schedules its own; marking paid syncs, so the others drop theirs on next start (FCM push in v1.1).
+
+**Data.** Cloud `users/{uid}/saved_qrs/{id}`; local, a `saved_qrs` table in drift. Included in the `.penny` backup and the migration; **not** in CSV/PDF export (an account number has no place in a spending report). The payload holds a bank account number, not a secret, but the list sits behind the app lock like everything else.
+
+## 3. Firestore – changes from the spec
+
+```text
+challenges/{id}                 ← NEW, top-level, Admin SDK only: uid, deviceId, nonce, expiresAt, used
+users/{uid}
+  devices/{deviceId}            publicKey (X9.63), name, createdAt, lastUnlockAt
+  category_templates/{catId}    as in spec; default set below
+  months/{yyyy-MM}
+    categories/{catId}          catId = template ID (fixed)
+  wallets/{walletId}            name, type, bankKey          (balance: v1.1)
+  merchants/{bin_account}       name, lastCategoryId
+  transactions/{id}
+    amount (int, in đồng)
+    occurredAt  ← NEW, monthKey derived from it
+    createdAt, updatedAt, paidAt
+    billPhoto   ← NEW: {storagePath, sha256, source: camera|share|library, inAlbum} (§2.6)
+    ...other fields as in spec
+  receipts/{bankKey_txId}       ← NEW: transactionId, amount, occurredAt, source
+  saved_qrs/{id}                ← NEW: name, icon, payload, bankBin, accountNo, accountName, amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
+  settings/budget               ← NEW: dailyAmount, excludedCategoryIds, alertAt80, alertOver, hideAmounts (§2.4)
+```
+
+| Item | Content |
+|---|---|
+| Indexes | `transactions`: (`monthKey`, `occurredAt desc`); (`status`, `createdAt desc`) |
+| Firestore rules | Own `users/{uid}` only; every path except `devices` requires the `deviceId` + `unlockedAt` ≤ 30 days claims (§2.1); `challenges/` denied to clients. Field checks: `amount` int > 0, `type` ∈ {expense, income}, `monthKey` matches `^\d{4}-\d{2}$` |
+| Storage rules | `users/{uid}/**` only, same claims as Firestore, `image/*`, < 2 MB |
+
+**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 13: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Sức khoẻ `health` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Tiết kiệm `savings` · Trả nợ thẻ `card_payment` · Khác `other`. Income, 4: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. Nhà cửa, Hoá đơn, Tiết kiệm and Trả nợ thẻ start excluded from the daily budget (§2.4).
+
+Two categories move money rather than spend it, so stats treat them apart:
+
+| Category | Counted in "Đã chi" and the charts | Why |
+|---|---|---|
+| Tiết kiệm | No; its own "Để dành" line under the month total | Money set aside, not spent; counting it would make a saving month look expensive |
+| Trả nợ thẻ | No; its own "Trả thẻ" line | The card purchases are already recorded as expenses; counting the card bill too would count them twice |
+
+Both still lower "Còn lại tháng này", since the money has left the wallet.
+
+**Custom categories.** The Add category screen asks for name, icon, type (expense / income), whether it counts toward the daily budget, and a scope (§1.2 #15):
+
+| Scope | Writes | Next month |
+|---|---|---|
+| **This month and later** (pre-selected) | `category_templates/{catId}` + this month + every month already initialized after it | Shown: `ensureMonth()` copies it |
+| This month only | `months/{this month}/categories/{catId}` only | Not shown |
+
+The new category is selected on return to the Add transaction screen. Its ID is generated once (`uuid`) and reused in every month, so stats can follow it across months. Hiding or deleting later asks the same scope question; a deleted category keeps its past transactions, shown under its old name. Nhà cửa and Hoá đơn start excluded from the daily budget (§2.4).
+
+---
+

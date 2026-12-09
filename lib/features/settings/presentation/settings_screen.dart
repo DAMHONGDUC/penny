@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -70,6 +72,32 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+          SizedBox(height: AppSpacing.sectionGap),
+          AppSectionHeader(l10n.settingsManage),
+          SizedBox(height: AppSpacing.h8),
+          AppCard(
+            child: Column(
+              children: <Widget>[
+                _LinkRow(icon: AppIcons.qr, label: l10n.fixedBillsTitle, route: AppRoutes.fixedBills),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.budget, label: l10n.budgetTitle, route: AppRoutes.budget),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.categories, label: l10n.categoriesTitle, route: AppRoutes.categories),
+              ],
+            ),
+          ),
+          SizedBox(height: AppSpacing.sectionGap),
+          AppSectionHeader(l10n.settingsData),
+          SizedBox(height: AppSpacing.h8),
+          AppCard(
+            child: Column(
+              children: <Widget>[
+                _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
+              ],
             ),
           ),
           SizedBox(height: AppSpacing.sectionGap),
@@ -200,5 +228,31 @@ class SettingsScreen extends ConsumerWidget {
       // Logged with its stack by DataActions.
       if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     }
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.icon, required this.label, required this.route});
+
+  final IconData icon;
+  final String label;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return InkWell(
+      onTap: () => context.push(route),
+      child: Padding(
+        padding: EdgeInsets.only(left: AppSpacing.w16),
+        child: Row(
+          children: <Widget>[
+            AppIcon(icon, color: palette.primary),
+            Expanded(child: AppRow(label: label, trailing: AppIcon(AppIcons.chevron, color: palette.muted))),
+          ],
+        ),
+      ),
+    );
   }
 }

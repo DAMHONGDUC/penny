@@ -38,6 +38,9 @@ final class AppSpacing {
   /// Screen gutter: the one horizontal padding every scroll view applies.
   static double get gutter => w20;
 
+  /// Between buttons, side by side or stacked (owner's rule).
+  static double get actionGap => w20;
+
   /// Gap between stacked cards or sections.
   static double get sectionGap => h20;
 

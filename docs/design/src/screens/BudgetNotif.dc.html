@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Penny – Thông báo ngân sách</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:var(--accent)}a:hover{opacity:.8}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="{{ theme }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; padding: 56px 16px 36px; gap: 20px">
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 4px">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">Thông báo ngân sách</h1>
+    <p style="margin: 0; font-size: 15px; color: var(--muted); line-height: 1.5">Gửi ngay khi lưu giao dịch làm chạm mốc. Mỗi mốc chỉ báo một lần mỗi ngày.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; color: var(--muted); padding: 0 4px">iOS · mốc 80% · ẩn số tiền (mặc định)</span>
+    <div style="background: var(--surface); border-radius: 22px; padding: 14px 16px; display: flex; gap: 12px; box-shadow: 0 1px 2px rgba(17,20,24,0.06), 0 12px 32px rgba(17,20,24,0.10)">
+      <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0"><div style="width: 10px; height: 10px; border-radius: 5px; background: #FFFFFF"></div></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+        <div style="display: flex; justify-content: space-between"><span style="font-size: 15px; font-weight: 600">Sắp chạm ngân sách hôm nay</span><span style="font-size: 12px; color: var(--muted)">bây giờ</span></div>
+        <span style="font-size: 15px; color: var(--muted)">Bạn đã dùng 80% ngân sách ngày.</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; color: var(--muted); padding: 0 4px">iOS · vượt ngân sách · ẩn số tiền</span>
+    <div style="background: var(--surface); border-radius: 22px; padding: 14px 16px; display: flex; gap: 12px; box-shadow: 0 1px 2px rgba(17,20,24,0.06), 0 12px 32px rgba(17,20,24,0.10)">
+      <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0"><div style="width: 10px; height: 10px; border-radius: 5px; background: #FFFFFF"></div></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+        <div style="display: flex; justify-content: space-between"><span style="font-size: 15px; font-weight: 600">Đã vượt ngân sách hôm nay</span><span style="font-size: 12px; color: var(--muted)">2 phút</span></div>
+        <span style="font-size: 15px; color: var(--muted)">Mở Penny để xem chi tiết.</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; color: var(--muted); padding: 0 4px">Android · vượt ngân sách · hiện số tiền</span>
+    <div style="background: var(--surface); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(17,20,24,0.06), 0 12px 32px rgba(17,20,24,0.10)">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div style="width: 20px; height: 20px; border-radius: 10px; background: var(--primary); display: flex; align-items: center; justify-content: center"><div style="width: 6px; height: 6px; border-radius: 3px; background: #FFFFFF"></div></div>
+        <span style="font-size: 12px; color: var(--muted)">Penny · Ngân sách · 13:05</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 600">Đã vượt ngân sách hôm nay</span>
+        <span style="font-size: 15px; color: var(--muted)">Đã chi <span class="num">540.000 đ</span>, vượt <span class="num" style="color: var(--warn); font-weight: 600">40.000 đ</span>.</span>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <a href="Stats.dc.html" style="min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--accent-soft); color: var(--ink); text-decoration: none; display: flex; align-items: center; font-size: 15px; font-weight: 600">Xem chi tiết</a>
+        <button style="all: unset; cursor: pointer; min-height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center; font-size: 15px; font-weight: 600">Tắt hôm nay</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; gap: 10px; align-items: flex-start; padding: 0 4px">
+    <svg style="color: var(--muted); flex-shrink: 0; margin-top: 2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <span style="font-size: 12px; color: var(--muted); line-height: 1.5">Thông báo do chính máy gửi, không qua máy chủ — chạy được cả ở chế độ chỉ trên máy. Penny xin quyền thông báo khi bạn bật ngân sách lần đầu.</span>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  themeVars() {
+    const t = (this.props.dark ?? false)
+      ? { 'bg': '#0E1013', 'surface': '#181B20', 'ink': '#F2F3F0', 'muted': '#9AA1AB', 'faint': '#7F8690', 'line': '#262A30', 'track': '#2A2E35', 'seg': '#1E2126', 'seg-on': '#33383F', 'chip': '#24282E', 'primary': '#F2884B', 'on-primary': '#111418', 'on-accent': '#0E1013', 'accent': '#F2884B', 'accent-soft': '#3A2416', 'income': '#4CC79A', 'income-soft': '#15302A', 'warn': '#F97066', 'danger': '#F97066', 'dash': '#454A52', 'c2': '#D46A36', 'c3': '#AE5529', 'c4': '#8A4321', 'c4b': '#77391C', 'c5': '#4A2716' }
+      : { 'bg': '#F7F7F4', 'surface': '#FFFFFF', 'ink': '#111418', 'muted': '#646B76', 'faint': '#8B919B', 'line': '#EFEFEA', 'track': '#E6E7E1', 'seg': '#ECEDE8', 'seg-on': '#FFFFFF', 'chip': '#F2F2EE', 'primary': '#C2410C', 'on-primary': '#FFFFFF', 'on-accent': '#FFFFFF', 'accent': '#C2410C', 'accent-soft': '#FCEDE3', 'income': '#12805C', 'income-soft': '#E7F4EE', 'warn': '#B42318', 'danger': '#B42318', 'dash': '#B8BCC2', 'c2': '#D9652E', 'c3': '#EE9A6A', 'c4': '#F5BE9B', 'c4b': '#F8CDB2', 'c5': '#FBE3D3' };
+    return Object.keys(t).map((k) => '--' + k + ': ' + t[k]).join('; ');
+  }
+  renderVals() { return { theme: this.themeVars() }; }
+}
+</script>
+</body>
+</html>

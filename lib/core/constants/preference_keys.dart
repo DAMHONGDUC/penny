@@ -4,4 +4,5 @@ final class PreferenceKeys {
   static const String themeMode = 'theme_mode';
   static const String biometricLock = 'biometric_lock';
   static const String language = 'language';
+  static const String statsChart = 'stats_chart';
 }

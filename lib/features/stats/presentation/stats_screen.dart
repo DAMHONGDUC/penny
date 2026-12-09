@@ -38,8 +38,8 @@ class StatsScreen extends ConsumerWidget {
         children: <Widget>[
           const MonthHeader(),
           SizedBox(height: AppSpacing.h12),
+          // Four equal segments fill the row, so long labels shorten instead of overflowing.
           AppSegmented<StatsChart>(
-            compact: true,
             segments: <AppSegment<StatsChart>>[
               AppSegment<StatsChart>(StatsChart.donut, l10n.chartDonut),
               AppSegment<StatsChart>(StatsChart.bars, l10n.chartBars),

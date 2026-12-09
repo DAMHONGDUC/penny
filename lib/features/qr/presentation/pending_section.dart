@@ -78,7 +78,7 @@ class _PendingRow extends ConsumerWidget {
                       children: <Widget>[
                         AppIcon(AppIcons.pending, size: AppIconSize.small, color: palette.muted),
                         SizedBox(width: AppSpacing.w4),
-                        Text(l10n.statusPending, style: AppTypography.caption(palette)),
+                        Flexible(child: Text(l10n.statusPending, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette))),
                       ],
                     ),
                   ],

@@ -84,7 +84,7 @@ class _SegmentPill<T> extends StatelessWidget {
             children: <Widget>[
               if (segment.icon != null) AppIcon(segment.icon!, size: AppIconSize.small, color: foreground),
               if (segment.icon != null) SizedBox(width: AppSpacing.w4),
-              Text(segment.label, style: base.copyWith(color: foreground)),
+              Flexible(child: Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: base.copyWith(color: foreground))),
             ],
           ),
         ),

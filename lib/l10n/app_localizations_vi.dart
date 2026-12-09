@@ -889,4 +889,81 @@ class AppLocalizationsVi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get budgetDailyMax => 'MỖI NGÀY TỐI ĐA';
+
+  @override
+  String budgetChipThousand(int n) {
+    return '${n}k';
+  }
+
+  @override
+  String budgetChipMillion(int n) {
+    return '$n tr';
+  }
+
+  @override
+  String get budgetExcludedRow => 'Không tính';
+
+  @override
+  String get budgetExcludedNone => 'Không có';
+
+  @override
+  String budgetLeftToday(String amount) {
+    return 'Còn $amount';
+  }
+
+  @override
+  String budgetOverToday(String amount) {
+    return 'Vượt $amount';
+  }
+
+  @override
+  String get exportCsvTitle => 'Bảng tính CSV';
+
+  @override
+  String get exportCsvBody => 'Mở bằng Excel, Google Sheets, Numbers';
+
+  @override
+  String get exportPdfTitle => 'Báo cáo PDF';
+
+  @override
+  String get exportPdfBody => 'Tổng chi tiêu và danh sách giao dịch';
+
+  @override
+  String get exportBackupTitle => 'Sao lưu đầy đủ (.penny)';
+
+  @override
+  String get exportBackupBody => 'Mã hoá bằng mật khẩu, nhập lại được';
+
+  @override
+  String get exportWhereHint => 'Chọn nơi lưu: Tệp, Google Drive, AirDrop…';
+
+  @override
+  String get confirmSuggested => 'Gợi ý';
+
+  @override
+  String get confirmPayFrom => 'Trả từ';
+
+  @override
+  String get confirmPickCategory => 'Chọn danh mục';
+
+  @override
+  String get fixedBillQrRead => 'Đã đọc VietQR';
+
+  @override
+  String get fixedBillPerPeriod => 'Mỗi kỳ';
+
+  @override
+  String get fixedBillSaveNew => 'Lưu hoá đơn cố định';
+
+  @override
+  String get fixedBillDeleteLink => 'Xoá QR này';
+
+  @override
+  String get detailDeleteLink => 'Xoá giao dịch';
+
+  @override
+  String get detailZoom => 'Phóng to';
 }

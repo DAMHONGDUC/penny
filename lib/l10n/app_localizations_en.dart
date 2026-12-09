@@ -894,4 +894,81 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get budgetDailyMax => 'MOST PER DAY';
+
+  @override
+  String budgetChipThousand(int n) {
+    return '${n}k';
+  }
+
+  @override
+  String budgetChipMillion(int n) {
+    return '${n}M';
+  }
+
+  @override
+  String get budgetExcludedRow => 'Left out';
+
+  @override
+  String get budgetExcludedNone => 'None';
+
+  @override
+  String budgetLeftToday(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetOverToday(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String get exportCsvTitle => 'CSV spreadsheet';
+
+  @override
+  String get exportCsvBody => 'Opens in Excel, Google Sheets, Numbers';
+
+  @override
+  String get exportPdfTitle => 'PDF report';
+
+  @override
+  String get exportPdfBody => 'Total spending and the list of transactions';
+
+  @override
+  String get exportBackupTitle => 'Full backup (.penny)';
+
+  @override
+  String get exportBackupBody => 'Encrypted with a password, can be restored';
+
+  @override
+  String get exportWhereHint => 'Choose where: Files, Google Drive, AirDrop…';
+
+  @override
+  String get confirmSuggested => 'Suggested';
+
+  @override
+  String get confirmPayFrom => 'Pay from';
+
+  @override
+  String get confirmPickCategory => 'Choose a category';
+
+  @override
+  String get fixedBillQrRead => 'VietQR read';
+
+  @override
+  String get fixedBillPerPeriod => 'Each time';
+
+  @override
+  String get fixedBillSaveNew => 'Save fixed bill';
+
+  @override
+  String get fixedBillDeleteLink => 'Delete this QR';
+
+  @override
+  String get detailDeleteLink => 'Delete transaction';
+
+  @override
+  String get detailZoom => 'Enlarge';
 }

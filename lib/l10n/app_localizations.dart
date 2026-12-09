@@ -1696,6 +1696,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{days, plural, =0{Hôm nay} other{{days} ngày trước}}'**
   String settingsLastBackupAgo(int days);
+
+  /// Budget screen: label over the big amount
+  ///
+  /// In vi, this message translates to:
+  /// **'MỖI NGÀY TỐI ĐA'**
+  String get budgetDailyMax;
+
+  /// Short budget chip, thousands
+  ///
+  /// In vi, this message translates to:
+  /// **'{n}k'**
+  String budgetChipThousand(int n);
+
+  /// Short budget chip, millions
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} tr'**
+  String budgetChipMillion(int n);
+
+  /// Budget screen row: categories not counted
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính'**
+  String get budgetExcludedRow;
+
+  /// Budget screen: no category left out
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get budgetExcludedNone;
+
+  /// Budget screen today card
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {amount}'**
+  String budgetLeftToday(String amount);
+
+  /// Budget screen today card when over
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt {amount}'**
+  String budgetOverToday(String amount);
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng tính CSV'**
+  String get exportCsvTitle;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bằng Excel, Google Sheets, Numbers'**
+  String get exportCsvBody;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo PDF'**
+  String get exportPdfTitle;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng chi tiêu và danh sách giao dịch'**
+  String get exportPdfBody;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu đầy đủ (.penny)'**
+  String get exportBackupTitle;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã hoá bằng mật khẩu, nhập lại được'**
+  String get exportBackupBody;
+
+  /// Under the export button
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nơi lưu: Tệp, Google Drive, AirDrop…'**
+  String get exportWhereHint;
+
+  /// Tag beside a category Penny picked from the last payment to this payee
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý'**
+  String get confirmSuggested;
+
+  /// QR confirm: wallet row
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả từ'**
+  String get confirmPayFrom;
+
+  /// QR confirm: category row before one is chosen
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn danh mục'**
+  String get confirmPickCategory;
+
+  /// Fixed bill: the code was read
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đọc VietQR'**
+  String get fixedBillQrRead;
+
+  /// Fixed bill: amount row
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi kỳ'**
+  String get fixedBillPerPeriod;
+
+  /// Fixed bill add: save button
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu hoá đơn cố định'**
+  String get fixedBillSaveNew;
+
+  /// Fixed bill edit: quiet delete link
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá QR này'**
+  String get fixedBillDeleteLink;
+
+  /// Detail: quiet delete link at the bottom
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá giao dịch'**
+  String get detailDeleteLink;
+
+  /// Detail: label on the bill photo
+  ///
+  /// In vi, this message translates to:
+  /// **'Phóng to'**
+  String get detailZoom;
 }
 
 class _AppLocalizationsDelegate

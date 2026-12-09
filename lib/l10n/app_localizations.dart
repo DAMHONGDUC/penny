@@ -1570,6 +1570,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'QUẢN LÝ'**
   String get settingsManage;
+
+  /// Settings switch for demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu mẫu'**
+  String get settingsDemo;
+
+  /// Demo switch description
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thử Penny với 3 tháng giao dịch mẫu. Dữ liệu thật vẫn giữ nguyên, tắt để quay lại.'**
+  String get settingsDemoBody;
+
+  /// Home banner while demo data is on
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xem dữ liệu mẫu'**
+  String get homeDemoBanner;
 }
 
 class _AppLocalizationsDelegate

@@ -806,4 +806,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsManage => 'MANAGE';
+
+  @override
+  String get settingsDemo => 'Sample data';
+
+  @override
+  String get settingsDemoBody =>
+      'Try Penny with three months of sample transactions. Your real data stays as it is; turn off to go back.';
+
+  @override
+  String get homeDemoBanner => 'Showing sample data';
 }

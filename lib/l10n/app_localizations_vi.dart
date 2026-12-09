@@ -808,4 +808,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsManage => 'QUẢN LÝ';
+
+  @override
+  String get settingsDemo => 'Dữ liệu mẫu';
+
+  @override
+  String get settingsDemoBody =>
+      'Xem thử Penny với 3 tháng giao dịch mẫu. Dữ liệu thật vẫn giữ nguyên, tắt để quay lại.';
+
+  @override
+  String get homeDemoBanner => 'Đang xem dữ liệu mẫu';
 }

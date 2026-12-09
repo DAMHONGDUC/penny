@@ -1,0 +1,192 @@
+{
+  "@@locale": "vi",
+  "appName": "Penny",
+  "@appName": {
+    "description": "App name"
+  },
+  "commonCancel": "Huỷ",
+  "@commonCancel": {
+    "description": "Dismiss a dialog or sheet"
+  },
+  "commonClose": "Đóng",
+  "@commonClose": {
+    "description": "Close button label"
+  },
+  "commonBack": "Quay lại",
+  "@commonBack": {
+    "description": "Back button label"
+  },
+  "currencySuffix": "đ",
+  "@currencySuffix": {
+    "description": "Currency after an amount"
+  },
+  "storageTitle": "Dữ liệu của bạn lưu ở đâu?",
+  "@storageTitle": {
+    "description": "First-launch storage question"
+  },
+  "storageSubtitle": "Bạn có thể đổi lại sau trong Cài đặt.",
+  "@storageSubtitle": {
+    "description": "Under the storage question"
+  },
+  "storageLocalTitle": "Chỉ trên máy này",
+  "@storageLocalTitle": {
+    "description": "Local-only option title"
+  },
+  "storageLocalBody": "Không cần tài khoản. Dữ liệu không rời máy; nhớ sao lưu định kỳ.",
+  "@storageLocalBody": {
+    "description": "Local-only option body"
+  },
+  "storageCloudTitle": "Đồng bộ đám mây",
+  "@storageCloudTitle": {
+    "description": "Cloud option title"
+  },
+  "storageCloudBody": "Đăng nhập Google hoặc Apple, dùng trên nhiều máy.",
+  "@storageCloudBody": {
+    "description": "Cloud option body"
+  },
+  "storageCloudSoon": "Sắp có",
+  "@storageCloudSoon": {
+    "description": "Badge on the cloud option until it ships"
+  },
+  "storageContinue": "Tiếp tục",
+  "@storageContinue": {
+    "description": "Confirm the storage choice"
+  },
+  "lockTitle": "Sổ chi tiêu\nđang được khoá",
+  "@lockTitle": {
+    "description": "Lock screen headline, two lines"
+  },
+  "lockUnlock": "Mở khoá",
+  "@lockUnlock": {
+    "description": "Lock screen button"
+  },
+  "lockReason": "Mở khoá Penny",
+  "@lockReason": {
+    "description": "Reason shown in the system biometric prompt"
+  },
+  "lockFailed": "Chưa mở được. Thử lại.",
+  "@lockFailed": {
+    "description": "Unlock failed or was cancelled"
+  },
+  "homeMonth": "Tháng {month}",
+  "@homeMonth": {
+    "description": "Month title on Home",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "homePreviousMonth": "Tháng trước",
+  "@homePreviousMonth": {
+    "description": "Semantics label of the previous-month arrow"
+  },
+  "homeNextMonth": "Tháng sau",
+  "@homeNextMonth": {
+    "description": "Semantics label of the next-month arrow"
+  },
+  "homeRemaining": "CÒN LẠI THÁNG NÀY",
+  "@homeRemaining": {
+    "description": "Balance card label"
+  },
+  "homeIncome": "Thu",
+  "@homeIncome": {
+    "description": "Income label on the balance card"
+  },
+  "homeSpent": "Chi",
+  "@homeSpent": {
+    "description": "Spending label on the balance card"
+  },
+  "homeSaved": "Để dành",
+  "@homeSaved": {
+    "description": "Savings line on the balance card"
+  },
+  "homeCard": "Trả thẻ",
+  "@homeCard": {
+    "description": "Card payment line on the balance card"
+  },
+  "homeRecent": "Giao dịch",
+  "@homeRecent": {
+    "description": "Header of the month list"
+  },
+  "homeEmptyTitle": "Chưa có giao dịch nào",
+  "@homeEmptyTitle": {
+    "description": "Empty month title"
+  },
+  "homeEmptyBody": "Bấm + để ghi khoản chi đầu tiên của tháng.",
+  "@homeEmptyBody": {
+    "description": "Empty month body"
+  },
+  "homeDeleted": "Đã xoá giao dịch",
+  "@homeDeleted": {
+    "description": "After a swipe to delete"
+  },
+  "navHome": "Tổng quan",
+  "@navHome": {
+    "description": "Bottom navigation"
+  },
+  "navAdd": "Thêm giao dịch",
+  "@navAdd": {
+    "description": "Bottom navigation add button"
+  },
+  "navStats": "Thống kê",
+  "@navStats": {
+    "description": "Bottom navigation"
+  },
+  "navSettings": "Cài đặt",
+  "@navSettings": {
+    "description": "Bottom navigation"
+  },
+  "addExpense": "Chi",
+  "@addExpense": {
+    "description": "Add screen segment"
+  },
+  "addIncome": "Thu",
+  "@addIncome": {
+    "description": "Add screen segment"
+  },
+  "addAmountLabel": "SỐ TIỀN",
+  "@addAmountLabel": {
+    "description": "Above the amount field"
+  },
+  "addAmountMissing": "Nhập số tiền",
+  "@addAmountMissing": {
+    "description": "Validation"
+  },
+  "addCategoryMissing": "Chọn một danh mục",
+  "@addCategoryMissing": {
+    "description": "Validation"
+  },
+  "addNewCategory": "Thêm",
+  "@addNewCategory": {
+    "description": "Last tile of the category grid"
+  },
+  "addWallet": "Ví",
+  "@addWallet": {
+    "description": "Row label"
+  },
+  "addDate": "Ngày",
+  "@addDate": {
+    "description": "Row label"
+  },
+  "addToday": "Hôm nay",
+  "@addToday": {
+    "description": "Date row value for today"
+  },
+  "addNote": "Ghi chú",
+  "@addNote": {
+    "description": "Row label"
+  },
+  "addNoteHint": "Không bắt buộc",
+  "@addNoteHint": {
+    "description": "Note field hint"
+  },
+  "addSave": "Lưu",
+  "@addSave": {
+    "description": "Primary button"
+  },
+  "addSaveFailed": "Chưa lưu được. Thử lại.",
+  "@addSaveFailed": {
+    "description": "Save failed"
+  }
+}

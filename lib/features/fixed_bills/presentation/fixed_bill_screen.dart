@@ -123,15 +123,13 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final String walletId = wallets.any((Wallet w) => w.id == _walletId) ? _walletId! : (wallets.isEmpty ? '' : wallets.first.id);
     final bool editing = _original != null;
+    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
 
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppHeaderBar(
         title: editing ? l10n.fixedBillEditTitle : l10n.fixedBillAdd,
         close: true,
-        actions: <Widget>[
-          if (editing) IconButton(tooltip: l10n.commonDelete, onPressed: _delete, icon: AppIcon(AppIcons.delete, color: palette.danger)),
-        ],
       ),
       body: _loading
           ? const SizedBox.shrink()
@@ -142,17 +140,48 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                     child: ListView(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                       children: <Widget>[
-                        AppSectionHeader(l10n.fixedBillQr),
-                        SizedBox(height: AppSpacing.h8),
                         _QrCard(qr: _qr, onScan: _scan),
-                        if (_showErrors && _qr == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.fixedBillNeedQr)],
-                        SizedBox(height: AppSpacing.sectionGap),
-                        AppTextField(
-                          controller: _name,
-                          hint: l10n.fixedBillNameHint,
-                          errorText: _showErrors && _name.text.trim().isEmpty ? l10n.fixedBillNeedQr : null,
-                          onChanged: (String _) => setState(() {}),
+                        SizedBox(height: AppSpacing.h12),
+                        AppCard(
+                          child: Column(
+                            children: <Widget>[
+                              AppRow(
+                                label: l10n.fixedBillName,
+                                trailing: SizedBox(
+                                  width: AppSpacing.valueMaxWidth,
+                                  child: AppTextField(
+                                    controller: _name,
+                                    plain: true,
+                                    textAlign: TextAlign.end,
+                                    hint: l10n.fixedBillNameHint,
+                                    onChanged: (String _) => setState(() {}),
+                                  ),
+                                ),
+                              ),
+                              const AppDivider(),
+                              AppRow(
+                                label: l10n.detailCategory,
+                                onTap: () => _pickCategory(categories),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(category?.name ?? l10n.fixedBillPick, style: AppTypography.bodyStrong(palette).copyWith(color: category == null ? palette.muted : palette.ink)),
+                                    AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                                  ],
+                                ),
+                              ),
+                              const AppDivider(),
+                              AppRow(
+                                label: l10n.confirmPayFrom,
+                                trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
+                              ),
+                            ],
+                          ),
                         ),
+                        if (_showErrors && (_qr == null || _name.text.trim().isEmpty)) ...<Widget>[
+                          SizedBox(height: AppSpacing.h8),
+                          AppErrorLine(text: l10n.fixedBillNeedQr),
+                        ],
                         SizedBox(height: AppSpacing.sectionGap),
                         AppSectionHeader(l10n.fixedBillAmountMode),
                         SizedBox(height: AppSpacing.h8),
@@ -167,40 +196,34 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                           onChanged: (AmountMode mode) => setState(() => _mode = mode),
                         ),
                         if (_mode != AmountMode.ask) ...<Widget>[
-                          SizedBox(height: AppSpacing.h12),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: <Widget>[
-                              Expanded(
-                                child: AppTextField(
-                                  controller: _amount,
-                                  hint: '0',
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                                  style: AppTypography.title(palette).copyWith(fontFeatures: AppTypography.tabular),
-                                ),
+                          SizedBox(height: AppSpacing.h8),
+                          AppCard(
+                            child: AppRow(
+                              label: l10n.fixedBillPerPeriod,
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: <Widget>[
+                                  SizedBox(
+                                    width: AppSpacing.valueMaxWidth,
+                                    child: AppTextField(
+                                      controller: _amount,
+                                      plain: true,
+                                      textAlign: TextAlign.end,
+                                      hint: '0',
+                                      keyboardType: TextInputType.number,
+                                      inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
+                                      style: AppTypography.amount(palette),
+                                    ),
+                                  ),
+                                  SizedBox(width: AppSpacing.w4),
+                                  Text(l10n.currencySuffix, style: AppTypography.body(palette).copyWith(color: palette.muted)),
+                                ],
                               ),
-                              SizedBox(width: AppSpacing.w8),
-                              Text(l10n.currencySuffix, style: AppTypography.bodyStrong(palette).copyWith(color: palette.muted)),
-                            ],
+                            ),
                           ),
                         ],
-                        SizedBox(height: AppSpacing.sectionGap),
-                        CategoryGrid(
-                          categories: categories,
-                          selectedId: _categoryId,
-                          addLabel: l10n.addNewCategory,
-                          onSelected: (Category category) => setState(() => _categoryId = category.id),
-                          onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${CategoryKind.expense.name}'),
-                        ),
-                        SizedBox(height: AppSpacing.h12),
-                        AppCard(
-                          child: AppRow(
-                            label: l10n.addWallet,
-                            trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
-                          ),
-                        ),
                         SizedBox(height: AppSpacing.sectionGap),
                         AppSectionHeader(l10n.fixedBillDeadline),
                         SizedBox(height: AppSpacing.h8),
@@ -275,6 +298,15 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                             ),
                           ),
                         ],
+                        if (editing) ...<Widget>[
+                          SizedBox(height: AppSpacing.h16),
+                          Center(
+                            child: TextButton(
+                              onPressed: _delete,
+                              child: Text(l10n.fixedBillDeleteLink, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -282,7 +314,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                     padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16),
                     child: SizedBox(
                       width: double.infinity,
-                      child: AppButton(label: l10n.commonSave, onPressed: _saving ? null : () => _save(walletId, categories)),
+                      child: AppButton(label: editing ? l10n.commonSave : l10n.fixedBillSaveNew, onPressed: _saving ? null : () => _save(walletId, categories)),
                     ),
                   ),
                 ],
@@ -309,6 +341,27 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
       if (_name.text.trim().isEmpty) _name.text = scanned.accountName ?? BankDirectory.byBin(scanned.bankBin)?.name ?? '';
       _walletId ??= BankDirectory.byBin(scanned.bankBin)?.walletId;
     });
+  }
+
+  /// The month's categories in a sheet, the same picker as the QR confirm screen.
+  Future<void> _pickCategory(List<Category> categories) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Category? picked = await AppSheet(
+      child: Builder(
+        builder: (BuildContext sheet) => CategoryGrid(
+          categories: categories,
+          selectedId: _categoryId,
+          addLabel: l10n.addNewCategory,
+          onSelected: (Category category) => Navigator.of(sheet).pop(category),
+          onAdd: () {
+            Navigator.of(sheet).pop();
+            context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${CategoryKind.expense.name}');
+          },
+        ),
+      ),
+    ).show<Category>(context);
+
+    if (picked != null && mounted) setState(() => _categoryId = picked.id);
   }
 
   Future<void> _pickDay() async {
@@ -421,8 +474,12 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
   }
 }
 
+/// The bill's code (19/21): a small QR, who it pays, and a way to scan again.
 class _QrCard extends StatelessWidget {
   const _QrCard({required this.qr, required this.onScan});
+
+  /// Digits of the account shown; the rest is masked.
+  static const int visibleDigits = 4;
 
   final VietQr? qr;
   final VoidCallback onScan;
@@ -432,8 +489,13 @@ class _QrCard extends StatelessWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final VietQr? code = qr;
+    final String bank = code == null ? '' : (BankDirectory.byBin(code.bankBin)?.name ?? code.bankBin);
+    final String account = code == null
+        ? ''
+        : (code.accountNumber.length <= visibleDigits ? code.accountNumber : '••• ${code.accountNumber.substring(code.accountNumber.length - visibleDigits)}');
 
     return AppCard(
+      radius: AppSpacing.r20,
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.w16),
         child: Row(
@@ -452,12 +514,21 @@ class _QrCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
+                  if (code != null)
+                    Row(
+                      children: <Widget>[
+                        AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.income),
+                        SizedBox(width: AppSpacing.w4),
+                        Text(l10n.fixedBillQrRead, style: AppTypography.captionStrong(palette).copyWith(color: palette.income)),
+                      ],
+                    ),
                   Text(
-                    code == null ? l10n.fixedBillNoQr : (BankDirectory.byBin(code.bankBin)?.name ?? code.bankBin),
+                    code == null ? l10n.fixedBillNoQr : (code.accountName ?? bank),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodyStrong(palette),
                   ),
-                  if (code != null) Text(code.accountNumber, style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
-                  if (code?.accountName != null) Text(code!.accountName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
+                  if (code != null) Text('$bank · $account', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
                   SizedBox(height: AppSpacing.h8),
                   AppButton(label: code == null ? l10n.fixedBillScan : l10n.fixedBillRescan, variant: AppButtonVariant.secondary, icon: AppIcons.qr, onPressed: onScan),
                 ],

@@ -405,3 +405,173 @@ The new category is selected on return to the Add transaction screen. Its ID is 
 
 ---
 
+## 4. Roadmap: 3 phases (12 weeks, ~2–3h per evening)
+
+Each phase ends with a build real users can install, so feedback arrives before the next phase starts. Local-only mode is in from phase 1: the drift layer is built alongside Firestore from week 4, and a phone-only user can back up before anything else ships.
+
+| Phase | Weeks | Ships | Users can |
+|---|---|---|---|
+| **1 · Core ledger** | 1–5 | TestFlight (closed) | Lock the app, choose cloud or phone-only, record spending by hand, manage categories, see the month as a donut, back up |
+| **2 · Pay by QR** | 6–9 | TestFlight (open) | Scan a VietQR and open the bank app, keep fixed bills with deadlines and reminders, confirm receipts, set a daily budget with alerts |
+| **3 · Smart & release** | 10–12 | App Store 1.0 | Scan bills with AI, view bill photos and the "Penny" album, use all 4 charts, export CSV / PDF, move between cloud and phone-only |
+
+Face ID stays in **week 3**: every data rule depends on its claims, so building it later means rewriting the rules and the sign-in flow. If a phase runs late, its last week's extras move to the next phase; the phase's build still ships.
+
+### Phase 1 – Core ledger (weeks 1–5)
+
+#### Week 1 – Foundation + spikes
+
+- [ ] `git init`, GitNexus index, `.gitignore` (never commit the prod `GoogleService-Info.plist`)
+- [ ] `flutter create` (iOS only), dev/prod flavors ↔ 2 Firebase projects `penny-dev` / `penny-prod`
+- [ ] Firebase: Auth, Firestore (offline), Storage, App Check (App Attest; debug provider in dev)
+- [ ] Folder layout from §2.2, theme (light/dark), go_router, logger
+- [ ] drift setup: schema v1 mirroring §3, migration test harness
+- [ ] `app/theme/motion.dart`: duration + curve tokens, Reduce Motion helper, haptics helper (§2.7)
+- [ ] Wire the design kit (`system_design_core` + one generation) if used
+- [ ] Basic security rules + emulator tests
+- [ ] **Spikes on a real device** (record results in `docs/spikes.md`):
+  - VCB / VietinBank / MoMo URL schemes + whether VietQR deeplinks prefill
+  - What the 3 apps share for a receipt (image / text / PDF), and whether it includes a transaction code + time
+  - Photograph 10–20 real shop QRs: do they carry tags 54 / 59, does MoMo use VietQR
+  - iOS Limited Photos access: can the app create and fill a "Penny" album (§2.6)?
+  - Firebase AI Logic with no signed-in user: does App Check alone work, and what does the per-user rate limit need (§2.3)
+
+#### Week 2 – Storage mode, sign-in & account
+
+- [ ] First-launch screen: "Only on this device" / "Sync to the cloud"; `StorageMode` stored in shared preferences
+- [ ] Local mode: seed the same default categories + 4 wallets into drift (same fixed IDs)
+- [ ] Sign in with Google + Apple (nonce)
+- [ ] Account linking in Settings, handle `account-exists-with-different-credential`
+- [ ] Seed on sign-up: the 13 + 4 default categories (§3) + 4 wallets (batch, fixed IDs)
+- [ ] Cloud Function `deleteUserData` + deletion flow (Apple re-auth → revoke → delete)
+- [ ] Sign out
+
+#### Week 3 – Face ID + server challenge (§2.1)
+
+- [ ] `SecureEnclavePlugin` (Swift, MethodChannel): `createKey` / `sign` / `deleteKey` / `verifyLocal` — tested on a real device
+- [ ] Cloud Functions `issueChallenge`, `verifySignature` (App Check enforced), Token Creator IAM role; `devUnlock` on `penny-dev` only
+- [ ] Rules require `deviceId` + `unlockedAt` claims; emulator tests: missing claim / claim older than 30 days / reused challenge / expired challenge are all denied
+- [ ] Lock screen: online → server; offline → local verify, read-only
+- [ ] Local mode: `local_auth` gate only, key not bound to biometrics (§2.3)
+- [ ] Invalidated key → re-sign in with Google/Apple → new key
+- [ ] Server unit tests: valid / invalid signature / wrong `deviceId`
+- [ ] Motion §2.7 #1–2: unlock fade-through, failed-unlock shake + haptic
+
+#### Week 4 – Transactions + categories
+
+- [ ] Repository interfaces with `Cloud…` and `Local…` implementations; one shared test suite runs against both
+- [ ] Idempotent `ensureMonth()` (on launch, on resume, before saving)
+- [ ] Expense/income CRUD: category, wallet, date (`occurredAt`), note; transactions store `categoryName` / `categoryIcon`
+- [ ] Monthly transaction list + simple expense/income/balance totals
+- [ ] Categories: add / edit / hide
+- [ ] Unit tests: `monthKey`, `ensureMonth` run twice gives the same result
+- [ ] Motion §2.7 #3, #5–8, #16: balance count-up, + button container transform, save check + new row insert, swipe to delete with undo
+- [ ] Add category screen; "This month and later" (default) / "This month only" scope (§1.2 #15, §3 custom categories); test: a category added with the default scope appears after `ensureMonth()` of the next month, a "this month only" one does not
+
+#### Week 5 – Phase 1 build
+
+- [ ] Statistics: donut by category for the month (`fl_chart`); the other chart types come in phase 3
+- [ ] Theme mode in Settings → Giao diện: Tự động (follows the system) · Sáng · Tối; `ThemeMode` stored per device (`shared_preferences`), applied before the first frame so the lock screen never flashes the wrong theme; light ⇄ dark blend per §2.7 #17
+- [ ] Empty states, errors, offline, 3-screen onboarding, app icon
+- [ ] Encrypted export / import (`.penny`, AES-GCM + Argon2id) through the share sheet
+- [ ] "Last backup" banner after 30 days; setting for OS backups (excluded by default: `isExcludedFromBackup` on iOS, `dataExtractionRules` on Android)
+- [ ] "Delete all data on this device"
+- [ ] Tests: export → import round trip, migration interrupted halfway then retried gives no duplicates
+- [ ] TestFlight (closed): bundle ID, Info.plist descriptions for Face ID and Photos add-only, privacy policy draft
+
+### Phase 2 – Pay by QR (weeks 6–9)
+
+#### Week 6 – QR scanning
+
+- [ ] VietQR parser (EMVCo TLV, tags 38/54/59/63 CRC) + unit tests with real QRs from the spike
+- [ ] Confirm screen: amount, category suggestion from `merchants/{bin_account}`, wallet, merchant name when tag 59 is missing
+- [ ] Save as `pending` → save QR image (`gal`, add-only permission) + copy amount → open the bank app
+- [ ] On resume → bottom sheet "Paid X đ to Shop Y?"
+- [ ] Motion §2.7 #9: viewfinder corners close on a found QR + haptic
+
+#### Week 7 – Fixed bills (§2.8)
+
+- [ ] Fixed bills (§2.8): "Thêm hoá đơn cố định" screen (the only way to add), Settings → Hoá đơn cố định list, list under the viewfinder, "Từ ảnh" decode, `savedQrId` on the transaction
+- [ ] Saved QR deadlines and reminders (§2.8): edit screen with QR image (view, Quét lại, Từ ảnh, account-change confirm), `ReminderScheduler`, notification actions Trả ngay / Đã trả, overdue repeat; tests for month-end clamp, paid skip, 64-alert cap (shares the §2.4 notification setup)
+
+#### Week 8 – Receipt confirmation
+
+- [ ] Share Extension `PennyShare` + App Group, accepting images and text; Android share intent
+- [ ] Shared receipt images kept as bill photos (§2.6)
+- [ ] OCR (`google_mlkit_text_recognition`) → parse amount, time, transaction code per bank
+- [ ] Matching (§1.1 #4) + dedupe via `receipts/{bankKey_txId}`
+- [ ] "Needs confirmation" section
+- [ ] Unit tests: receipt parsers for the 3 apps, matching (0 / 1 / many results)
+- [ ] Motion §2.7 #10: matched card collapses, list closes the gap
+
+#### Week 9 – Daily budget + Phase 2 build
+
+- [ ] Daily budget (§2.4): settings screen, Home row, threshold check after save, local notifications with once-per-day dedupe, permission on first enable
+- [ ] Unit tests: threshold crossing (79% → 81% alerts once, a second save does not), excluded categories, past-date entries never alert
+- [ ] Settings: device list (`devices`), sign out other devices
+- [ ] End-to-end test with the 3 bank apps, in both modes
+- [ ] TestFlight (open)
+
+### Phase 3 – Smart & release (weeks 10–12)
+
+#### Week 10 – Bill scanning + bill photos
+
+- [ ] Capture/pick image, compress to ~1024px for AI; keep 1600px + 320px thumbnail as the bill photo (§2.6)
+- [ ] Bill viewer: Transactions → Bills grid, transaction detail with full-screen zoom, share, replace, delete
+- [ ] "Penny" album: prompt after the first bill, setting, iOS `.readWrite` / Android MediaStore, sha256 dedupe, add-only fallback
+- [ ] `firebase_ai` structured output, `categoryId` as an enum of the current month's categories
+- [ ] Review/edit screen → save + upload image to Storage (local mode: app documents folder)
+- [ ] Local mode: consent sheet before the first upload to AI; on-device fallback (ML Kit OCR + receipt parser)
+- [ ] Per-minute rate limit + GCP budget alert
+- [ ] Motion §2.7 #11: still skeleton, status text steps, staggered rows
+
+#### Week 11 – Statistics + advanced categories
+
+- [ ] Chart picker (§2.5): donut, bars, by day, 6-month line (`fl_chart`); choice saved per device
+- [ ] Comparison with the previous month
+- [ ] Filter by wallet / category, search
+- [ ] Categories: reorder, change icon/color, restore defaults, `hidden` / `archived`
+- [ ] Motion §2.7 #12–15: chart fade-through, chart entry, donut tap, month swipe
+
+#### Week 12 – Export, migration, release
+
+- [ ] Data export screen: CSV (UTF-8 BOM) and PDF report, range picker, "not encrypted" warning
+- [ ] Local → cloud migration (idempotent upload), cloud → local migration
+
+- [ ] Motion pass (§2.7): budget ring colour (#4), Reduce Motion on every screen, haptics on/off, profile-mode frame check on a low-end Android phone and an older iPhone
+- [ ] Confirm the name in App Store Connect (check for duplicates), Bundle ID
+- [ ] Privacy policy, App Privacy labels, `PrivacyInfo.xcprivacy`
+- [ ] Info.plist: `NSCameraUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSFaceIDUsageDescription`, `LSApplicationQueriesSchemes` `NSPhotoLibraryUsageDescription` (needed for the "Penny" album and for picking a bill from the library, §2.6)
+- [ ] App Store screenshots, TestFlight, submit for review
+
+---
+
+## 5. v1.1 and later
+
+As in the spec, plus:
+
+- Screenshot scanning on return to the app (opt-in) — moved out of MVP
+- Wallet balances (`balance` + `FieldValue.increment`)
+- Daily Gemini quota via a Cloud Function, shipped with the Pro tier (IAP)
+
+---
+
+## 6. Remaining risks
+
+| Risk | Mitigation |
+|---|---|
+| Deeplinks / receipt formats differ from expectations | Week 1 spikes before writing phase 2 code |
+| Secure Enclave unavailable on the simulator | `devUnlock` on `penny-dev` only; real-device testing in week 3 |
+| Offline writes rejected by rules at sync → data loss | Read-only offline; 30-day claim (§2.1) |
+| Cloud Functions down / slow cold start → app cannot open | 5s timeout → local-verify unlock, read-only; `minInstances: 0` for cost, raise to 1 if cold starts hurt |
+| Gemini cost | App Check + rate limit + budget alert; daily quota in v1.1 |
+| App Review | In-app account deletion, Sign in with Apple, clear permission descriptions; full Photos access asked only when the user turns the "Penny" album on |
+| Bill photos fill the phone | 1600px JPEG ≈ 300 KB; Settings shows the space used and offers "remove photos older than 1 year" (v1.1) |
+| Local mode: album photos reach iCloud / Google Photos | Album off by default in local mode; prompt and setting say so (§2.6) |
+| Local mode: phone lost or app deleted → all data gone | Encrypted export, 30-day reminder, optional OS backups; the mode screen says so plainly |
+| Local mode: a bill photo leaves the device | Consent sheet first, on-device fallback, choice editable in Settings (§2.3) |
+| Two storage implementations drift apart | One repository test suite run against both `Cloud…` and `Local…` |
+| Budget alert spam or a missed alert | Once per threshold per day, checked only after a save; the Home row shows the state even if notifications are denied |
+| A CSV or PDF export leaks spending data | Warning before sharing; only the `.penny` backup is encrypted |
+| Animations drop frames on low-end Android | Profile-mode check in week 12 (§2.7); first to cut: count-up (#3) and stagger (#11), which fall back to a cross-fade |
+| A phase runs late | Its last week's extras move to the next phase and the build still ships; in phase 3, the 6-month chart and the PDF report move to v1.1 first |

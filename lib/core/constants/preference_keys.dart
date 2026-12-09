@@ -1,0 +1,6 @@
+/// Keys in shared preferences; device-level choices only, never user data.
+final class PreferenceKeys {
+  static const String storageMode = 'storage_mode';
+  static const String themeMode = 'theme_mode';
+  static const String biometricLock = 'biometric_lock';
+}

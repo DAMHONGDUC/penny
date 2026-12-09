@@ -397,5 +397,17 @@
   "backupFailed": "Chưa xong. Thử lại.",
   "@backupFailed": {
     "description": "Backup or restore failed"
+  },
+  "settingsLanguage": "Ngôn ngữ",
+  "@settingsLanguage": {
+    "description": "Settings row label"
+  },
+  "languageVi": "Tiếng Việt",
+  "@languageVi": {
+    "description": "Vietnamese, always written in Vietnamese"
+  },
+  "languageEn": "English",
+  "@languageEn": {
+    "description": "English, always written in English"
   }
 }

@@ -91,5 +91,8 @@
   "restoreDone": "Restored {count} transactions",
   "backupWrongPassword": "Wrong password",
   "backupInvalid": "This file is not a Penny backup",
-  "backupFailed": "Not done. Try again."
+  "backupFailed": "Not done. Try again.",
+  "settingsLanguage": "Language",
+  "languageVi": "Tiếng Việt",
+  "languageEn": "English"
 }

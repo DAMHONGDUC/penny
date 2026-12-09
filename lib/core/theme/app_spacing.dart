@@ -1,0 +1,56 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+/// Every dimension in the app, scaled from the 390 × 844 design frame.
+/// `w*` horizontal, `h*` vertical, `r*` radius, `sp*` font.
+final class AppSpacing {
+  static double get w4 => 4.w;
+  static double get w8 => 8.w;
+  static double get w12 => 12.w;
+  static double get w16 => 16.w;
+  static double get w20 => 20.w;
+  static double get w24 => 24.w;
+
+  static double get h2 => 2.h;
+  static double get h4 => 4.h;
+  static double get h8 => 8.h;
+  static double get h12 => 12.h;
+  static double get h16 => 16.h;
+  static double get h20 => 20.h;
+  static double get h24 => 24.h;
+  static double get h32 => 32.h;
+  static double get h48 => 48.h;
+
+  static double get r12 => 12.r;
+  static double get r20 => 20.r;
+  static double get r24 => 24.r;
+  static double get rPill => 999.r;
+
+  static double get sp12 => 12.sp;
+  static double get sp15 => 15.sp;
+  static double get sp20 => 20.sp;
+  static double get sp44 => 44.sp;
+
+  /// Screen gutter: the one horizontal padding every scroll view applies.
+  static double get gutter => w20;
+
+  /// Gap between stacked cards or sections.
+  static double get sectionGap => h20;
+
+  /// Gap between rows of one list.
+  static double get listItemGap => h8;
+
+  /// Minimum tap target on both platforms.
+  static double get touchTarget => 44.r;
+
+  /// Height of one settings / form row.
+  static double get rowHeight => 52.h;
+
+  /// Primary action button height.
+  static double get buttonHeight => 56.h;
+
+  /// Category circle in the picker.
+  static double get categoryCircle => 48.r;
+
+  /// Donut chart diameter on the statistics screen.
+  static double get donutSize => 200.r;
+}

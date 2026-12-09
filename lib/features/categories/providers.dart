@@ -19,3 +19,10 @@ final StreamProviderFamily<List<Category>, (String, CategoryKind)> monthCategori
   await ref.watch(monthReadyProvider(key.$1).future);
   yield* ref.watch(categoryRepositoryProvider).watchMonth(key.$1, key.$2);
 });
+
+/// The month's categories hidden ones included, for the manage screen.
+final StreamProviderFamily<List<Category>, (String, CategoryKind)> manageCategoriesProvider =
+    StreamProvider.family<List<Category>, (String, CategoryKind)>((Ref ref, (String, CategoryKind) key) async* {
+  await ref.watch(monthReadyProvider(key.$1).future);
+  yield* ref.watch(categoryRepositoryProvider).watchMonth(key.$1, key.$2, includeHidden: true);
+});

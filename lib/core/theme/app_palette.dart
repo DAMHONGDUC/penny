@@ -23,6 +23,9 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     required this.chart,
   });
 
+  /// Faded rows: hidden categories and the like; their label still says why.
+  static const double disabledOpacity = 0.5;
+
   /// QR codes stay dark on white in both themes so every scanner reads them.
   static const Color qrPaper = Color(0xFFFFFFFF);
 

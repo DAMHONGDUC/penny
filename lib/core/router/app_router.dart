@@ -4,9 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide LockState;
 
 import '../../features/categories/domain/enums/category_enums.dart';
+import '../../features/budget/presentation/budget_screen.dart';
 import '../../features/categories/presentation/add_category_screen.dart';
+import '../../features/fixed_bills/presentation/fixed_bill_screen.dart';
+import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
 import '../../features/lock/providers.dart';
+import '../../features/qr/domain/viet_qr.dart';
+import '../../features/qr/presentation/qr_confirm_screen.dart';
+import '../../features/qr/presentation/scan_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/stats_screen.dart';
 import '../../features/storage_mode/domain/storage_mode.dart';
@@ -51,6 +57,29 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.add,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: const AddTransactionScreen()),
       ),
+      GoRoute(
+        path: AppRoutes.scan,
+        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: ScanScreen(pick: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.pickMode),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.qrConfirm,
+        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: QrConfirmRoute(qr: state.extra is VietQr ? state.extra! as VietQr : null, savedQrId: state.uri.queryParameters[AppRoutes.idParam]),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.fixedBill,
+        pageBuilder: (BuildContext _, GoRouterState state) =>
+            MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: FixedBillScreen(id: state.uri.queryParameters[AppRoutes.idParam])),
+      ),
+      GoRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) => const FixedBillsScreen()),
+      GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) => const BudgetScreen()),
       GoRoute(
         path: AppRoutes.addCategory,
         builder: (BuildContext _, GoRouterState state) => AddCategoryScreen(

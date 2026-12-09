@@ -11,6 +11,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
@@ -78,8 +79,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ),
             SizedBox(height: AppSpacing.h12),
             Text(l10n.scanHint, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-            SizedBox(height: AppSpacing.h12),
-            Center(child: AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _fromPhoto)),
             if (bills.isNotEmpty) ...<Widget>[
               SizedBox(height: AppSpacing.sectionGap),
               AppSectionHeader(l10n.fixedBillsTitle.toUpperCase()),
@@ -97,6 +96,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ],
           ],
         ),
+      ),
+      bottomNavigationBar: AppBottomActions(
+        actions: <Widget>[AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _fromPhoto)],
       ),
     );
   }

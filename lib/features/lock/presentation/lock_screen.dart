@@ -6,6 +6,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -60,11 +61,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 ),
               ),
               const Spacer(),
-              AppButton(label: l10n.lockUnlock, icon: AppIcons.faceId, onPressed: _asking ? null : _unlock),
             ],
           ),
         ),
       ),
+      bottomNavigationBar: AppBottomActions(actions: <Widget>[AppButton(label: l10n.lockUnlock, icon: AppIcons.faceId, onPressed: _asking ? null : _unlock)]),
     );
   }
 

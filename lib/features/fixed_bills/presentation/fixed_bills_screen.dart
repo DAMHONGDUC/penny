@@ -7,6 +7,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -63,10 +64,11 @@ class FixedBillsScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            SizedBox(height: AppSpacing.sectionGap),
-            Center(child: AppButton(label: l10n.fixedBillAdd, variant: AppButtonVariant.secondary, icon: AppIcons.add, onPressed: () => context.push(AppRoutes.fixedBill))),
           ],
         ),
+      ),
+      bottomNavigationBar: AppBottomActions(
+        actions: <Widget>[AppButton(label: l10n.fixedBillAdd, variant: AppButtonVariant.secondary, icon: AppIcons.add, onPressed: () => context.push(AppRoutes.fixedBill))],
       ),
     );
   }

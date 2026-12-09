@@ -6,6 +6,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
@@ -54,12 +55,11 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
               ),
               SizedBox(height: AppSpacing.h12),
               _ModeCard(icon: AppIcons.cloud, title: l10n.storageCloudTitle, body: l10n.storageCloudBody, selected: false, badge: l10n.storageCloudSoon),
-              const Spacer(),
-              AppButton(label: l10n.storageContinue, onPressed: _saving ? null : _continue),
             ],
           ),
         ),
       ),
+      bottomNavigationBar: AppBottomActions(actions: <Widget>[AppButton(label: l10n.storageContinue, onPressed: _saving ? null : _continue)]),
     );
   }
 

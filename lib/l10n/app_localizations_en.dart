@@ -816,4 +816,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeDemoBanner => 'Showing sample data';
+
+  @override
+  String get navTransactions => 'Transactions';
+
+  @override
+  String get homeQuickScan => 'Scan QR';
+
+  @override
+  String get homeQuickBill => 'Snap a bill';
+
+  @override
+  String get homeQuickManual => 'Type it in';
+
+  @override
+  String homePendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments to confirm',
+      one: '1 payment to confirm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeRecentTitle => 'Recent';
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String get homePickMonth => 'Choose a month';
+
+  @override
+  String budgetHomeLeft(String amount) {
+    return 'Daily budget · $amount left';
+  }
+
+  @override
+  String budgetHomeOver(String amount) {
+    return 'Daily budget · $amount over';
+  }
+
+  @override
+  String get txList => 'List';
+
+  @override
+  String get txBills => 'Bills';
+
+  @override
+  String txMonthBills(String month, int count) {
+    return '$month · $count BILLS';
+  }
+
+  @override
+  String get pendingTitle => 'Needs confirmation';
+
+  @override
+  String get pendingShareHint =>
+      'In your bank app, tap Share on the receipt and pick Penny';
+
+  @override
+  String get settingsLastBackup => 'Last backup';
+
+  @override
+  String get settingsLastBackupNever => 'Never backed up';
+
+  @override
+  String settingsLastBackupAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: 'Yesterday',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
 }

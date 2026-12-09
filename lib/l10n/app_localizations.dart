@@ -1588,6 +1588,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang xem dữ liệu mẫu'**
   String get homeDemoBanner;
+
+  /// Bottom bar tab: transactions list and bills
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch'**
+  String get navTransactions;
+
+  /// Home quick action
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR'**
+  String get homeQuickScan;
+
+  /// Home quick action: photo of a bill, then the add screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp hoá đơn'**
+  String get homeQuickBill;
+
+  /// Home quick action: the add screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tay'**
+  String get homeQuickManual;
+
+  /// Home banner for pending QR payments
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khoản chờ xác nhận'**
+  String homePendingCount(int count);
+
+  /// Home: latest transactions
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần đây'**
+  String get homeRecentTitle;
+
+  /// Home: opens the Transactions tab
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get homeSeeAll;
+
+  /// Month picker sheet title and button label
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tháng'**
+  String get homePickMonth;
+
+  /// Home budget row subtitle
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày · còn {amount}'**
+  String budgetHomeLeft(String amount);
+
+  /// Home budget row subtitle when over
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày · vượt {amount}'**
+  String budgetHomeOver(String amount);
+
+  /// Transactions tab segment
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách'**
+  String get txList;
+
+  /// Transactions tab segment
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn'**
+  String get txBills;
+
+  /// Bills grid header
+  ///
+  /// In vi, this message translates to:
+  /// **'{month} · {count} HOÁ ĐƠN'**
+  String txMonthBills(String month, int count);
+
+  /// Pending screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác nhận'**
+  String get pendingTitle;
+
+  /// Pending screen footer
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong app ngân hàng, bấm Chia sẻ biên lai rồi chọn Penny'**
+  String get pendingShareHint;
+
+  /// Settings storage card
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu gần nhất'**
+  String get settingsLastBackup;
+
+  /// Settings storage card when no backup was made on this device
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sao lưu lần nào'**
+  String get settingsLastBackupNever;
+
+  /// Age of the last backup
+  ///
+  /// In vi, this message translates to:
+  /// **'{days, plural, =0{Hôm nay} other{{days} ngày trước}}'**
+  String settingsLastBackupAgo(int days);
 }
 
 class _AppLocalizationsDelegate

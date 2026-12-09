@@ -818,4 +818,75 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeDemoBanner => 'Đang xem dữ liệu mẫu';
+
+  @override
+  String get navTransactions => 'Giao dịch';
+
+  @override
+  String get homeQuickScan => 'Quét QR';
+
+  @override
+  String get homeQuickBill => 'Chụp hoá đơn';
+
+  @override
+  String get homeQuickManual => 'Nhập tay';
+
+  @override
+  String homePendingCount(int count) {
+    return '$count khoản chờ xác nhận';
+  }
+
+  @override
+  String get homeRecentTitle => 'Gần đây';
+
+  @override
+  String get homeSeeAll => 'Tất cả';
+
+  @override
+  String get homePickMonth => 'Chọn tháng';
+
+  @override
+  String budgetHomeLeft(String amount) {
+    return 'Ngân sách ngày · còn $amount';
+  }
+
+  @override
+  String budgetHomeOver(String amount) {
+    return 'Ngân sách ngày · vượt $amount';
+  }
+
+  @override
+  String get txList => 'Danh sách';
+
+  @override
+  String get txBills => 'Hoá đơn';
+
+  @override
+  String txMonthBills(String month, int count) {
+    return '$month · $count HOÁ ĐƠN';
+  }
+
+  @override
+  String get pendingTitle => 'Cần xác nhận';
+
+  @override
+  String get pendingShareHint =>
+      'Trong app ngân hàng, bấm Chia sẻ biên lai rồi chọn Penny';
+
+  @override
+  String get settingsLastBackup => 'Sao lưu gần nhất';
+
+  @override
+  String get settingsLastBackupNever => 'Chưa sao lưu lần nào';
+
+  @override
+  String settingsLastBackupAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days ngày trước',
+      zero: 'Hôm nay',
+    );
+    return '$_temp0';
+  }
 }

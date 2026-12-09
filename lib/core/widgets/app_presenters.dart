@@ -88,6 +88,7 @@ class AppConfirmDialog extends StatelessWidget {
             Text(body, style: AppTypography.body(palette).copyWith(color: palette.muted)),
             SizedBox(height: AppSpacing.h24),
             AppButton(label: confirmLabel, variant: AppButtonVariant.danger, onPressed: () => Navigator.of(context).pop(true)),
+            SizedBox(height: AppSpacing.actionGap),
             AppButton(label: cancelLabel, variant: AppButtonVariant.text, onPressed: () => Navigator.of(context).pop(false)),
           ],
         ),

@@ -297,7 +297,7 @@ class _StorageCard extends ConsumerWidget {
             Row(
               children: <Widget>[
                 Expanded(child: AppButton(label: l10n.settingsBackup, onPressed: () => SettingsScreen._backup(context, ref))),
-                SizedBox(width: AppSpacing.w8),
+                SizedBox(width: AppSpacing.actionGap),
                 Expanded(child: AppButton(label: l10n.settingsRestore, variant: AppButtonVariant.secondary, onPressed: () => SettingsScreen._restore(context, ref))),
               ],
             ),

@@ -69,7 +69,7 @@ class PendingCard extends ConsumerWidget {
             Row(
               children: <Widget>[
                 Expanded(child: AppButton(label: l10n.pendingPaid, onPressed: () => PendingActions.confirm(context, ref, record))),
-                SizedBox(width: AppSpacing.w8),
+                SizedBox(width: AppSpacing.actionGap),
                 Expanded(child: AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.secondary, onPressed: () => PendingActions.reject(context, ref, record))),
               ],
             ),
@@ -106,7 +106,7 @@ class PendingSheet extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.h24),
           SizedBox(width: double.infinity, child: AppButton(label: l10n.pendingPaid, onPressed: () => context.pop(true))),
-          SizedBox(height: AppSpacing.h8),
+          SizedBox(height: AppSpacing.actionGap),
           SizedBox(
             width: double.infinity,
             child: AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.text, onPressed: () => context.pop(false)),

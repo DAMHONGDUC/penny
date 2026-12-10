@@ -48,7 +48,7 @@ class AppShell extends StatelessWidget {
               children: <Widget>[
                 _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == home, onTap: () => _go(home)),
                 _Tab(icon: AppIcons.list, label: l10n.navTransactions, selected: shell.currentIndex == transactions, onTap: () => _go(transactions)),
-                Expanded(child: Center(child: _AddButton(label: l10n.navAdd))),
+                Expanded(child: Center(child: _ScanButton(label: l10n.scanTitle))),
                 _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == stats, onTap: () => _go(stats)),
                 _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == settings, onTap: () => _go(settings)),
               ],
@@ -112,8 +112,9 @@ class _Tab extends StatelessWidget {
   }
 }
 
-class _AddButton extends StatelessWidget {
-  const _AddButton({required this.label});
+/// The centre of the bar: scan a VietQR, the quickest way to log a payment.
+class _ScanButton extends StatelessWidget {
+  const _ScanButton({required this.label});
 
   final String label;
 
@@ -126,12 +127,12 @@ class _AddButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: () => context.push(AppRoutes.add),
+        onTap: () => context.push(AppRoutes.scan),
         child: Container(
           width: AppSpacing.navAddButton,
           height: AppSpacing.navAddButton,
           decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
-          child: Center(child: AppIcon(AppIcons.add, color: palette.onPrimary)),
+          child: Center(child: AppIcon(AppIcons.qr, color: palette.onPrimary)),
         ),
       ),
     );

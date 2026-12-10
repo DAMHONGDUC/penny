@@ -43,7 +43,7 @@ class HomeScreen extends ConsumerWidget {
           Row(
             children: <Widget>[
               const Expanded(child: Align(alignment: Alignment.centerLeft, child: MonthHeader())),
-              AppRoundButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.push(AppRoutes.scan)),
+              AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
             ],
           ),
           if (ref.watch(demoDataProvider)) ...<Widget>[

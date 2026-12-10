@@ -821,9 +821,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navTransactions => 'Transactions';
 
   @override
-  String get homeQuickScan => 'Scan QR';
-
-  @override
   String get homeQuickBill => 'Snap a bill';
 
   @override
@@ -1106,4 +1103,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String filterBarActive(int count) {
     return '$count on';
   }
+
+  @override
+  String get homeQuickFixedBills => 'Fixed bills';
 }

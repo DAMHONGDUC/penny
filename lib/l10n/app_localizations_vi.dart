@@ -823,9 +823,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navTransactions => 'Giao dịch';
 
   @override
-  String get homeQuickScan => 'Quét QR';
-
-  @override
   String get homeQuickBill => 'Chụp hoá đơn';
 
   @override
@@ -1101,4 +1098,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String filterBarActive(int count) {
     return '$count đang bật';
   }
+
+  @override
+  String get homeQuickFixedBills => 'Bill cố định';
 }

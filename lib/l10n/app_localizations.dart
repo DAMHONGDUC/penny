@@ -1595,12 +1595,6 @@ abstract class AppLocalizations {
   /// **'Giao dịch'**
   String get navTransactions;
 
-  /// Home quick action
-  ///
-  /// In vi, this message translates to:
-  /// **'Quét QR'**
-  String get homeQuickScan;
-
   /// Home quick action: photo of a bill, then the add screen
   ///
   /// In vi, this message translates to:
@@ -2080,6 +2074,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{count} đang bật'**
   String filterBarActive(int count);
+
+  /// Home quick action: opens the fixed bills list (rent, power, water); scanning lives in the bottom bar
+  ///
+  /// In vi, this message translates to:
+  /// **'Bill cố định'**
+  String get homeQuickFixedBills;
 }
 
 class _AppLocalizationsDelegate

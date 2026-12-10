@@ -1037,7 +1037,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String filterShow(int count) {
-    return 'Xem $count giao dịch';
+    return 'Xem $count kết quả';
   }
 
   @override
@@ -1060,4 +1060,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String filterCountMore(String name, int count) {
     return '$name +$count';
   }
+
+  @override
+  String get filterPendingShort => 'Đang chờ';
 }

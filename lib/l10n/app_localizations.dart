@@ -1970,7 +1970,7 @@ abstract class AppLocalizations {
   /// Filter sheet apply button with the live count
   ///
   /// In vi, this message translates to:
-  /// **'Xem {count} giao dịch'**
+  /// **'Xem {count} kết quả'**
   String filterShow(int count);
 
   /// Chip that removes every filter
@@ -2002,6 +2002,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name} +{count}'**
   String filterCountMore(String name, int count);
+
+  /// Filter sheet status option, short so three fit on one line
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ'**
+  String get filterPendingShort;
 }
 
 class _AppLocalizationsDelegate

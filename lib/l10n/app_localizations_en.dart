@@ -1042,7 +1042,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String filterShow(int count) {
-    return 'Show $count transactions';
+    return 'Show $count';
   }
 
   @override
@@ -1065,4 +1065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String filterCountMore(String name, int count) {
     return '$name +$count';
   }
+
+  @override
+  String get filterPendingShort => 'Pending';
 }

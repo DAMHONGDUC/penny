@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/category_tone.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/money_utils.dart';
 import '../../../../core/widgets/app_primitives.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction_record.dart';
 
 /// One transaction (02): what it was (note, else category), category and time under it, signed amount.
@@ -45,6 +47,10 @@ class TransactionTile extends StatelessWidget {
                         Flexible(
                           child: Text(hasNote ? record.note : record.categoryName, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
+                        if (record.isFixedBill) ...<Widget>[
+                          SizedBox(width: AppSpacing.w4),
+                          Semantics(label: AppLocalizations.of(context).fixedBillsTitle, child: AppIcon(AppIcons.fixedBill, size: AppIconSize.small, color: palette.fixedBill)),
+                        ],
                         if (record.isPending) ...<Widget>[SizedBox(width: AppSpacing.w4), AppIcon(AppIcons.pending, size: AppIconSize.small, color: palette.muted)],
                         if (record.hasBill) ...<Widget>[SizedBox(width: AppSpacing.w4), AppIcon(AppIcons.receipt, size: AppIconSize.small, color: palette.muted)],
                       ],
@@ -57,7 +63,7 @@ class TransactionTile extends StatelessWidget {
               SizedBox(width: AppSpacing.w8),
               Text(
                 MoneyUtils.signed(record.amount, isIncome: record.isIncome),
-                style: AppTypography.amount(palette).copyWith(color: record.isIncome ? palette.income : palette.ink),
+                style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill)),
               ),
             ],
           ),
@@ -67,7 +73,7 @@ class TransactionTile extends StatelessWidget {
   }
 }
 
-/// 40 round: surface with a soft shadow for spending, the income tint for money in.
+/// 40 round, in the category's own tone; money in keeps the income tint.
 class _RowIcon extends StatelessWidget {
   const _RowIcon({required this.iconKey, required this.income});
 
@@ -77,16 +83,13 @@ class _RowIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
+    final CategoryTone tone = income ? CategoryTone(palette.incomeSoft, palette.income) : palette.toneFor(iconKey);
 
     return Container(
       width: AppSpacing.rowIcon,
       height: AppSpacing.rowIcon,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: income ? palette.incomeSoft : palette.surface,
-        boxShadow: income ? null : <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
-      ),
-      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: income ? palette.income : palette.ink)),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: tone.fill),
+      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: tone.icon)),
     );
   }
 }

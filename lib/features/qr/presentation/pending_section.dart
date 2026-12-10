@@ -62,7 +62,10 @@ class PendingCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Text(MoneyUtils.signed(record.amount, isIncome: false), style: AppTypography.title(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                Text(
+                  MoneyUtils.signed(record.amount, isIncome: false),
+                  style: AppTypography.title(palette).copyWith(fontFeatures: AppTypography.tabular, color: palette.amountColor(income: false, fixedBill: record.isFixedBill)),
+                ),
               ],
             ),
             SizedBox(height: AppSpacing.h12),

@@ -67,7 +67,7 @@ class BalanceCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
                 _Figure(label: l10n.homeIncome, value: _signed(summary.income, isIncome: true), color: palette.income),
-                _Figure(label: l10n.homeSpent, value: _signed(summary.spent, isIncome: false), color: palette.ink),
+                _Figure(label: l10n.homeSpent, value: _signed(summary.spent, isIncome: false), color: palette.expense),
               ],
             ),
             if (summary.savings > 0 || summary.cardPayments > 0) ...<Widget>[

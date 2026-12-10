@@ -65,7 +65,7 @@ class FixedBillTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (amount != null) Text('${MoneyUtils.format(amount)}${l10n.currencySuffix}', style: AppTypography.amount(palette)),
+            if (amount != null) Text('${MoneyUtils.format(amount)}${l10n.currencySuffix}', style: AppTypography.amount(palette).copyWith(color: palette.fixedBill)),
             ?trailing,
           ],
         ),

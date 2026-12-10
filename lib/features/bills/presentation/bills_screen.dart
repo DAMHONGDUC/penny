@@ -141,7 +141,7 @@ class _BillCard extends StatelessWidget {
                     Text.rich(
                       TextSpan(
                         text: amount,
-                        style: AppTypography.captionStrong(palette).copyWith(color: palette.ink, fontFeatures: AppTypography.tabular),
+                        style: AppTypography.captionStrong(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill), fontFeatures: AppTypography.tabular),
                         children: <InlineSpan>[TextSpan(text: ' · ${_date.format(record.occurredAt)}', style: AppTypography.caption(palette))],
                       ),
                     ),

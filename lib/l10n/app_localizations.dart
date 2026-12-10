@@ -2086,6 +2086,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hạn mức ngày'**
   String get homeQuickDailyLimit;
+
+  /// Month picker: arrow that shows the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm trước'**
+  String get homePreviousYear;
+
+  /// Month picker: arrow that shows the year after
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm sau'**
+  String get homeNextYear;
 }
 
 class _AppLocalizationsDelegate

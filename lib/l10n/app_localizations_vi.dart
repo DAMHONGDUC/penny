@@ -1102,4 +1102,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeQuickDailyLimit => 'Hạn mức ngày';
+
+  @override
+  String get homePreviousYear => 'Năm trước';
+
+  @override
+  String get homeNextYear => 'Năm sau';
 }

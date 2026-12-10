@@ -1107,4 +1107,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeQuickDailyLimit => 'Daily limit';
+
+  @override
+  String get homePreviousYear => 'Previous year';
+
+  @override
+  String get homeNextYear => 'Next year';
 }

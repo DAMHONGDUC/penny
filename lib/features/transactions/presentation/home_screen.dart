@@ -63,7 +63,7 @@ class HomeScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.h16),
           Row(
             children: <Widget>[
-              Expanded(child: _QuickAction(icon: AppIcons.qr, label: l10n.homeQuickScan, onTap: () => context.push(AppRoutes.scan))),
+              Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
               SizedBox(width: AppSpacing.w12),
               Expanded(
                 child: _QuickAction(
@@ -97,7 +97,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// One of the three tiles: Quét QR, Chụp hoá đơn, Nhập tay.
+/// One of the three tiles: Bill cố định, Chụp hoá đơn, Nhập tay. Scanning lives in the bottom bar.
 class _QuickAction extends StatelessWidget {
   const _QuickAction({required this.icon, required this.label, required this.onTap});
 

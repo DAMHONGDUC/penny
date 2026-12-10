@@ -55,7 +55,7 @@ final class AppSpacing {
   static double get rowHeight => 52.h;
 
   /// Primary action button height.
-  static double get buttonHeight => 56.h;
+  static double get buttonHeight => 48.h;
 
   /// Category circle in the picker.
   static double get categoryCircle => 48.r;

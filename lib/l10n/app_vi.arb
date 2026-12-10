@@ -1704,5 +1704,14 @@
   "statsVsBeforeSame": "Bằng kỳ trước",
   "@statsVsBeforeSame": {
     "description": "Comparison with as many days just before"
+  },
+  "homeRemainingIn": "CÒN LẠI {month}",
+  "@homeRemainingIn": {
+    "description": "Balance card label for a month other than this one; month is its name, upper case",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   }
 }

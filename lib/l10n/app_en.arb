@@ -366,5 +366,6 @@
   "statsVsLastYearSame": "Same as last year",
   "statsVsBeforeUp": "{percent}% more than the period before",
   "statsVsBeforeDown": "{percent}% less than the period before",
-  "statsVsBeforeSame": "Same as the period before"
+  "statsVsBeforeSame": "Same as the period before",
+  "homeRemainingIn": "LEFT IN {month}"
 }

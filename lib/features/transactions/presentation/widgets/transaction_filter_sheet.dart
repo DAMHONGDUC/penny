@@ -159,7 +159,9 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                     child: AppRow(
                       label: _draft.from == null
                           ? l10n.filterWholeMonth
-                          : '${TransactionFilterSheet.dayFormat.format(_draft.from!)} – ${TransactionFilterSheet.dayFormat.format(_draft.to ?? _draft.from!)}',
+                          : (_draft.to ?? _draft.from) == _draft.from
+                              ? TransactionFilterSheet.dayFormat.format(_draft.from!)
+                              : '${TransactionFilterSheet.dayFormat.format(_draft.from!)} – ${TransactionFilterSheet.dayFormat.format(_draft.to!)}',
                       emphasized: true,
                       onTap: () => _pickDays(monthKey),
                       trailing: _draft.from == null

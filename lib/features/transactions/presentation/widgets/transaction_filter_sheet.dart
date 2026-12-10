@@ -109,7 +109,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                     segments: <AppSegment<TxStatusFilter>>[
                       AppSegment<TxStatusFilter>(TxStatusFilter.any, l10n.filterAll),
                       AppSegment<TxStatusFilter>(TxStatusFilter.paid, l10n.statusPaid),
-                      AppSegment<TxStatusFilter>(TxStatusFilter.pending, l10n.statusPending),
+                      AppSegment<TxStatusFilter>(TxStatusFilter.pending, l10n.filterPendingShort),
                     ],
                     selected: _draft.status,
                     onChanged: (TxStatusFilter s) => _update(status: s),

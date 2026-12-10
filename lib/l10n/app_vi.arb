@@ -1437,7 +1437,7 @@
   "@filterReset": {
     "description": "Filter sheet: clear every option"
   },
-  "filterShow": "Xem {count} giao dịch",
+  "filterShow": "Xem {count} kết quả",
   "@filterShow": {
     "description": "Filter sheet apply button with the live count",
     "placeholders": {
@@ -1483,5 +1483,9 @@
         "type": "int"
       }
     }
+  },
+  "filterPendingShort": "Đang chờ",
+  "@filterPendingShort": {
+    "description": "Filter sheet status option, short so three fit on one line"
   }
 }

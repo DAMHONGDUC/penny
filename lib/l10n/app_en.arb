@@ -312,10 +312,11 @@
   "filterCategories": "CATEGORIES",
   "filterWallets": "WALLETS",
   "filterReset": "Reset",
-  "filterShow": "Show {count} transactions",
+  "filterShow": "Show {count}",
   "filterClear": "Clear",
   "filterNoMatch": "No transactions match the filter",
   "filterAmountFrom": "From {amount}",
   "filterAmountTo": "Up to {amount}",
-  "filterCountMore": "{name} +{count}"
+  "filterCountMore": "{name} +{count}",
+  "filterPendingShort": "Pending"
 }

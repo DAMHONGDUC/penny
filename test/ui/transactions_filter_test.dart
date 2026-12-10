@@ -37,7 +37,7 @@ void main() {
     expect(find.text('Lọc giao dịch'), findsOneWidget);
     await tester.tap(find.text('Thu').last);
     await TestApp.settle(tester);
-    await tester.tap(find.text('Xem 1 giao dịch'));
+    await tester.tap(find.text('Xem 1 kết quả'));
     await TestApp.settle(tester);
 
     expect(find.text('Lương tháng'), findsOneWidget);

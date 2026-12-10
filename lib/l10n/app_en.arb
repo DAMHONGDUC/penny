@@ -311,7 +311,7 @@
   "filterCategories": "Categories",
   "filterWallets": "Wallets",
   "filterReset": "Reset",
-  "filterShow": "Show {count}",
+  "filterShow": "Show results",
   "filterClear": "Clear",
   "filterNoMatch": "No transactions match the filter",
   "filterAmountFrom": "From {amount}",

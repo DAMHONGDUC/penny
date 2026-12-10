@@ -1433,14 +1433,9 @@
   "@filterReset": {
     "description": "Filter sheet: clear every option"
   },
-  "filterShow": "Xem {count} kết quả",
+  "filterShow": "Xem kết quả",
   "@filterShow": {
-    "description": "Filter sheet apply button with the live count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+    "description": "Filter sheet primary button: applies the filter and closes the sheet"
   },
   "filterClear": "Xoá lọc",
   "@filterClear": {

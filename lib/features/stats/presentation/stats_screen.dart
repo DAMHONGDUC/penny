@@ -78,8 +78,8 @@ class StatsScreen extends ConsumerWidget {
                           StatsChart.trend => TrendChart(months: trend),
                         },
                         if (chart != StatsChart.bars && breakdown.slices.isNotEmpty) SizedBox(height: AppSpacing.h16),
-                        for (final (int index, CategorySpend slice) in breakdown.slices.indexed)
-                          _LegendRow(slice: slice, color: palette.chart[index % palette.chart.length], showBar: chart == StatsChart.bars),
+                        for (final CategorySpend slice in breakdown.slices)
+                          _LegendRow(slice: slice, color: palette.categoryColor(slice.iconKey), showBar: chart == StatsChart.bars),
                       ],
                     ),
             ),
@@ -122,10 +122,10 @@ class _Donut extends StatelessWidget {
                 centerSpaceRadius: AppSpacing.donutSize * holeRatio,
                 startDegreeOffset: startAtTop,
                 sections: <PieChartSectionData>[
-                  for (final (int index, CategorySpend slice) in breakdown.slices.indexed)
+                  for (final CategorySpend slice in breakdown.slices)
                     PieChartSectionData(
                       value: slice.amount.toDouble(),
-                      color: palette.chart[index % palette.chart.length],
+                      color: palette.categoryColor(slice.iconKey),
                       radius: AppSpacing.donutSize * ringRatio,
                       showTitle: false,
                     ),
@@ -175,7 +175,7 @@ class _LegendRow extends StatelessWidget {
               children: <Widget>[
                 // The swatch matches the slice; the name and amount carry the meaning on their own.
                 DecoratedBox(
-                  decoration: BoxDecoration(color: showBar ? palette.primary : color, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                   child: SizedBox.square(dimension: AppSpacing.w8),
                 ),
                 SizedBox(width: AppSpacing.w12),
@@ -197,7 +197,7 @@ class _LegendRow extends StatelessWidget {
                     fit: StackFit.expand,
                     children: <Widget>[
                       ColoredBox(color: palette.track),
-                      FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: slice.share, child: ColoredBox(color: palette.primary)),
+                      FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: slice.share, child: ColoredBox(color: color)),
                     ],
                   ),
                 ),

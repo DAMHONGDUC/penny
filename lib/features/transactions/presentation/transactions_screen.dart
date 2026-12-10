@@ -11,6 +11,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/utils/money_utils.dart';
+import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -18,7 +19,7 @@ import '../../bills/presentation/bills_screen.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_list_filter.dart';
 import '../providers.dart';
-import 'widgets/month_header.dart';
+import 'widgets/date_range_sheet.dart';
 import 'widgets/transaction_filter_sheet.dart';
 import 'widgets/transaction_tile.dart';
 
@@ -83,12 +84,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               ),
             ),
           ),
+          // No month title: the Ngày chip names the month or the range on show.
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppSpacing.h4),
-            sliver: const SliverToBoxAdapter(child: Align(alignment: Alignment.centerLeft, child: MonthHeader(compact: true))),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.navClearance(context)),
+            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppSpacing.navClearance(context)),
             sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
           ),
         ],
@@ -258,8 +256,10 @@ class _FilterRow extends ConsumerWidget {
           ],
           for (final TxFilterGroup group in order) ...<Widget>[
             _Tag(
-              label: active.contains(group) ? _label(l10n, filter, group, categories, wallets) : _groupName(l10n, group),
-              onTap: () => _openFilter(context, only: group),
+              label: active.contains(group)
+                  ? _label(l10n, filter, group, categories, wallets)
+                  : (group == TxFilterGroup.days ? _monthName(l10n, ref.watch(selectedMonthProvider)) : _groupName(l10n, group)),
+              onTap: group == TxFilterGroup.days ? () => _pickRange(context, ref) : () => _openFilter(context, only: group),
               active: active.contains(group),
             ),
             SizedBox(width: AppSpacing.w8),
@@ -267,6 +267,40 @@ class _FilterRow extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// A whole month or year reads as its name; any other span as its first and last day.
+  static String _daysLabel(AppLocalizations l10n, DateTime start, DateTime end) {
+    final DateTime today = DateUtils.dateOnly(DateTime.now());
+    final int? year = DateSpans.yearOf(start, end, today);
+    final DateTime? month = DateSpans.monthOf(start, end, today);
+
+    if (year != null) return l10n.rangeYear('$year');
+    if (month != null) return _monthName(l10n, MonthUtils.keyOf(month));
+
+    return '${_day.format(start)} – ${_day.format(end)}';
+  }
+
+  /// The month on show, with its year only when it is not this year.
+  static String _monthName(AppLocalizations l10n, String monthKey) {
+    final DateTime start = MonthUtils.startOf(monthKey);
+    final String month = l10n.homeMonth(start.month);
+
+    return start.year == DateTime.now().year ? month : '$month · ${start.year}';
+  }
+
+  /// The Ngày chip goes straight to the range picker; the full filter sheet is one tap further.
+  static Future<void> _pickRange(BuildContext context, WidgetRef ref) async {
+    final TransactionListFilter filter = ref.read(transactionListFilterProvider);
+    final DateTime? from = filter.from;
+    final DateTimeRange? picked = await DateRangeSheet.show(
+      context,
+      initial: from == null ? null : DateTimeRange(start: from, end: filter.to ?? from),
+      opensOn: from == null ? MonthUtils.startOf(ref.read(selectedMonthProvider)) : null,
+    );
+
+    if (picked == null) return;
+    ref.read(transactionListFilterProvider.notifier).set(ref.read(transactionListFilterProvider).withDays(picked.start, picked.end));
   }
 
   static String _groupName(AppLocalizations l10n, TxFilterGroup group) => switch (group) {
@@ -300,7 +334,7 @@ class _FilterRow extends ConsumerWidget {
       TxFilterGroup.amount => f.minAmount != null && f.maxAmount != null
           ? '${MoneyUtils.format(f.minAmount!)} – ${money(f.maxAmount!)}'
           : (f.minAmount != null ? l10n.filterAmountFrom(money(f.minAmount!)) : l10n.filterAmountTo(money(f.maxAmount!))),
-      TxFilterGroup.days => '${_day.format(f.from ?? f.to!)} – ${_day.format(f.to ?? f.from!)}',
+      TxFilterGroup.days => _daysLabel(l10n, f.from ?? f.to!, f.to ?? f.from!),
     };
   }
 }

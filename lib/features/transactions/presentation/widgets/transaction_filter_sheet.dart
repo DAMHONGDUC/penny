@@ -19,6 +19,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction_record.dart';
 import '../../domain/transaction_list_filter.dart';
 import '../../providers.dart';
+import 'date_range_sheet.dart';
 
 /// Every way to narrow the month (sort, type, status, photo, amount, days, categories, wallets).
 /// Edits a draft; Show results applies it, Reset clears and applies at once.
@@ -257,19 +258,13 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
       );
 
   Future<void> _pickDays(String monthKey) async {
-    final DateTime now = DateTime.now();
-    final DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime monthStart = MonthUtils.startOf(monthKey);
-    final DateTime monthEnd = MonthUtils.endOf(monthKey).subtract(const Duration(days: 1));
-    // Any range up to today, across months; it opens on the month on screen.
-    final DateTimeRange? picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(today.year - TransactionFilterSheet.yearsBack),
-      lastDate: today,
-      currentDate: today,
-      initialDateRange: _draft.from == null
-          ? DateTimeRange(start: monthStart, end: monthEnd.isAfter(today) ? today : monthEnd)
-          : DateTimeRange(start: _draft.from!, end: _draft.to ?? _draft.from!),
+    final DateTime? from = _draft.from;
+
+    // Opens on the month on screen until a range is set.
+    final DateTimeRange? picked = await DateRangeSheet.show(
+      context,
+      initial: from == null ? null : DateTimeRange(start: from, end: _draft.to ?? from),
+      opensOn: from == null ? MonthUtils.startOf(monthKey) : null,
     );
 
     if (picked == null || !mounted) return;

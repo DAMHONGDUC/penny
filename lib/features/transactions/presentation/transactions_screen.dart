@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/logging/app_logger.dart';
@@ -9,13 +10,16 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../bills/presentation/bills_screen.dart';
 import '../domain/entities/transaction_record.dart';
+import '../domain/transaction_list_filter.dart';
 import '../providers.dart';
 import 'widgets/month_header.dart';
+import 'widgets/transaction_filter_sheet.dart';
 import 'widgets/transaction_tile.dart';
 
 enum TransactionsView { list, bills }
@@ -55,19 +59,33 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               ),
             ),
           ),
-          // The list / bills switch stays on top while the month scrolls under it.
+          // The list / bills switch, the filter button and the active filter chips stay on top while the month scrolls under them.
           PinnedHeaderSliver(
             child: ColoredBox(
               color: palette.background,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
-                child: AppSegmented<TransactionsView>(
-                  segments: <AppSegment<TransactionsView>>[
-                    AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
-                    AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: AppSegmented<TransactionsView>(
+                            segments: <AppSegment<TransactionsView>>[
+                              AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
+                              AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
+                            ],
+                            selected: _view,
+                            onChanged: (TransactionsView view) => setState(() => _view = view),
+                          ),
+                        ),
+                        SizedBox(width: AppSpacing.w8),
+                        const _FilterButton(),
+                      ],
+                    ),
+                    const _ActiveFilters(),
                   ],
-                  selected: _view,
-                  onChanged: (TransactionsView view) => setState(() => _view = view),
                 ),
               ),
             ),
@@ -78,7 +96,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.navClearance),
-            sliver: _view == TransactionsView.list ? const _MonthList() : const BillsGrid(),
+            sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
           ),
         ],
       ),
@@ -94,8 +112,11 @@ class _MonthList extends ConsumerWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AsyncValue<List<TransactionRecord>> records = ref.watch(monthTransactionsProvider(ref.watch(selectedMonthProvider)));
-    final List<TransactionRecord> items = records.value ?? const <TransactionRecord>[];
+    final TransactionListFilter filter = ref.watch(transactionListFilterProvider);
+    final List<TransactionRecord> all = records.value ?? const <TransactionRecord>[];
+    final List<TransactionRecord> items = filter.apply(all);
 
+    if (records.hasValue && all.isNotEmpty && items.isEmpty) return const SliverToBoxAdapter(child: _NoMatch());
     if (records.hasValue && items.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
@@ -145,5 +166,188 @@ class _MonthList extends ConsumerWidget {
 
       return false;
     }
+  }
+}
+
+Future<void> _openFilter(BuildContext context) => const AppSheet(child: TransactionFilterSheet()).show<void>(context);
+
+/// Round filter button with how many groups are on.
+class _FilterButton extends ConsumerWidget {
+  const _FilterButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final int count = ref.watch(transactionListFilterProvider).activeCount;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        AppRoundButton(icon: AppIcons.filter, label: count == 0 ? l10n.filterButton : l10n.filterButtonActive(count), onTap: () => _openFilter(context)),
+        if (count > 0)
+          Positioned(
+            top: 0,
+            right: 0,
+            child: ExcludeSemantics(
+              child: Container(
+                constraints: BoxConstraints(minWidth: AppSpacing.h16, minHeight: AppSpacing.h16),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
+                decoration: BoxDecoration(color: palette.primary, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+                child: Center(child: Text('$count', style: AppTypography.captionStrong(palette).copyWith(color: palette.onPrimary))),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One chip per active filter group, scrolling sideways; a tap opens the sheet, the cross removes that group.
+class _ActiveFilters extends ConsumerWidget {
+  const _ActiveFilters();
+
+  static final DateFormat _day = DateFormat('dd/MM');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TransactionListFilter filter = ref.watch(transactionListFilterProvider);
+    final List<TransactionRecord> records = ref.watch(monthTransactionsProvider(ref.watch(selectedMonthProvider))).value ?? const <TransactionRecord>[];
+    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
+    final Map<String, String> categories = <String, String>{for (final TransactionRecord r in records) r.categoryId: r.categoryName};
+    final TransactionListFilterController controller = ref.read(transactionListFilterProvider.notifier);
+
+    if (filter.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: EdgeInsets.only(top: AppSpacing.h8),
+      child: SizedBox(
+        height: AppSpacing.touchTarget,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          children: <Widget>[
+            if (filter.activeCount > 1) ...<Widget>[
+              _Tag(label: l10n.filterClear, onTap: controller.clear),
+              SizedBox(width: AppSpacing.w8),
+            ],
+            for (final TxFilterGroup group in filter.activeGroups) ...<Widget>[
+              _Tag(
+                label: _label(l10n, filter, group, categories, wallets),
+                onTap: () => _openFilter(context),
+                onRemove: () => controller.remove(group),
+              ),
+              SizedBox(width: AppSpacing.w8),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _label(AppLocalizations l10n, TransactionListFilter f, TxFilterGroup group, Map<String, String> categories, List<Wallet> wallets) {
+    String several(Set<String> ids, String Function(String id) name) =>
+        ids.length == 1 ? name(ids.first) : l10n.filterCountMore(name(ids.first), ids.length - 1);
+    String money(int amount) => '${MoneyUtils.format(amount)} ${l10n.currencySuffix}';
+
+    return switch (group) {
+      TxFilterGroup.sort => switch (f.sort) {
+          TxSort.newest => l10n.sortNewest,
+          TxSort.oldest => l10n.sortOldest,
+          TxSort.largest => l10n.sortLargest,
+          TxSort.smallest => l10n.sortSmallest,
+        },
+      TxFilterGroup.kind => f.kind == TxKindFilter.income ? l10n.addIncome : l10n.addExpense,
+      TxFilterGroup.status => f.status == TxStatusFilter.pending ? l10n.statusPending : l10n.statusPaid,
+      TxFilterGroup.bill => f.bill == TxBillFilter.withPhoto ? l10n.filterWithPhoto : l10n.filterWithoutPhoto,
+      TxFilterGroup.categories => several(f.categoryIds, (String id) => categories[id] ?? id),
+      TxFilterGroup.wallets => several(f.walletIds, (String id) => wallets.where((Wallet w) => w.id == id).firstOrNull?.name ?? id),
+      TxFilterGroup.amount => f.minAmount != null && f.maxAmount != null
+          ? '${MoneyUtils.format(f.minAmount!)} – ${money(f.maxAmount!)}'
+          : (f.minAmount != null ? l10n.filterAmountFrom(money(f.minAmount!)) : l10n.filterAmountTo(money(f.maxAmount!))),
+      TxFilterGroup.days => '${_day.format(f.from ?? f.to!)} – ${_day.format(f.to ?? f.from!)}',
+    };
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, required this.onTap, this.onRemove});
+
+  final String label;
+  final VoidCallback onTap;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final VoidCallback? remove = onRemove;
+
+    // The label and the cross are siblings, so each is its own button for screen readers.
+    return Material(
+      color: remove == null ? palette.chip : palette.accentSoft,
+      shape: StadiumBorder(side: BorderSide(color: remove == null ? Colors.transparent : palette.primary)),
+      clipBehavior: Clip.antiAlias,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Semantics(
+            container: true,
+            button: true,
+            label: label,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.only(left: AppSpacing.w12, right: remove == null ? AppSpacing.w12 : 0),
+                child: Center(child: Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink))),
+              ),
+            ),
+          ),
+          if (remove != null)
+            Semantics(
+              container: true,
+              button: true,
+              label: '${l10n.filterClear} $label',
+              excludeSemantics: true,
+              child: InkResponse(
+                onTap: remove,
+                radius: AppSpacing.touchTarget / 2,
+                child: SizedBox(
+                  width: AppSpacing.touchTarget,
+                  height: AppSpacing.touchTarget,
+                  child: Center(child: AppIcon(AppIcons.close, size: AppIconSize.small, color: palette.primary)),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The month has rows, but none pass the filter.
+class _NoMatch extends ConsumerWidget {
+  const _NoMatch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.h48),
+      child: Column(
+        children: <Widget>[
+          AppIcon(AppIcons.filter, size: AppIconSize.large, color: palette.muted),
+          SizedBox(height: AppSpacing.h12),
+          Text(l10n.filterNoMatch, textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette)),
+          TextButton(
+            onPressed: ref.read(transactionListFilterProvider.notifier).clear,
+            child: Text(l10n.filterClear, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+          ),
+        ],
+      ),
+    );
   }
 }

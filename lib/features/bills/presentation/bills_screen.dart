@@ -12,6 +12,7 @@ import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../transactions/domain/transaction_list_filter.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
 import '../../../core/widgets/app_header.dart';
@@ -40,7 +41,10 @@ class BillsScreen extends StatelessWidget {
 
 /// Bills (15): the selected month's transactions that carry a photo, two to a row, newest first.
 class BillsGrid extends ConsumerWidget {
-  const BillsGrid({super.key});
+  const BillsGrid({super.key, this.filter = const TransactionListFilter()});
+
+  /// The Transactions tab's filter; the Settings page shows every bill.
+  final TransactionListFilter filter;
 
   static const int columns = 2;
 
@@ -54,7 +58,7 @@ class BillsGrid extends ConsumerWidget {
     final String monthKey = ref.watch(selectedMonthProvider);
     final AsyncValue<List<TransactionRecord>> bills = ref.watch(billTransactionsProvider);
     final List<TransactionRecord> items =
-        (bills.value ?? const <TransactionRecord>[]).where((TransactionRecord r) => MonthUtils.keyOf(r.occurredAt) == monthKey).toList();
+        filter.apply((bills.value ?? const <TransactionRecord>[]).where((TransactionRecord r) => MonthUtils.keyOf(r.occurredAt) == monthKey).toList());
 
     return SliverMainAxisGroup(
       slivers: <Widget>[

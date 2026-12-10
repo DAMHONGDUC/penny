@@ -147,3 +147,50 @@ class AppRoundButton extends StatelessWidget {
     );
   }
 }
+
+/// [AppRoundButton] with its label beside the icon, for an action the icon alone would not explain.
+class AppPillButton extends StatelessWidget {
+  const AppPillButton({super.key, required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: AppSpacing.rowIcon,
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.rPill),
+                boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  AppIcon(icon, size: AppIconSize.small),
+                  SizedBox(width: AppSpacing.w8),
+                  Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

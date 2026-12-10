@@ -12,12 +12,17 @@ void main() {
     await TestApp.scrollTo(tester, find.text('Ngôn ngữ'));
     expect(find.text('Ngôn ngữ'), findsOneWidget);
 
+    // The row opens a sheet of languages.
+    await tester.tap(find.text('Ngôn ngữ'));
+    await TestApp.settle(tester);
     await tester.tap(find.text('English'));
     await TestApp.settle(tester);
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('Appearance'), findsOneWidget);
     expect(app.preferences.getString(PreferenceKeys.language), 'en');
 
+    await tester.tap(find.text('Language'));
+    await TestApp.settle(tester);
     await tester.tap(find.text('Tiếng Việt'));
     await TestApp.settle(tester);
     expect(find.text('Ngôn ngữ'), findsOneWidget);

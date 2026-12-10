@@ -13,6 +13,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_option_sheet.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -92,33 +93,25 @@ class SettingsScreen extends ConsumerWidget {
           AppCard(
             child: Column(
               children: <Widget>[
-                AppRow(
+                AppOptionRow<ThemeMode>(
                   label: l10n.settingsAppearance,
-                  emphasized: true,
-                  trailing: AppSegmented<ThemeMode>(
-                    compact: true,
-                    segments: <AppSegment<ThemeMode>>[
-                      AppSegment<ThemeMode>(ThemeMode.system, l10n.themeSystem, icon: AppIcons.themeAuto),
-                      AppSegment<ThemeMode>(ThemeMode.light, l10n.themeLight, icon: AppIcons.themeLight),
-                      AppSegment<ThemeMode>(ThemeMode.dark, l10n.themeDark, icon: AppIcons.themeDark),
-                    ],
-                    selected: themeMode,
-                    onChanged: (ThemeMode mode) => ref.read(themeModeProvider.notifier).select(mode),
-                  ),
+                  options: <AppOption<ThemeMode>>[
+                    AppOption<ThemeMode>(ThemeMode.system, l10n.themeSystem, icon: AppIcons.themeAuto),
+                    AppOption<ThemeMode>(ThemeMode.light, l10n.themeLight, icon: AppIcons.themeLight),
+                    AppOption<ThemeMode>(ThemeMode.dark, l10n.themeDark, icon: AppIcons.themeDark),
+                  ],
+                  selected: themeMode,
+                  onChanged: (ThemeMode mode) => ref.read(themeModeProvider.notifier).select(mode),
                 ),
                 const AppDivider(),
-                AppRow(
+                AppOptionRow<AppLanguage>(
                   label: l10n.settingsLanguage,
-                  emphasized: true,
-                  trailing: AppSegmented<AppLanguage>(
-                    compact: true,
-                    segments: <AppSegment<AppLanguage>>[
-                      AppSegment<AppLanguage>(AppLanguage.vi, l10n.languageVi),
-                      AppSegment<AppLanguage>(AppLanguage.en, l10n.languageEn),
-                    ],
-                    selected: language,
-                    onChanged: (AppLanguage value) => ref.read(languageProvider.notifier).select(value),
-                  ),
+                  options: <AppOption<AppLanguage>>[
+                    AppOption<AppLanguage>(AppLanguage.vi, l10n.languageVi),
+                    AppOption<AppLanguage>(AppLanguage.en, l10n.languageEn),
+                  ],
+                  selected: language,
+                  onChanged: (AppLanguage value) => ref.read(languageProvider.notifier).select(value),
                 ),
               ],
             ),

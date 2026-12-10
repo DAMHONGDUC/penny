@@ -1535,5 +1535,9 @@
   "homeQuickFixedBills": "Bill cố định",
   "@homeQuickFixedBills": {
     "description": "Home quick action: opens the fixed bills list (rent, power, water); scanning lives in the bottom bar"
+  },
+  "homeQuickDailyLimit": "Hạn mức ngày",
+  "@homeQuickDailyLimit": {
+    "description": "Home quick action: opens the daily budget screen to set how much may be spent per day"
   }
 }

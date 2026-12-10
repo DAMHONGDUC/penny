@@ -330,5 +330,6 @@
   "filterBarTitle": "Filter & sort",
   "filterBarNone": "No filters",
   "filterBarActive": "{count} on",
-  "homeQuickFixedBills": "Fixed bills"
+  "homeQuickFixedBills": "Fixed bills",
+  "homeQuickDailyLimit": "Daily limit"
 }

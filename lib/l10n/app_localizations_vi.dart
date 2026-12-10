@@ -1099,4 +1099,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeQuickFixedBills => 'Bill cố định';
+
+  @override
+  String get homeQuickDailyLimit => 'Hạn mức ngày';
 }

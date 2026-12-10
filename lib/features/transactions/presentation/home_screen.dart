@@ -43,6 +43,12 @@ class HomeScreen extends ConsumerWidget {
           Row(
             children: <Widget>[
               const Expanded(child: Align(alignment: Alignment.centerLeft, child: MonthHeader())),
+              AppRoundButton(
+                icon: AppIcons.camera,
+                label: l10n.homeQuickBill,
+                onTap: () => context.push('${AppRoutes.add}?${AppRoutes.photoParam}=${AppRoutes.cameraPhoto}'),
+              ),
+              SizedBox(width: AppSpacing.w8),
               AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
             ],
           ),
@@ -66,11 +72,7 @@ class HomeScreen extends ConsumerWidget {
               Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
               SizedBox(width: AppSpacing.w12),
               Expanded(
-                child: _QuickAction(
-                  icon: AppIcons.receipt,
-                  label: l10n.homeQuickBill,
-                  onTap: () => context.push('${AppRoutes.add}?${AppRoutes.photoParam}=${AppRoutes.cameraPhoto}'),
-                ),
+                child: _QuickAction(icon: AppIcons.budget, label: l10n.homeQuickDailyLimit, onTap: () => context.push(AppRoutes.budget)),
               ),
               SizedBox(width: AppSpacing.w12),
               Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
@@ -97,7 +99,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// One of the three tiles: Bill cố định, Chụp hoá đơn, Nhập tay. Scanning lives in the bottom bar.
+/// One of the three tiles: Bill cố định, Hạn mức ngày, Nhập tay. Scanning lives in the bottom bar, the bill photo in the app bar.
 class _QuickAction extends StatelessWidget {
   const _QuickAction({required this.icon, required this.label, required this.onTap});
 

@@ -1104,4 +1104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeQuickFixedBills => 'Fixed bills';
+
+  @override
+  String get homeQuickDailyLimit => 'Daily limit';
 }

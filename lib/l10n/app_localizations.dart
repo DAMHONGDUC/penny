@@ -2080,6 +2080,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bill cố định'**
   String get homeQuickFixedBills;
+
+  /// Home quick action: opens the daily budget screen to set how much may be spent per day
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức ngày'**
+  String get homeQuickDailyLimit;
 }
 
 class _AppLocalizationsDelegate

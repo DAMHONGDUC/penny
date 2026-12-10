@@ -14,12 +14,9 @@ import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../providers.dart';
 
-/// "Tháng 12 ⌄": opens a sheet of recent months; shared by Home and Statistics.
+/// "Tháng 12 ⌄": opens the month-and-year picker; one look for Home and Statistics.
 class MonthHeader extends ConsumerWidget {
   const MonthHeader({super.key, this.compact = false});
-
-  /// How many months the sheet offers, newest first.
-  static const int monthsShown = 12;
 
   /// Body-size label, for the end of a title row (Statistics).
   final bool compact;
@@ -29,7 +26,10 @@ class MonthHeader extends ConsumerWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String monthKey = ref.watch(selectedMonthProvider);
-    final String label = l10n.homeMonth(MonthUtils.startOf(monthKey).month);
+    final DateTime start = MonthUtils.startOf(monthKey);
+    final String month = l10n.homeMonth(start.month);
+    // The year shows only when it is not this year, so the usual title stays short.
+    final String label = start.year == DateTime.now().year ? month : '$month · ${start.year}';
 
     return Semantics(
       button: true,
@@ -54,12 +54,7 @@ class MonthHeader extends ConsumerWidget {
   }
 
   Future<void> _pick(BuildContext context, WidgetRef ref, String current) async {
-    final List<String> months = <String>[MonthUtils.currentKey()];
-
-    while (months.length < monthsShown) {
-      months.add(MonthUtils.previous(months.last));
-    }
-    final String? picked = await AppSheet(child: _MonthList(months: months, selected: current)).show<String>(context);
+    final String? picked = await AppSheet(child: MonthYearPicker(selected: current)).show<String>(context);
 
     if (picked == null) return;
     unawaited(AppMotion.selection());
@@ -67,16 +62,28 @@ class MonthHeader extends ConsumerWidget {
   }
 }
 
-class _MonthList extends StatelessWidget {
-  const _MonthList({required this.months, required this.selected});
+/// A year row with arrows over a 3 × 4 grid of months; pops the picked month key. Months after this one are off.
+class MonthYearPicker extends StatefulWidget {
+  const MonthYearPicker({super.key, required this.selected});
 
-  final List<String> months;
+  /// Columns of the month grid.
+  static const int columns = 3;
+
   final String selected;
+
+  @override
+  State<MonthYearPicker> createState() => _MonthYearPickerState();
+}
+
+class _MonthYearPickerState extends State<MonthYearPicker> {
+  late int _year = MonthUtils.startOf(widget.selected).year;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateTime now = DateTime.now();
+    final List<int> months = List<int>.generate(DateTime.monthsPerYear, (int index) => index + 1);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -84,32 +91,76 @@ class _MonthList extends StatelessWidget {
       children: <Widget>[
         Text(l10n.homePickMonth, style: AppTypography.title(palette)),
         SizedBox(height: AppSpacing.h12),
-        Flexible(
-          child: ListView(
-            shrinkWrap: true,
+        Row(
+          children: <Widget>[
+            IconButton(
+              tooltip: l10n.homePreviousYear,
+              onPressed: () => setState(() => _year--),
+              icon: AppIcon(AppIcons.back, color: palette.ink),
+            ),
+            Expanded(child: Text('$_year', textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette))),
+            IconButton(
+              tooltip: l10n.homeNextYear,
+              onPressed: _year < now.year ? () => setState(() => _year++) : null,
+              icon: AppIcon(AppIcons.chevron, color: _year < now.year ? palette.ink : palette.faint),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.h8),
+        for (int row = 0; row < months.length; row += MonthYearPicker.columns) ...<Widget>[
+          if (row > 0) SizedBox(height: AppSpacing.h8),
+          Row(
             children: <Widget>[
-              for (final String key in months)
-                InkWell(
-                  onTap: () => Navigator.of(context).pop(key),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: AppSpacing.rowHeight),
-                    child: Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            '${l10n.homeMonth(MonthUtils.startOf(key).month)} · ${MonthUtils.startOf(key).year}',
-                            style: key == selected ? AppTypography.bodyStrong(palette) : AppTypography.body(palette),
-                          ),
-                        ),
-                        if (key == selected) AppIcon(AppIcons.check, color: palette.primary),
-                      ],
-                    ),
+              for (final int month in months.sublist(row, row + MonthYearPicker.columns)) ...<Widget>[
+                if (month % MonthYearPicker.columns != 1) SizedBox(width: AppSpacing.w8),
+                Expanded(
+                  child: _MonthCell(
+                    label: l10n.homeMonth(month),
+                    selected: MonthUtils.keyOf(DateTime(_year, month)) == widget.selected,
+                    enabled: DateTime(_year, month).isBefore(DateTime(now.year, now.month + 1)),
+                    onTap: () => Navigator.of(context).pop(MonthUtils.keyOf(DateTime(_year, month))),
                   ),
                 ),
+              ],
             ],
           ),
-        ),
+        ],
       ],
+    );
+  }
+}
+
+class _MonthCell extends StatelessWidget {
+  const _MonthCell({required this.label, required this.selected, required this.enabled, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final Color ink = selected ? palette.onPrimary : (enabled ? palette.ink : palette.faint);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      child: Material(
+        color: selected ? palette.primary : palette.chip,
+        borderRadius: BorderRadius.circular(AppSpacing.r12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.r12),
+          onTap: enabled ? onTap : null,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
+            child: Center(
+              child: Text(label, style: (selected ? AppTypography.bodyStrong(palette) : AppTypography.body(palette)).copyWith(color: ink)),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

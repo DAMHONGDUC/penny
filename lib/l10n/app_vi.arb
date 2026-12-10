@@ -1343,5 +1343,145 @@
   "detailZoom": "Phóng to",
   "@detailZoom": {
     "description": "Detail: label on the bill photo"
+  },
+  "filterTitle": "Lọc giao dịch",
+  "@filterTitle": {
+    "description": "Filter sheet title"
+  },
+  "filterButton": "Bộ lọc",
+  "@filterButton": {
+    "description": "Filter button label"
+  },
+  "filterButtonActive": "Bộ lọc, {count} đang bật",
+  "@filterButtonActive": {
+    "description": "Filter button label for screen readers when some are on",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSort": "SẮP XẾP",
+  "@filterSort": {
+    "description": "Filter sheet section"
+  },
+  "sortNewest": "Mới nhất",
+  "@sortNewest": {
+    "description": "Sort option"
+  },
+  "sortOldest": "Cũ nhất",
+  "@sortOldest": {
+    "description": "Sort option"
+  },
+  "sortLargest": "Lớn nhất",
+  "@sortLargest": {
+    "description": "Sort option"
+  },
+  "sortSmallest": "Nhỏ nhất",
+  "@sortSmallest": {
+    "description": "Sort option"
+  },
+  "filterKind": "LOẠI",
+  "@filterKind": {
+    "description": "Filter sheet section"
+  },
+  "filterAll": "Tất cả",
+  "@filterAll": {
+    "description": "Filter option: no narrowing"
+  },
+  "filterStatus": "TRẠNG THÁI",
+  "@filterStatus": {
+    "description": "Filter sheet section"
+  },
+  "filterPhoto": "ẢNH HOÁ ĐƠN",
+  "@filterPhoto": {
+    "description": "Filter sheet section"
+  },
+  "filterWithPhoto": "Có ảnh",
+  "@filterWithPhoto": {
+    "description": "Filter option"
+  },
+  "filterWithoutPhoto": "Không ảnh",
+  "@filterWithoutPhoto": {
+    "description": "Filter option"
+  },
+  "filterAmount": "SỐ TIỀN",
+  "@filterAmount": {
+    "description": "Filter sheet section"
+  },
+  "filterMin": "Từ",
+  "@filterMin": {
+    "description": "Amount range start"
+  },
+  "filterMax": "Đến",
+  "@filterMax": {
+    "description": "Amount range end"
+  },
+  "filterDays": "NGÀY",
+  "@filterDays": {
+    "description": "Filter sheet section"
+  },
+  "filterWholeMonth": "Cả tháng",
+  "@filterWholeMonth": {
+    "description": "Day range when none is picked"
+  },
+  "filterCategories": "DANH MỤC",
+  "@filterCategories": {
+    "description": "Filter sheet section"
+  },
+  "filterWallets": "VÍ",
+  "@filterWallets": {
+    "description": "Filter sheet section"
+  },
+  "filterReset": "Đặt lại",
+  "@filterReset": {
+    "description": "Filter sheet: clear every option"
+  },
+  "filterShow": "Xem {count} giao dịch",
+  "@filterShow": {
+    "description": "Filter sheet apply button with the live count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterClear": "Xoá lọc",
+  "@filterClear": {
+    "description": "Chip that removes every filter"
+  },
+  "filterNoMatch": "Không có giao dịch khớp bộ lọc",
+  "@filterNoMatch": {
+    "description": "Empty state when the filter hides everything"
+  },
+  "filterAmountFrom": "Từ {amount}",
+  "@filterAmountFrom": {
+    "description": "Active amount chip, only a minimum",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAmountTo": "Đến {amount}",
+  "@filterAmountTo": {
+    "description": "Active amount chip, only a maximum",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "filterCountMore": "{name} +{count}",
+  "@filterCountMore": {
+    "description": "Chip naming the first of several choices",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

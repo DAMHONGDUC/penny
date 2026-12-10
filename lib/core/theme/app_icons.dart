@@ -9,6 +9,7 @@ final class AppIcons {
   static const IconData home = Icons.home_outlined;
   static const IconData stats = Icons.bar_chart_rounded;
   static const IconData list = Icons.format_list_bulleted_rounded;
+  static const IconData filter = Icons.filter_list_rounded;
   static const IconData table = Icons.table_chart_outlined;
   static const IconData document = Icons.description_outlined;
   static const IconData shield = Icons.shield_outlined;

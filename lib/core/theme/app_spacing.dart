@@ -51,6 +51,12 @@ final class AppSpacing {
   /// Minimum tap target on both platforms.
   static double get touchTarget => 44.r;
 
+  /// Drawn height of a filter chip; its tap area is still [touchTarget].
+  static double get chipHeight => 32.r;
+
+  /// The pill at the top of every sheet.
+  static double get sheetGrabberWidth => 36.w;
+
   /// Height of one settings / form row.
   static double get rowHeight => 52.h;
 

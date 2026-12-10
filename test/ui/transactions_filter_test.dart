@@ -45,8 +45,11 @@ void main() {
     expect(find.text('Phở bò'), findsNothing);
     expect(find.bySemanticsLabel('Bộ lọc, 1 đang bật'), findsOneWidget);
 
-    await tester.ensureVisible(find.bySemanticsLabel('Xoá lọc Thu'));
-    await tester.tap(find.bySemanticsLabel('Xoá lọc Thu'));
+    // An active chip has no cross: its own sheet's Reset clears it.
+    await tester.ensureVisible(find.bySemanticsLabel('Thu'));
+    await tester.tap(find.bySemanticsLabel('Thu'));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Đặt lại'));
     await TestApp.settle(tester);
     expect(find.text('Phở bò'), findsOneWidget);
     await app.close(tester);

@@ -178,10 +178,30 @@ class _FilterButton extends ConsumerWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
-        AppRoundButton(icon: AppIcons.filter, label: count == 0 ? l10n.filterButton : l10n.filterButtonActive(count), onTap: () => _openFilter(context)),
+        Semantics(
+          button: true,
+          label: count == 0 ? l10n.filterButton : l10n.filterButtonActive(count),
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _openFilter(context),
+            child: SizedBox(
+              width: AppSpacing.touchTarget,
+              height: AppSpacing.touchTarget,
+              child: Center(
+                child: Container(
+                  width: AppSpacing.chipHeight,
+                  height: AppSpacing.chipHeight,
+                  decoration: BoxDecoration(color: palette.chip, shape: BoxShape.circle),
+                  child: Center(child: AppIcon(AppIcons.filter, size: AppIconSize.small, color: palette.ink)),
+                ),
+              ),
+            ),
+          ),
+        ),
         if (count > 0)
           Positioned(
-            top: 0,
+            top: AppSpacing.h2,
             right: 0,
             child: ExcludeSemantics(
               child: Container(
@@ -198,7 +218,7 @@ class _FilterButton extends ConsumerWidget {
 }
 
 /// The filter button, then one chip per group in the order people reach for them; each chip opens that group alone.
-/// An active chip shows its value and a cross to clear it; an idle one shows the group name and an arrow.
+/// An active chip is tinted and shows its value; its sheet's Reset clears it. An idle one shows the group name.
 class _FilterRow extends ConsumerWidget {
   const _FilterRow();
 
@@ -233,15 +253,14 @@ class _FilterRow extends ConsumerWidget {
           const _FilterButton(),
           SizedBox(width: AppSpacing.w8),
           if (active.length > 1) ...<Widget>[
-            _Tag(label: l10n.filterClear, onTap: controller.clear),
+            _Tag(label: l10n.filterClear, onTap: controller.clear, opens: false),
             SizedBox(width: AppSpacing.w8),
           ],
           for (final TxFilterGroup group in order) ...<Widget>[
             _Tag(
               label: active.contains(group) ? _label(l10n, filter, group, categories, wallets) : _groupName(l10n, group),
               onTap: () => _openFilter(context, only: group),
-              onRemove: active.contains(group) ? () => controller.remove(group) : null,
-              opens: !active.contains(group),
+              active: active.contains(group),
             ),
             SizedBox(width: AppSpacing.w8),
           ],
@@ -287,11 +306,13 @@ class _FilterRow extends ConsumerWidget {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag({required this.label, required this.onTap, this.onRemove, this.opens = false});
+  const _Tag({required this.label, required this.onTap, this.active = false, this.opens = true});
 
   final String label;
   final VoidCallback onTap;
-  final VoidCallback? onRemove;
+
+  /// The group is filtering: tinted, outlined, and read as selected.
+  final bool active;
 
   /// An arrow after the label: the chip opens a choice rather than doing something.
   final bool opens;
@@ -299,55 +320,41 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final VoidCallback? remove = onRemove;
 
-    // The label and the cross are siblings, so each is its own button for screen readers.
-    return Material(
-      color: remove == null ? palette.chip : palette.accentSoft,
-      shape: StadiumBorder(side: BorderSide(color: remove == null ? Colors.transparent : palette.primary)),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // Every chip is as tall as the filter button, with or without its cross.
-          SizedBox(height: AppSpacing.touchTarget),
-          Semantics(
-            container: true,
-            button: true,
-            label: label,
-            excludeSemantics: true,
-            child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: EdgeInsets.only(left: AppSpacing.w12, right: remove == null ? (opens ? AppSpacing.w8 : AppSpacing.w12) : 0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
-                    if (opens) ...<Widget>[SizedBox(width: AppSpacing.w4), AppIcon(AppIcons.expand, size: AppIconSize.small, color: palette.muted)],
+    // Drawn 32 tall, tapped 44 tall: the row stays compact and the target stays reachable.
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: AppSpacing.chipHeight,
+              padding: EdgeInsets.only(left: AppSpacing.w12, right: opens ? AppSpacing.w8 : AppSpacing.w12),
+              decoration: BoxDecoration(
+                color: active ? palette.accentSoft : palette.chip,
+                borderRadius: BorderRadius.circular(AppSpacing.rPill),
+                border: Border.all(color: active ? palette.primary : palette.chip),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(label, style: AppTypography.captionStrong(palette).copyWith(color: active ? palette.primary : palette.ink)),
+                  if (opens) ...<Widget>[
+                    SizedBox(width: AppSpacing.w2),
+                    AppIcon(AppIcons.expand, size: AppIconSize.small, color: active ? palette.primary : palette.muted),
                   ],
-                ),
+                ],
               ),
             ),
           ),
-          if (remove != null)
-            Semantics(
-              container: true,
-              button: true,
-              label: '${l10n.filterClear} $label',
-              excludeSemantics: true,
-              child: InkResponse(
-                onTap: remove,
-                radius: AppSpacing.touchTarget / 2,
-                child: SizedBox(
-                  width: AppSpacing.touchTarget,
-                  height: AppSpacing.touchTarget,
-                  child: Center(child: AppIcon(AppIcons.close, size: AppIconSize.small, color: palette.primary)),
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }

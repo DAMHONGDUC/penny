@@ -1599,5 +1599,13 @@
   "applePayLimits": "Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.",
   "@applePayLimits": {
     "description": "Apple Pay guide: limits"
+  },
+  "categoryMore": "Khác",
+  "@categoryMore": {
+    "description": "Grid tile that opens every category in a sheet"
+  },
+  "categoryAllTitle": "Tất cả danh mục",
+  "@categoryAllTitle": {
+    "description": "Title of the sheet listing every category"
   }
 }

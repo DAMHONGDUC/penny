@@ -346,5 +346,7 @@
   "applePayCopy": "Copy link",
   "applePayCopied": "Link copied",
   "applePayTry": "Try it",
-  "applePayLimits": "Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till."
+  "applePayLimits": "Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till.",
+  "categoryMore": "More",
+  "categoryAllTitle": "All categories"
 }

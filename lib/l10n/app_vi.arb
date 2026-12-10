@@ -1547,5 +1547,57 @@
   "homeNextYear": "Năm sau",
   "@homeNextYear": {
     "description": "Month picker: arrow that shows the year after"
+  },
+  "applePayTitle": "Tự ghi khi trả Apple Pay",
+  "@applePayTitle": {
+    "description": "Settings row and title of the Apple Pay shortcut guide"
+  },
+  "applePayIntro": "Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn, bạn chỉ chọn danh mục.",
+  "@applePayIntro": {
+    "description": "Apple Pay guide: what the shortcut does"
+  },
+  "applePaySteps": "Cách cài",
+  "@applePaySteps": {
+    "description": "Apple Pay guide: heading over the steps"
+  },
+  "applePayStep1": "Mở app Phím tắt, chọn tab Tự động hoá, bấm +.",
+  "@applePayStep1": {
+    "description": "Apple Pay guide step 1"
+  },
+  "applePayStep2": "Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.",
+  "@applePayStep2": {
+    "description": "Apple Pay guide step 2"
+  },
+  "applePayStep3": "Chọn Tác vụ trống mới, thêm tác vụ Mở URL.",
+  "@applePayStep3": {
+    "description": "Apple Pay guide step 3"
+  },
+  "applePayStep4": "Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.",
+  "@applePayStep4": {
+    "description": "Apple Pay guide step 4"
+  },
+  "applePayStep5": "Bấm Xong. Lần trả tiền tiếp theo, Penny sẽ tự mở.",
+  "@applePayStep5": {
+    "description": "Apple Pay guide step 5"
+  },
+  "applePayLink": "Link để dán",
+  "@applePayLink": {
+    "description": "Apple Pay guide: heading over the link"
+  },
+  "applePayCopy": "Sao chép link",
+  "@applePayCopy": {
+    "description": "Apple Pay guide: copies the link"
+  },
+  "applePayCopied": "Đã chép link",
+  "@applePayCopied": {
+    "description": "Notice after copying the Apple Pay link"
+  },
+  "applePayTry": "Thử ngay",
+  "@applePayTry": {
+    "description": "Apple Pay guide: opens the add screen the way the shortcut would"
+  },
+  "applePayLimits": "Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.",
+  "@applePayLimits": {
+    "description": "Apple Pay guide: limits"
   }
 }

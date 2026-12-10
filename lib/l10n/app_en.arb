@@ -333,5 +333,18 @@
   "homeQuickFixedBills": "Fixed bills",
   "homeQuickDailyLimit": "Daily limit",
   "homePreviousYear": "Previous year",
-  "homeNextYear": "Next year"
+  "homeNextYear": "Next year",
+  "applePayTitle": "Log Apple Pay payments",
+  "applePayIntro": "Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in; you only pick the category.",
+  "applePaySteps": "How to set it up",
+  "applePayStep1": "Open Shortcuts, go to the Automation tab, tap +.",
+  "applePayStep2": "Choose Transaction, pick your Apple Pay card, choose Run Immediately, then Next.",
+  "applePayStep3": "Choose New Blank Automation and add the Open URLs action.",
+  "applePayStep4": "Paste the link below as the URL. Replace AMOUNT with the Amount variable and MERCHANT with the Merchant variable.",
+  "applePayStep5": "Tap Done. Next time you pay, Penny opens by itself.",
+  "applePayLink": "Link to paste",
+  "applePayCopy": "Copy link",
+  "applePayCopied": "Link copied",
+  "applePayTry": "Try it",
+  "applePayLimits": "Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till."
 }

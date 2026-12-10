@@ -40,7 +40,12 @@ class HomeScreen extends ConsumerWidget {
       child: ListView(
         padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance),
         children: <Widget>[
-          const Align(alignment: Alignment.centerLeft, child: MonthHeader()),
+          Row(
+            children: <Widget>[
+              const Expanded(child: Align(alignment: Alignment.centerLeft, child: MonthHeader())),
+              AppRoundButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.push(AppRoutes.scan)),
+            ],
+          ),
           if (ref.watch(demoDataProvider)) ...<Widget>[
             SizedBox(height: AppSpacing.h4),
             Row(

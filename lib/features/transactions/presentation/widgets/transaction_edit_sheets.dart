@@ -1,7 +1,8 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker, CupertinoDatePickerMode;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker, CupertinoDatePickerMode, DatePickerDateOrder;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/app_routes.dart';
@@ -253,23 +254,63 @@ class _WhenEditor extends StatefulWidget {
 class _WhenEditorState extends State<_WhenEditor> {
   late DateTime _value = widget.current;
 
+  /// No future payments; the later of the two keeps a just-created time valid.
+  late final DateTime _latest = widget.current.isAfter(DateTime.now()) ? widget.current : DateTime.now();
+
   @override
   Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateFormat summary = DateFormat('EEEE, dd/MM/yyyy · HH:mm', Localizations.localeOf(context).languageCode);
+    final DateTime latestDay = DateUtils.dateOnly(_latest);
 
     return _EditFrame(
       title: l10n.editWhenTitle,
-      onSave: () => Navigator.of(context).pop(_value),
-      child: SizedBox(
-        height: AppSpacing.wheelPicker,
-        child: CupertinoDatePicker(
-          initialDateTime: widget.current,
-          // No future payments; the later of the two keeps a just-created time valid.
-          maximumDate: widget.current.isAfter(DateTime.now()) ? widget.current : DateTime.now(),
-          mode: CupertinoDatePickerMode.dateAndTime,
-          use24hFormat: true,
-          onDateTimeChanged: (DateTime value) => _value = value,
-        ),
+      onSave: () => Navigator.of(context).pop(_value.isAfter(_latest) ? _latest : _value),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // The weekday follows the wheels; it is never picked.
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
+            decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(AppSpacing.r12)),
+            child: Text(
+              summary.format(_value.isAfter(_latest) ? _latest : _value),
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary),
+            ),
+          ),
+          SizedBox(height: AppSpacing.h8),
+          SizedBox(
+            height: AppSpacing.wheelPicker,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  flex: 7,
+                  child: CupertinoDatePicker(
+                    initialDateTime: DateUtils.dateOnly(widget.current),
+                    maximumDate: latestDay,
+                    mode: CupertinoDatePickerMode.date,
+                    dateOrder: DatePickerDateOrder.dmy,
+                    onDateTimeChanged: (DateTime day) =>
+                        setState(() => _value = DateTime(day.year, day.month, day.day, _value.hour, _value.minute)),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: CupertinoDatePicker(
+                    initialDateTime: widget.current,
+                    mode: CupertinoDatePickerMode.time,
+                    use24hFormat: true,
+                    onDateTimeChanged: (DateTime time) =>
+                        setState(() => _value = DateTime(_value.year, _value.month, _value.day, time.hour, time.minute)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

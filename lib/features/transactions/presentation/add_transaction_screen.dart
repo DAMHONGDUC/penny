@@ -30,6 +30,8 @@ import '../../categories/presentation/category_grid.dart';
 import '../../categories/providers.dart';
 import '../domain/entities/transaction_record.dart';
 import '../providers.dart';
+import 'widgets/row_value.dart';
+import 'widgets/transaction_edit_sheets.dart';
 import 'widgets/wallet_picker.dart';
 
 /// Add transaction (03): Chi / Thu, amount, a category from the month's grid, wallet, date, note.
@@ -49,6 +51,7 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
 
 class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
+  static final DateFormat _timeFormat = DateFormat('HH:mm');
 
   final TextEditingController _amount = TextEditingController();
   final TextEditingController _note = TextEditingController();
@@ -171,18 +174,15 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         AppRow(
                           label: l10n.addDate,
                           onTap: _pickDate,
-                          trailing: Text(
-                            DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : _dateFormat.format(_date),
-                            style: AppTypography.bodyStrong(palette),
+                          trailing: RowValue(
+                            '${DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : _dateFormat.format(_date)} · ${_timeFormat.format(_date)}',
                           ),
                         ),
                         const AppDivider(),
                         AppRow(
                           label: l10n.addNote,
-                          trailing: SizedBox(
-                            width: AppSpacing.valueMaxWidth,
-                            child: AppTextField(controller: _note, plain: true, textAlign: TextAlign.end, hint: l10n.addNoteHint, textInputAction: TextInputAction.done),
-                          ),
+                          onTap: _pickNote,
+                          trailing: RowValue(_note.text.isEmpty ? l10n.addNoteHint : _note.text, placeholder: _note.text.isEmpty),
                         ),
                         if (_photo != null) ...<Widget>[
                           const AppDivider(),
@@ -222,18 +222,26 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     }
   }
 
+  /// The date-and-time sheet Chi tiết uses.
   Future<void> _pickDate() async {
-    final DateTime now = DateTime.now();
-    final DateTime? picked = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(now.year - 5), lastDate: now);
+    final DateTime? picked = await TransactionEditSheets.when(context, _date);
 
     if (picked == null || !mounted) return;
     final bool otherMonth = MonthUtils.keyOf(_date) != MonthUtils.keyOf(picked);
 
     // Another month has its own category list, so the earlier pick may not exist there.
     setState(() {
-      _date = DateTime(picked.year, picked.month, picked.day, now.hour, now.minute);
+      _date = picked;
       if (otherMonth) _category = null;
     });
+  }
+
+  /// The note sheet Chi tiết uses.
+  Future<void> _pickNote() async {
+    final String? picked = await TransactionEditSheets.note(context, _note.text);
+
+    if (picked == null || !mounted) return;
+    setState(() => _note.text = picked.trim());
   }
 
   Future<void> _save(String walletId) async {

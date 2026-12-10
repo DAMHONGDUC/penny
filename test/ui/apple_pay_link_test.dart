@@ -12,7 +12,8 @@ void main() {
     await app.open(tester, link.toString());
     final List<String> fields = tester.widgetList<EditableText>(find.byType(EditableText)).map((EditableText field) => field.controller.text).toList();
 
-    expect(fields, containsAll(<String>['314.000', 'Siêu thị']));
+    expect(fields, contains('314.000'));
+    expect(find.text('Siêu thị'), findsOneWidget);
     await app.close(tester);
   });
 }

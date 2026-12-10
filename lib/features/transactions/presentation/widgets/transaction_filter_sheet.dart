@@ -22,8 +22,11 @@ import '../../providers.dart';
 
 /// Every way to narrow the month (sort, type, status, photo, amount, days, categories, wallets).
 /// Edits a draft; the bottom button shows how many rows it keeps and applies it, Reset clears the draft.
+/// With [only], it is the small sheet behind one filter chip: that section alone, and Reset clears just it.
 class TransactionFilterSheet extends ConsumerStatefulWidget {
-  const TransactionFilterSheet({super.key});
+  const TransactionFilterSheet({super.key, this.only});
+
+  final TxFilterGroup? only;
 
   /// Share of the screen the sheet may take before its options scroll.
   static const double maxHeightFactor = 0.85;
@@ -63,6 +66,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final Map<String, String> categories = <String, String>{for (final TransactionRecord r in records) r.categoryId: r.categoryName};
     final TransactionListFilter draft = _withAmounts(_draft);
+    final TxFilterGroup? only = widget.only;
     final int kept = draft.apply(records).length;
 
     return ConstrainedBox(
@@ -71,13 +75,14 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(l10n.filterTitle, style: AppTypography.title(palette)),
+          Text(only == null ? l10n.filterTitle : _titleOf(l10n, only), style: AppTypography.title(palette)),
           SizedBox(height: AppSpacing.h8),
           Flexible(
             child: ListView(
               shrinkWrap: true,
-              children: <Widget>[
+              children: <_Section>[
                 _Section(
+                  group: TxFilterGroup.sort,
                   title: l10n.filterSort,
                   child: _Chips<TxSort>(
                     values: TxSort.values,
@@ -92,6 +97,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                   ),
                 ),
                 _Section(
+                  group: TxFilterGroup.kind,
                   title: l10n.filterKind,
                   child: AppSegmented<TxKindFilter>(
                     segments: <AppSegment<TxKindFilter>>[
@@ -104,6 +110,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                   ),
                 ),
                 _Section(
+                  group: TxFilterGroup.status,
                   title: l10n.filterStatus,
                   child: AppSegmented<TxStatusFilter>(
                     segments: <AppSegment<TxStatusFilter>>[
@@ -116,6 +123,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                   ),
                 ),
                 _Section(
+                  group: TxFilterGroup.bill,
                   title: l10n.filterPhoto,
                   child: AppSegmented<TxBillFilter>(
                     segments: <AppSegment<TxBillFilter>>[
@@ -128,6 +136,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                   ),
                 ),
                 _Section(
+                  group: TxFilterGroup.amount,
                   title: l10n.filterAmount,
                   child: Row(
                     children: <Widget>[
@@ -138,6 +147,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                   ),
                 ),
                 _Section(
+                  group: TxFilterGroup.days,
                   title: l10n.filterDays,
                   child: AppCard(
                     child: AppRow(
@@ -158,6 +168,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                 ),
                 if (categories.isNotEmpty)
                   _Section(
+                    group: TxFilterGroup.categories,
                     title: l10n.filterCategories,
                     child: _Chips<String>(
                       values: categories.keys.toList(),
@@ -168,6 +179,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                   ),
                 if (wallets.isNotEmpty)
                   _Section(
+                    group: TxFilterGroup.wallets,
                     title: l10n.filterWallets,
                     child: _Chips<String>(
                       values: wallets.map((Wallet w) => w.id).toList(),
@@ -176,7 +188,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                       onTap: (String id) => _update(walletIds: _toggle(_draft.walletIds, id)),
                     ),
                   ),
-              ],
+              ].where((_Section section) => only == null || section.group == only).map((_Section section) => only == null ? section : section.bare()).toList(),
             ),
           ),
           AppBottomActions(
@@ -254,10 +266,25 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
   }
 
   void _reset() {
-    _min.clear();
-    _max.clear();
-    setState(() => _draft = const TransactionListFilter());
+    final TxFilterGroup? only = widget.only;
+
+    if (only == null || only == TxFilterGroup.amount) {
+      _min.clear();
+      _max.clear();
+    }
+    setState(() => _draft = only == null ? const TransactionListFilter() : _draft.without(only));
   }
+
+  static String _titleOf(AppLocalizations l10n, TxFilterGroup group) => switch (group) {
+        TxFilterGroup.sort => l10n.filterSort,
+        TxFilterGroup.kind => l10n.filterKind,
+        TxFilterGroup.status => l10n.filterStatus,
+        TxFilterGroup.bill => l10n.filterPhoto,
+        TxFilterGroup.amount => l10n.filterAmount,
+        TxFilterGroup.days => l10n.filterDays,
+        TxFilterGroup.categories => l10n.filterCategories,
+        TxFilterGroup.wallets => l10n.filterWallets,
+      };
 
   void _apply(TransactionListFilter draft) {
     ref.read(transactionListFilterProvider.notifier).set(draft);
@@ -266,19 +293,24 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
+  const _Section({required this.group, required this.title, required this.child, this.showTitle = true});
 
+  final TxFilterGroup group;
   final String title;
   final Widget child;
 
+  /// Off in a one-section sheet, whose own title already names it.
+  final bool showTitle;
+
+  _Section bare() => _Section(group: group, title: title, showTitle: false, child: child);
+
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: AppSpacing.h16),
+        padding: EdgeInsets.only(top: showTitle ? AppSpacing.h16 : AppSpacing.h8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(title, style: AppTypography.overline(context.palette)),
-            SizedBox(height: AppSpacing.h8),
+            if (showTitle) ...<Widget>[Text(title.toUpperCase(), style: AppTypography.overline(context.palette)), SizedBox(height: AppSpacing.h8)],
             child,
           ],
         ),

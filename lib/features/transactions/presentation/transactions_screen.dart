@@ -59,7 +59,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               ),
             ),
           ),
-          // The list / bills switch, the filter button and the active filter chips stay on top while the month scrolls under them.
+          // The list / bills switch, then the filter button with one chip per filter group, stay on top while the month scrolls under them.
           PinnedHeaderSliver(
             child: ColoredBox(
               color: palette.background,
@@ -68,23 +68,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: AppSegmented<TransactionsView>(
-                            segments: <AppSegment<TransactionsView>>[
-                              AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
-                              AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
-                            ],
-                            selected: _view,
-                            onChanged: (TransactionsView view) => setState(() => _view = view),
-                          ),
-                        ),
-                        SizedBox(width: AppSpacing.w8),
-                        const _FilterButton(),
+                    AppSegmented<TransactionsView>(
+                      segments: <AppSegment<TransactionsView>>[
+                        AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
+                        AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
                       ],
+                      selected: _view,
+                      onChanged: (TransactionsView view) => setState(() => _view = view),
                     ),
-                    const _ActiveFilters(),
+                    SizedBox(height: AppSpacing.h8),
+                    const _FilterRow(),
                   ],
                 ),
               ),
@@ -95,7 +88,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             sliver: const SliverToBoxAdapter(child: Align(alignment: Alignment.centerLeft, child: MonthHeader(compact: true))),
           ),
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.navClearance),
+            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.navClearance(context)),
             sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
           ),
         ],
@@ -169,7 +162,8 @@ class _MonthList extends ConsumerWidget {
   }
 }
 
-Future<void> _openFilter(BuildContext context) => const AppSheet(child: TransactionFilterSheet()).show<void>(context);
+/// The whole filter sheet, or with [only] the small sheet behind one chip.
+Future<void> _openFilter(BuildContext context, {TxFilterGroup? only}) => AppSheet(child: TransactionFilterSheet(only: only)).show<void>(context);
 
 /// Round filter button with how many groups are on.
 class _FilterButton extends ConsumerWidget {
@@ -203,11 +197,23 @@ class _FilterButton extends ConsumerWidget {
   }
 }
 
-/// One chip per active filter group, scrolling sideways; a tap opens the sheet, the cross removes that group.
-class _ActiveFilters extends ConsumerWidget {
-  const _ActiveFilters();
+/// The filter button, then one chip per group in the order people reach for them; each chip opens that group alone.
+/// An active chip shows its value and a cross to clear it; an idle one shows the group name and an arrow.
+class _FilterRow extends ConsumerWidget {
+  const _FilterRow();
 
   static final DateFormat _day = DateFormat('dd/MM');
+
+  static const List<TxFilterGroup> order = <TxFilterGroup>[
+    TxFilterGroup.days,
+    TxFilterGroup.status,
+    TxFilterGroup.amount,
+    TxFilterGroup.kind,
+    TxFilterGroup.categories,
+    TxFilterGroup.wallets,
+    TxFilterGroup.bill,
+    TxFilterGroup.sort,
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -217,33 +223,43 @@ class _ActiveFilters extends ConsumerWidget {
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final Map<String, String> categories = <String, String>{for (final TransactionRecord r in records) r.categoryId: r.categoryName};
     final TransactionListFilterController controller = ref.read(transactionListFilterProvider.notifier);
+    final List<TxFilterGroup> active = filter.activeGroups;
 
-    if (filter.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.h8),
-      child: SizedBox(
-        height: AppSpacing.touchTarget,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: <Widget>[
-            if (filter.activeCount > 1) ...<Widget>[
-              _Tag(label: l10n.filterClear, onTap: controller.clear),
-              SizedBox(width: AppSpacing.w8),
-            ],
-            for (final TxFilterGroup group in filter.activeGroups) ...<Widget>[
-              _Tag(
-                label: _label(l10n, filter, group, categories, wallets),
-                onTap: () => _openFilter(context),
-                onRemove: () => controller.remove(group),
-              ),
-              SizedBox(width: AppSpacing.w8),
-            ],
+    // A plain row, not a lazy list: about ten chips, and each must exist for screen readers.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: <Widget>[
+          const _FilterButton(),
+          SizedBox(width: AppSpacing.w8),
+          if (active.length > 1) ...<Widget>[
+            _Tag(label: l10n.filterClear, onTap: controller.clear),
+            SizedBox(width: AppSpacing.w8),
           ],
-        ),
+          for (final TxFilterGroup group in order) ...<Widget>[
+            _Tag(
+              label: active.contains(group) ? _label(l10n, filter, group, categories, wallets) : _groupName(l10n, group),
+              onTap: () => _openFilter(context, only: group),
+              onRemove: active.contains(group) ? () => controller.remove(group) : null,
+              opens: !active.contains(group),
+            ),
+            SizedBox(width: AppSpacing.w8),
+          ],
+        ],
       ),
     );
   }
+
+  static String _groupName(AppLocalizations l10n, TxFilterGroup group) => switch (group) {
+        TxFilterGroup.sort => l10n.filterSort,
+        TxFilterGroup.kind => l10n.filterKind,
+        TxFilterGroup.status => l10n.filterStatus,
+        TxFilterGroup.bill => l10n.filterPhoto,
+        TxFilterGroup.amount => l10n.filterAmount,
+        TxFilterGroup.days => l10n.filterDays,
+        TxFilterGroup.categories => l10n.filterCategories,
+        TxFilterGroup.wallets => l10n.filterWallets,
+      };
 
   static String _label(AppLocalizations l10n, TransactionListFilter f, TxFilterGroup group, Map<String, String> categories, List<Wallet> wallets) {
     String several(Set<String> ids, String Function(String id) name) =>
@@ -271,11 +287,14 @@ class _ActiveFilters extends ConsumerWidget {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag({required this.label, required this.onTap, this.onRemove});
+  const _Tag({required this.label, required this.onTap, this.onRemove, this.opens = false});
 
   final String label;
   final VoidCallback onTap;
   final VoidCallback? onRemove;
+
+  /// An arrow after the label: the chip opens a choice rather than doing something.
+  final bool opens;
 
   @override
   Widget build(BuildContext context) {
@@ -291,6 +310,8 @@ class _Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          // Every chip is as tall as the filter button, with or without its cross.
+          SizedBox(height: AppSpacing.touchTarget),
           Semantics(
             container: true,
             button: true,
@@ -299,8 +320,14 @@ class _Tag extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: Padding(
-                padding: EdgeInsets.only(left: AppSpacing.w12, right: remove == null ? AppSpacing.w12 : 0),
-                child: Center(child: Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink))),
+                padding: EdgeInsets.only(left: AppSpacing.w12, right: remove == null ? (opens ? AppSpacing.w8 : AppSpacing.w12) : 0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+                    if (opens) ...<Widget>[SizedBox(width: AppSpacing.w4), AppIcon(AppIcons.expand, size: AppIconSize.small, color: palette.muted)],
+                  ],
+                ),
               ),
             ),
           ),

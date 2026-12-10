@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show EditableText;
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/transactions/data/repositories/local_transaction_repository.dart';
@@ -44,9 +45,52 @@ void main() {
     expect(find.text('Phở bò'), findsNothing);
     expect(find.bySemanticsLabel('Bộ lọc, 1 đang bật'), findsOneWidget);
 
+    await tester.ensureVisible(find.bySemanticsLabel('Xoá lọc Thu'));
     await tester.tap(find.bySemanticsLabel('Xoá lọc Thu'));
     await TestApp.settle(tester);
     expect(find.text('Phở bò'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('a group chip opens only its own section', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
+    await add(app, tester, note: 'Lương tháng', kind: CategoryKind.income, amount: 9000000);
+    await app.open(tester, AppRoutes.transactions);
+
+    await tester.ensureVisible(find.bySemanticsLabel('Loại'));
+    await tester.tap(find.bySemanticsLabel('Loại'));
+    await TestApp.settle(tester);
+    expect(find.text('Lọc giao dịch'), findsNothing);
+    expect(find.text('SẮP XẾP'), findsNothing);
+    await tester.tap(find.text('Chi').last);
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Xem 1 kết quả'));
+    await TestApp.settle(tester);
+
+    expect(find.text('Phở bò'), findsOneWidget);
+    expect(find.text('Lương tháng'), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('a detail row opens its sheet and saves the edit', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
+    await app.open(tester, AppRoutes.transactions);
+    await tester.tap(find.text('Phở bò'));
+    await TestApp.settle(tester);
+
+    await tester.tap(find.text('Ghi chú'));
+    await TestApp.settle(tester);
+    expect(find.text('Sửa ghi chú'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText).last, 'Bún chả');
+    await tester.tap(find.text('Lưu'));
+    await TestApp.settle(tester);
+
+    expect(find.text('Bún chả'), findsWidgets);
+    expect(find.text('Phở bò'), findsNothing);
     await app.close(tester);
   });
 }

@@ -17,4 +17,12 @@ final class MoneyUtils {
 
     return int.tryParse(digits);
   }
+
+  /// Reads an amount as Wallet hands it to Shortcuts ("₫314.000", "314,000.00 VND"); drops a 1–2 digit decimal tail.
+  static int? parseWallet(String text) {
+    final String kept = text.replaceAll(RegExp(r'[^0-9.,]'), '');
+    final RegExpMatch? decimals = RegExp(r'[.,]\d{1,2}$').firstMatch(kept);
+
+    return parse(decimals == null ? kept : kept.substring(0, decimals.start));
+  }
 }

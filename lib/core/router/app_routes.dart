@@ -19,6 +19,7 @@ final class AppRoutes {
   static const String transaction = '/transaction';
   static const String bills = '/bills';
   static const String export = '/export';
+  static const String applePay = '/apple-pay';
 
   /// Query parameter carrying an id ([fixedBill], [transaction]).
   static const String idParam = 'id';
@@ -30,6 +31,16 @@ final class AppRoutes {
   /// Query parameter of [add]: `camera` opens the camera first and attaches the photo as the bill.
   static const String photoParam = 'photo';
   static const String cameraPhoto = 'camera';
+
+  /// Query parameters of [add] from a `penny://app/add` link (the Apple Pay shortcut): amount as Wallet writes it, and the merchant.
+  static const String amountParam = 'amount';
+  static const String noteParam = 'note';
+
+  /// The link the Apple Pay shortcut opens; AMOUNT and MERCHANT are replaced by Shortcuts variables.
+  static const String applePayLink = 'penny://app/add?amount=AMOUNT&note=MERCHANT';
+
+  /// Query parameter of [lock]: where a link was going before the lock stopped it.
+  static const String nextParam = 'next';
 
   /// Query parameter of [addCategory]: `expense` or `income`.
   static const String kindParam = 'kind';

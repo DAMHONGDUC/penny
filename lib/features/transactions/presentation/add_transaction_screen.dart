@@ -34,10 +34,14 @@ import 'widgets/wallet_picker.dart';
 
 /// Add transaction (03): Chi / Thu, amount, a category from the month's grid, wallet, date, note.
 class AddTransactionScreen extends ConsumerStatefulWidget {
-  const AddTransactionScreen({super.key, this.camera = false});
+  const AddTransactionScreen({super.key, this.camera = false, this.amount, this.note});
 
   /// Opened from "Chụp hoá đơn": the camera comes first and the photo is saved as the bill.
   final bool camera;
+
+  /// Filled in by a `penny://app/add` link, e.g. the Apple Pay shortcut: what was paid and where.
+  final int? amount;
+  final String? note;
 
   @override
   ConsumerState<AddTransactionScreen> createState() => _AddTransactionScreenState();
@@ -59,6 +63,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   @override
   void initState() {
     super.initState();
+    final int? amount = widget.amount;
+    final String note = widget.note?.trim() ?? '';
+
+    if (amount != null && amount > 0) _amount.text = MoneyUtils.format(amount);
+    if (note.isNotEmpty) _note.text = note;
+    if (amount != null || note.isNotEmpty) AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasNote': note.isNotEmpty});
     if (widget.camera) WidgetsBinding.instance.addPostFrameCallback((Duration _) => unawaited(_takePhoto()));
   }
 

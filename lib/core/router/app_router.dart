@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide LockState;
 
 import '../../features/categories/domain/enums/category_enums.dart';
+import '../utils/money_utils.dart';
 import '../../features/bills/presentation/bills_screen.dart';
 import '../../features/budget/presentation/budget_screen.dart';
 import '../../features/categories/presentation/add_category_screen.dart';
 import '../../features/categories/presentation/manage_categories_screen.dart';
 import '../../features/export/presentation/export_screen.dart';
+import '../../features/settings/presentation/apple_pay_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bill_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
@@ -44,6 +46,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     refreshListenable: gateChanged,
     redirect: (BuildContext _, GoRouterState state) => AppRouter.redirect(
       location: state.matchedLocation,
+      target: state.uri.toString(),
+      next: state.uri.queryParameters[AppRoutes.nextParam],
       mode: ref.read(storageModeProvider),
       locked: ref.read(lockProvider).locked,
     ),
@@ -65,7 +69,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.add,
-        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: AddTransactionScreen(camera: state.uri.queryParameters[AppRoutes.photoParam] == AppRoutes.cameraPhoto)),
+        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: AddTransactionScreen(
+            camera: state.uri.queryParameters[AppRoutes.photoParam] == AppRoutes.cameraPhoto,
+            amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
+            note: state.uri.queryParameters[AppRoutes.noteParam],
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.scan,
@@ -98,6 +107,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) => const BillsScreen()),
       GoRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) => const ExportScreen()),
+      GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) => const ApplePayScreen()),
       GoRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) => const ManageCategoriesScreen()),
       GoRoute(
         path: AppRoutes.addCategory,
@@ -114,11 +124,18 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 });
 
 final class AppRouter {
-  /// First launch → storage choice; locked → lock screen; past a gate → home.
-  static String? redirect({required String location, required StorageMode? mode, required bool locked}) {
+  /// First launch → storage choice; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
+  static String? redirect({required String location, required StorageMode? mode, required bool locked, String? target, String? next}) {
     if (mode == null) return location == AppRoutes.storage ? null : AppRoutes.storage;
-    if (locked) return location == AppRoutes.lock ? null : AppRoutes.lock;
+    if (locked) {
+      if (location == AppRoutes.lock) return null;
+      final bool keep = target != null && location != AppRoutes.home && !AppRoutes.gates.contains(location);
 
-    return AppRoutes.gates.contains(location) ? AppRoutes.home : null;
+      return keep ? Uri(path: AppRoutes.lock, queryParameters: <String, String>{AppRoutes.nextParam: target}).toString() : AppRoutes.lock;
+    }
+    if (!AppRoutes.gates.contains(location)) return null;
+
+    // Only an in-app path, so a crafted link cannot send the router anywhere else.
+    return next != null && next.startsWith('/') && !next.startsWith('//') ? next : AppRoutes.home;
   }
 }

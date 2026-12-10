@@ -1361,7 +1361,7 @@
       }
     }
   },
-  "filterSort": "SẮP XẾP",
+  "filterSort": "Sắp xếp",
   "@filterSort": {
     "description": "Filter sheet section"
   },
@@ -1381,7 +1381,7 @@
   "@sortSmallest": {
     "description": "Sort option"
   },
-  "filterKind": "LOẠI",
+  "filterKind": "Loại",
   "@filterKind": {
     "description": "Filter sheet section"
   },
@@ -1389,11 +1389,11 @@
   "@filterAll": {
     "description": "Filter option: no narrowing"
   },
-  "filterStatus": "TRẠNG THÁI",
+  "filterStatus": "Trạng thái",
   "@filterStatus": {
     "description": "Filter sheet section"
   },
-  "filterPhoto": "ẢNH HOÁ ĐƠN",
+  "filterPhoto": "Ảnh hoá đơn",
   "@filterPhoto": {
     "description": "Filter sheet section"
   },
@@ -1405,7 +1405,7 @@
   "@filterWithoutPhoto": {
     "description": "Filter option"
   },
-  "filterAmount": "SỐ TIỀN",
+  "filterAmount": "Số tiền",
   "@filterAmount": {
     "description": "Filter sheet section"
   },
@@ -1417,7 +1417,7 @@
   "@filterMax": {
     "description": "Amount range end"
   },
-  "filterDays": "NGÀY",
+  "filterDays": "Ngày",
   "@filterDays": {
     "description": "Filter sheet section"
   },
@@ -1425,11 +1425,11 @@
   "@filterWholeMonth": {
     "description": "Day range when none is picked"
   },
-  "filterCategories": "DANH MỤC",
+  "filterCategories": "Danh mục",
   "@filterCategories": {
     "description": "Filter sheet section"
   },
-  "filterWallets": "VÍ",
+  "filterWallets": "Ví",
   "@filterWallets": {
     "description": "Filter sheet section"
   },
@@ -1487,5 +1487,58 @@
   "filterPendingShort": "Đang chờ",
   "@filterPendingShort": {
     "description": "Filter sheet status option, short so three fit on one line"
+  },
+  "detailAmount": "Số tiền",
+  "@detailAmount": {
+    "description": "Detail row: the amount"
+  },
+  "detailEditHint": "Chạm vào từng dòng để sửa",
+  "@detailEditHint": {
+    "description": "Detail screen hint above the editable rows"
+  },
+  "detailNoNote": "Chưa có",
+  "@detailNoNote": {
+    "description": "Detail note row when the note is empty"
+  },
+  "editAmountTitle": "Sửa số tiền",
+  "@editAmountTitle": {
+    "description": "Edit sheet title"
+  },
+  "editCategoryTitle": "Đổi danh mục",
+  "@editCategoryTitle": {
+    "description": "Edit sheet title; the sheet also switches expense or income"
+  },
+  "editWalletTitle": "Đổi ví",
+  "@editWalletTitle": {
+    "description": "Edit sheet title"
+  },
+  "editWhenTitle": "Đổi thời gian",
+  "@editWhenTitle": {
+    "description": "Edit sheet title"
+  },
+  "editNoteTitle": "Sửa ghi chú",
+  "@editNoteTitle": {
+    "description": "Edit sheet title"
+  },
+  "editSaved": "Đã lưu thay đổi",
+  "@editSaved": {
+    "description": "Notice after a field of a transaction is edited"
+  },
+  "filterBarTitle": "Lọc & sắp xếp",
+  "@filterBarTitle": {
+    "description": "Full-width bar under the list/bills switch that opens the filter sheet"
+  },
+  "filterBarNone": "Chưa lọc",
+  "@filterBarNone": {
+    "description": "Filter bar subtitle when nothing is filtered"
+  },
+  "filterBarActive": "{count} đang bật",
+  "@filterBarActive": {
+    "description": "Filter bar subtitle: how many filter groups are on",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

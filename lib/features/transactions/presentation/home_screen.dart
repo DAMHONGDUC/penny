@@ -72,7 +72,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
           SizedBox(height: AppSpacing.h16),
-          BalanceCard(summary: summary),
+          BalanceCard(summary: summary, monthKey: monthKey),
           SizedBox(height: AppSpacing.h16),
           const BudgetHomeRow(),
           SizedBox(height: AppSpacing.h16),

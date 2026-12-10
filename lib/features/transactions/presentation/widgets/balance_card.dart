@@ -5,21 +5,27 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/money_utils.dart';
+import '../../../../core/utils/month_utils.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/month_summary.dart';
+import 'range_label.dart';
 
-/// "Còn lại tháng này" card (02): what is left big, the used bar, then in and out on one line.
+/// "Còn lại tháng này" card (02), naming the month when another is on show: what is left big, the used bar, then in and out on one line.
 class BalanceCard extends StatelessWidget {
-  const BalanceCard({super.key, required this.summary});
+  const BalanceCard({super.key, required this.summary, required this.monthKey});
 
   final MonthSummary summary;
+
+  /// The month on show; only this month reads "tháng này".
+  final String monthKey;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool negative = summary.remaining < 0;
+    final String label = monthKey == MonthUtils.currentKey() ? l10n.homeRemaining : l10n.homeRemainingIn(RangeLabel.month(l10n, monthKey).toUpperCase());
 
     return AppCard(
       child: Padding(
@@ -27,7 +33,7 @@ class BalanceCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(l10n.homeRemaining, style: AppTypography.overline(palette)),
+            Text(label, style: AppTypography.overline(palette)),
             SizedBox(height: AppSpacing.h12),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(end: summary.remaining.toDouble()),

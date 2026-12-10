@@ -12,9 +12,7 @@ import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../transactions/presentation/widgets/date_range_sheet.dart';
-import '../../transactions/presentation/widgets/filter_tag.dart';
-import '../../transactions/presentation/widgets/range_label.dart';
+import '../../transactions/presentation/widgets/date_filter_chip.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -50,11 +48,7 @@ class StatsScreen extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(child: Text(l10n.navStats, style: AppTypography.title(palette))),
-              FilterTag(
-                label: picked == null ? RangeLabel.month(l10n, monthKey) : RangeLabel.of(l10n, picked.$1, picked.$2),
-                active: picked != null,
-                onTap: () => _pickRange(context, ref),
-              ),
+              DateFilterChip(range: picked, monthKey: monthKey, onChanged: ref.read(statsRangeProvider.notifier).set),
             ],
           ),
           SizedBox(height: AppSpacing.h16),
@@ -115,19 +109,6 @@ class StatsScreen extends ConsumerWidget {
     return DateSpans.monthOf(span.$1, span.$2, today) != null ? ChangeBasis.month : ChangeBasis.days;
   }
 
-  /// The same range sheet as Transactions; Đặt lại goes back to the month on show.
-  static Future<void> _pickRange(BuildContext context, WidgetRef ref) async {
-    final (DateTime, DateTime)? picked = ref.read(statsRangeProvider);
-    final DateTimeRange? range = await DateRangeSheet.show(
-      context,
-      onClear: () => ref.read(statsRangeProvider.notifier).set(null),
-      initial: picked == null ? null : DateTimeRange(start: picked.$1, end: picked.$2),
-      opensOn: picked == null ? MonthUtils.startOf(ref.read(selectedMonthProvider)) : null,
-    );
-
-    if (range == null) return;
-    ref.read(statsRangeProvider.notifier).set((range.start, range.end));
-  }
 }
 
 class _Donut extends StatelessWidget {

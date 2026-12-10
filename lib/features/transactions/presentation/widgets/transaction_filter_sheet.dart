@@ -9,7 +9,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/amount_input_formatter.dart';
 import '../../../../core/utils/money_utils.dart';
-import '../../../../core/utils/month_utils.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
@@ -19,7 +18,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction_record.dart';
 import '../../domain/transaction_list_filter.dart';
 import '../../providers.dart';
-import 'date_range_sheet.dart';
+import 'date_filter_chip.dart';
 
 /// Every way to narrow the month (sort, type, status, photo, amount, days, categories, wallets).
 /// Edits a draft; Show results applies it, Reset clears and applies at once.
@@ -262,16 +261,16 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
   Future<void> _pickDays(String monthKey) async {
     final DateTime? from = _draft.from;
 
-    // Opens on the month on screen until a range is set.
-    final DateTimeRange? picked = await DateRangeSheet.show(
+    // The same picker as the date chip; the pick lands in the draft until Xem kết quả.
+    await DateFilterChip.pick(
       context,
-      onClear: () => setState(() => _draft = _draft.without(TxFilterGroup.days)),
-      initial: from == null ? null : DateTimeRange(start: from, end: _draft.to ?? from),
-      opensOn: from == null ? MonthUtils.startOf(monthKey) : null,
+      range: from == null ? null : (from, _draft.to ?? from),
+      monthKey: monthKey,
+      onChanged: ((DateTime, DateTime)? range) {
+        if (!mounted) return;
+        setState(() => _draft = range == null ? _draft.without(TxFilterGroup.days) : _copy(_draft, from: range.$1, to: range.$2, setDays: true));
+      },
     );
-
-    if (picked == null || !mounted) return;
-    setState(() => _draft = _copy(_draft, from: picked.start, to: picked.end, setDays: true));
   }
 
   /// Clears the draft (or just this chip's group) and applies it at once, as the user expects from Reset.

@@ -10,7 +10,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/utils/money_utils.dart';
-import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -18,7 +17,7 @@ import '../../bills/presentation/bills_screen.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_list_filter.dart';
 import '../providers.dart';
-import 'widgets/date_range_sheet.dart';
+import 'widgets/date_filter_chip.dart';
 import 'widgets/filter_tag.dart';
 import 'widgets/range_label.dart';
 import 'widgets/transaction_filter_sheet.dart';
@@ -255,33 +254,25 @@ class _FilterRow extends ConsumerWidget {
             SizedBox(width: AppSpacing.w8),
           ],
           for (final TxFilterGroup group in order) ...<Widget>[
-            FilterTag(
-              label: active.contains(group)
-                  ? _label(l10n, filter, group, categories, wallets)
-                  : (group == TxFilterGroup.days ? RangeLabel.month(l10n, ref.watch(selectedMonthProvider)) : _groupName(l10n, group)),
-              onTap: group == TxFilterGroup.days ? () => _pickRange(context, ref) : () => _openFilter(context, only: group),
-              active: active.contains(group),
-            ),
+            if (group == TxFilterGroup.days)
+              DateFilterChip(
+                range: filter.from == null ? null : (filter.from!, filter.to ?? filter.from!),
+                monthKey: ref.watch(selectedMonthProvider),
+                onChanged: ((DateTime, DateTime)? range) => range == null
+                    ? controller.remove(TxFilterGroup.days)
+                    : controller.set(ref.read(transactionListFilterProvider).withDays(range.$1, range.$2)),
+              )
+            else
+              FilterTag(
+                label: active.contains(group) ? _label(l10n, filter, group, categories, wallets) : _groupName(l10n, group),
+                onTap: () => _openFilter(context, only: group),
+                active: active.contains(group),
+              ),
             SizedBox(width: AppSpacing.w8),
           ],
         ],
       ),
     );
-  }
-
-  /// The Ngày chip goes straight to the range picker; the full filter sheet is one tap further.
-  static Future<void> _pickRange(BuildContext context, WidgetRef ref) async {
-    final TransactionListFilter filter = ref.read(transactionListFilterProvider);
-    final DateTime? from = filter.from;
-    final DateTimeRange? picked = await DateRangeSheet.show(
-      context,
-      onClear: () => ref.read(transactionListFilterProvider.notifier).remove(TxFilterGroup.days),
-      initial: from == null ? null : DateTimeRange(start: from, end: filter.to ?? from),
-      opensOn: from == null ? MonthUtils.startOf(ref.read(selectedMonthProvider)) : null,
-    );
-
-    if (picked == null) return;
-    ref.read(transactionListFilterProvider.notifier).set(ref.read(transactionListFilterProvider).withDays(picked.start, picked.end));
   }
 
   static String _groupName(AppLocalizations l10n, TxFilterGroup group) => switch (group) {

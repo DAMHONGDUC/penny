@@ -84,7 +84,9 @@ class _Tab extends StatelessWidget {
         selected: selected,
         label: label,
         excludeSemantics: true,
-        child: InkResponse(
+        // No ripple or highlight on the bar: the icon colour and the dot show the change.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
             height: AppSpacing.navHeight,
@@ -123,13 +125,13 @@ class _AddButton extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: palette.primary,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () => context.push(AppRoutes.add),
-          child: SizedBox.square(dimension: AppSpacing.navAddButton, child: Center(child: AppIcon(AppIcons.add, color: palette.onPrimary))),
+      child: GestureDetector(
+        onTap: () => context.push(AppRoutes.add),
+        child: Container(
+          width: AppSpacing.navAddButton,
+          height: AppSpacing.navAddButton,
+          decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
+          child: Center(child: AppIcon(AppIcons.add, color: palette.onPrimary)),
         ),
       ),
     );

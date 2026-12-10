@@ -137,3 +137,166 @@ class _AmountEditorState extends State<_AmountEditor> {
   }
 }
 
+/// Expense or income on top, that kind's categories below; switching kind moves the transaction too.
+class _CategoryEditor extends ConsumerStatefulWidget {
+  const _CategoryEditor({required this.record});
+
+  final TransactionRecord record;
+
+  @override
+  ConsumerState<_CategoryEditor> createState() => _CategoryEditorState();
+}
+
+class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
+  late CategoryKind _kind = widget.record.kind;
+  Category? _picked;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String monthKey = MonthUtils.keyOf(widget.record.occurredAt);
+    final List<Category> categories = ref.watch(monthCategoriesProvider((monthKey, _kind))).value ?? const <Category>[];
+    final String? selectedId = _picked?.id ?? (_kind == widget.record.kind ? widget.record.categoryId : null);
+    final Category? chosen = _picked ?? categories.where((Category c) => c.id == selectedId).firstOrNull;
+
+    return _EditFrame(
+      title: l10n.editCategoryTitle,
+      onSave: chosen == null ? null : () => Navigator.of(context).pop(chosen),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppSegmented<CategoryKind>(
+            segments: <AppSegment<CategoryKind>>[
+              AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
+              AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
+            ],
+            selected: _kind,
+            onChanged: (CategoryKind kind) => setState(() {
+              _kind = kind;
+              _picked = null;
+            }),
+          ),
+          SizedBox(height: AppSpacing.h16),
+          CategoryGrid(
+            categories: categories,
+            selectedId: selectedId,
+            addLabel: l10n.addNewCategory,
+            onSelected: (Category category) => setState(() => _picked = category),
+            onAdd: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WalletEditor extends StatefulWidget {
+  const _WalletEditor({required this.wallets, required this.current});
+
+  final List<Wallet> wallets;
+  final String current;
+
+  @override
+  State<_WalletEditor> createState() => _WalletEditorState();
+}
+
+class _WalletEditorState extends State<_WalletEditor> {
+  late String _selected = widget.current;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return _EditFrame(
+      title: l10n.editWalletTitle,
+      onSave: () => Navigator.of(context).pop(_selected),
+      child: AppCard(
+        child: Column(
+          children: <Widget>[
+            for (int i = 0; i < widget.wallets.length; i++) ...<Widget>[
+              if (i > 0) const AppDivider(),
+              Semantics(
+                selected: widget.wallets[i].id == _selected,
+                child: AppRow(
+                  label: widget.wallets[i].name,
+                  emphasized: true,
+                  onTap: () => setState(() => _selected = widget.wallets[i].id),
+                  trailing: widget.wallets[i].id == _selected ? AppIcon(AppIcons.check, color: palette.primary) : null,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WhenEditor extends StatefulWidget {
+  const _WhenEditor({required this.current});
+
+  final DateTime current;
+
+  @override
+  State<_WhenEditor> createState() => _WhenEditorState();
+}
+
+class _WhenEditorState extends State<_WhenEditor> {
+  late DateTime _value = widget.current;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return _EditFrame(
+      title: l10n.editWhenTitle,
+      onSave: () => Navigator.of(context).pop(_value),
+      child: SizedBox(
+        height: AppSpacing.wheelPicker,
+        child: CupertinoDatePicker(
+          initialDateTime: widget.current,
+          mode: CupertinoDatePickerMode.dateAndTime,
+          use24hFormat: true,
+          onDateTimeChanged: (DateTime value) => _value = value,
+        ),
+      ),
+    );
+  }
+}
+
+class _NoteEditor extends StatefulWidget {
+  const _NoteEditor({required this.current});
+
+  final String current;
+
+  @override
+  State<_NoteEditor> createState() => _NoteEditorState();
+}
+
+class _NoteEditorState extends State<_NoteEditor> {
+  late final TextEditingController _note = TextEditingController(text: widget.current);
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return _EditFrame(
+      title: l10n.editNoteTitle,
+      onSave: () => Navigator.of(context).pop(_note.text.trim()),
+      child: AppTextField(
+        controller: _note,
+        autofocus: true,
+        hint: l10n.addNoteHint,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (String text) => Navigator.of(context).pop(text.trim()),
+      ),
+    );
+  }
+}

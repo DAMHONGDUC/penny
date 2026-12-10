@@ -7,6 +7,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../../l10n/app_localizations.dart';
 import 'app_button.dart';
 import 'app_primitives.dart';
 
@@ -112,16 +113,46 @@ class AppSheet extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h24, AppSpacing.gutter, AppSpacing.bottomGap(context)),
-            child: child,
-          ),
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    // A grabber over the content and a close button level with the sheet's title, on every sheet.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: Stack(
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h24, AppSpacing.gutter, AppSpacing.bottomGap(context)),
+              child: child,
+            ),
+            Positioned(
+              top: AppSpacing.h8,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  width: AppSpacing.sheetGrabberWidth,
+                  height: AppSpacing.h4,
+                  decoration: BoxDecoration(color: palette.line, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+                ),
+              ),
+            ),
+            Positioned(
+              top: AppSpacing.h12,
+              right: AppSpacing.w8,
+              child: IconButton(
+                tooltip: AppLocalizations.of(context).commonClose,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: AppIcon(AppIcons.close, color: palette.muted),
+              ),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 extension AppSheetPresenter on AppSheet {

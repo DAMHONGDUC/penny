@@ -295,6 +295,7 @@ class _FilterRow extends ConsumerWidget {
     final DateTime? from = filter.from;
     final DateTimeRange? picked = await DateRangeSheet.show(
       context,
+      onClear: () => ref.read(transactionListFilterProvider.notifier).remove(TxFilterGroup.days),
       initial: from == null ? null : DateTimeRange(start: from, end: filter.to ?? from),
       opensOn: from == null ? MonthUtils.startOf(ref.read(selectedMonthProvider)) : null,
     );

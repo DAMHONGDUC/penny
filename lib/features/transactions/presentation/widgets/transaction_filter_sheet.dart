@@ -263,6 +263,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     // Opens on the month on screen until a range is set.
     final DateTimeRange? picked = await DateRangeSheet.show(
       context,
+      onClear: () => setState(() => _draft = _draft.without(TxFilterGroup.days)),
       initial: from == null ? null : DateTimeRange(start: from, end: _draft.to ?? from),
       opensOn: from == null ? MonthUtils.startOf(monthKey) : null,
     );

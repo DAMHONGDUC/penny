@@ -36,7 +36,7 @@ abstract final class DateSpans {
 
 /// Days on a calendar with presets, or a whole month, or a whole year: the first tap sets the start, the second the end; pops the range.
 class DateRangeSheet extends StatefulWidget {
-  const DateRangeSheet({super.key, required this.initial, required this.firstDate, required this.lastDate, this.opensOn});
+  const DateRangeSheet({super.key, required this.initial, required this.firstDate, required this.lastDate, required this.onClear, this.opensOn});
 
   /// Short spans offered as presets, in days including today.
   static const int week = 7;
@@ -46,17 +46,21 @@ class DateRangeSheet extends StatefulWidget {
   final DateTime firstDate;
   final DateTime lastDate;
 
+  /// Drops the range; the sheet closes after it, as Reset does on the filter sheet.
+  final VoidCallback onClear;
+
   /// Month the calendar shows first when there is no [initial] range.
   final DateTime? opensOn;
 
   /// Opens the sheet; null when it is closed without applying.
-  static Future<DateTimeRange?> show(BuildContext context, {DateTimeRange? initial, DateTime? opensOn}) {
+  static Future<DateTimeRange?> show(BuildContext context, {required VoidCallback onClear, DateTimeRange? initial, DateTime? opensOn}) {
     final DateTime today = DateUtils.dateOnly(DateTime.now());
 
     return AppSheet(
       child: DateRangeSheet(
         initial: initial,
         opensOn: opensOn,
+        onClear: onClear,
         firstDate: DateTime(today.year - TransactionFilterSheet.yearsBack),
         lastDate: today,
       ),
@@ -200,7 +204,17 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
         AppBottomActions(
           inset: false,
           actions: <Widget>[
-            AppButton(label: l10n.commonCancel, variant: AppButtonVariant.secondary, onPressed: () => Navigator.of(context).pop()),
+            // Cancel is the × in the corner; this slot resets, like the filter sheet.
+            AppButton(
+              label: l10n.filterReset,
+              variant: AppButtonVariant.secondary,
+              onPressed: widget.initial == null && start == null
+                  ? null
+                  : () {
+                      widget.onClear();
+                      Navigator.of(context).pop();
+                    },
+            ),
             AppButton(
               label: l10n.rangeApply,
               onPressed: start == null ? null : () => Navigator.of(context).pop(DateTimeRange(start: start, end: _end ?? start)),

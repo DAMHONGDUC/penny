@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/category_tone.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/money_utils.dart';
 import '../../../../core/widgets/app_primitives.dart';
@@ -73,7 +72,7 @@ class TransactionTile extends StatelessWidget {
   }
 }
 
-/// 40 round, in the category's own tone; money in keeps the income tint.
+/// 40 round on the surface with a soft shadow; the icon takes the category's colour, money in stays green.
 class _RowIcon extends StatelessWidget {
   const _RowIcon({required this.iconKey, required this.income});
 
@@ -83,13 +82,16 @@ class _RowIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final CategoryTone tone = income ? CategoryTone(palette.incomeSoft, palette.income) : palette.toneFor(iconKey);
 
     return Container(
       width: AppSpacing.rowIcon,
       height: AppSpacing.rowIcon,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: tone.fill),
-      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: tone.icon)),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: palette.surface,
+        boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
+      ),
+      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: income ? palette.income : palette.categoryColor(iconKey))),
     );
   }
 }

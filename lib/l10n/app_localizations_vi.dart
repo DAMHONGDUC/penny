@@ -966,4 +966,98 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get detailZoom => 'Phóng to';
+
+  @override
+  String get filterTitle => 'Lọc giao dịch';
+
+  @override
+  String get filterButton => 'Bộ lọc';
+
+  @override
+  String filterButtonActive(int count) {
+    return 'Bộ lọc, $count đang bật';
+  }
+
+  @override
+  String get filterSort => 'SẮP XẾP';
+
+  @override
+  String get sortNewest => 'Mới nhất';
+
+  @override
+  String get sortOldest => 'Cũ nhất';
+
+  @override
+  String get sortLargest => 'Lớn nhất';
+
+  @override
+  String get sortSmallest => 'Nhỏ nhất';
+
+  @override
+  String get filterKind => 'LOẠI';
+
+  @override
+  String get filterAll => 'Tất cả';
+
+  @override
+  String get filterStatus => 'TRẠNG THÁI';
+
+  @override
+  String get filterPhoto => 'ẢNH HOÁ ĐƠN';
+
+  @override
+  String get filterWithPhoto => 'Có ảnh';
+
+  @override
+  String get filterWithoutPhoto => 'Không ảnh';
+
+  @override
+  String get filterAmount => 'SỐ TIỀN';
+
+  @override
+  String get filterMin => 'Từ';
+
+  @override
+  String get filterMax => 'Đến';
+
+  @override
+  String get filterDays => 'NGÀY';
+
+  @override
+  String get filterWholeMonth => 'Cả tháng';
+
+  @override
+  String get filterCategories => 'DANH MỤC';
+
+  @override
+  String get filterWallets => 'VÍ';
+
+  @override
+  String get filterReset => 'Đặt lại';
+
+  @override
+  String filterShow(int count) {
+    return 'Xem $count giao dịch';
+  }
+
+  @override
+  String get filterClear => 'Xoá lọc';
+
+  @override
+  String get filterNoMatch => 'Không có giao dịch khớp bộ lọc';
+
+  @override
+  String filterAmountFrom(String amount) {
+    return 'Từ $amount';
+  }
+
+  @override
+  String filterAmountTo(String amount) {
+    return 'Đến $amount';
+  }
+
+  @override
+  String filterCountMore(String name, int count) {
+    return '$name +$count';
+  }
 }

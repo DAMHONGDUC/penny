@@ -1834,6 +1834,174 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phóng to'**
   String get detailZoom;
+
+  /// Filter sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc giao dịch'**
+  String get filterTitle;
+
+  /// Filter button label
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc'**
+  String get filterButton;
+
+  /// Filter button label for screen readers when some are on
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc, {count} đang bật'**
+  String filterButtonActive(int count);
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'SẮP XẾP'**
+  String get filterSort;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất'**
+  String get sortNewest;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Cũ nhất'**
+  String get sortOldest;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn nhất'**
+  String get sortLargest;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhỏ nhất'**
+  String get sortSmallest;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'LOẠI'**
+  String get filterKind;
+
+  /// Filter option: no narrowing
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get filterAll;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'TRẠNG THÁI'**
+  String get filterStatus;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'ẢNH HOÁ ĐƠN'**
+  String get filterPhoto;
+
+  /// Filter option
+  ///
+  /// In vi, this message translates to:
+  /// **'Có ảnh'**
+  String get filterWithPhoto;
+
+  /// Filter option
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ảnh'**
+  String get filterWithoutPhoto;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'SỐ TIỀN'**
+  String get filterAmount;
+
+  /// Amount range start
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get filterMin;
+
+  /// Amount range end
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến'**
+  String get filterMax;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'NGÀY'**
+  String get filterDays;
+
+  /// Day range when none is picked
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả tháng'**
+  String get filterWholeMonth;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'DANH MỤC'**
+  String get filterCategories;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'VÍ'**
+  String get filterWallets;
+
+  /// Filter sheet: clear every option
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại'**
+  String get filterReset;
+
+  /// Filter sheet apply button with the live count
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem {count} giao dịch'**
+  String filterShow(int count);
+
+  /// Chip that removes every filter
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá lọc'**
+  String get filterClear;
+
+  /// Empty state when the filter hides everything
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch khớp bộ lọc'**
+  String get filterNoMatch;
+
+  /// Active amount chip, only a minimum
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {amount}'**
+  String filterAmountFrom(String amount);
+
+  /// Active amount chip, only a maximum
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến {amount}'**
+  String filterAmountTo(String amount);
+
+  /// Chip naming the first of several choices
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} +{count}'**
+  String filterCountMore(String name, int count);
 }
 
 class _AppLocalizationsDelegate

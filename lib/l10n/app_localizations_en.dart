@@ -971,4 +971,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailZoom => 'Enlarge';
+
+  @override
+  String get filterTitle => 'Filter transactions';
+
+  @override
+  String get filterButton => 'Filter';
+
+  @override
+  String filterButtonActive(int count) {
+    return 'Filter, $count on';
+  }
+
+  @override
+  String get filterSort => 'SORT';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortOldest => 'Oldest';
+
+  @override
+  String get sortLargest => 'Largest';
+
+  @override
+  String get sortSmallest => 'Smallest';
+
+  @override
+  String get filterKind => 'TYPE';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterStatus => 'STATUS';
+
+  @override
+  String get filterPhoto => 'BILL PHOTO';
+
+  @override
+  String get filterWithPhoto => 'With photo';
+
+  @override
+  String get filterWithoutPhoto => 'No photo';
+
+  @override
+  String get filterAmount => 'AMOUNT';
+
+  @override
+  String get filterMin => 'From';
+
+  @override
+  String get filterMax => 'To';
+
+  @override
+  String get filterDays => 'DAYS';
+
+  @override
+  String get filterWholeMonth => 'Whole month';
+
+  @override
+  String get filterCategories => 'CATEGORIES';
+
+  @override
+  String get filterWallets => 'WALLETS';
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String filterShow(int count) {
+    return 'Show $count transactions';
+  }
+
+  @override
+  String get filterClear => 'Clear';
+
+  @override
+  String get filterNoMatch => 'No transactions match the filter';
+
+  @override
+  String filterAmountFrom(String amount) {
+    return 'From $amount';
+  }
+
+  @override
+  String filterAmountTo(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String filterCountMore(String name, int count) {
+    return '$name +$count';
+  }
 }

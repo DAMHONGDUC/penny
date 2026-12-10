@@ -156,7 +156,20 @@ class TransactionDetailScreen extends ConsumerWidget {
                           onTap: () => _editNote(context, ref, record),
                         ),
                         const AppDivider(),
-                        AppRow(label: l10n.detailStatus, trailing: _Value(record.isPending ? l10n.statusPending : l10n.statusPaid)),
+                        AppRow(
+                          label: l10n.detailStatus,
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              _Value(record.isPending ? l10n.statusPending : l10n.statusPaid),
+                              // Not editable, so no chevron; its space is kept so the value lines up with the rows above.
+                              SizedBox(width: AppSpacing.w4),
+                              ExcludeSemantics(
+                                child: Opacity(opacity: 0, child: AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted)),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),

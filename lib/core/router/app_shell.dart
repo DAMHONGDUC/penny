@@ -70,7 +70,7 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// Icon only; the selected tab turns primary and gets a dot under it, so colour is not the only signal.
+/// Icon only, centred; the selected tab turns primary (owner's call). Screen readers get the selected state.
 class _Tab extends StatelessWidget {
   const _Tab({required this.icon, required this.label, required this.selected, required this.onTap});
 
@@ -89,28 +89,17 @@ class _Tab extends StatelessWidget {
         selected: selected,
         label: label,
         excludeSemantics: true,
-        // No ripple or highlight on the bar: the icon colour and the dot show the change.
+        // No ripple or highlight on the bar: the icon colour shows the change.
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: SizedBox(
             height: AppSpacing.navHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                AppIcon(icon, color: selected ? palette.primary : palette.muted),
-                SizedBox(height: AppSpacing.h4),
-                AnimatedOpacity(
-                  opacity: selected ? 1 : 0,
-                  duration: AppMotion.of(context, AppMotion.fast),
-                  child: SizedBox.square(
-                    dimension: AppSpacing.h4,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
-                    ),
-                  ),
-                ),
-              ],
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.fast),
+                child: AppIcon(icon, key: ValueKey<bool>(selected), color: selected ? palette.primary : palette.muted),
+              ),
             ),
           ),
         ),

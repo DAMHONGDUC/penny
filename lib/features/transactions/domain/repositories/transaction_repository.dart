@@ -5,6 +5,9 @@ abstract interface class TransactionRepository {
   Stream<List<TransactionRecord>> watchMonth(String monthKey);
 
   /// QR payments still waiting for "did you pay?", newest first, across months.
+  /// Newest first, `[start, end)`, across months: the Transactions tab's day range.
+  Stream<List<TransactionRecord>> watchBetween(DateTime start, DateTime end);
+
   Stream<List<TransactionRecord>> watchPending();
 
   /// Transactions that carry a bill photo, newest first.

@@ -18,6 +18,10 @@ final class LocalTransactionRepository implements TransactionRepository {
       _newestFirst(($LedgerTransactionsTable t) => t.monthKey.equals(monthKey)).watch().map(_toDomainList);
 
   @override
+  Stream<List<TransactionRecord>> watchBetween(DateTime start, DateTime end) =>
+      _newestFirst(($LedgerTransactionsTable t) => t.occurredAt.isBiggerOrEqualValue(start) & t.occurredAt.isSmallerThanValue(end)).watch().map(_toDomainList);
+
+  @override
   Stream<List<TransactionRecord>> watchPending() =>
       _newestFirst(($LedgerTransactionsTable t) => t.status.equals(TransactionStatus.pending.name)).watch().map(_toDomainList);
 

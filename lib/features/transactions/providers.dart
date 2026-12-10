@@ -57,6 +57,22 @@ class TransactionListFilterController extends Notifier<TransactionListFilter> {
 final StreamProviderFamily<List<TransactionRecord>, String> monthTransactionsProvider =
     StreamProvider.family<List<TransactionRecord>, String>((Ref ref, String monthKey) => ref.watch(transactionRepositoryProvider).watchMonth(monthKey));
 
+final StreamProviderFamily<List<TransactionRecord>, (DateTime, DateTime)> rangeTransactionsProvider =
+    StreamProvider.family<List<TransactionRecord>, (DateTime, DateTime)>(
+      (Ref ref, (DateTime, DateTime) range) => ref.watch(transactionRepositoryProvider).watchBetween(range.$1, range.$2),
+    );
+
+/// What the Transactions tab lists before its filter: the picked day range, which may cross months, else the month.
+final Provider<AsyncValue<List<TransactionRecord>>> listedTransactionsProvider = Provider<AsyncValue<List<TransactionRecord>>>((Ref ref) {
+  final TransactionListFilter filter = ref.watch(transactionListFilterProvider);
+  final DateTime? from = filter.from;
+
+  if (from == null) return ref.watch(monthTransactionsProvider(ref.watch(selectedMonthProvider)));
+  final DateTime to = filter.to ?? from;
+
+  return ref.watch(rangeTransactionsProvider((from, DateTime(to.year, to.month, to.day + 1))));
+});
+
 final ProviderFamily<AsyncValue<MonthSummary>, String> monthSummaryProvider = Provider.family<AsyncValue<MonthSummary>, String>(
   (Ref ref, String monthKey) => ref.watch(monthTransactionsProvider(monthKey)).whenData(MonthSummary.of),
 );

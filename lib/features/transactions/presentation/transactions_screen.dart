@@ -104,7 +104,7 @@ class _MonthList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final AsyncValue<List<TransactionRecord>> records = ref.watch(monthTransactionsProvider(ref.watch(selectedMonthProvider)));
+    final AsyncValue<List<TransactionRecord>> records = ref.watch(listedTransactionsProvider);
     final TransactionListFilter filter = ref.watch(transactionListFilterProvider);
     final List<TransactionRecord> all = records.value ?? const <TransactionRecord>[];
     final List<TransactionRecord> items = filter.apply(all);
@@ -219,7 +219,7 @@ class _FilterRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TransactionListFilter filter = ref.watch(transactionListFilterProvider);
-    final List<TransactionRecord> records = ref.watch(monthTransactionsProvider(ref.watch(selectedMonthProvider))).value ?? const <TransactionRecord>[];
+    final List<TransactionRecord> records = ref.watch(listedTransactionsProvider).value ?? const <TransactionRecord>[];
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final Map<String, String> categories = <String, String>{for (final TransactionRecord r in records) r.categoryId: r.categoryName};
     final TransactionListFilterController controller = ref.read(transactionListFilterProvider.notifier);

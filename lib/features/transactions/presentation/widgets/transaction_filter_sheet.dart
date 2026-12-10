@@ -31,7 +31,10 @@ class TransactionFilterSheet extends ConsumerStatefulWidget {
   /// Share of the screen the sheet may take before its options scroll.
   static const double maxHeightFactor = 0.85;
 
-  static final DateFormat dayFormat = DateFormat('dd/MM');
+  static final DateFormat dayFormat = DateFormat('dd/MM/yy');
+
+  /// How far back the day range reaches.
+  static const int yearsBack = 5;
 
   @override
   ConsumerState<TransactionFilterSheet> createState() => _TransactionFilterSheetState();
@@ -62,7 +65,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String monthKey = ref.watch(selectedMonthProvider);
-    final List<TransactionRecord> records = ref.watch(monthTransactionsProvider(monthKey)).value ?? const <TransactionRecord>[];
+    final List<TransactionRecord> records = ref.watch(listedTransactionsProvider).value ?? const <TransactionRecord>[];
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final Map<String, String> categories = <String, String>{for (final TransactionRecord r in records) r.categoryId: r.categoryName};
     final TransactionListFilter draft = _withAmounts(_draft);
@@ -251,13 +254,19 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
       );
 
   Future<void> _pickDays(String monthKey) async {
-    final DateTime first = MonthUtils.startOf(monthKey);
-    final DateTime last = MonthUtils.endOf(monthKey).subtract(const Duration(days: 1));
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTime monthStart = MonthUtils.startOf(monthKey);
+    final DateTime monthEnd = MonthUtils.endOf(monthKey).subtract(const Duration(days: 1));
+    // Any range up to today, across months; it opens on the month on screen.
     final DateTimeRange? picked = await showDateRangePicker(
       context: context,
-      firstDate: first,
-      lastDate: last,
-      initialDateRange: _draft.from == null ? null : DateTimeRange(start: _draft.from!, end: _draft.to ?? _draft.from!),
+      firstDate: DateTime(today.year - TransactionFilterSheet.yearsBack),
+      lastDate: today,
+      currentDate: today,
+      initialDateRange: _draft.from == null
+          ? DateTimeRange(start: monthStart, end: monthEnd.isAfter(today) ? today : monthEnd)
+          : DateTimeRange(start: _draft.from!, end: _draft.to ?? _draft.from!),
     );
 
     if (picked == null || !mounted) return;

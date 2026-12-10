@@ -26,7 +26,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     required this.expense,
     required this.fixedBill,
     required this.chart,
-    required this.categoryTones,
+    required this.categoryColors,
   });
 
   /// Faded rows: hidden categories and the like; their label still says why.
@@ -36,7 +36,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   static const Color qrPaper = Color(0xFFFFFFFF);
 
   static const AppPalette light = AppPalette(
-    background: Color(0xFFF7F7F4),
+    background: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     ink: Color(0xFF111418),
     muted: Color(0xFF646B76),
@@ -56,16 +56,16 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     expense: Color(0xFFC0281C),
     fixedBill: Color(0xFFA35A06),
     chart: <Color>[Color(0xFFC2410C), Color(0xFFD9652E), Color(0xFFEE9A6A), Color(0xFFF5BE9B), Color(0xFFFBE3D3)],
-    categoryTones: <CategoryTone>[
-      CategoryTone(Color(0xFFFDEBDD), Color(0xFFC2410C)),
-      CategoryTone(Color(0xFFE5EEFD), Color(0xFF1D4ED8)),
-      CategoryTone(Color(0xFFFCE7F1), Color(0xFFBE185D)),
-      CategoryTone(Color(0xFFEFE9FD), Color(0xFF6D28D9)),
-      CategoryTone(Color(0xFFFDF3D7), Color(0xFF9A5B05)),
-      CategoryTone(Color(0xFFFDEAE8), Color(0xFFB42318)),
-      CategoryTone(Color(0xFFE0F4F2), Color(0xFF0F766E)),
-      CategoryTone(Color(0xFFE7F4EE), Color(0xFF12805C)),
-      CategoryTone(Color(0xFFF0F1EE), Color(0xFF4B5563)),
+    categoryColors: <Color>[
+      Color(0xFFC2410C),
+      Color(0xFF1D4ED8),
+      Color(0xFFBE185D),
+      Color(0xFF6D28D9),
+      Color(0xFF9A5B05),
+      Color(0xFFB42318),
+      Color(0xFF0F766E),
+      Color(0xFF12805C),
+      Color(0xFF4B5563),
     ],
   );
 
@@ -90,16 +90,16 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     expense: Color(0xFFF97066),
     fixedBill: Color(0xFFF2C55C),
     chart: <Color>[Color(0xFFF2884B), Color(0xFFD46A36), Color(0xFFAE5529), Color(0xFF8A4321), Color(0xFF4A2716)],
-    categoryTones: <CategoryTone>[
-      CategoryTone(Color(0xFF3A2416), Color(0xFFF2884B)),
-      CategoryTone(Color(0xFF172338), Color(0xFF7FA8F5)),
-      CategoryTone(Color(0xFF381A2A), Color(0xFFF08CB9)),
-      CategoryTone(Color(0xFF271D3F), Color(0xFFB59DF5)),
-      CategoryTone(Color(0xFF342910), Color(0xFFEFC35A)),
-      CategoryTone(Color(0xFF3A1B1B), Color(0xFFF58C84)),
-      CategoryTone(Color(0xFF11302D), Color(0xFF5ECFC3)),
-      CategoryTone(Color(0xFF15302A), Color(0xFF4CC79A)),
-      CategoryTone(Color(0xFF24282E), Color(0xFFAEB4BE)),
+    categoryColors: <Color>[
+      Color(0xFFF2884B),
+      Color(0xFF7FA8F5),
+      Color(0xFFF08CB9),
+      Color(0xFFB59DF5),
+      Color(0xFFEFC35A),
+      Color(0xFFF58C84),
+      Color(0xFF5ECFC3),
+      Color(0xFF4CC79A),
+      Color(0xFFAEB4BE),
     ],
   );
 
@@ -128,10 +128,10 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// Donut segments, largest category first; the rest fall back to the last.
   final List<Color> chart;
 
-  /// One tone per [CategoryTones] index, so category icons are told apart at a glance.
-  final List<CategoryTone> categoryTones;
+  /// One colour per [CategoryTones] index: the category's icon, and its slice in charts.
+  final List<Color> categoryColors;
 
-  CategoryTone toneFor(String iconKey) => categoryTones[CategoryTones.indexOf(iconKey)];
+  Color categoryColor(String iconKey) => categoryColors[CategoryTones.indexOf(iconKey)];
 
   /// Shadow tint under cards, matched to ink rather than pure black.
   /// The colour of an amount; the sign and the fixed bill icon say the same without colour.
@@ -170,8 +170,8 @@ final class AppPalette extends ThemeExtension<AppPalette> {
       expense: Color.lerp(expense, other.expense, t)!,
       fixedBill: Color.lerp(fixedBill, other.fixedBill, t)!,
       chart: t < 0.5 ? chart : other.chart,
-      categoryTones: <CategoryTone>[
-        for (int i = 0; i < categoryTones.length; i++) CategoryTone.lerp(categoryTones[i], other.categoryTones[i], t),
+      categoryColors: <Color>[
+        for (int i = 0; i < categoryColors.length; i++) Color.lerp(categoryColors[i], other.categoryColors[i], t)!,
       ],
     );
   }

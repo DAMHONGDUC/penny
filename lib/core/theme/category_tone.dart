@@ -1,16 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
-/// A category's soft fill and the icon colour drawn on it.
-final class CategoryTone {
-  const CategoryTone(this.fill, this.icon);
-
-  final Color fill;
-  final Color icon;
-
-  static CategoryTone lerp(CategoryTone a, CategoryTone b, double t) => CategoryTone(Color.lerp(a.fill, b.fill, t)!, Color.lerp(a.icon, b.icon, t)!);
-}
-
-/// Which tone each category icon gets; the icon itself still tells categories apart.
+/// Which colour each category icon gets, by its icon key; the same colour marks it in charts.
+/// The icon itself still tells categories apart.
 abstract final class CategoryTones {
   static const int orange = 0;
   static const int blue = 1;

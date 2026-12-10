@@ -1136,10 +1136,6 @@
   "@navTransactions": {
     "description": "Bottom bar tab: transactions list and bills"
   },
-  "homeQuickScan": "Quét QR",
-  "@homeQuickScan": {
-    "description": "Home quick action"
-  },
   "homeQuickBill": "Chụp hoá đơn",
   "@homeQuickBill": {
     "description": "Home quick action: photo of a bill, then the add screen"
@@ -1540,5 +1536,9 @@
         "type": "int"
       }
     }
+  },
+  "homeQuickFixedBills": "Bill cố định",
+  "@homeQuickFixedBills": {
+    "description": "Home quick action: opens the fixed bills list (rent, power, water); scanning lives in the bottom bar"
   }
 }

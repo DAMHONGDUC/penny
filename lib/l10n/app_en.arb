@@ -250,7 +250,6 @@
   "settingsDemoBody": "Try Penny with three months of sample transactions. Your real data stays as it is; turn off to go back.",
   "homeDemoBanner": "Showing sample data",
   "navTransactions": "Transactions",
-  "homeQuickScan": "Scan QR",
   "homeQuickBill": "Snap a bill",
   "homeQuickManual": "Type it in",
   "homePendingCount": "{count, plural, =1{1 payment to confirm} other{{count} payments to confirm}}",
@@ -330,5 +329,6 @@
   "editSaved": "Changes saved",
   "filterBarTitle": "Filter & sort",
   "filterBarNone": "No filters",
-  "filterBarActive": "{count} on"
+  "filterBarActive": "{count} on",
+  "homeQuickFixedBills": "Fixed bills"
 }

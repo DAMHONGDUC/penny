@@ -1158,4 +1158,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get categoryAllTitle => 'Tất cả danh mục';
+
+  @override
+  String get rangeTitle => 'Chọn khoảng ngày';
+
+  @override
+  String get rangePickStart => 'Chọn ngày bắt đầu';
+
+  @override
+  String get rangePickEnd => 'Chọn ngày kết thúc';
+
+  @override
+  String get rangeLast7 => '7 ngày qua';
+
+  @override
+  String get rangeLast30 => '30 ngày qua';
+
+  @override
+  String get rangePreviousMonth => 'Tháng trước';
+
+  @override
+  String get rangeNextMonth => 'Tháng sau';
+
+  @override
+  String get rangeApply => 'Áp dụng';
+
+  @override
+  String get rangeModeDays => 'Ngày';
+
+  @override
+  String get rangeModeMonth => 'Tháng';
+
+  @override
+  String get rangeModeYear => 'Năm';
+
+  @override
+  String rangeYear(String year) {
+    return 'Năm $year';
+  }
 }

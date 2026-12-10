@@ -1165,4 +1165,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryAllTitle => 'All categories';
+
+  @override
+  String get rangeTitle => 'Pick a date range';
+
+  @override
+  String get rangePickStart => 'Pick the first day';
+
+  @override
+  String get rangePickEnd => 'Pick the last day';
+
+  @override
+  String get rangeLast7 => 'Last 7 days';
+
+  @override
+  String get rangeLast30 => 'Last 30 days';
+
+  @override
+  String get rangePreviousMonth => 'Previous month';
+
+  @override
+  String get rangeNextMonth => 'Next month';
+
+  @override
+  String get rangeApply => 'Apply';
+
+  @override
+  String get rangeModeDays => 'Days';
+
+  @override
+  String get rangeModeMonth => 'Month';
+
+  @override
+  String get rangeModeYear => 'Year';
+
+  @override
+  String rangeYear(String year) {
+    return 'Year $year';
+  }
 }

@@ -2188,6 +2188,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tất cả danh mục'**
   String get categoryAllTitle;
+
+  /// Title of the date range sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn khoảng ngày'**
+  String get rangeTitle;
+
+  /// Range sheet summary before any day is picked
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày bắt đầu'**
+  String get rangePickStart;
+
+  /// Range sheet summary after the first day
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày kết thúc'**
+  String get rangePickEnd;
+
+  /// Range preset
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày qua'**
+  String get rangeLast7;
+
+  /// Range preset
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày qua'**
+  String get rangeLast30;
+
+  /// Calendar arrow tooltip
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get rangePreviousMonth;
+
+  /// Calendar arrow tooltip
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng sau'**
+  String get rangeNextMonth;
+
+  /// Range sheet confirm button
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get rangeApply;
+
+  /// Range sheet mode: pick days on a calendar
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get rangeModeDays;
+
+  /// Range sheet mode: pick a whole month
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng'**
+  String get rangeModeMonth;
+
+  /// Range sheet mode: pick a whole year
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm'**
+  String get rangeModeYear;
+
+  /// Filter chip label for a whole year
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm {year}'**
+  String rangeYear(String year);
 }
 
 class _AppLocalizationsDelegate

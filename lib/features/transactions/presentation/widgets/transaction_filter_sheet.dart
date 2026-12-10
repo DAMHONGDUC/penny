@@ -101,40 +101,43 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                 _Section(
                   group: TxFilterGroup.kind,
                   title: l10n.filterKind,
-                  child: AppSegmented<TxKindFilter>(
-                    segments: <AppSegment<TxKindFilter>>[
-                      AppSegment<TxKindFilter>(TxKindFilter.any, l10n.filterAll),
-                      AppSegment<TxKindFilter>(TxKindFilter.expense, l10n.addExpense),
-                      AppSegment<TxKindFilter>(TxKindFilter.income, l10n.addIncome),
-                    ],
-                    selected: _draft.kind,
-                    onChanged: (TxKindFilter k) => _update(kind: k),
+                  child: _Chips<TxKindFilter>(
+                    values: TxKindFilter.values,
+                    selected: <TxKindFilter>{_draft.kind},
+                    label: (TxKindFilter k) => switch (k) {
+                      TxKindFilter.any => l10n.filterAll,
+                      TxKindFilter.expense => l10n.addExpense,
+                      TxKindFilter.income => l10n.addIncome,
+                    },
+                    onTap: (TxKindFilter k) => _update(kind: k),
                   ),
                 ),
                 _Section(
                   group: TxFilterGroup.status,
                   title: l10n.filterStatus,
-                  child: AppSegmented<TxStatusFilter>(
-                    segments: <AppSegment<TxStatusFilter>>[
-                      AppSegment<TxStatusFilter>(TxStatusFilter.any, l10n.filterAll),
-                      AppSegment<TxStatusFilter>(TxStatusFilter.paid, l10n.statusPaid),
-                      AppSegment<TxStatusFilter>(TxStatusFilter.pending, l10n.filterPendingShort),
-                    ],
-                    selected: _draft.status,
-                    onChanged: (TxStatusFilter s) => _update(status: s),
+                  child: _Chips<TxStatusFilter>(
+                    values: TxStatusFilter.values,
+                    selected: <TxStatusFilter>{_draft.status},
+                    label: (TxStatusFilter s) => switch (s) {
+                      TxStatusFilter.any => l10n.filterAll,
+                      TxStatusFilter.paid => l10n.statusPaid,
+                      TxStatusFilter.pending => l10n.filterPendingShort,
+                    },
+                    onTap: (TxStatusFilter s) => _update(status: s),
                   ),
                 ),
                 _Section(
                   group: TxFilterGroup.bill,
                   title: l10n.filterPhoto,
-                  child: AppSegmented<TxBillFilter>(
-                    segments: <AppSegment<TxBillFilter>>[
-                      AppSegment<TxBillFilter>(TxBillFilter.any, l10n.filterAll),
-                      AppSegment<TxBillFilter>(TxBillFilter.withPhoto, l10n.filterWithPhoto),
-                      AppSegment<TxBillFilter>(TxBillFilter.withoutPhoto, l10n.filterWithoutPhoto),
-                    ],
-                    selected: _draft.bill,
-                    onChanged: (TxBillFilter b) => _update(bill: b),
+                  child: _Chips<TxBillFilter>(
+                    values: TxBillFilter.values,
+                    selected: <TxBillFilter>{_draft.bill},
+                    label: (TxBillFilter b) => switch (b) {
+                      TxBillFilter.any => l10n.filterAll,
+                      TxBillFilter.withPhoto => l10n.filterWithPhoto,
+                      TxBillFilter.withoutPhoto => l10n.filterWithoutPhoto,
+                    },
+                    onTap: (TxBillFilter b) => _update(bill: b),
                   ),
                 ),
                 _Section(

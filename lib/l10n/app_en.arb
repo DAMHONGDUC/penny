@@ -349,9 +349,9 @@
   "applePayLimits": "Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till.",
   "categoryMore": "More",
   "categoryAllTitle": "All categories",
-  "rangeTitle": "Pick a date range",
-  "rangePickStart": "Pick the first day",
-  "rangePickEnd": "Pick the last day",
+  "rangeTitle": "Pick dates",
+  "rangePickStart": "Tap a day, or a last day too for a range",
+  "rangePickEnd": "tap a last day for a range",
   "rangeLast7": "Last 7 days",
   "rangeLast30": "Last 30 days",
   "rangePreviousMonth": "Previous month",
@@ -360,5 +360,11 @@
   "rangeModeDays": "Days",
   "rangeModeMonth": "Month",
   "rangeModeYear": "Year",
-  "rangeYear": "Year {year}"
+  "rangeYear": "Year {year}",
+  "statsVsLastYearUp": "{percent}% more than last year",
+  "statsVsLastYearDown": "{percent}% less than last year",
+  "statsVsLastYearSame": "Same as last year",
+  "statsVsBeforeUp": "{percent}% more than the period before",
+  "statsVsBeforeDown": "{percent}% less than the period before",
+  "statsVsBeforeSame": "Same as the period before"
 }

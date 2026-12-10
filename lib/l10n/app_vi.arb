@@ -1608,15 +1608,15 @@
   "@categoryAllTitle": {
     "description": "Title of the sheet listing every category"
   },
-  "rangeTitle": "Chọn khoảng ngày",
+  "rangeTitle": "Chọn ngày",
   "@rangeTitle": {
     "description": "Title of the date range sheet"
   },
-  "rangePickStart": "Chọn ngày bắt đầu",
+  "rangePickStart": "Chạm một ngày, hoặc thêm ngày cuối để chọn khoảng",
   "@rangePickStart": {
     "description": "Range sheet summary before any day is picked"
   },
-  "rangePickEnd": "Chọn ngày kết thúc",
+  "rangePickEnd": "chạm thêm ngày cuối nếu cần khoảng",
   "@rangePickEnd": {
     "description": "Range sheet summary after the first day"
   },
@@ -1660,5 +1660,49 @@
         "type": "String"
       }
     }
+  },
+  "statsVsLastYearUp": "Nhiều hơn năm trước {percent}%",
+  "@statsVsLastYearUp": {
+    "description": "Comparison with the year before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastYearDown": "Ít hơn năm trước {percent}%",
+  "@statsVsLastYearDown": {
+    "description": "Comparison with the year before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastYearSame": "Bằng năm trước",
+  "@statsVsLastYearSame": {
+    "description": "Comparison with the year before"
+  },
+  "statsVsBeforeUp": "Nhiều hơn kỳ trước {percent}%",
+  "@statsVsBeforeUp": {
+    "description": "Comparison with as many days just before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsBeforeDown": "Ít hơn kỳ trước {percent}%",
+  "@statsVsBeforeDown": {
+    "description": "Comparison with as many days just before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsBeforeSame": "Bằng kỳ trước",
+  "@statsVsBeforeSame": {
+    "description": "Comparison with as many days just before"
   }
 }

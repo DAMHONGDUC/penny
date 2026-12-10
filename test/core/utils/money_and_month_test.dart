@@ -25,4 +25,12 @@ void main() {
     expect(MonthUtils.next('2026-12'), '2027-01');
     expect(MonthUtils.previous('2027-01'), '2026-12');
   });
+
+  test('parseWallet reads the amount Wallet hands to Shortcuts', () {
+    expect(MoneyUtils.parseWallet('₫314.000'), 314000);
+    expect(MoneyUtils.parseWallet('314.000 ₫'), 314000);
+    expect(MoneyUtils.parseWallet('VND 1,250,000.00'), 1250000);
+    expect(MoneyUtils.parseWallet('₫1.250.000,00'), 1250000);
+    expect(MoneyUtils.parseWallet('AMOUNT'), isNull);
+  });
 }

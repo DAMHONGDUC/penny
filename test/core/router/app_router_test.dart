@@ -19,4 +19,17 @@ void main() {
     expect(AppRouter.redirect(location: AppRoutes.storage, mode: StorageMode.local, locked: false), AppRoutes.home);
     expect(AppRouter.redirect(location: AppRoutes.add, mode: StorageMode.local, locked: false), isNull);
   });
+
+  test('a link opened while locked waits behind the lock and opens after it', () {
+    const String link = '/add?amount=%E2%82%AB314.000&note=Si%C3%AAu+th%E1%BB%8B';
+    final String? toLock = AppRouter.redirect(location: AppRoutes.add, target: link, mode: StorageMode.local, locked: true);
+
+    expect(Uri.parse(toLock!).queryParameters[AppRoutes.nextParam], link);
+    expect(AppRouter.redirect(location: AppRoutes.lock, next: link, mode: StorageMode.local, locked: false), link);
+  });
+
+  test('after the lock only an in-app path is followed', () {
+    expect(AppRouter.redirect(location: AppRoutes.lock, next: '//evil.example', mode: StorageMode.local, locked: false), AppRoutes.home);
+    expect(AppRouter.redirect(location: AppRoutes.lock, next: 'https://evil.example', mode: StorageMode.local, locked: false), AppRoutes.home);
+  });
 }

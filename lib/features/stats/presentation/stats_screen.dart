@@ -35,7 +35,7 @@ class StatsScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance),
+        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance(context)),
         children: <Widget>[
           Row(
             children: <Widget>[
@@ -46,7 +46,7 @@ class StatsScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.h16),
           Text(l10n.statsSpent, style: AppTypography.overline(palette)),
           SizedBox(height: AppSpacing.h4),
-          AmountText(amount: breakdown.total, style: AppTypography.display(palette)),
+          AmountText(amount: breakdown.total, style: AppTypography.display(palette).copyWith(color: palette.expense)),
           SizedBox(height: AppSpacing.h4),
           _Change(percent: ref.watch(monthChangeProvider(monthKey))),
           SizedBox(height: AppSpacing.h16),

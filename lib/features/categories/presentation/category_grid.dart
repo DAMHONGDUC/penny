@@ -65,7 +65,9 @@ class _Tile extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: InkResponse(
+      // No ripple: the badge's own selected fill is the feedback.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(
           children: <Widget>[

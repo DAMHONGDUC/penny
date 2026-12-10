@@ -91,6 +91,25 @@ final class LocalTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Future<void> update(String id, TransactionDraft draft) => _update(
+        id,
+        'update transaction',
+        LedgerTransactionsCompanion(
+          monthKey: Value<String>(MonthUtils.keyOf(draft.occurredAt)),
+          kind: Value<String>(draft.kind.name),
+          amount: Value<int>(draft.amount),
+          categoryId: Value<String>(draft.categoryId),
+          categoryName: Value<String>(draft.categoryName),
+          categoryIcon: Value<String>(draft.categoryIcon),
+          categoryRole: Value<String>(draft.categoryRole.name),
+          walletId: Value<String>(draft.walletId),
+          note: Value<String>(draft.note),
+          occurredAt: Value<DateTime>(draft.occurredAt),
+          updatedAt: Value<DateTime>(DateTime.now()),
+        ),
+      );
+
+  @override
   Future<void> confirm(String id) => _update(
         id,
         'confirm transaction',

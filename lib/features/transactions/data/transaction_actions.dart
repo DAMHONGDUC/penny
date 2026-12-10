@@ -31,6 +31,21 @@ final class TransactionActions {
     return id;
   }
 
+  /// Saves an edit from the detail screen, then checks today's budget again.
+  Future<void> update(TransactionRecord record, TransactionDraft draft, {required List<Category> categories, required AppLocalizations l10n}) async {
+    await _transactions.update(record.id, draft);
+    AppLogger.info(LogFlow.transactions, 'transaction edited', <String, Object?>{
+      'id': record.id,
+      'amount': '${record.amount}→${draft.amount}',
+      'category': '${record.categoryId}→${draft.categoryId}',
+      'wallet': '${record.walletId}→${draft.walletId}',
+      'month': '${MonthUtils.keyOf(record.occurredAt)}→${MonthUtils.keyOf(draft.occurredAt)}',
+    });
+    final TransactionRecord? saved = await _transactions.get(record.id);
+
+    if (saved != null) await _budget.afterSave(saved, categories: categories, l10n: l10n);
+  }
+
   /// "Đã trả": the pending payment becomes paid and its fixed bill period is done.
   Future<void> confirmPending(TransactionRecord record, {required AppLocalizations l10n}) async {
     await _transactions.confirm(record.id);

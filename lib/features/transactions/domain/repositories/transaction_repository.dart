@@ -19,6 +19,9 @@ abstract interface class TransactionRepository {
 
   Future<String> add(TransactionDraft draft);
 
+  /// Rewrites every field the user can edit; status, bill photo and fixed bill stay as they are.
+  Future<void> update(String id, TransactionDraft draft);
+
   /// A pending QR payment the user said they made.
   Future<void> confirm(String id);
 

@@ -48,6 +48,23 @@ final class TransactionRecord {
   bool get isPending => status == TransactionStatus.pending;
 
   bool get hasBill => billPhotoPath != null;
+
+  bool get isFixedBill => savedQrId != null;
+
+  /// The editable fields as a draft, to change one and save the rest unchanged.
+  TransactionDraft toDraft() => TransactionDraft(
+        kind: kind,
+        amount: amount,
+        categoryId: categoryId,
+        categoryName: categoryName,
+        categoryIcon: categoryIcon,
+        categoryRole: categoryRole,
+        walletId: walletId,
+        note: note,
+        occurredAt: occurredAt,
+        status: status,
+        savedQrId: savedQrId,
+      );
 }
 
 /// What the user fills in on the add or QR confirm screen.
@@ -77,6 +94,35 @@ final class TransactionDraft {
   final DateTime occurredAt;
   final TransactionStatus status;
   final String? savedQrId;
+
+  TransactionDraft copyWith({CategoryKind? kind, int? amount, String? walletId, String? note, DateTime? occurredAt}) => TransactionDraft(
+        kind: kind ?? this.kind,
+        amount: amount ?? this.amount,
+        categoryId: categoryId,
+        categoryName: categoryName,
+        categoryIcon: categoryIcon,
+        categoryRole: categoryRole,
+        walletId: walletId ?? this.walletId,
+        note: note ?? this.note,
+        occurredAt: occurredAt ?? this.occurredAt,
+        status: status,
+        savedQrId: savedQrId,
+      );
+
+  /// The draft moved to another category, taking that category's kind with it.
+  TransactionDraft withCategory(String id, String name, String icon, CategoryRole role, CategoryKind categoryKind) => TransactionDraft(
+        kind: categoryKind,
+        amount: amount,
+        categoryId: id,
+        categoryName: name,
+        categoryIcon: icon,
+        categoryRole: role,
+        walletId: walletId,
+        note: note,
+        occurredAt: occurredAt,
+        status: status,
+        savedQrId: savedQrId,
+      );
 }
 
 /// A wallet the money is paid from.

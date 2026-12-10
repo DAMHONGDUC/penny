@@ -14,12 +14,9 @@ import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../providers.dart';
 
-/// "Tháng 12 ⌄": opens the month-and-year picker; one look for Home and Statistics.
+/// "Tháng 12 ⌄": opens the month-and-year picker on Home.
 class MonthHeader extends ConsumerWidget {
-  const MonthHeader({super.key, this.compact = false});
-
-  /// Body-size label, for the end of a title row (Statistics).
-  final bool compact;
+  const MonthHeader({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,7 +46,7 @@ class MonthHeader extends ConsumerWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: compact ? AppTypography.bodyStrong(palette) : AppTypography.title(palette),
+                  style: AppTypography.title(palette),
                 ),
               ),
               SizedBox(width: AppSpacing.w4),

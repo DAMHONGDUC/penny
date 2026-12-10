@@ -7,10 +7,15 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/date_spans.dart';
 import '../../../core/utils/money_utils.dart';
+import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../transactions/presentation/widgets/month_header.dart';
+import '../../transactions/presentation/widgets/date_range_sheet.dart';
+import '../../transactions/presentation/widgets/filter_tag.dart';
+import '../../transactions/presentation/widgets/range_label.dart';
+import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../domain/spending_breakdown.dart';
@@ -18,7 +23,7 @@ import '../domain/stats_math.dart';
 import '../providers.dart';
 import 'widgets/stats_bar_charts.dart';
 
-/// Statistics (07): what the month cost and how it compares, a chart picker, then the chart with its legend in one card.
+/// Statistics (07): what the picked span cost and how it compares, a chart picker, then the chart with its legend in one card.
 class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});
 
@@ -27,10 +32,15 @@ class StatsScreen extends ConsumerWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String monthKey = ref.watch(selectedMonthProvider);
-    final SpendingBreakdown breakdown = ref.watch(spendingBreakdownProvider(monthKey)).value ?? const SpendingBreakdown(total: 0, slices: <CategorySpend>[]);
+    final (DateTime, DateTime)? picked = ref.watch(statsRangeProvider);
+    final (DateTime, DateTime) span = ref.watch(statsSpanProvider);
+    final SpendingBreakdown breakdown = ref.watch(spanBreakdownProvider(span)).value ?? const SpendingBreakdown(total: 0, slices: <CategorySpend>[]);
     final StatsChart chart = ref.watch(statsChartProvider);
-    final List<MonthSpend> trend = ref.watch(trendProvider(monthKey));
+    final List<MonthSpend> trend = ref.watch(trendProvider(MonthUtils.keyOf(span.$2)));
     final bool empty = chart == StatsChart.trend ? trend.every((MonthSpend m) => m.amount == 0) : breakdown.slices.isEmpty;
+    final List<TransactionRecord> records = ref.watch(statsRecordsProvider);
+    // A long span groups by month: a year of daily bars would be too thin to read.
+    final bool byMonth = DateSpans.daysBetween(span.$1, span.$2) >= StatsMath.dailyLimit;
 
     return SafeArea(
       bottom: false,
@@ -40,7 +50,11 @@ class StatsScreen extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(child: Text(l10n.navStats, style: AppTypography.title(palette))),
-              const MonthHeader(compact: true),
+              FilterTag(
+                label: picked == null ? RangeLabel.month(l10n, monthKey) : RangeLabel.of(l10n, picked.$1, picked.$2),
+                active: picked != null,
+                onTap: () => _pickRange(context, ref),
+              ),
             ],
           ),
           SizedBox(height: AppSpacing.h16),
@@ -48,7 +62,7 @@ class StatsScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.h4),
           AmountText(amount: breakdown.total, style: AppTypography.display(palette).copyWith(color: palette.expense)),
           SizedBox(height: AppSpacing.h4),
-          _Change(percent: ref.watch(monthChangeProvider(monthKey))),
+          _Change(percent: ref.watch(statsChangeProvider), basis: _basis(span)),
           SizedBox(height: AppSpacing.h16),
           // Four equal tiles fill the row, so long labels shorten instead of overflowing.
           AppSegmented<StatsChart>(
@@ -74,7 +88,9 @@ class StatsScreen extends ConsumerWidget {
                         switch (chart) {
                           StatsChart.donut => _Donut(breakdown: breakdown),
                           StatsChart.bars => const SizedBox.shrink(),
-                          StatsChart.daily => DailyChart(days: ref.watch(dailySpendProvider(monthKey))),
+                          StatsChart.daily => byMonth
+                              ? TrendChart(months: StatsMath.perMonth(span.$1, span.$2, records))
+                              : DailyChart(days: StatsMath.perDay(span.$1, span.$2, records), first: span.$1),
                           StatsChart.trend => TrendChart(months: trend),
                         },
                         if (chart != StatsChart.bars && breakdown.slices.isNotEmpty) SizedBox(height: AppSpacing.h16),
@@ -87,6 +103,30 @@ class StatsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// The month or year the span covers whole decides the wording; any other span compares with as many days before.
+  static ChangeBasis _basis((DateTime, DateTime) span) {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+
+    if (DateSpans.yearOf(span.$1, span.$2, today) != null) return ChangeBasis.year;
+
+    return DateSpans.monthOf(span.$1, span.$2, today) != null ? ChangeBasis.month : ChangeBasis.days;
+  }
+
+  /// The same range sheet as Transactions; Đặt lại goes back to the month on show.
+  static Future<void> _pickRange(BuildContext context, WidgetRef ref) async {
+    final (DateTime, DateTime)? picked = ref.read(statsRangeProvider);
+    final DateTimeRange? range = await DateRangeSheet.show(
+      context,
+      onClear: () => ref.read(statsRangeProvider.notifier).set(null),
+      initial: picked == null ? null : DateTimeRange(start: picked.$1, end: picked.$2),
+      opensOn: picked == null ? MonthUtils.startOf(ref.read(selectedMonthProvider)) : null,
+    );
+
+    if (range == null) return;
+    ref.read(statsRangeProvider.notifier).set((range.start, range.end));
   }
 }
 
@@ -238,9 +278,10 @@ class _EmptyStats extends StatelessWidget {
 
 /// "12% more than last month"; the arrow says the direction, not only the colour.
 class _Change extends StatelessWidget {
-  const _Change({required this.percent});
+  const _Change({required this.percent, required this.basis});
 
   final int? percent;
+  final ChangeBasis basis;
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +290,11 @@ class _Change extends StatelessWidget {
     final int? change = percent;
 
     if (change == null) return const SizedBox.shrink();
-    final String text = change > 0 ? l10n.statsVsLastMonthUp(change) : (change < 0 ? l10n.statsVsLastMonthDown(-change) : l10n.statsVsLastMonthSame);
+    final String text = switch (basis) {
+      ChangeBasis.month => change > 0 ? l10n.statsVsLastMonthUp(change) : (change < 0 ? l10n.statsVsLastMonthDown(-change) : l10n.statsVsLastMonthSame),
+      ChangeBasis.year => change > 0 ? l10n.statsVsLastYearUp(change) : (change < 0 ? l10n.statsVsLastYearDown(-change) : l10n.statsVsLastYearSame),
+      ChangeBasis.days => change > 0 ? l10n.statsVsBeforeUp(change) : (change < 0 ? l10n.statsVsBeforeDown(-change) : l10n.statsVsBeforeSame),
+    };
     final IconData icon = change > 0 ? AppIcons.up : (change < 0 ? AppIcons.down : AppIcons.flat);
     final Color color = change > 0 ? palette.danger : (change < 0 ? palette.income : palette.muted);
 

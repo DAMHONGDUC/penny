@@ -1,8 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -182,7 +184,13 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
             selectedId: selectedId,
             addLabel: l10n.addNewCategory,
             onSelected: (Category category) => setState(() => _picked = category),
-            onAdd: () => Navigator.of(context).pop(),
+            onAdd: () {
+              // The router is looked up before the sheet closes and its context goes away.
+              final GoRouter router = GoRouter.of(context);
+
+              Navigator.of(context).pop();
+              router.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}');
+            },
           ),
         ],
       ),

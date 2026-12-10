@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
@@ -45,6 +47,15 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         large: true,
         actions: <Widget>[
           IconButton(tooltip: l10n.categoriesRestore, onPressed: _restore, icon: AppIcon(AppIcons.restore, color: palette.muted)),
+        ],
+      ),
+      bottomNavigationBar: AppBottomActions(
+        actions: <Widget>[
+          AppButton(
+            label: l10n.catAdd,
+            icon: AppIcons.add,
+            onPressed: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
+          ),
         ],
       ),
       body: SafeArea(

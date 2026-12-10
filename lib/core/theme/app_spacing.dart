@@ -1,5 +1,5 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart' show BuildContext, MediaQuery;
+import 'package:material_ui/material_ui.dart' show BuildContext, MediaQuery, MediaQueryData, View;
 
 /// Every dimension in the app, scaled from the 390 × 844 design frame.
 /// `w*` horizontal, `h*` vertical, `r*` radius, `sp*` font.
@@ -94,8 +94,10 @@ final class AppSpacing {
   static double get navHeight => 56.h;
   static double get navInset => 20.w;
 
-  /// Space a scroll view leaves at its end so the floating bar never covers the last row.
-  static double navClearance(BuildContext context) => MediaQuery.viewPaddingOf(context).bottom + bottomEdge + navHeight + h24;
+  /// Space a scroll view leaves at its end so the last row sits [h24] above the floating bar.
+  /// The home indicator inset is read from the view: the shell's Scaffold zeroes it for its body.
+  static double navClearance(BuildContext context) =>
+      MediaQueryData.fromView(View.of(context)).viewPadding.bottom + bottomEdge + navHeight + h24;
 
   /// The round add button inside the bar.
   static double get navAddButton => 44.r;

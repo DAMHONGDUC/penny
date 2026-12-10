@@ -76,17 +76,17 @@ final class AppSpacing {
   static double get barWidth => 6.w;
 
   /// Gap between the safe area and anything pinned to the bottom: the nav bar, bottom actions, a sheet's buttons (owner's rule).
-  static double get bottomEdge => h16;
+  static double get bottomEdge => h4;
 
   /// Floating bottom bar: height and side inset; it sits [bottomEdge] above the safe area.
-  static double get navHeight => 64.h;
+  static double get navHeight => 56.h;
   static double get navInset => 20.w;
 
   /// Space a scroll view leaves at its end so the floating bar never covers the last row.
   static double navClearance(BuildContext context) => MediaQuery.viewPaddingOf(context).bottom + bottomEdge + navHeight + h24;
 
   /// The round add button inside the bar.
-  static double get navAddButton => 48.r;
+  static double get navAddButton => 44.r;
 
   /// Round icon or avatar at the start of a list row.
   static double get rowIcon => 40.r;

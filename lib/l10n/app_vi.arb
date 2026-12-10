@@ -1607,5 +1607,58 @@
   "categoryAllTitle": "Tất cả danh mục",
   "@categoryAllTitle": {
     "description": "Title of the sheet listing every category"
+  },
+  "rangeTitle": "Chọn khoảng ngày",
+  "@rangeTitle": {
+    "description": "Title of the date range sheet"
+  },
+  "rangePickStart": "Chọn ngày bắt đầu",
+  "@rangePickStart": {
+    "description": "Range sheet summary before any day is picked"
+  },
+  "rangePickEnd": "Chọn ngày kết thúc",
+  "@rangePickEnd": {
+    "description": "Range sheet summary after the first day"
+  },
+  "rangeLast7": "7 ngày qua",
+  "@rangeLast7": {
+    "description": "Range preset"
+  },
+  "rangeLast30": "30 ngày qua",
+  "@rangeLast30": {
+    "description": "Range preset"
+  },
+  "rangePreviousMonth": "Tháng trước",
+  "@rangePreviousMonth": {
+    "description": "Calendar arrow tooltip"
+  },
+  "rangeNextMonth": "Tháng sau",
+  "@rangeNextMonth": {
+    "description": "Calendar arrow tooltip"
+  },
+  "rangeApply": "Áp dụng",
+  "@rangeApply": {
+    "description": "Range sheet confirm button"
+  },
+  "rangeModeDays": "Ngày",
+  "@rangeModeDays": {
+    "description": "Range sheet mode: pick days on a calendar"
+  },
+  "rangeModeMonth": "Tháng",
+  "@rangeModeMonth": {
+    "description": "Range sheet mode: pick a whole month"
+  },
+  "rangeModeYear": "Năm",
+  "@rangeModeYear": {
+    "description": "Range sheet mode: pick a whole year"
+  },
+  "rangeYear": "Năm {year}",
+  "@rangeYear": {
+    "description": "Filter chip label for a whole year",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
   }
 }

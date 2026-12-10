@@ -31,27 +31,32 @@ class AppShell extends StatelessWidget {
       backgroundColor: palette.background,
       extendBody: true,
       body: PendingPrompt(child: shell),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.fromLTRB(AppSpacing.navInset, 0, AppSpacing.navInset, AppSpacing.navBottom),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(AppSpacing.r32),
-            boxShadow: <BoxShadow>[
-              BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2)),
-              BoxShadow(color: palette.floatShadow, blurRadius: AppSpacing.r32, offset: Offset(0, AppSpacing.h12)),
-            ],
-          ),
-          child: SizedBox(
-            height: AppSpacing.navHeight,
-            child: Row(
-              children: <Widget>[
-                _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == home, onTap: () => _go(home)),
-                _Tab(icon: AppIcons.list, label: l10n.navTransactions, selected: shell.currentIndex == transactions, onTap: () => _go(transactions)),
-                Expanded(child: Center(child: _ScanButton(label: l10n.scanTitle))),
-                _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == stats, onTap: () => _go(stats)),
-                _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == settings, onTap: () => _go(settings)),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(AppSpacing.navInset, 0, AppSpacing.navInset, AppSpacing.bottomEdge),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.r32),
+              boxShadow: <BoxShadow>[
+                BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2)),
+                BoxShadow(color: palette.floatShadow, blurRadius: AppSpacing.r32, offset: Offset(0, AppSpacing.h12)),
               ],
+            ),
+            child: SizedBox(
+              height: AppSpacing.navHeight,
+              child: Row(
+                children: <Widget>[
+                  _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == home, onTap: () => _go(home)),
+                  _Tab(icon: AppIcons.list, label: l10n.navTransactions, selected: shell.currentIndex == transactions, onTap: () => _go(transactions)),
+                  Expanded(
+                    child: Center(child: _ScanButton(label: l10n.scanTitle)),
+                  ),
+                  _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == stats, onTap: () => _go(stats)),
+                  _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == settings, onTap: () => _go(settings)),
+                ],
+              ),
             ),
           ),
         ),
@@ -100,7 +105,9 @@ class _Tab extends StatelessWidget {
                   duration: AppMotion.of(context, AppMotion.fast),
                   child: SizedBox.square(
                     dimension: AppSpacing.h4,
-                    child: DecoratedBox(decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle)),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
+                    ),
                   ),
                 ),
               ],

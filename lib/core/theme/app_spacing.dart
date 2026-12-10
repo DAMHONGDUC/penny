@@ -1,4 +1,5 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart' show BuildContext, MediaQuery;
 
 /// Every dimension in the app, scaled from the 390 × 844 design frame.
 /// `w*` horizontal, `h*` vertical, `r*` radius, `sp*` font.
@@ -74,19 +75,24 @@ final class AppSpacing {
   /// Thickness of one bar.
   static double get barWidth => 6.w;
 
-  /// Floating bottom bar: height, side inset and gap above the home indicator.
+  /// Gap between the safe area and anything pinned to the bottom: the nav bar, bottom actions, a sheet's buttons (owner's rule).
+  static double get bottomEdge => h16;
+
+  /// Floating bottom bar: height and side inset; it sits [bottomEdge] above the safe area.
   static double get navHeight => 64.h;
   static double get navInset => 20.w;
-  static double get navBottom => 28.h;
 
   /// Space a scroll view leaves at its end so the floating bar never covers the last row.
-  static double get navClearance => navHeight + navBottom + h24;
+  static double navClearance(BuildContext context) => MediaQuery.viewPaddingOf(context).bottom + bottomEdge + navHeight + h24;
 
   /// The round add button inside the bar.
   static double get navAddButton => 48.r;
 
   /// Round icon or avatar at the start of a list row.
   static double get rowIcon => 40.r;
+
+  /// Height of a date or time wheel in a sheet.
+  static double get wheelPicker => 216.h;
 
   /// Budget ring on the Home row.
   static double get budgetRing => 36.r;

@@ -1108,4 +1108,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeNextYear => 'Năm sau';
+
+  @override
+  String get applePayTitle => 'Tự ghi khi trả Apple Pay';
+
+  @override
+  String get applePayIntro =>
+      'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn, bạn chỉ chọn danh mục.';
+
+  @override
+  String get applePaySteps => 'Cách cài';
+
+  @override
+  String get applePayStep1 => 'Mở app Phím tắt, chọn tab Tự động hoá, bấm +.';
+
+  @override
+  String get applePayStep2 =>
+      'Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.';
+
+  @override
+  String get applePayStep3 => 'Chọn Tác vụ trống mới, thêm tác vụ Mở URL.';
+
+  @override
+  String get applePayStep4 =>
+      'Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.';
+
+  @override
+  String get applePayStep5 =>
+      'Bấm Xong. Lần trả tiền tiếp theo, Penny sẽ tự mở.';
+
+  @override
+  String get applePayLink => 'Link để dán';
+
+  @override
+  String get applePayCopy => 'Sao chép link';
+
+  @override
+  String get applePayCopied => 'Đã chép link';
+
+  @override
+  String get applePayTry => 'Thử ngay';
+
+  @override
+  String get applePayLimits =>
+      'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.';
 }

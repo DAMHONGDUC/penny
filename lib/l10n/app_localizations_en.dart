@@ -1113,4 +1113,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNextYear => 'Next year';
+
+  @override
+  String get applePayTitle => 'Log Apple Pay payments';
+
+  @override
+  String get applePayIntro =>
+      'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in; you only pick the category.';
+
+  @override
+  String get applePaySteps => 'How to set it up';
+
+  @override
+  String get applePayStep1 =>
+      'Open Shortcuts, go to the Automation tab, tap +.';
+
+  @override
+  String get applePayStep2 =>
+      'Choose Transaction, pick your Apple Pay card, choose Run Immediately, then Next.';
+
+  @override
+  String get applePayStep3 =>
+      'Choose New Blank Automation and add the Open URLs action.';
+
+  @override
+  String get applePayStep4 =>
+      'Paste the link below as the URL. Replace AMOUNT with the Amount variable and MERCHANT with the Merchant variable.';
+
+  @override
+  String get applePayStep5 =>
+      'Tap Done. Next time you pay, Penny opens by itself.';
+
+  @override
+  String get applePayLink => 'Link to paste';
+
+  @override
+  String get applePayCopy => 'Copy link';
+
+  @override
+  String get applePayCopied => 'Link copied';
+
+  @override
+  String get applePayTry => 'Try it';
+
+  @override
+  String get applePayLimits =>
+      'Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till.';
 }

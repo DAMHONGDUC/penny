@@ -2098,6 +2098,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Năm sau'**
   String get homeNextYear;
+
+  /// Settings row and title of the Apple Pay shortcut guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự ghi khi trả Apple Pay'**
+  String get applePayTitle;
+
+  /// Apple Pay guide: what the shortcut does
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn, bạn chỉ chọn danh mục.'**
+  String get applePayIntro;
+
+  /// Apple Pay guide: heading over the steps
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách cài'**
+  String get applePaySteps;
+
+  /// Apple Pay guide step 1
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở app Phím tắt, chọn tab Tự động hoá, bấm +.'**
+  String get applePayStep1;
+
+  /// Apple Pay guide step 2
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.'**
+  String get applePayStep2;
+
+  /// Apple Pay guide step 3
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn Tác vụ trống mới, thêm tác vụ Mở URL.'**
+  String get applePayStep3;
+
+  /// Apple Pay guide step 4
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.'**
+  String get applePayStep4;
+
+  /// Apple Pay guide step 5
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Xong. Lần trả tiền tiếp theo, Penny sẽ tự mở.'**
+  String get applePayStep5;
+
+  /// Apple Pay guide: heading over the link
+  ///
+  /// In vi, this message translates to:
+  /// **'Link để dán'**
+  String get applePayLink;
+
+  /// Apple Pay guide: copies the link
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép link'**
+  String get applePayCopy;
+
+  /// Notice after copying the Apple Pay link
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chép link'**
+  String get applePayCopied;
+
+  /// Apple Pay guide: opens the add screen the way the shortcut would
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử ngay'**
+  String get applePayTry;
+
+  /// Apple Pay guide: limits
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.'**
+  String get applePayLimits;
 }
 
 class _AppLocalizationsDelegate

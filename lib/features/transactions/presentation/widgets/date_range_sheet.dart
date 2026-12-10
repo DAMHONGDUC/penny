@@ -5,6 +5,7 @@ import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/date_spans.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
@@ -16,23 +17,6 @@ import 'transaction_filter_sheet.dart';
 
 /// How the range is being picked.
 enum DateRangeMode { days, month, year }
-
-/// Whole months and years as day ranges, cut at [today] so nothing reaches the future.
-abstract final class DateSpans {
-  static (DateTime, DateTime) month(int year, int month, DateTime today) => _cut(DateTime(year, month), DateTime(year, month + 1, 0), today);
-
-  static (DateTime, DateTime) year(int year, DateTime today) => _cut(DateTime(year), DateTime(year, DateTime.december, 31), today);
-
-  /// The month [start]–[end] covers exactly, or null.
-  static DateTime? monthOf(DateTime start, DateTime end, DateTime today) =>
-      start.day == 1 && month(start.year, start.month, today) == (start, end) ? start : null;
-
-  /// The year [start]–[end] covers exactly, or null.
-  static int? yearOf(DateTime start, DateTime end, DateTime today) =>
-      start.month == DateTime.january && start.day == 1 && year(start.year, today) == (start, end) ? start.year : null;
-
-  static (DateTime, DateTime) _cut(DateTime start, DateTime end, DateTime today) => (start, end.isAfter(today) ? today : end);
-}
 
 /// Days on a calendar with presets, or a whole month, or a whole year: the first tap sets the start, the second the end; pops the range.
 class DateRangeSheet extends StatefulWidget {
@@ -105,9 +89,16 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
       children: <Widget>[
         Text(l10n.rangeTitle, style: AppTypography.title(palette)),
         SizedBox(height: AppSpacing.h4),
-        Text(
-          start == null ? l10n.rangePickStart : (_end == null ? '${TransactionFilterSheet.dayFormat.format(start)} – ${l10n.rangePickEnd}' : _summary(start, _end!)),
-          style: AppTypography.bodyStrong(palette).copyWith(color: start == null ? palette.muted : palette.primary),
+        // One day is already a pick, Apply takes it; the muted hint offers a last day for a range.
+        Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              if (start != null) TextSpan(text: _end == null ? TransactionFilterSheet.dayFormat.format(start) : _summary(start, _end!)),
+              if (start != null && _end == null) const TextSpan(text: ' · '),
+              if (_end == null) TextSpan(text: start == null ? l10n.rangePickStart : l10n.rangePickEnd, style: AppTypography.caption(palette)),
+            ],
+          ),
+          style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary),
         ),
         SizedBox(height: AppSpacing.h12),
         AppSegmented<DateRangeMode>(
@@ -236,7 +227,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
 
   String _summary(DateTime start, DateTime end) => '${TransactionFilterSheet.dayFormat.format(start)} – ${TransactionFilterSheet.dayFormat.format(end)}';
 
-  /// A tap after a full range starts again; a day before the start moves the start.
+  /// One tap picks a day; a later day makes it a range; a tap after a full range, or before the start, starts again.
   void _tap(DateTime day) {
     AppMotion.selection();
     setState(() {

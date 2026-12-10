@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/logging/app_logger.dart';
@@ -20,6 +19,8 @@ import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_list_filter.dart';
 import '../providers.dart';
 import 'widgets/date_range_sheet.dart';
+import 'widgets/filter_tag.dart';
+import 'widgets/range_label.dart';
 import 'widgets/transaction_filter_sheet.dart';
 import 'widgets/transaction_tile.dart';
 
@@ -220,7 +221,6 @@ class _FilterButton extends ConsumerWidget {
 class _FilterRow extends ConsumerWidget {
   const _FilterRow();
 
-  static final DateFormat _day = DateFormat('dd/MM');
 
   static const List<TxFilterGroup> order = <TxFilterGroup>[
     TxFilterGroup.days,
@@ -251,14 +251,14 @@ class _FilterRow extends ConsumerWidget {
           const _FilterButton(),
           SizedBox(width: AppSpacing.w8),
           if (active.length > 1) ...<Widget>[
-            _Tag(label: l10n.filterClear, onTap: controller.clear, opens: false),
+            FilterTag(label: l10n.filterClear, onTap: controller.clear, opens: false),
             SizedBox(width: AppSpacing.w8),
           ],
           for (final TxFilterGroup group in order) ...<Widget>[
-            _Tag(
+            FilterTag(
               label: active.contains(group)
                   ? _label(l10n, filter, group, categories, wallets)
-                  : (group == TxFilterGroup.days ? _monthName(l10n, ref.watch(selectedMonthProvider)) : _groupName(l10n, group)),
+                  : (group == TxFilterGroup.days ? RangeLabel.month(l10n, ref.watch(selectedMonthProvider)) : _groupName(l10n, group)),
               onTap: group == TxFilterGroup.days ? () => _pickRange(context, ref) : () => _openFilter(context, only: group),
               active: active.contains(group),
             ),
@@ -267,26 +267,6 @@ class _FilterRow extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  /// A whole month or year reads as its name; any other span as its first and last day.
-  static String _daysLabel(AppLocalizations l10n, DateTime start, DateTime end) {
-    final DateTime today = DateUtils.dateOnly(DateTime.now());
-    final int? year = DateSpans.yearOf(start, end, today);
-    final DateTime? month = DateSpans.monthOf(start, end, today);
-
-    if (year != null) return l10n.rangeYear('$year');
-    if (month != null) return _monthName(l10n, MonthUtils.keyOf(month));
-
-    return '${_day.format(start)} – ${_day.format(end)}';
-  }
-
-  /// The month on show, with its year only when it is not this year.
-  static String _monthName(AppLocalizations l10n, String monthKey) {
-    final DateTime start = MonthUtils.startOf(monthKey);
-    final String month = l10n.homeMonth(start.month);
-
-    return start.year == DateTime.now().year ? month : '$month · ${start.year}';
   }
 
   /// The Ngày chip goes straight to the range picker; the full filter sheet is one tap further.
@@ -335,63 +315,8 @@ class _FilterRow extends ConsumerWidget {
       TxFilterGroup.amount => f.minAmount != null && f.maxAmount != null
           ? '${MoneyUtils.format(f.minAmount!)} – ${money(f.maxAmount!)}'
           : (f.minAmount != null ? l10n.filterAmountFrom(money(f.minAmount!)) : l10n.filterAmountTo(money(f.maxAmount!))),
-      TxFilterGroup.days => _daysLabel(l10n, f.from ?? f.to!, f.to ?? f.from!),
+      TxFilterGroup.days => RangeLabel.of(l10n, f.from ?? f.to!, f.to ?? f.from!),
     };
-  }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag({required this.label, required this.onTap, this.active = false, this.opens = true});
-
-  final String label;
-  final VoidCallback onTap;
-
-  /// The group is filtering: tinted, outlined, and read as selected.
-  final bool active;
-
-  /// An arrow after the label: the chip opens a choice rather than doing something.
-  final bool opens;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-
-    // Drawn 32 tall, tapped 44 tall: the row stays compact and the target stays reachable.
-    return Semantics(
-      button: true,
-      selected: active,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
-          child: Center(
-            widthFactor: 1,
-            child: Container(
-              height: AppSpacing.chipHeight,
-              padding: EdgeInsets.only(left: AppSpacing.w12, right: opens ? AppSpacing.w8 : AppSpacing.w12),
-              decoration: BoxDecoration(
-                color: active ? palette.accentSoft : palette.chip,
-                borderRadius: BorderRadius.circular(AppSpacing.rPill),
-                border: Border.all(color: active ? palette.primary : palette.chip),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(label, style: AppTypography.captionStrong(palette).copyWith(color: active ? palette.primary : palette.ink)),
-                  if (opens) ...<Widget>[
-                    SizedBox(width: AppSpacing.w2),
-                    AppIcon(AppIcons.expand, size: AppIconSize.small, color: active ? palette.primary : palette.muted),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

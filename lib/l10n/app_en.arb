@@ -331,5 +331,7 @@
   "filterBarNone": "No filters",
   "filterBarActive": "{count} on",
   "homeQuickFixedBills": "Fixed bills",
-  "homeQuickDailyLimit": "Daily limit"
+  "homeQuickDailyLimit": "Daily limit",
+  "homePreviousYear": "Previous year",
+  "homeNextYear": "Next year"
 }

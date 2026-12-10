@@ -1539,5 +1539,13 @@
   "homeQuickDailyLimit": "Hạn mức ngày",
   "@homeQuickDailyLimit": {
     "description": "Home quick action: opens the daily budget screen to set how much may be spent per day"
+  },
+  "homePreviousYear": "Năm trước",
+  "@homePreviousYear": {
+    "description": "Month picker: arrow that shows the year before"
+  },
+  "homeNextYear": "Năm sau",
+  "@homeNextYear": {
+    "description": "Month picker: arrow that shows the year after"
   }
 }

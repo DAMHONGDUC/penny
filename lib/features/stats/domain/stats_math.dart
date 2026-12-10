@@ -1,9 +1,13 @@
+import '../../../core/utils/date_spans.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import 'spending_breakdown.dart';
 
 /// The four ways Statistics can draw a month (PLAN.md §3).
 enum StatsChart { donut, bars, daily, trend }
+
+/// What the change line compares with: the month or year before, or as many days before.
+enum ChangeBasis { month, year, days }
 
 /// One month's spending, for the 6-month trend.
 final class MonthSpend {
@@ -17,6 +21,9 @@ final class MonthSpend {
 final class StatsMath {
   static const int trendMonths = 6;
 
+  /// Past this many days the by-day chart groups by month, so the bars stay readable.
+  static const int dailyLimit = 62;
+
   /// Whole percent change against last month; null when last month had nothing to compare with.
   static int? changePercent({required int current, required int previous}) {
     if (previous <= 0) return null;
@@ -24,17 +31,36 @@ final class StatsMath {
     return ((current - previous) * 100 / previous).round();
   }
 
-  /// Spending per day of [monthKey], index 0 is day 1; the month's length decides the list's.
-  static List<int> daily(String monthKey, List<TransactionRecord> records) {
-    final int days = MonthUtils.endOf(monthKey).subtract(const Duration(days: 1)).day;
-    final List<int> totals = List<int>.filled(days, 0);
+  /// Spending per day from [start] to [end], both included; index 0 is [start].
+  static List<int> perDay(DateTime start, DateTime end, List<TransactionRecord> records) {
+    final List<int> totals = List<int>.filled(DateSpans.daysBetween(start, end) + 1, 0);
 
     for (final TransactionRecord record in records) {
-      if (!SpendingBreakdown.isSpending(record) || MonthUtils.keyOf(record.occurredAt) != monthKey) continue;
-      totals[record.occurredAt.day - 1] += record.amount;
+      final int index = DateSpans.daysBetween(start, record.occurredAt);
+
+      if (!SpendingBreakdown.isSpending(record) || index < 0 || index >= totals.length) continue;
+      totals[index] += record.amount;
     }
 
     return totals;
+  }
+
+  /// Spending per month from [start]'s month to [end]'s, oldest first.
+  static List<MonthSpend> perMonth(DateTime start, DateTime end, List<TransactionRecord> records) {
+    final List<String> keys = <String>[MonthUtils.keyOf(start)];
+    final Map<String, int> totals = <String, int>{};
+
+    while (keys.last != MonthUtils.keyOf(end)) {
+      keys.add(MonthUtils.next(keys.last));
+    }
+    for (final TransactionRecord record in records) {
+      if (!SpendingBreakdown.isSpending(record)) continue;
+      final String key = MonthUtils.keyOf(record.occurredAt);
+
+      totals[key] = (totals[key] ?? 0) + record.amount;
+    }
+
+    return <MonthSpend>[for (final String key in keys) MonthSpend(monthKey: key, amount: totals[key] ?? 0)];
   }
 
   /// The [trendMonths] month keys ending with [monthKey], oldest first.

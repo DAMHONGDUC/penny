@@ -23,8 +23,8 @@ void main() {
     expect(StatsMath.changePercent(current: 500000, previous: 0), isNull);
   });
 
-  test('daily totals follow the month length and skip income and savings', () {
-    final List<int> days = StatsMath.daily('2027-02', <TransactionRecord>[
+  test('daily totals cover every day of the span and skip income and savings', () {
+    final List<int> days = StatsMath.perDay(DateTime(2027, 2), DateTime(2027, 2, 28), <TransactionRecord>[
       record(50000, DateTime(2027, 2, 1, 8)),
       record(30000, DateTime(2027, 2, 1, 20)),
       record(900000, DateTime(2027, 2, 3), kind: CategoryKind.income),
@@ -47,5 +47,15 @@ void main() {
       StatsMath.average(const <MonthSpend>[MonthSpend(monthKey: 'a', amount: 0), MonthSpend(monthKey: 'b', amount: 300), MonthSpend(monthKey: 'c', amount: 100)]),
       200,
     );
+  });
+
+  test('a long span adds up per month, months with nothing included', () {
+    final List<MonthSpend> months = StatsMath.perMonth(DateTime(2026, 10, 15), DateTime(2026, 12, 10), <TransactionRecord>[
+      record(40000, DateTime(2026, 10, 20)),
+      record(60000, DateTime(2026, 12, 2)),
+    ]);
+
+    expect(months.map((MonthSpend m) => m.monthKey), <String>['2026-10', '2026-11', '2026-12']);
+    expect(months.map((MonthSpend m) => m.amount), <int>[40000, 0, 60000]);
   });
 }

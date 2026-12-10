@@ -12,19 +12,22 @@ import '../../domain/stats_math.dart';
 
 /// Spending per day; the busiest day is named in the screen reader label.
 class DailyChart extends StatelessWidget {
-  const DailyChart({super.key, required this.days});
+  const DailyChart({super.key, required this.days, required this.first});
 
   /// Every n-th day gets a label so they never collide.
   static const int labelEvery = 5;
 
   final List<int> days;
 
+  /// The day the first bar stands for; each label is its bar's day of the month.
+  final DateTime first;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int peak = days.fold(0, (int a, int b) => b > a ? b : a);
-    final int peakDay = days.indexOf(peak) + 1;
+    final int peakDay = _dayAt(days.indexOf(peak));
 
     return Semantics(
       label: l10n.statsDailySummary(peakDay, '${MoneyUtils.format(peak)}${l10n.currencySuffix}'),
@@ -32,12 +35,14 @@ class DailyChart extends StatelessWidget {
       child: _Bars(
         values: days,
         highlight: days.indexOf(peak),
-        label: (int index) => (index + 1) % labelEvery == 0 || index == 0 ? '${index + 1}' : '',
+        label: (int index) => (index + 1) % labelEvery == 0 || index == 0 ? '${_dayAt(index)}' : '',
         barWidth: AppSpacing.barWidth,
         palette: palette,
       ),
     );
   }
+
+  int _dayAt(int index) => DateTime(first.year, first.month, first.day + index).day;
 }
 
 /// Six months of spending, the chosen month highlighted, with the average under it.

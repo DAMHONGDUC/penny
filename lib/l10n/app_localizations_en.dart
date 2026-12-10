@@ -984,7 +984,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get filterSort => 'SORT';
+  String get filterSort => 'Sort';
 
   @override
   String get sortNewest => 'Newest';
@@ -999,16 +999,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortSmallest => 'Smallest';
 
   @override
-  String get filterKind => 'TYPE';
+  String get filterKind => 'Type';
 
   @override
   String get filterAll => 'All';
 
   @override
-  String get filterStatus => 'STATUS';
+  String get filterStatus => 'Status';
 
   @override
-  String get filterPhoto => 'BILL PHOTO';
+  String get filterPhoto => 'Bill photo';
 
   @override
   String get filterWithPhoto => 'With photo';
@@ -1017,7 +1017,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterWithoutPhoto => 'No photo';
 
   @override
-  String get filterAmount => 'AMOUNT';
+  String get filterAmount => 'Amount';
 
   @override
   String get filterMin => 'From';
@@ -1026,16 +1026,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterMax => 'To';
 
   @override
-  String get filterDays => 'DAYS';
+  String get filterDays => 'Days';
 
   @override
   String get filterWholeMonth => 'Whole month';
 
   @override
-  String get filterCategories => 'CATEGORIES';
+  String get filterCategories => 'Categories';
 
   @override
-  String get filterWallets => 'WALLETS';
+  String get filterWallets => 'Wallets';
 
   @override
   String get filterReset => 'Reset';
@@ -1068,4 +1068,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterPendingShort => 'Pending';
+
+  @override
+  String get detailAmount => 'Amount';
+
+  @override
+  String get detailEditHint => 'Tap a row to edit it';
+
+  @override
+  String get detailNoNote => 'None';
+
+  @override
+  String get editAmountTitle => 'Edit amount';
+
+  @override
+  String get editCategoryTitle => 'Change category';
+
+  @override
+  String get editWalletTitle => 'Change wallet';
+
+  @override
+  String get editWhenTitle => 'Change date and time';
+
+  @override
+  String get editNoteTitle => 'Edit note';
+
+  @override
+  String get editSaved => 'Changes saved';
+
+  @override
+  String get filterBarTitle => 'Filter & sort';
+
+  @override
+  String get filterBarNone => 'No filters';
+
+  @override
+  String filterBarActive(int count) {
+    return '$count on';
+  }
 }

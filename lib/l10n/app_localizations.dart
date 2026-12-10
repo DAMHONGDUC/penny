@@ -1856,7 +1856,7 @@ abstract class AppLocalizations {
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'SẮP XẾP'**
+  /// **'Sắp xếp'**
   String get filterSort;
 
   /// Sort option
@@ -1886,7 +1886,7 @@ abstract class AppLocalizations {
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'LOẠI'**
+  /// **'Loại'**
   String get filterKind;
 
   /// Filter option: no narrowing
@@ -1898,13 +1898,13 @@ abstract class AppLocalizations {
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'TRẠNG THÁI'**
+  /// **'Trạng thái'**
   String get filterStatus;
 
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'ẢNH HOÁ ĐƠN'**
+  /// **'Ảnh hoá đơn'**
   String get filterPhoto;
 
   /// Filter option
@@ -1922,7 +1922,7 @@ abstract class AppLocalizations {
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'SỐ TIỀN'**
+  /// **'Số tiền'**
   String get filterAmount;
 
   /// Amount range start
@@ -1940,7 +1940,7 @@ abstract class AppLocalizations {
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'NGÀY'**
+  /// **'Ngày'**
   String get filterDays;
 
   /// Day range when none is picked
@@ -1952,13 +1952,13 @@ abstract class AppLocalizations {
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'DANH MỤC'**
+  /// **'Danh mục'**
   String get filterCategories;
 
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'VÍ'**
+  /// **'Ví'**
   String get filterWallets;
 
   /// Filter sheet: clear every option
@@ -2008,6 +2008,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang chờ'**
   String get filterPendingShort;
+
+  /// Detail row: the amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get detailAmount;
+
+  /// Detail screen hint above the editable rows
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào từng dòng để sửa'**
+  String get detailEditHint;
+
+  /// Detail note row when the note is empty
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có'**
+  String get detailNoNote;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa số tiền'**
+  String get editAmountTitle;
+
+  /// Edit sheet title; the sheet also switches expense or income
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi danh mục'**
+  String get editCategoryTitle;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ví'**
+  String get editWalletTitle;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi thời gian'**
+  String get editWhenTitle;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa ghi chú'**
+  String get editNoteTitle;
+
+  /// Notice after a field of a transaction is edited
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thay đổi'**
+  String get editSaved;
+
+  /// Full-width bar under the list/bills switch that opens the filter sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc & sắp xếp'**
+  String get filterBarTitle;
+
+  /// Filter bar subtitle when nothing is filtered
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lọc'**
+  String get filterBarNone;
+
+  /// Filter bar subtitle: how many filter groups are on
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} đang bật'**
+  String filterBarActive(int count);
 }
 
 class _AppLocalizationsDelegate

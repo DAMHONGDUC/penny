@@ -979,7 +979,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get filterSort => 'SẮP XẾP';
+  String get filterSort => 'Sắp xếp';
 
   @override
   String get sortNewest => 'Mới nhất';
@@ -994,16 +994,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sortSmallest => 'Nhỏ nhất';
 
   @override
-  String get filterKind => 'LOẠI';
+  String get filterKind => 'Loại';
 
   @override
   String get filterAll => 'Tất cả';
 
   @override
-  String get filterStatus => 'TRẠNG THÁI';
+  String get filterStatus => 'Trạng thái';
 
   @override
-  String get filterPhoto => 'ẢNH HOÁ ĐƠN';
+  String get filterPhoto => 'Ảnh hoá đơn';
 
   @override
   String get filterWithPhoto => 'Có ảnh';
@@ -1012,7 +1012,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get filterWithoutPhoto => 'Không ảnh';
 
   @override
-  String get filterAmount => 'SỐ TIỀN';
+  String get filterAmount => 'Số tiền';
 
   @override
   String get filterMin => 'Từ';
@@ -1021,16 +1021,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get filterMax => 'Đến';
 
   @override
-  String get filterDays => 'NGÀY';
+  String get filterDays => 'Ngày';
 
   @override
   String get filterWholeMonth => 'Cả tháng';
 
   @override
-  String get filterCategories => 'DANH MỤC';
+  String get filterCategories => 'Danh mục';
 
   @override
-  String get filterWallets => 'VÍ';
+  String get filterWallets => 'Ví';
 
   @override
   String get filterReset => 'Đặt lại';
@@ -1063,4 +1063,42 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get filterPendingShort => 'Đang chờ';
+
+  @override
+  String get detailAmount => 'Số tiền';
+
+  @override
+  String get detailEditHint => 'Chạm vào từng dòng để sửa';
+
+  @override
+  String get detailNoNote => 'Chưa có';
+
+  @override
+  String get editAmountTitle => 'Sửa số tiền';
+
+  @override
+  String get editCategoryTitle => 'Đổi danh mục';
+
+  @override
+  String get editWalletTitle => 'Đổi ví';
+
+  @override
+  String get editWhenTitle => 'Đổi thời gian';
+
+  @override
+  String get editNoteTitle => 'Sửa ghi chú';
+
+  @override
+  String get editSaved => 'Đã lưu thay đổi';
+
+  @override
+  String get filterBarTitle => 'Lọc & sắp xếp';
+
+  @override
+  String get filterBarNone => 'Chưa lọc';
+
+  @override
+  String filterBarActive(int count) {
+    return '$count đang bật';
+  }
 }

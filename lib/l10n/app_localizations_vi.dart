@@ -1160,13 +1160,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get categoryAllTitle => 'Tất cả danh mục';
 
   @override
-  String get rangeTitle => 'Chọn khoảng ngày';
+  String get rangeTitle => 'Chọn ngày';
 
   @override
-  String get rangePickStart => 'Chọn ngày bắt đầu';
+  String get rangePickStart =>
+      'Chạm một ngày, hoặc thêm ngày cuối để chọn khoảng';
 
   @override
-  String get rangePickEnd => 'Chọn ngày kết thúc';
+  String get rangePickEnd => 'chạm thêm ngày cuối nếu cần khoảng';
 
   @override
   String get rangeLast7 => '7 ngày qua';
@@ -1196,4 +1197,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String rangeYear(String year) {
     return 'Năm $year';
   }
+
+  @override
+  String statsVsLastYearUp(int percent) {
+    return 'Nhiều hơn năm trước $percent%';
+  }
+
+  @override
+  String statsVsLastYearDown(int percent) {
+    return 'Ít hơn năm trước $percent%';
+  }
+
+  @override
+  String get statsVsLastYearSame => 'Bằng năm trước';
+
+  @override
+  String statsVsBeforeUp(int percent) {
+    return 'Nhiều hơn kỳ trước $percent%';
+  }
+
+  @override
+  String statsVsBeforeDown(int percent) {
+    return 'Ít hơn kỳ trước $percent%';
+  }
+
+  @override
+  String get statsVsBeforeSame => 'Bằng kỳ trước';
 }

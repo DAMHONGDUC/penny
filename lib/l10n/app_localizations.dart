@@ -2192,19 +2192,19 @@ abstract class AppLocalizations {
   /// Title of the date range sheet
   ///
   /// In vi, this message translates to:
-  /// **'Chọn khoảng ngày'**
+  /// **'Chọn ngày'**
   String get rangeTitle;
 
   /// Range sheet summary before any day is picked
   ///
   /// In vi, this message translates to:
-  /// **'Chọn ngày bắt đầu'**
+  /// **'Chạm một ngày, hoặc thêm ngày cuối để chọn khoảng'**
   String get rangePickStart;
 
   /// Range sheet summary after the first day
   ///
   /// In vi, this message translates to:
-  /// **'Chọn ngày kết thúc'**
+  /// **'chạm thêm ngày cuối nếu cần khoảng'**
   String get rangePickEnd;
 
   /// Range preset
@@ -2260,6 +2260,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Năm {year}'**
   String rangeYear(String year);
+
+  /// Comparison with the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều hơn năm trước {percent}%'**
+  String statsVsLastYearUp(int percent);
+
+  /// Comparison with the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít hơn năm trước {percent}%'**
+  String statsVsLastYearDown(int percent);
+
+  /// Comparison with the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng năm trước'**
+  String get statsVsLastYearSame;
+
+  /// Comparison with as many days just before
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều hơn kỳ trước {percent}%'**
+  String statsVsBeforeUp(int percent);
+
+  /// Comparison with as many days just before
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít hơn kỳ trước {percent}%'**
+  String statsVsBeforeDown(int percent);
+
+  /// Comparison with as many days just before
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng kỳ trước'**
+  String get statsVsBeforeSame;
 }
 
 class _AppLocalizationsDelegate

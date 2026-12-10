@@ -1167,13 +1167,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryAllTitle => 'All categories';
 
   @override
-  String get rangeTitle => 'Pick a date range';
+  String get rangeTitle => 'Pick dates';
 
   @override
-  String get rangePickStart => 'Pick the first day';
+  String get rangePickStart => 'Tap a day, or a last day too for a range';
 
   @override
-  String get rangePickEnd => 'Pick the last day';
+  String get rangePickEnd => 'tap a last day for a range';
 
   @override
   String get rangeLast7 => 'Last 7 days';
@@ -1203,4 +1203,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String rangeYear(String year) {
     return 'Year $year';
   }
+
+  @override
+  String statsVsLastYearUp(int percent) {
+    return '$percent% more than last year';
+  }
+
+  @override
+  String statsVsLastYearDown(int percent) {
+    return '$percent% less than last year';
+  }
+
+  @override
+  String get statsVsLastYearSame => 'Same as last year';
+
+  @override
+  String statsVsBeforeUp(int percent) {
+    return '$percent% more than the period before';
+  }
+
+  @override
+  String statsVsBeforeDown(int percent) {
+    return '$percent% less than the period before';
+  }
+
+  @override
+  String get statsVsBeforeSame => 'Same as the period before';
 }

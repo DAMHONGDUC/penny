@@ -1033,9 +1033,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get filterReset => 'Đặt lại';
 
   @override
-  String filterShow(int count) {
-    return 'Xem $count kết quả';
-  }
+  String get filterShow => 'Xem kết quả';
 
   @override
   String get filterClear => 'Xoá lọc';

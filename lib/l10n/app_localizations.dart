@@ -1961,11 +1961,11 @@ abstract class AppLocalizations {
   /// **'Đặt lại'**
   String get filterReset;
 
-  /// Filter sheet apply button with the live count
+  /// Filter sheet primary button: applies the filter and closes the sheet
   ///
   /// In vi, this message translates to:
-  /// **'Xem {count} kết quả'**
-  String filterShow(int count);
+  /// **'Xem kết quả'**
+  String get filterShow;
 
   /// Chip that removes every filter
   ///

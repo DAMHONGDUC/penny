@@ -1038,9 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterReset => 'Reset';
 
   @override
-  String filterShow(int count) {
-    return 'Show $count';
-  }
+  String get filterShow => 'Show results';
 
   @override
   String get filterClear => 'Clear';

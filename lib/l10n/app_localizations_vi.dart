@@ -1223,4 +1223,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get statsVsBeforeSame => 'Bằng kỳ trước';
+
+  @override
+  String homeRemainingIn(String month) {
+    return 'CÒN LẠI $month';
+  }
 }

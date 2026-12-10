@@ -2296,6 +2296,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bằng kỳ trước'**
   String get statsVsBeforeSame;
+
+  /// Balance card label for a month other than this one; month is its name, upper case
+  ///
+  /// In vi, this message translates to:
+  /// **'CÒN LẠI {month}'**
+  String homeRemainingIn(String month);
 }
 
 class _AppLocalizationsDelegate

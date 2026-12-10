@@ -1229,4 +1229,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsVsBeforeSame => 'Same as the period before';
+
+  @override
+  String homeRemainingIn(String month) {
+    return 'LEFT IN $month';
+  }
 }

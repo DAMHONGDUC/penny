@@ -55,6 +55,8 @@ class SettingsScreen extends ConsumerWidget {
                 _LinkRow(icon: AppIcons.budget, label: l10n.budgetTitle, route: AppRoutes.budget),
                 const AppDivider(),
                 _LinkRow(icon: AppIcons.categories, label: l10n.categoriesTitle, route: AppRoutes.categories),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.applePay, label: l10n.applePayTitle, route: AppRoutes.applePay),
               ],
             ),
           ),

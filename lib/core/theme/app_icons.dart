@@ -43,6 +43,8 @@ final class AppIcons {
 
   /// A payment of a fixed bill, beside its yellow amount.
   static const IconData fixedBill = Icons.event_repeat_rounded;
+  static const IconData applePay = Icons.contactless_rounded;
+  static const IconData copy = Icons.copy_rounded;
   static const IconData edit = Icons.edit_outlined;
   static const IconData budget = Icons.speed_rounded;
   static const IconData drag = Icons.drag_handle_rounded;

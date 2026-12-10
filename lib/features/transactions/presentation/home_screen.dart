@@ -43,13 +43,12 @@ class HomeScreen extends ConsumerWidget {
           Row(
             children: <Widget>[
               const Expanded(child: Align(alignment: Alignment.centerLeft, child: MonthHeader())),
-              AppRoundButton(
+              // Search lives on Transactions; Home keeps the one action worth a shortcut.
+              AppPillButton(
                 icon: AppIcons.camera,
                 label: l10n.homeQuickBill,
                 onTap: () => context.push('${AppRoutes.add}?${AppRoutes.photoParam}=${AppRoutes.cameraPhoto}'),
               ),
-              SizedBox(width: AppSpacing.w8),
-              AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
             ],
           ),
           if (ref.watch(demoDataProvider)) ...<Widget>[

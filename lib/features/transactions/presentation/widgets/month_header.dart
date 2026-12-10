@@ -43,7 +43,15 @@ class MonthHeader extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(label, style: compact ? AppTypography.bodyStrong(palette) : AppTypography.title(palette)),
+              // Shrinks with an ellipsis when a button shares the row and the text is large.
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: compact ? AppTypography.bodyStrong(palette) : AppTypography.title(palette),
+                ),
+              ),
               SizedBox(width: AppSpacing.w4),
               AppIcon(AppIcons.expand, size: AppIconSize.small, color: palette.muted),
             ],

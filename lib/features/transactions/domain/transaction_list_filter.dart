@@ -110,6 +110,20 @@ final class TransactionListFilter {
         to: group == TxFilterGroup.days ? null : to,
       );
 
+  /// The same filter over the days [start] to [end], both included.
+  TransactionListFilter withDays(DateTime start, DateTime end) => TransactionListFilter(
+        sort: sort,
+        kind: kind,
+        status: status,
+        bill: bill,
+        categoryIds: categoryIds,
+        walletIds: walletIds,
+        minAmount: minAmount,
+        maxAmount: maxAmount,
+        from: start,
+        to: end,
+      );
+
   /// Without the day range, for when another month is picked.
   TransactionListFilter withoutDays() => without(TxFilterGroup.days);
 }

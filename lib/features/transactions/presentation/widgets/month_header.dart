@@ -122,7 +122,7 @@ class _MonthYearPickerState extends State<MonthYearPicker> {
               for (final int month in months.sublist(row, row + MonthYearPicker.columns)) ...<Widget>[
                 if (month % MonthYearPicker.columns != 1) SizedBox(width: AppSpacing.w8),
                 Expanded(
-                  child: _MonthCell(
+                  child: MonthCell(
                     label: l10n.homeMonth(month),
                     selected: MonthUtils.keyOf(DateTime(_year, month)) == widget.selected,
                     enabled: DateTime(_year, month).isBefore(DateTime(now.year, now.month + 1)),
@@ -138,8 +138,9 @@ class _MonthYearPickerState extends State<MonthYearPicker> {
   }
 }
 
-class _MonthCell extends StatelessWidget {
-  const _MonthCell({required this.label, required this.selected, required this.enabled, required this.onTap});
+/// One month or year in a picker grid: a filled chip, primary when picked, faint when out of reach.
+class MonthCell extends StatelessWidget {
+  const MonthCell({super.key, required this.label, required this.selected, required this.enabled, required this.onTap});
 
   final String label;
   final bool selected;

@@ -36,6 +36,9 @@ import 'widgets/wallet_picker.dart';
 
 /// Add transaction (03): Chi / Thu, amount, a category from the month's grid, wallet, date, note.
 class AddTransactionScreen extends ConsumerStatefulWidget {
+  /// Two rows of the grid; the rest open from its "Khác" tile.
+  static const int visibleCategories = 10;
+
   const AddTransactionScreen({super.key, this.camera = false, this.amount, this.note});
 
   /// Opened from "Chụp hoá đơn": the camera comes first and the photo is saved as the bill.
@@ -157,6 +160,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     categories: categories,
                     selectedId: _category?.id,
                     addLabel: l10n.addNewCategory,
+                    visible: AddTransactionScreen.visibleCategories,
                     onSelected: (Category category) => setState(() => _category = category),
                     onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
                   ),

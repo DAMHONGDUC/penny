@@ -117,7 +117,7 @@ class AppSheet extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h24, AppSpacing.gutter, AppSpacing.bottomEdge),
+            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h24, AppSpacing.gutter, AppSpacing.bottomGap(context)),
             child: child,
           ),
         ),

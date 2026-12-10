@@ -78,6 +78,12 @@ final class AppSpacing {
   /// Gap between the safe area and anything pinned to the bottom: the nav bar, bottom actions, a sheet's buttons (owner's rule).
   static double get bottomEdge => h4;
 
+  /// Gap between pinned buttons and the keyboard while it is open; the safe area is gone then, so 4 would touch it.
+  static double get keyboardGap => h16;
+
+  /// [bottomEdge], or [keyboardGap] while the keyboard is up.
+  static double bottomGap(BuildContext context) => MediaQuery.viewInsetsOf(context).bottom > 0 ? keyboardGap : bottomEdge;
+
   /// Floating bottom bar: height and side inset; it sits [bottomEdge] above the safe area.
   static double get navHeight => 56.h;
   static double get navInset => 20.w;

@@ -21,8 +21,8 @@ import '../../domain/transaction_list_filter.dart';
 import '../../providers.dart';
 
 /// Every way to narrow the month (sort, type, status, photo, amount, days, categories, wallets).
-/// Edits a draft; the bottom button shows how many rows it keeps and applies it, Reset clears the draft.
-/// With [only], it is the small sheet behind one filter chip: that section alone, and Reset clears just it.
+/// Edits a draft; Show results applies it, Reset clears and applies at once.
+/// With [only], it is the small sheet behind one filter chip: that section alone, and Reset clears just that group.
 class TransactionFilterSheet extends ConsumerStatefulWidget {
   const TransactionFilterSheet({super.key, this.only});
 
@@ -67,7 +67,6 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     final Map<String, String> categories = <String, String>{for (final TransactionRecord r in records) r.categoryId: r.categoryName};
     final TransactionListFilter draft = _withAmounts(_draft);
     final TxFilterGroup? only = widget.only;
-    final int kept = draft.apply(records).length;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * TransactionFilterSheet.maxHeightFactor),
@@ -195,7 +194,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
             inset: false,
             actions: <Widget>[
               AppButton(label: l10n.filterReset, variant: AppButtonVariant.secondary, onPressed: _reset),
-              AppButton(label: l10n.filterShow(kept), onPressed: () => _apply(draft)),
+              AppButton(label: l10n.filterShow, onPressed: () => _apply(draft)),
             ],
           ),
         ],
@@ -265,14 +264,12 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     setState(() => _draft = _copy(_draft, from: picked.start, to: picked.end, setDays: true));
   }
 
+  /// Clears the draft (or just this chip's group) and applies it at once, as the user expects from Reset.
   void _reset() {
     final TxFilterGroup? only = widget.only;
+    final TransactionListFilter current = ref.read(transactionListFilterProvider);
 
-    if (only == null || only == TxFilterGroup.amount) {
-      _min.clear();
-      _max.clear();
-    }
-    setState(() => _draft = only == null ? const TransactionListFilter() : _draft.without(only));
+    _apply(only == null ? const TransactionListFilter() : current.without(only));
   }
 
   static String _titleOf(AppLocalizations l10n, TxFilterGroup group) => switch (group) {

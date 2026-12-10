@@ -79,8 +79,9 @@ class _SegmentPill<T> extends StatelessWidget {
           AppMotion.selection();
           onTap();
         },
-        // Switches at once: a sliding pill read as lag on a control tapped every entry.
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppMotion.of(context, AppMotion.fast),
+          curve: AppMotion.enter,
           height: stacked ? AppSpacing.h56 : (compact ? AppSpacing.h32 : AppSpacing.touchTarget - AppSpacing.h8),
           padding: EdgeInsets.symmetric(horizontal: stacked ? AppSpacing.w4 : (compact && segment.icon != null ? AppSpacing.w8 : AppSpacing.w12)),
           decoration: BoxDecoration(

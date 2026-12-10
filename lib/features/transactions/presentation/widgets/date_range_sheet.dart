@@ -12,7 +12,7 @@ import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'month_header.dart';
+import 'month_cell.dart';
 import 'transaction_filter_sheet.dart';
 
 /// How the range is being picked.
@@ -20,7 +20,7 @@ enum DateRangeMode { days, month, year }
 
 /// Days on a calendar with presets, or a whole month, or a whole year: the first tap sets the start, the second the end; pops the range.
 class DateRangeSheet extends StatefulWidget {
-  const DateRangeSheet({super.key, required this.initial, required this.firstDate, required this.lastDate, required this.onClear, this.opensOn});
+  const DateRangeSheet({super.key, required this.initial, required this.firstDate, required this.lastDate, required this.onClear, this.opensOn, this.modes = DateRangeMode.values});
 
   /// Short spans offered as presets, in days including today.
   static const int week = 7;
@@ -36,8 +36,17 @@ class DateRangeSheet extends StatefulWidget {
   /// Month the calendar shows first when there is no [initial] range.
   final DateTime? opensOn;
 
+  /// The ways to pick on offer; with one, the switch between them is hidden.
+  final List<DateRangeMode> modes;
+
   /// Opens the sheet; null when it is closed without applying.
-  static Future<DateTimeRange?> show(BuildContext context, {required VoidCallback onClear, DateTimeRange? initial, DateTime? opensOn}) {
+  static Future<DateTimeRange?> show(
+    BuildContext context, {
+    required VoidCallback onClear,
+    DateTimeRange? initial,
+    DateTime? opensOn,
+    List<DateRangeMode> modes = DateRangeMode.values,
+  }) {
     final DateTime today = DateUtils.dateOnly(DateTime.now());
 
     return AppSheet(
@@ -45,6 +54,7 @@ class DateRangeSheet extends StatefulWidget {
         initial: initial,
         opensOn: opensOn,
         onClear: onClear,
+        modes: modes,
         firstDate: DateTime(today.year - TransactionFilterSheet.yearsBack),
         lastDate: today,
       ),
@@ -60,7 +70,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
   late DateTime? _end = widget.initial == null || widget.initial!.start == widget.initial!.end ? null : widget.initial!.end;
   late DateTime _month = DateTime(_opening.year, _opening.month);
   late int _year = _opening.year;
-  late DateRangeMode _mode = _initialMode;
+  late DateRangeMode _mode = widget.modes.contains(_initialMode) ? _initialMode : widget.modes.first;
 
   DateRangeMode get _initialMode {
     final DateTimeRange? range = widget.initial;
@@ -87,7 +97,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.rangeTitle, style: AppTypography.title(palette)),
+        Text(widget.modes.contains(DateRangeMode.days) ? l10n.rangeTitle : l10n.homePickMonth, style: AppTypography.title(palette)),
         SizedBox(height: AppSpacing.h4),
         // One day is already a pick, Apply takes it; the muted hint offers a last day for a range.
         Text.rich(
@@ -101,15 +111,19 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
           style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary),
         ),
         SizedBox(height: AppSpacing.h12),
-        AppSegmented<DateRangeMode>(
-          segments: <AppSegment<DateRangeMode>>[
-            AppSegment<DateRangeMode>(DateRangeMode.days, l10n.rangeModeDays),
-            AppSegment<DateRangeMode>(DateRangeMode.month, l10n.rangeModeMonth),
-            AppSegment<DateRangeMode>(DateRangeMode.year, l10n.rangeModeYear),
-          ],
-          selected: _mode,
-          onChanged: (DateRangeMode mode) => setState(() => _mode = mode),
-        ),
+        if (widget.modes.length > 1)
+          AppSegmented<DateRangeMode>(
+            segments: <AppSegment<DateRangeMode>>[
+              for (final DateRangeMode mode in widget.modes)
+                AppSegment<DateRangeMode>(mode, switch (mode) {
+                  DateRangeMode.days => l10n.rangeModeDays,
+                  DateRangeMode.month => l10n.rangeModeMonth,
+                  DateRangeMode.year => l10n.rangeModeYear,
+                }),
+            ],
+            selected: _mode,
+            onChanged: (DateRangeMode mode) => setState(() => _mode = mode),
+          ),
         if (_mode == DateRangeMode.days) ...<Widget>[
         SizedBox(height: AppSpacing.h12),
         SingleChildScrollView(

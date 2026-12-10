@@ -15,7 +15,9 @@ import '../domain/entities/month_summary.dart';
 import '../domain/entities/transaction_record.dart';
 import '../providers.dart';
 import 'widgets/balance_card.dart';
-import 'widgets/month_header.dart';
+import '../../../core/utils/month_utils.dart';
+import 'widgets/date_filter_chip.dart';
+import 'widgets/date_range_sheet.dart';
 import 'widgets/transaction_tile.dart';
 
 /// Overview (02): balance, today's budget, three ways to record, what waits for confirmation, the latest rows.
@@ -42,7 +44,15 @@ class HomeScreen extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Expanded(child: Align(alignment: Alignment.centerLeft, child: MonthHeader())),
+              // Home's budget is monthly, so its date chip offers whole months only; Đặt lại goes back to this month.
+              DateFilterChip(
+                range: null,
+                monthKey: ref.watch(selectedMonthProvider),
+                modes: const <DateRangeMode>[DateRangeMode.month],
+                onChanged: ((DateTime, DateTime)? range) =>
+                    ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
+              ),
+              const Spacer(),
               // Search lives on Transactions; Home keeps the one action worth a shortcut.
               AppPillButton(
                 icon: AppIcons.camera,

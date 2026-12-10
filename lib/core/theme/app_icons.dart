@@ -40,6 +40,9 @@ final class AppIcons {
   static const IconData search = Icons.search_rounded;
   static const IconData export = Icons.ios_share_rounded;
   static const IconData receipt = Icons.receipt_long_outlined;
+
+  /// A payment of a fixed bill, beside its yellow amount.
+  static const IconData fixedBill = Icons.event_repeat_rounded;
   static const IconData edit = Icons.edit_outlined;
   static const IconData budget = Icons.speed_rounded;
   static const IconData drag = Icons.drag_handle_rounded;

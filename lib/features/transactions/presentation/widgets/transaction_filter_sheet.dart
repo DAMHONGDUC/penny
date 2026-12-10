@@ -265,3 +265,58 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
   }
 }
 
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(top: AppSpacing.h16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(title, style: AppTypography.overline(context.palette)),
+            SizedBox(height: AppSpacing.h8),
+            child,
+          ],
+        ),
+      );
+}
+
+class _Chips<T> extends StatelessWidget {
+  const _Chips({required this.values, required this.selected, required this.label, required this.onTap});
+
+  final List<T> values;
+  final Set<T> selected;
+  final String Function(T value) label;
+  final ValueChanged<T> onTap;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: AppSpacing.w8,
+        runSpacing: AppSpacing.h8,
+        children: <Widget>[
+          for (final T value in values) AppChoiceChip(label: label(value), selected: selected.contains(value), onTap: () => onTap(value)),
+        ],
+      );
+}
+
+class _AmountField extends StatelessWidget {
+  const _AmountField({required this.controller, required this.hint, required this.onChanged});
+
+  final TextEditingController controller;
+  final String hint;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => AppTextField(
+        controller: controller,
+        hint: hint,
+        keyboardType: TextInputType.number,
+        inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
+        textInputAction: TextInputAction.done,
+        onChanged: (String _) => onChanged(),
+      );
+}

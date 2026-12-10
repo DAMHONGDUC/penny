@@ -8,7 +8,7 @@ import '../theme/app_typography.dart';
 /// Buttons in a row share the width; rows and buttons sit [AppSpacing.actionGap] apart.
 /// Use as the last child of a `Column` whose body is `Expanded`, so it rises with the keyboard.
 class AppBottomActions extends StatelessWidget {
-  const AppBottomActions({super.key, required this.actions, this.above = const <Widget>[], this.footer});
+  const AppBottomActions({super.key, required this.actions, this.above = const <Widget>[], this.footer, this.inset = true});
 
   /// The main row, primary action last.
   final List<Widget> actions;
@@ -19,6 +19,9 @@ class AppBottomActions extends StatelessWidget {
   /// A caption under the buttons, such as where an exported file can go.
   final String? footer;
 
+  /// Off inside a sheet, which already pads its sides and bottom.
+  final bool inset;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
@@ -27,7 +30,7 @@ class AppBottomActions extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16),
+        padding: inset ? EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16) : EdgeInsets.only(top: AppSpacing.h16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[

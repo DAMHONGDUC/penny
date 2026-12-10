@@ -81,4 +81,11 @@ void main() {
     expect(filter.from, isNull);
     expect(filter.kind, TxKindFilter.income);
   });
+
+  test('removing a group clears only that group', () {
+    const TransactionListFilter filter = TransactionListFilter(kind: TxKindFilter.income, walletIds: <String>{'vcb'}, minAmount: 10);
+
+    expect(filter.activeGroups, <TxFilterGroup>[TxFilterGroup.kind, TxFilterGroup.wallets, TxFilterGroup.amount]);
+    expect(filter.without(TxFilterGroup.wallets).activeGroups, <TxFilterGroup>[TxFilterGroup.kind, TxFilterGroup.amount]);
+  });
 }

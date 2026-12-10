@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../../core/bootstrap/core_providers.dart';
+import '../../core/logging/app_logger.dart';
 import '../../core/utils/month_utils.dart';
 import '../bills/data/bill_photo_store.dart';
 import '../budget/providers.dart';
@@ -11,6 +12,7 @@ import 'data/transaction_actions.dart';
 import 'domain/entities/month_summary.dart';
 import 'domain/entities/transaction_record.dart';
 import 'domain/repositories/transaction_repository.dart';
+import 'domain/transaction_list_filter.dart';
 
 final Provider<TransactionRepository> transactionRepositoryProvider =
     Provider<TransactionRepository>((Ref ref) => LocalTransactionRepository(ref.watch(databaseProvider)));
@@ -28,6 +30,28 @@ class SelectedMonthController extends Notifier<String> {
   void next() => state = MonthUtils.next(state);
 
   void select(String monthKey) => state = monthKey;
+}
+
+final NotifierProvider<TransactionListFilterController, TransactionListFilter> transactionListFilterProvider =
+    NotifierProvider<TransactionListFilterController, TransactionListFilter>(TransactionListFilterController.new);
+
+/// The Transactions tab's filter; another month drops the day range, which belonged to the old one.
+class TransactionListFilterController extends Notifier<TransactionListFilter> {
+  @override
+  TransactionListFilter build() {
+    ref.listen<String>(selectedMonthProvider, (String? _, String _) => state = state.withoutDays());
+
+    return const TransactionListFilter();
+  }
+
+  void set(TransactionListFilter filter) {
+    AppLogger.info(LogFlow.transactions, 'filter set', <String, Object?>{'groups': filter.activeGroups.map((TxFilterGroup g) => g.name).toList()});
+    state = filter;
+  }
+
+  void remove(TxFilterGroup group) => set(state.without(group));
+
+  void clear() => set(const TransactionListFilter());
 }
 
 final StreamProviderFamily<List<TransactionRecord>, String> monthTransactionsProvider =

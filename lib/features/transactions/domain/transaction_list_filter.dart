@@ -10,6 +10,9 @@ enum TxStatusFilter { any, paid, pending }
 
 enum TxBillFilter { any, withPhoto, withoutPhoto }
 
+/// One thing the filter narrows by; each active group is one chip under the tab switch.
+enum TxFilterGroup { sort, kind, status, bill, categories, wallets, amount, days }
+
 /// What the Transactions tab narrows the month by, and its order. Empty sets and nulls match everything.
 final class TransactionListFilter {
   const TransactionListFilter({
@@ -40,17 +43,19 @@ final class TransactionListFilter {
   final DateTime? from;
   final DateTime? to;
 
-  /// How many groups narrow the list; a non-default order counts as one, so the badge shows it.
-  int get activeCount => <bool>[
-        sort != TxSort.newest,
-        kind != TxKindFilter.any,
-        status != TxStatusFilter.any,
-        bill != TxBillFilter.any,
-        categoryIds.isNotEmpty,
-        walletIds.isNotEmpty,
-        minAmount != null || maxAmount != null,
-        from != null || to != null,
-      ].where((bool on) => on).length;
+  /// The groups that narrow or reorder the list, in chip order; a non-default order counts too.
+  List<TxFilterGroup> get activeGroups => <TxFilterGroup>[
+        if (sort != TxSort.newest) TxFilterGroup.sort,
+        if (kind != TxKindFilter.any) TxFilterGroup.kind,
+        if (status != TxStatusFilter.any) TxFilterGroup.status,
+        if (bill != TxBillFilter.any) TxFilterGroup.bill,
+        if (categoryIds.isNotEmpty) TxFilterGroup.categories,
+        if (walletIds.isNotEmpty) TxFilterGroup.wallets,
+        if (minAmount != null || maxAmount != null) TxFilterGroup.amount,
+        if (from != null || to != null) TxFilterGroup.days,
+      ];
+
+  int get activeCount => activeGroups.length;
 
   bool get isEmpty => activeCount == 0;
 
@@ -91,15 +96,20 @@ final class TransactionListFilter {
     return kept;
   }
 
-  /// Without the day range, for when another month is picked.
-  TransactionListFilter withoutDays() => TransactionListFilter(
-        sort: sort,
-        kind: kind,
-        status: status,
-        bill: bill,
-        categoryIds: categoryIds,
-        walletIds: walletIds,
-        minAmount: minAmount,
-        maxAmount: maxAmount,
+  /// The same filter with [group] back to matching everything.
+  TransactionListFilter without(TxFilterGroup group) => TransactionListFilter(
+        sort: group == TxFilterGroup.sort ? TxSort.newest : sort,
+        kind: group == TxFilterGroup.kind ? TxKindFilter.any : kind,
+        status: group == TxFilterGroup.status ? TxStatusFilter.any : status,
+        bill: group == TxFilterGroup.bill ? TxBillFilter.any : bill,
+        categoryIds: group == TxFilterGroup.categories ? const <String>{} : categoryIds,
+        walletIds: group == TxFilterGroup.wallets ? const <String>{} : walletIds,
+        minAmount: group == TxFilterGroup.amount ? null : minAmount,
+        maxAmount: group == TxFilterGroup.amount ? null : maxAmount,
+        from: group == TxFilterGroup.days ? null : from,
+        to: group == TxFilterGroup.days ? null : to,
       );
+
+  /// Without the day range, for when another month is picked.
+  TransactionListFilter withoutDays() => without(TxFilterGroup.days);
 }

@@ -2176,6 +2176,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.'**
   String get applePayLimits;
+
+  /// Grid tile that opens every category in a sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get categoryMore;
+
+  /// Title of the sheet listing every category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả danh mục'**
+  String get categoryAllTitle;
 }
 
 class _AppLocalizationsDelegate

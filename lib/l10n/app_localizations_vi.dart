@@ -1152,4 +1152,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get applePayLimits =>
       'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.';
+
+  @override
+  String get categoryMore => 'Khác';
+
+  @override
+  String get categoryAllTitle => 'Tất cả danh mục';
 }

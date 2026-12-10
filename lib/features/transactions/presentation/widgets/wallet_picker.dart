@@ -1,12 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/app_palette.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_primitives.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/transaction_record.dart';
+import 'row_value.dart';
+import 'transaction_edit_sheets.dart';
 
-/// The wallet in use, opening a menu of the others.
+/// The wallet in use; a tap opens the wallet sheet, the same one Chi tiết uses.
 class WalletPicker extends StatelessWidget {
   const WalletPicker({super.key, required this.wallets, required this.selectedId, required this.onChanged});
 
@@ -16,23 +17,21 @@ class WalletPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
     final Wallet? selected = wallets.where((Wallet wallet) => wallet.id == selectedId).firstOrNull;
 
-    return PopupMenuButton<String>(
-      initialValue: selectedId,
-      onSelected: onChanged,
-      color: palette.surface,
-      itemBuilder: (BuildContext _) => <PopupMenuEntry<String>>[
-        for (final Wallet wallet in wallets) PopupMenuItem<String>(value: wallet.id, child: Text(wallet.name, style: AppTypography.body(palette))),
-      ],
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(selected?.name ?? '', style: AppTypography.bodyStrong(palette)),
-          AppIcon(AppIcons.chevron, color: palette.muted),
-        ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => unawaited(_pick(context)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
+        child: Center(widthFactor: 1, child: RowValue(selected?.name ?? '')),
       ),
     );
+  }
+
+  Future<void> _pick(BuildContext context) async {
+    final String? picked = await TransactionEditSheets.wallet(context, wallets, selectedId);
+
+    if (picked != null && picked != selectedId) onChanged(picked);
   }
 }

@@ -264,6 +264,8 @@ class _WhenEditorState extends State<_WhenEditor> {
         height: AppSpacing.wheelPicker,
         child: CupertinoDatePicker(
           initialDateTime: widget.current,
+          // No future payments; the later of the two keeps a just-created time valid.
+          maximumDate: widget.current.isAfter(DateTime.now()) ? widget.current : DateTime.now(),
           mode: CupertinoDatePickerMode.dateAndTime,
           use24hFormat: true,
           onDateTimeChanged: (DateTime value) => _value = value,

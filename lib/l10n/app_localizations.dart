@@ -179,6 +179,30 @@ abstract class AppLocalizations {
   /// **'Tiếp tục'**
   String get storageContinue;
 
+  /// Sheet title after choosing cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để đồng bộ'**
+  String get storageSignInTitle;
+
+  /// Sheet body under the sign-in title
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu lưu trong tài khoản của bạn và mở được trên máy khác.'**
+  String get storageSignInBody;
+
+  /// Sign in with Apple button
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Apple'**
+  String get storageSignInApple;
+
+  /// Sign in with Google button
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Google'**
+  String get storageSignInGoogle;
+
   /// Lock screen headline, two lines
   ///
   /// In vi, this message translates to:

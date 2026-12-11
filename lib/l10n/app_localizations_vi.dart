@@ -54,6 +54,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get storageContinue => 'Tiếp tục';
 
   @override
+  String get storageSignInTitle => 'Đăng nhập để đồng bộ';
+
+  @override
+  String get storageSignInBody =>
+      'Dữ liệu lưu trong tài khoản của bạn và mở được trên máy khác.';
+
+  @override
+  String get storageSignInApple => 'Tiếp tục với Apple';
+
+  @override
+  String get storageSignInGoogle => 'Tiếp tục với Google';
+
+  @override
   String get lockTitle => 'Sổ chi tiêu\nđang được khoá';
 
   @override

@@ -54,6 +54,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageContinue => 'Continue';
 
   @override
+  String get storageSignInTitle => 'Sign in to sync';
+
+  @override
+  String get storageSignInBody =>
+      'Your data is kept in your account and opens on your other devices.';
+
+  @override
+  String get storageSignInApple => 'Continue with Apple';
+
+  @override
+  String get storageSignInGoogle => 'Continue with Google';
+
+  @override
   String get lockTitle => 'Your ledger\nis locked';
 
   @override

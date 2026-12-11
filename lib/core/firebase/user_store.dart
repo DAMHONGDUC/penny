@@ -14,6 +14,9 @@ final class UserStore {
 
   DocumentReference<Map<String, Object?>> get user => _db.collection(users).doc(uid);
 
+  /// Registered Secure Enclave keys; the unlock functions read them (PLAN.md §2.1).
+  CollectionReference<Map<String, Object?>> get devices => user.collection('devices');
+
   CollectionReference<Map<String, Object?>> get categoryTemplates => user.collection('category_templates');
 
   CollectionReference<Map<String, Object?>> get months => user.collection('months');

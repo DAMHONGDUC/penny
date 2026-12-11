@@ -10,4 +10,7 @@ final class PreferenceKeys {
   static const String onboarded = 'onboarded';
   static const String osBackup = 'os_backup';
   static const String billAlbum = 'bill_album';
+
+  /// Cloud mode: this install's id in `users/{uid}/devices`, set when its Secure Enclave key is registered.
+  static const String cloudDeviceId = 'cloud_device_id';
 }

@@ -227,6 +227,24 @@ abstract class AppLocalizations {
   /// **'Chưa mở được. Thử lại.'**
   String get lockFailed;
 
+  /// Lock screen body when the cloud device key is gone (Face ID re-enrolled, reinstall, device removed)
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.'**
+  String get lockKeyLost;
+
+  /// Lock screen button that opens Apple / Google sign-in
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập lại'**
+  String get lockSignInAgain;
+
+  /// Shown when the user signed in again with another account
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.'**
+  String get lockWrongAccount;
+
   /// Month title on Home
   ///
   /// In vi, this message translates to:

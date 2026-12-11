@@ -79,6 +79,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockFailed => 'Not unlocked. Try again.';
 
   @override
+  String get lockKeyLost =>
+      'The Face ID key on this device no longer works. Sign in again to make a new one.';
+
+  @override
+  String get lockSignInAgain => 'Sign in again';
+
+  @override
+  String get lockWrongAccount => 'Sign in with the account this device syncs.';
+
+  @override
   String homeMonth(int month) {
     return 'Month $month';
   }

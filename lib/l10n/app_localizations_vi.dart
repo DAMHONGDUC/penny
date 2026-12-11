@@ -79,6 +79,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lockFailed => 'Chưa mở được. Thử lại.';
 
   @override
+  String get lockKeyLost =>
+      'Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.';
+
+  @override
+  String get lockSignInAgain => 'Đăng nhập lại';
+
+  @override
+  String get lockWrongAccount =>
+      'Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.';
+
+  @override
   String homeMonth(int month) {
     return 'Tháng $month';
   }

@@ -88,6 +88,18 @@
   "@lockFailed": {
     "description": "Unlock failed or was cancelled"
   },
+  "lockKeyLost": "Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.",
+  "@lockKeyLost": {
+    "description": "Lock screen body when the cloud device key is gone (Face ID re-enrolled, reinstall, device removed)"
+  },
+  "lockSignInAgain": "Đăng nhập lại",
+  "@lockSignInAgain": {
+    "description": "Lock screen button that opens Apple / Google sign-in"
+  },
+  "lockWrongAccount": "Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.",
+  "@lockWrongAccount": {
+    "description": "Shown when the user signed in again with another account"
+  },
   "homeMonth": "Tháng {month}",
   "@homeMonth": {
     "description": "Month title on Home",

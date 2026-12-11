@@ -1,0 +1,29 @@
+import 'package:flutter/services.dart';
+
+import '../logging/app_logger.dart';
+
+/// Receipts shared to Penny from a bank app, waiting in the App Group inbox; each is handed over once.
+abstract final class ShareInbox {
+  static const MethodChannel _channel = MethodChannel('penny/inbox');
+  static const String textExtension = '.txt';
+
+  /// Paths in the app's temp folder: pictures, or `.txt` for shared text.
+  static Future<List<String>> take() async {
+    try {
+      final List<String> paths = (await _channel.invokeListMethod<String>('take')) ?? const <String>[];
+
+      if (paths.isNotEmpty) AppLogger.info(LogFlow.receipts, 'inbox taken', <String, Object?>{'items': paths.length});
+
+      return paths;
+    } on MissingPluginException catch (error, stackTrace) {
+      // No native side on this platform yet: nothing was shared.
+      AppLogger.warning(LogFlow.receipts, 'inbox unavailable', <String, Object?>{'error': '$error', 'stack': '$stackTrace'});
+
+      return const <String>[];
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.receipts, 'inbox take failed', error, stackTrace);
+
+      return const <String>[];
+    }
+  }
+}

@@ -25,6 +25,9 @@ import Vision
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyText") {
       TextChannel.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyInbox") {
+      InboxChannel.register(with: registrar.messenger())
+    }
   }
 }
 
@@ -157,6 +160,46 @@ enum TextChannel {
         } catch {
           DispatchQueue.main.async { result(FlutterError(code: "text", message: error.localizedDescription, details: nil)) }
         }
+      }
+    }
+  }
+}
+
+/// Receipts the PennyShare extension left in the App Group inbox: moved into the app's temp folder and handed to Flutter once.
+enum InboxChannel {
+  static let group = "group.app.dd.penny"
+  static let inbox = "inbox"
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/inbox", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "take" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      guard let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else {
+        result([String]())
+        return
+      }
+      let source = root.appendingPathComponent(inbox, isDirectory: true)
+      let target = FileManager.default.temporaryDirectory.appendingPathComponent(inbox, isDirectory: true)
+
+      do {
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        let files = (try? FileManager.default.contentsOfDirectory(at: source, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        var taken = [String]()
+
+        for file in files.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+          let moved = target.appendingPathComponent(file.lastPathComponent)
+
+          try? FileManager.default.removeItem(at: moved)
+          try FileManager.default.moveItem(at: file, to: moved)
+          taken.append(moved.path)
+        }
+        result(taken)
+      } catch {
+        result(FlutterError(code: "inbox", message: error.localizedDescription, details: nil))
       }
     }
   }

@@ -246,6 +246,19 @@
       }
     }
   },
+  "catToneHeader": "MÀU",
+  "@catToneHeader": {
+    "description": "Section header above the colour choices"
+  },
+  "catToneLabel": "Màu {index}",
+  "@catToneLabel": {
+    "description": "Semantics label of one colour choice",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "catScopeHeader": "ÁP DỤNG",
   "@catScopeHeader": {
     "description": "Section header"

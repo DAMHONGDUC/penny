@@ -59,6 +59,8 @@
   "catNameHint": "For example: Travel",
   "catNameMissing": "Enter a name",
   "catIconLabel": "Icon {index}",
+  "catToneHeader": "COLOUR",
+  "catToneLabel": "Colour {index}",
   "catScopeHeader": "APPLIES TO",
   "catScopeLater": "This month and later",
   "catScopeLaterBody": "New months keep this category",

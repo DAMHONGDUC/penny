@@ -8,6 +8,7 @@ import '../../budget/data/budget_alert_service.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../fixed_bills/data/bill_reminder_service.dart';
 import '../../fixed_bills/data/repositories/local_saved_qr_repository.dart';
+import '../../fixed_bills/domain/saved_qr.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/repositories/transaction_repository.dart';
 
@@ -56,6 +57,48 @@ final class TransactionActions {
       await _reminders.reschedule(l10n);
     }
     AppLogger.info(LogFlow.qr, 'pending confirmed', <String, Object?>{'id': record.id, 'savedQr': savedQrId});
+  }
+
+  /// "Đã trả" on a bill reminder: records the saved amount as paid today and closes [period].
+  /// False when the bill asks for its amount each time, or its category is gone: the app opens the QR confirm instead.
+  Future<bool> payBillFromNotice(String savedQrId, String period, {required List<Category> categories, required AppLocalizations l10n}) async {
+    final SavedQr? bill = await _savedQrs.get(savedQrId);
+    final int? amount = bill == null || bill.amountMode == AmountMode.ask ? null : bill.amount;
+    final Category? category = categories.where((Category c) => c.id == bill?.categoryId).firstOrNull;
+
+    if (bill == null || amount == null || amount <= 0 || category == null) {
+      AppLogger.info(LogFlow.fixedBills, 'notice paid needs the app', <String, Object?>{'id': savedQrId, 'found': bill != null, 'amount': amount});
+
+      return false;
+    }
+    final String? paid = bill.lastPaidPeriod;
+
+    if (paid != null && paid.compareTo(period) >= 0) {
+      AppLogger.info(LogFlow.fixedBills, 'notice paid already', <String, Object?>{'id': savedQrId, 'period': period});
+
+      return true;
+    }
+    await add(
+      TransactionDraft(
+        kind: category.kind,
+        amount: amount,
+        categoryId: category.id,
+        categoryName: category.name,
+        categoryIcon: category.iconKey,
+        categoryRole: category.role,
+        walletId: bill.walletId,
+        note: bill.name,
+        occurredAt: DateTime.now(),
+        savedQrId: bill.id,
+      ),
+      categories: categories,
+      l10n: l10n,
+    );
+    await _savedQrs.markPaid(bill.id, period, amount: amount);
+    await _reminders.reschedule(l10n);
+    AppLogger.info(LogFlow.fixedBills, 'notice paid', <String, Object?>{'id': savedQrId, 'period': period, 'amount': amount});
+
+    return true;
   }
 
   /// "Không phải": the pending payment never happened.

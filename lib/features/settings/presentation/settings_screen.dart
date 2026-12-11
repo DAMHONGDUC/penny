@@ -76,6 +76,12 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: l10n.settingsDemoBody,
                   trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
                 ),
+                const AppDivider(),
+                AppRow(
+                  label: l10n.settingsOsBackup,
+                  subtitle: l10n.settingsOsBackupBody,
+                  trailing: AppSwitch(value: ref.watch(osBackupProvider), semanticLabel: l10n.settingsOsBackup, onChanged: (bool on) => _setOsBackup(context, ref, on)),
+                ),
               ],
             ),
           ),
@@ -195,6 +201,17 @@ class SettingsScreen extends ConsumerWidget {
 
       await AppMotion.failure();
       if (context.mounted) AppNotice(message: message, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  static Future<void> _setOsBackup(BuildContext context, WidgetRef ref, bool included) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    try {
+      await ref.read(osBackupProvider.notifier).set(included);
+    } catch (error) {
+      // Logged with its stack by OsBackup; the switch stays as it was.
+      if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     }
   }
 

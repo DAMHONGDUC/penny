@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/bootstrap/core_providers.dart';
 import '../../core/constants/preference_keys.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/platform/os_backup.dart';
 import '../categories/providers.dart';
 import 'data/backup_files.dart';
 import 'data/local_backup_service.dart';
@@ -33,6 +34,25 @@ final class LastBackupController extends Notifier<DateTime?> {
       AppLogger.error(LogFlow.backup, 'last backup time not saved', error, stackTrace);
       rethrow;
     }
+  }
+}
+
+/// Whether iPhone backups carry Penny's data; off unless the user turns it on.
+final NotifierProvider<OsBackupController, bool> osBackupProvider = NotifierProvider<OsBackupController, bool>(OsBackupController.new);
+
+final class OsBackupController extends Notifier<bool> {
+  @override
+  bool build() => ref.read(preferencesProvider).getBool(PreferenceKeys.osBackup) ?? false;
+
+  /// Flags the folder first, so the switch never shows a state the files are not in.
+  Future<void> set(bool included) async {
+    await OsBackup.setIncluded(included);
+    try {
+      await ref.read(preferencesProvider).setBool(PreferenceKeys.osBackup, included);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.backup, 'os backup choice not saved', error, stackTrace, <String, Object?>{'included': included});
+    }
+    state = included;
   }
 }
 

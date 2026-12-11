@@ -367,5 +367,15 @@
   "statsVsBeforeUp": "{percent}% more than the period before",
   "statsVsBeforeDown": "{percent}% less than the period before",
   "statsVsBeforeSame": "Same as the period before",
-  "homeRemainingIn": "LEFT IN {month}"
+  "homeRemainingIn": "LEFT IN {month}",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingStart": "Get started",
+  "onboardingRecordTitle": "Log spending in seconds",
+  "onboardingRecordBody": "Type it in, snap the bill, or let Apple Pay hand Penny the amount.",
+  "onboardingQrTitle": "Scan a QR, pay fast",
+  "onboardingQrBody": "Scan a VietQR: Penny records the spend and opens your bank app.",
+  "onboardingInsightTitle": "See where money goes",
+  "onboardingInsightBody": "A daily budget, fixed bills with reminders, and charts by day, month or year.",
+  "onboardingPage": "Page {page} of {total}"
 }

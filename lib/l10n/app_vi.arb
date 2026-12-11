@@ -1713,5 +1713,53 @@
         "type": "String"
       }
     }
+  },
+  "onboardingSkip": "Bỏ qua",
+  "@onboardingSkip": {
+    "description": "Onboarding: jump to the storage choice"
+  },
+  "onboardingNext": "Tiếp",
+  "@onboardingNext": {
+    "description": "Onboarding: next page"
+  },
+  "onboardingStart": "Bắt đầu",
+  "@onboardingStart": {
+    "description": "Onboarding: last page button"
+  },
+  "onboardingRecordTitle": "Ghi chi tiêu trong vài giây",
+  "@onboardingRecordTitle": {
+    "description": "Onboarding page 1 title"
+  },
+  "onboardingRecordBody": "Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.",
+  "@onboardingRecordBody": {
+    "description": "Onboarding page 1 body"
+  },
+  "onboardingQrTitle": "Quét QR, trả tiền nhanh",
+  "@onboardingQrTitle": {
+    "description": "Onboarding page 2 title"
+  },
+  "onboardingQrBody": "Quét mã VietQR: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.",
+  "@onboardingQrBody": {
+    "description": "Onboarding page 2 body"
+  },
+  "onboardingInsightTitle": "Biết tiền đi đâu",
+  "@onboardingInsightTitle": {
+    "description": "Onboarding page 3 title"
+  },
+  "onboardingInsightBody": "Ngân sách ngày, bill cố định có nhắc hạn, và biểu đồ theo ngày, tháng, năm.",
+  "@onboardingInsightBody": {
+    "description": "Onboarding page 3 body"
+  },
+  "onboardingPage": "Trang {page} trên {total}",
+  "@onboardingPage": {
+    "description": "Onboarding page indicator, for screen readers",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -379,5 +379,7 @@
   "onboardingInsightBody": "A daily budget, fixed bills with reminders, and charts by day, month or year.",
   "onboardingPage": "Page {page} of {total}",
   "settingsOsBackup": "Include in iPhone backup",
-  "settingsOsBackupBody": "Off: data stays on this phone and in the .penny files you make."
+  "settingsOsBackupBody": "Off: data stays on this phone and in the .penny files you make.",
+  "billActionPayNow": "Pay now",
+  "billActionPaid": "Paid"
 }

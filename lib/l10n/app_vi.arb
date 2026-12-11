@@ -1769,5 +1769,13 @@
   "settingsOsBackupBody": "Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.",
   "@settingsOsBackupBody": {
     "description": "Under the OS backup switch"
+  },
+  "billActionPayNow": "Trả ngay",
+  "@billActionPayNow": {
+    "description": "Bill reminder action: opens the QR confirm screen"
+  },
+  "billActionPaid": "Đã trả",
+  "@billActionPaid": {
+    "description": "Bill reminder action: records the payment with the saved amount"
   }
 }

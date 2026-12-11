@@ -1228,4 +1228,39 @@ class AppLocalizationsVi extends AppLocalizations {
   String homeRemainingIn(String month) {
     return 'CÒN LẠI $month';
   }
+
+  @override
+  String get onboardingSkip => 'Bỏ qua';
+
+  @override
+  String get onboardingNext => 'Tiếp';
+
+  @override
+  String get onboardingStart => 'Bắt đầu';
+
+  @override
+  String get onboardingRecordTitle => 'Ghi chi tiêu trong vài giây';
+
+  @override
+  String get onboardingRecordBody =>
+      'Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.';
+
+  @override
+  String get onboardingQrTitle => 'Quét QR, trả tiền nhanh';
+
+  @override
+  String get onboardingQrBody =>
+      'Quét mã VietQR: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.';
+
+  @override
+  String get onboardingInsightTitle => 'Biết tiền đi đâu';
+
+  @override
+  String get onboardingInsightBody =>
+      'Ngân sách ngày, bill cố định có nhắc hạn, và biểu đồ theo ngày, tháng, năm.';
+
+  @override
+  String onboardingPage(int page, int total) {
+    return 'Trang $page trên $total';
+  }
 }

@@ -2302,6 +2302,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'CÒN LẠI {month}'**
   String homeRemainingIn(String month);
+
+  /// Onboarding: jump to the storage choice
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get onboardingSkip;
+
+  /// Onboarding: next page
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get onboardingNext;
+
+  /// Onboarding: last page button
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get onboardingStart;
+
+  /// Onboarding page 1 title
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chi tiêu trong vài giây'**
+  String get onboardingRecordTitle;
+
+  /// Onboarding page 1 body
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.'**
+  String get onboardingRecordBody;
+
+  /// Onboarding page 2 title
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR, trả tiền nhanh'**
+  String get onboardingQrTitle;
+
+  /// Onboarding page 2 body
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã VietQR: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.'**
+  String get onboardingQrBody;
+
+  /// Onboarding page 3 title
+  ///
+  /// In vi, this message translates to:
+  /// **'Biết tiền đi đâu'**
+  String get onboardingInsightTitle;
+
+  /// Onboarding page 3 body
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày, bill cố định có nhắc hạn, và biểu đồ theo ngày, tháng, năm.'**
+  String get onboardingInsightBody;
+
+  /// Onboarding page indicator, for screen readers
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang {page} trên {total}'**
+  String onboardingPage(int page, int total);
 }
 
 class _AppLocalizationsDelegate

@@ -1234,4 +1234,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeRemainingIn(String month) {
     return 'LEFT IN $month';
   }
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingRecordTitle => 'Log spending in seconds';
+
+  @override
+  String get onboardingRecordBody =>
+      'Type it in, snap the bill, or let Apple Pay hand Penny the amount.';
+
+  @override
+  String get onboardingQrTitle => 'Scan a QR, pay fast';
+
+  @override
+  String get onboardingQrBody =>
+      'Scan a VietQR: Penny records the spend and opens your bank app.';
+
+  @override
+  String get onboardingInsightTitle => 'See where money goes';
+
+  @override
+  String get onboardingInsightBody =>
+      'A daily budget, fixed bills with reminders, and charts by day, month or year.';
+
+  @override
+  String onboardingPage(int page, int total) {
+    return 'Page $page of $total';
+  }
 }

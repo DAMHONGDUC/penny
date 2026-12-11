@@ -7,6 +7,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -19,8 +20,9 @@ import '../domain/enums/category_enums.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
 import 'category_badge.dart';
+import 'category_tone_picker.dart';
 
-/// Add category (20): name, icon, which months it applies to, and the daily budget switch.
+/// Add category (20): name, icon and colour, which months it applies to, and the daily budget switch.
 class AddCategoryScreen extends ConsumerStatefulWidget {
   const AddCategoryScreen({super.key, required this.kind});
 
@@ -33,6 +35,9 @@ class AddCategoryScreen extends ConsumerStatefulWidget {
 class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
   final TextEditingController _name = TextEditingController();
   String _iconKey = AppIcons.pickable.first;
+
+  /// Null until the user picks one: the colour then follows the icon.
+  int? _tone;
   CategoryScope _scope = CategoryScope.thisMonthAndLater;
   bool _inDailyBudget = true;
   bool _showErrors = false;
@@ -60,7 +65,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
-                  Center(child: CategoryBadge(iconKey: _iconKey, selected: true)),
+                  Center(child: CategoryBadge(iconKey: _iconKey, tone: _tone)),
                   SizedBox(height: AppSpacing.h24),
                   AppSectionHeader(l10n.catNameLabel.toUpperCase()),
                   SizedBox(height: AppSpacing.h8),
@@ -93,6 +98,10 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                         ),
                     ],
                   ),
+                  SizedBox(height: AppSpacing.sectionGap),
+                  AppSectionHeader(l10n.catToneHeader),
+                  SizedBox(height: AppSpacing.h8),
+                  CategoryTonePicker(selected: CategoryTones.resolve(_iconKey, _tone), onChanged: (int tone) => setState(() => _tone = tone)),
                   SizedBox(height: AppSpacing.sectionGap),
                   AppSectionHeader(l10n.catScopeHeader),
                   SizedBox(height: AppSpacing.h8),
@@ -155,6 +164,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
             kind: widget.kind,
             inDailyBudget: widget.kind == CategoryKind.expense && _inDailyBudget,
             scope: _scope,
+            tone: _tone,
           );
       await AppMotion.success();
       if (mounted) context.pop();

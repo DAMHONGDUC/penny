@@ -7,6 +7,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -20,6 +21,7 @@ import '../domain/enums/category_enums.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
 import 'category_badge.dart';
+import 'category_tone_picker.dart';
 
 /// Manage categories: hide, rename, change icon, drag to reorder, restore defaults. Changes apply from this month on.
 class ManageCategoriesScreen extends ConsumerStatefulWidget {
@@ -116,13 +118,13 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   }
 
   Future<void> _icon(Category category) async {
-    final String? iconKey = await AppSheet(child: _IconSheet(selected: category.iconKey)).show<String>(context);
+    final ({String iconKey, int? tone})? look = await AppSheet(child: _LookSheet(category: category)).show<({String iconKey, int? tone})>(context);
 
-    if (iconKey != null) await _update(category.id, iconKey: iconKey);
+    if (look != null) await _update(category.id, iconKey: look.iconKey, tone: look.tone);
   }
 
-  Future<void> _update(String id, {String? name, String? iconKey, bool? hidden}) =>
-      _run(() => ref.read(categoryRepositoryProvider).update(monthKey: _monthKey, id: id, name: name, iconKey: iconKey, hidden: hidden));
+  Future<void> _update(String id, {String? name, String? iconKey, int? tone, bool? hidden}) =>
+      _run(() => ref.read(categoryRepositoryProvider).update(monthKey: _monthKey, id: id, name: name, iconKey: iconKey, tone: tone, hidden: hidden));
 
   Future<void> _restore() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -167,7 +169,7 @@ class _CategoryRow extends StatelessWidget {
           opacity: category.hidden ? AppPalette.disabledOpacity : 1,
           child: Row(
             children: <Widget>[
-              IconButton(tooltip: l10n.commonEdit, onPressed: onIcon, icon: CategoryBadge(iconKey: category.iconKey)),
+              IconButton(tooltip: l10n.commonEdit, onPressed: onIcon, icon: CategoryBadge(iconKey: category.iconKey, tone: category.tone)),
               Expanded(
                 child: InkWell(
                   onTap: onRename,
@@ -236,31 +238,60 @@ class _RenameSheetState extends State<_RenameSheet> {
   }
 }
 
-class _IconSheet extends StatelessWidget {
-  const _IconSheet({required this.selected});
+/// Icon and colour of one category; pops the pair on save, nothing on close.
+class _LookSheet extends StatefulWidget {
+  const _LookSheet({required this.category});
 
-  static const int columns = 5;
-
-  final String selected;
+  final Category category;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.all(AppSpacing.gutter),
-        child: GridView.count(
-          shrinkWrap: true,
-          crossAxisCount: columns,
-          mainAxisSpacing: AppSpacing.h12,
-          crossAxisSpacing: AppSpacing.w12,
-          children: <Widget>[
-            for (final String key in AppIcons.category.keys)
-              Semantics(
-                button: true,
-                selected: key == selected,
-                label: key,
-                excludeSemantics: true,
-                child: InkResponse(onTap: () => context.pop(key), child: Center(child: CategoryBadge(iconKey: key, selected: key == selected))),
-              ),
-          ],
-        ),
-      );
+  State<_LookSheet> createState() => _LookSheetState();
+}
+
+class _LookSheetState extends State<_LookSheet> {
+  static const int columns = 5;
+
+  late String _iconKey = widget.category.iconKey;
+  late int? _tone = widget.category.tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.gutter),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: columns,
+            mainAxisSpacing: AppSpacing.h12,
+            crossAxisSpacing: AppSpacing.w12,
+            children: <Widget>[
+              for (final String key in AppIcons.category.keys)
+                Semantics(
+                  button: true,
+                  selected: key == _iconKey,
+                  label: key,
+                  excludeSemantics: true,
+                  child: InkResponse(
+                    onTap: () => setState(() => _iconKey = key),
+                    child: Center(child: CategoryBadge(iconKey: key, tone: _tone, selected: key == _iconKey)),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.h20),
+          AppSectionHeader(l10n.catToneHeader),
+          SizedBox(height: AppSpacing.h8),
+          CategoryTonePicker(selected: CategoryTones.resolve(_iconKey, _tone), onChanged: (int tone) => setState(() => _tone = tone)),
+          SizedBox(height: AppSpacing.h20),
+          AppButton(label: l10n.commonSave, onPressed: () => context.pop((iconKey: _iconKey, tone: _tone))),
+        ],
+      ),
+    );
+  }
 }

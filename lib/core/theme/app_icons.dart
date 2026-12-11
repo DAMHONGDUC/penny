@@ -96,7 +96,10 @@ final class AppIcons {
 enum AppIconSize {
   small(16),
   medium(20),
-  large(24);
+  large(24),
+
+  /// Illustration size, for the one icon a page is about (onboarding).
+  hero(48);
 
   const AppIconSize(this.value);
 

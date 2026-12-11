@@ -66,6 +66,9 @@ final class AppSpacing {
   /// Category circle in the picker.
   static double get categoryCircle => 48.r;
 
+  /// A colour choice under the icon grid; big enough to tap (44 pt).
+  static double get toneDot => 44.r;
+
   /// Bill photo on the transaction detail screen.
   static double get billPreview => 240.h;
 

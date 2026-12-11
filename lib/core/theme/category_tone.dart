@@ -37,5 +37,10 @@ abstract final class CategoryTones {
     'other': neutral,
   };
 
+  static const int count = 9;
+
   static int indexOf(String iconKey) => byIcon[iconKey] ?? neutral;
+
+  /// The tone the user picked, else the icon's; an out-of-range pick (a newer build's) falls back too.
+  static int resolve(String iconKey, int? tone) => tone != null && tone >= 0 && tone < count ? tone : indexOf(iconKey);
 }

@@ -35,7 +35,7 @@ class TransactionTile extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.h8),
           child: Row(
             children: <Widget>[
-              _RowIcon(iconKey: record.categoryIcon, income: record.isIncome),
+              _RowIcon(iconKey: record.categoryIcon, tone: record.categoryTone, income: record.isIncome),
               SizedBox(width: AppSpacing.w12),
               Expanded(
                 child: Column(
@@ -74,9 +74,10 @@ class TransactionTile extends StatelessWidget {
 
 /// 40 round on the surface with a soft shadow; the icon takes the category's colour, money in stays green.
 class _RowIcon extends StatelessWidget {
-  const _RowIcon({required this.iconKey, required this.income});
+  const _RowIcon({required this.iconKey, required this.tone, required this.income});
 
   final String iconKey;
+  final int? tone;
   final bool income;
 
   @override
@@ -91,7 +92,7 @@ class _RowIcon extends StatelessWidget {
         color: palette.surface,
         boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
       ),
-      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: income ? palette.income : palette.categoryColor(iconKey))),
+      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: income ? palette.income : palette.categoryColor(iconKey, tone: tone))),
     );
   }
 }

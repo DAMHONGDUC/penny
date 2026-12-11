@@ -132,7 +132,8 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// One colour per [CategoryTones] index: the category's icon, and its slice in charts.
   final List<Color> categoryColors;
 
-  Color categoryColor(String iconKey) => categoryColors[CategoryTones.indexOf(iconKey)];
+  /// [tone] is the colour the user picked for the category; null follows [iconKey].
+  Color categoryColor(String iconKey, {int? tone}) => categoryColors[CategoryTones.resolve(iconKey, tone)];
 
   /// Shadow tint under cards, matched to ink rather than pure black.
   /// The colour of an amount; the sign and the fixed bill icon say the same without colour.

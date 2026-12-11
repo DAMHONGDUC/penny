@@ -9,8 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app.dart';
+import '../constants/preference_keys.dart';
 import '../logging/app_logger.dart';
 import '../logging/crash_reporter.dart';
+import '../platform/os_backup.dart';
 import 'core_providers.dart';
 
 /// Startup as separately guarded steps; crash reporting first, and only preferences may stop it.
@@ -33,6 +35,8 @@ final class AppBootstrap {
       AppLogger.error(LogFlow.startup, 'preferences failed', error, stackTrace);
       rethrow;
     }
+    // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
+    await _guardAsync('os backup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
     AppLogger.info(LogFlow.startup, 'ready');
     runApp(ProviderScope(overrides: <Override>[preferencesProvider.overrideWithValue(preferences)], child: const PennyApp()));
   }

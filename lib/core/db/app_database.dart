@@ -6,6 +6,7 @@ import '../../features/categories/data/default_categories.dart';
 import '../../features/categories/data/tables/category_tables.dart';
 import '../../features/fixed_bills/data/tables/saved_qr_tables.dart';
 import '../../features/qr/data/tables/merchant_tables.dart';
+import '../../features/receipt/data/tables/receipt_tables.dart';
 import '../../features/transactions/data/default_wallets.dart';
 import '../../features/transactions/data/tables/transaction_tables.dart';
 
@@ -24,6 +25,7 @@ part 'app_database.g.dart';
     BudgetExcludedCategories,
     BudgetAlerts,
     MerchantCategories,
+    Receipts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -37,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +62,8 @@ class AppDatabase extends _$AppDatabase {
             await migrator.createTable(budgetAlerts);
             await migrator.createTable(merchantCategories);
           }
+          // v3: receipts already used to confirm a payment.
+          if (from < 3) await migrator.createTable(receipts);
         },
       );
 

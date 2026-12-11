@@ -12,6 +12,7 @@ final class TransactionDoc {
   static const String categoryName = 'categoryName';
   static const String categoryIcon = 'categoryIcon';
   static const String categoryRole = 'categoryRole';
+  static const String categoryTone = 'categoryTone';
   static const String walletId = 'walletId';
   static const String note = 'note';
   static const String occurredAt = 'occurredAt';
@@ -34,6 +35,7 @@ final class TransactionDoc {
         categoryName: draft.categoryName,
         categoryIcon: draft.categoryIcon,
         categoryRole: draft.categoryRole.name,
+        categoryTone: draft.categoryTone,
         walletId: draft.walletId,
         note: draft.note,
         occurredAt: CloudTime.write(draft.occurredAt),
@@ -62,6 +64,7 @@ final class TransactionDoc {
         occurredAt: CloudTime.readOr(data[occurredAt], _epoch),
         status: TransactionStatus.values.asNameMap()[data[status]] ?? TransactionStatus.paid,
         savedQrId: data[savedQrId] as String?,
+        categoryTone: (data[categoryTone] as num?)?.toInt(),
         billPhotoPath: data[billPhotoPath] as String?,
         billThumbPath: data[billThumbPath] as String?,
       );

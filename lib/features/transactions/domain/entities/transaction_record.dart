@@ -18,6 +18,7 @@ final class TransactionRecord {
     required this.occurredAt,
     this.status = TransactionStatus.paid,
     this.savedQrId,
+    this.categoryTone,
     this.billPhotoPath,
     this.billThumbPath,
   });
@@ -38,6 +39,9 @@ final class TransactionRecord {
 
   /// The fixed bill this paid, if any.
   final String? savedQrId;
+
+  /// The category's picked colour when saved; null follows [categoryIcon].
+  final int? categoryTone;
 
   /// Relative to the app documents folder.
   final String? billPhotoPath;
@@ -64,6 +68,7 @@ final class TransactionRecord {
         occurredAt: occurredAt,
         status: status,
         savedQrId: savedQrId,
+        categoryTone: categoryTone,
       );
 }
 
@@ -81,6 +86,7 @@ final class TransactionDraft {
     required this.occurredAt,
     this.status = TransactionStatus.paid,
     this.savedQrId,
+    this.categoryTone,
   });
 
   final CategoryKind kind;
@@ -94,6 +100,7 @@ final class TransactionDraft {
   final DateTime occurredAt;
   final TransactionStatus status;
   final String? savedQrId;
+  final int? categoryTone;
 
   TransactionDraft copyWith({CategoryKind? kind, int? amount, String? walletId, String? note, DateTime? occurredAt}) => TransactionDraft(
         kind: kind ?? this.kind,
@@ -107,10 +114,11 @@ final class TransactionDraft {
         occurredAt: occurredAt ?? this.occurredAt,
         status: status,
         savedQrId: savedQrId,
+        categoryTone: categoryTone,
       );
 
   /// The draft moved to another category, taking that category's kind with it.
-  TransactionDraft withCategory(String id, String name, String icon, CategoryRole role, CategoryKind categoryKind) => TransactionDraft(
+  TransactionDraft withCategory(String id, String name, String icon, CategoryRole role, CategoryKind categoryKind, {int? tone}) => TransactionDraft(
         kind: categoryKind,
         amount: amount,
         categoryId: id,
@@ -122,6 +130,7 @@ final class TransactionDraft {
         occurredAt: occurredAt,
         status: status,
         savedQrId: savedQrId,
+        categoryTone: tone,
       );
 }
 

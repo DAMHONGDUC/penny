@@ -76,6 +76,7 @@ final class LocalTransactionRepository implements TransactionRepository {
               categoryName: draft.categoryName,
               categoryIcon: draft.categoryIcon,
               categoryRole: draft.categoryRole.name,
+              categoryTone: Value<int?>(draft.categoryTone),
               walletId: draft.walletId,
               note: Value<String>(draft.note),
               occurredAt: draft.occurredAt,
@@ -106,6 +107,7 @@ final class LocalTransactionRepository implements TransactionRepository {
           categoryName: Value<String>(draft.categoryName),
           categoryIcon: Value<String>(draft.categoryIcon),
           categoryRole: Value<String>(draft.categoryRole.name),
+          categoryTone: Value<int?>(draft.categoryTone),
           walletId: Value<String>(draft.walletId),
           note: Value<String>(draft.note),
           occurredAt: Value<DateTime>(draft.occurredAt),
@@ -177,6 +179,7 @@ final class LocalTransactionRepository implements TransactionRepository {
         occurredAt: row.occurredAt,
         status: TransactionStatus.values.byName(row.status),
         savedQrId: row.savedQrId,
+        categoryTone: row.categoryTone,
         billPhotoPath: row.billPhotoPath,
         billThumbPath: row.billThumbPath,
       );

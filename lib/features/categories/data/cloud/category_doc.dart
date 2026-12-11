@@ -11,6 +11,7 @@ final class CategoryDoc {
   static const String sortOrder = 'sortOrder';
   static const String inDailyBudget = 'inDailyBudget';
   static const String hidden = 'hidden';
+  static const String tone = 'tone';
 
   /// On the month document: when its categories were copied from the templates.
   static const String initializedAt = 'initializedAt';
@@ -23,6 +24,7 @@ final class CategoryDoc {
         sortOrder: category.sortOrder,
         inDailyBudget: category.inDailyBudget,
         hidden: category.hidden,
+        tone: category.tone,
       };
 
   static Category read(String id, Map<String, Object?> data) => Category(
@@ -34,6 +36,7 @@ final class CategoryDoc {
         sortOrder: (data[sortOrder] as num?)?.toInt() ?? 0,
         inDailyBudget: data[inDailyBudget] as bool? ?? true,
         hidden: data[hidden] as bool? ?? false,
+        tone: (data[tone] as num?)?.toInt(),
       );
 
   /// The seeded template for [category], placed at [index].

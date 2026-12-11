@@ -11,6 +11,7 @@ final class Category {
     required this.sortOrder,
     required this.inDailyBudget,
     this.hidden = false,
+    this.tone,
   });
 
   final String id;
@@ -25,4 +26,7 @@ final class Category {
 
   /// Left out of pickers; past transactions keep their snapshot.
   final bool hidden;
+
+  /// A `CategoryTones` index the user picked; null follows [iconKey].
+  final int? tone;
 }

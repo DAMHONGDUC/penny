@@ -77,20 +77,24 @@ class StatsScreen extends ConsumerWidget {
               // With nothing recorded, every chart shows the same empty state; the picker stays so the tab never looks broken.
               child: empty
                   ? _EmptyStats(text: l10n.statsEmpty)
-                  : Column(
-                      children: <Widget>[
-                        switch (chart) {
-                          StatsChart.donut => _Donut(breakdown: breakdown),
-                          StatsChart.bars => const SizedBox.shrink(),
-                          StatsChart.daily => byMonth
-                              ? TrendChart(months: StatsMath.perMonth(span.$1, span.$2, records))
-                              : DailyChart(days: StatsMath.perDay(span.$1, span.$2, records), first: span.$1),
-                          StatsChart.trend => TrendChart(months: trend),
+                  : _ChartSwitcher(
+                      spanStart: span.$1,
+                      child: KeyedSubtree(
+                        key: ValueKey<(StatsChart, (DateTime, DateTime))>((chart, span)),
+                        child: switch (chart) {
+                          StatsChart.donut => _DonutCard(breakdown: breakdown),
+                          StatsChart.bars => GrowIn(builder: (double grow) => _Legend(breakdown: breakdown, barGrow: grow)),
+                          StatsChart.daily => _WithLegend(
+                              breakdown: breakdown,
+                              chart: GrowIn(
+                                builder: (double grow) => byMonth
+                                    ? TrendChart(months: StatsMath.perMonth(span.$1, span.$2, records), grow: grow)
+                                    : DailyChart(days: StatsMath.perDay(span.$1, span.$2, records), first: span.$1, grow: grow),
+                              ),
+                            ),
+                          StatsChart.trend => _WithLegend(breakdown: breakdown, chart: GrowIn(builder: (double grow) => TrendChart(months: trend, grow: grow))),
                         },
-                        if (chart != StatsChart.bars && breakdown.slices.isNotEmpty) SizedBox(height: AppSpacing.h16),
-                        for (final CategorySpend slice in breakdown.slices)
-                          _LegendRow(slice: slice, color: palette.categoryColor(slice.iconKey), showBar: chart == StatsChart.bars),
-                      ],
+                      ),
                     ),
             ),
           ),
@@ -111,8 +115,135 @@ class StatsScreen extends ConsumerWidget {
 
 }
 
+/// Swaps charts with a fade (§2.7 #12); a new span also slides in from the side it lies on (#15).
+class _ChartSwitcher extends StatefulWidget {
+  const _ChartSwitcher({required this.spanStart, required this.child});
+
+  /// Slide distance, as a part of the card's width.
+  static const double slide = 0.08;
+
+  final DateTime spanStart;
+  final Widget child;
+
+  @override
+  State<_ChartSwitcher> createState() => _ChartSwitcherState();
+}
+
+class _ChartSwitcherState extends State<_ChartSwitcher> {
+  /// -1 an earlier span, 1 a later one, 0 the same span (a chart change only fades).
+  int _direction = 0;
+
+  @override
+  void didUpdateWidget(_ChartSwitcher old) {
+    super.didUpdateWidget(old);
+    _direction = widget.spanStart == old.spanStart ? 0 : (widget.spanStart.isAfter(old.spanStart) ? 1 : -1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final int direction = _direction;
+
+    return AnimatedSwitcher(
+      duration: AppMotion.of(context, AppMotion.base),
+      switchInCurve: AppMotion.enter,
+      switchOutCurve: AppMotion.exit,
+      layoutBuilder: (Widget? current, List<Widget> previous) => Stack(alignment: Alignment.topCenter, children: <Widget>[...previous, ?current]),
+      transitionBuilder: (Widget child, Animation<double> animation) => FadeTransition(
+        opacity: animation,
+        child: direction == 0
+            ? child
+            : SlideTransition(
+                position: Tween<Offset>(begin: Offset(_ChartSwitcher.slide * direction, 0), end: Offset.zero).animate(animation),
+                child: child,
+              ),
+      ),
+      child: widget.child,
+    );
+  }
+}
+
+/// A chart above the category legend.
+class _WithLegend extends StatelessWidget {
+  const _WithLegend({required this.breakdown, required this.chart});
+
+  final SpendingBreakdown breakdown;
+  final Widget chart;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: <Widget>[
+          chart,
+          if (breakdown.slices.isNotEmpty) SizedBox(height: AppSpacing.h16),
+          _Legend(breakdown: breakdown),
+        ],
+      );
+}
+
+/// One row per category; [barGrow] draws each share as a growing bar (the bars chart), [selected] and [onTap] tie rows to the donut.
+class _Legend extends StatelessWidget {
+  const _Legend({required this.breakdown, this.barGrow, this.selected, this.onTap});
+
+  final SpendingBreakdown breakdown;
+  final double? barGrow;
+  final int? selected;
+  final ValueChanged<int>? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final ValueChanged<int>? tap = onTap;
+
+    return Column(
+      children: <Widget>[
+        for (final (int index, CategorySpend slice) in breakdown.slices.indexed)
+          _LegendRow(
+            slice: slice,
+            color: palette.categoryColor(slice.iconKey),
+            barGrow: barGrow,
+            selected: index == selected,
+            onTap: tap == null ? null : () => tap(index),
+          ),
+      ],
+    );
+  }
+}
+
+/// The donut and its legend: tapping a row lifts its slice and names it in the hole (§2.7 #14).
+class _DonutCard extends StatefulWidget {
+  const _DonutCard({required this.breakdown});
+
+  final SpendingBreakdown breakdown;
+
+  @override
+  State<_DonutCard> createState() => _DonutCardState();
+}
+
+class _DonutCardState extends State<_DonutCard> {
+  int? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final int? selected = _selected;
+
+    return Column(
+      children: <Widget>[
+        GrowIn(builder: (double grow) => _Donut(breakdown: widget.breakdown, grow: grow, selected: selected)),
+        SizedBox(height: AppSpacing.h16),
+        _Legend(
+          breakdown: widget.breakdown,
+          selected: selected,
+          onTap: (int index) {
+            AppMotion.selection();
+            setState(() => _selected = index == selected ? null : index);
+          },
+        ),
+      ],
+    );
+  }
+}
+
 class _Donut extends StatelessWidget {
-  const _Donut({required this.breakdown});
+  const _Donut({required this.breakdown, required this.grow, required this.selected});
 
   /// Hole and ring as parts of the donut's size, and the gap between slices.
   static const double holeRatio = 0.3;
@@ -122,11 +253,20 @@ class _Donut extends StatelessWidget {
 
   final SpendingBreakdown breakdown;
 
+  /// How much of the circle is drawn, from [GrowIn]: the rest is a clear slice that shrinks away, so the ring sweeps clockwise.
+  final double grow;
+
+  /// The slice picked in the legend, lifted outward and named in the hole; none names the biggest.
+  final int? selected;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final CategorySpend top = breakdown.slices.first;
+    final int shown = selected ?? 0;
+    final CategorySpend top = breakdown.slices[shown];
+    final double ring = AppSpacing.donutSize * ringRatio;
+    final double rest = grow >= 1 ? 0 : breakdown.total * (1 - grow) / (grow <= 0 ? 1 : grow);
     final String summary = breakdown.slices.map((CategorySpend slice) => '${slice.name} ${(slice.share * 100).round()}%').join(', ');
 
     return Semantics(
@@ -143,26 +283,32 @@ class _Donut extends StatelessWidget {
                 centerSpaceRadius: AppSpacing.donutSize * holeRatio,
                 startDegreeOffset: startAtTop,
                 sections: <PieChartSectionData>[
-                  for (final CategorySpend slice in breakdown.slices)
+                  for (final (int index, CategorySpend slice) in breakdown.slices.indexed)
                     PieChartSectionData(
                       value: slice.amount.toDouble(),
                       color: palette.categoryColor(slice.iconKey),
-                      radius: AppSpacing.donutSize * ringRatio,
+                      radius: index == selected ? ring + AppSpacing.w4 : ring,
                       showTitle: false,
                     ),
+                  if (rest > 0) PieChartSectionData(value: rest, color: palette.surface.withValues(alpha: 0), radius: ring, showTitle: false),
                 ],
               ),
-              duration: AppMotion.of(context, AppMotion.slow),
+              // The lift on a pick eases out; the sweep is driven by GrowIn.
+              duration: grow >= 1 ? AppMotion.of(context, AppMotion.base) : Duration.zero,
               curve: AppMotion.enter,
             ),
-            // The biggest slice in the hole: its name, share and amount.
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
+            // The picked slice, else the biggest, in the hole; a new pick cross-fades.
+            AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.base),
+              child: Column(
+                key: ValueKey<int>(shown),
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
                 Text(top.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
                 Text(l10n.statsPercent((top.share * 100).round()), style: AppTypography.title(palette).copyWith(fontFeatures: AppTypography.tabular)),
-                Text('${MoneyUtils.format(top.amount)} ${l10n.currencySuffix}', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
-              ],
+                  Text('${MoneyUtils.format(top.amount)} ${l10n.currencySuffix}', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                ],
+              ),
             ),
           ],
         ),
@@ -172,23 +318,34 @@ class _Donut extends StatelessWidget {
 }
 
 class _LegendRow extends StatelessWidget {
-  const _LegendRow({required this.slice, required this.color, required this.showBar});
+  const _LegendRow({required this.slice, required this.color, this.barGrow, this.selected = false, this.onTap});
 
   final CategorySpend slice;
   final Color color;
 
-  /// The bars chart draws each share as a bar under its row.
-  final bool showBar;
+  /// The bars chart draws each share as a bar under its row, grown this far.
+  final double? barGrow;
+
+  /// Picked on the donut: the name turns primary.
+  final bool selected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
+    final bool showBar = barGrow != null;
+
     return Semantics(
       label: '${slice.name} ${MoneyUtils.format(slice.amount)}${l10n.currencySuffix} ${l10n.statsPercent((slice.share * 100).round())}',
+      button: onTap != null,
+      selected: selected,
       excludeSemantics: true,
-      child: Padding(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.h8),
         child: Column(
           children: <Widget>[
@@ -200,7 +357,14 @@ class _LegendRow extends StatelessWidget {
                   child: SizedBox.square(dimension: AppSpacing.w8),
                 ),
                 SizedBox(width: AppSpacing.w12),
-                Expanded(child: Text(slice.name, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Expanded(
+                    child: Text(
+                      slice.name,
+                      style: AppTypography.bodyStrong(palette).copyWith(color: selected ? palette.primary : palette.ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 if (showBar) ...<Widget>[
                   Text(l10n.statsPercent((slice.share * 100).round()), style: AppTypography.caption(palette)),
                   SizedBox(width: AppSpacing.w8),
@@ -218,7 +382,7 @@ class _LegendRow extends StatelessWidget {
                     fit: StackFit.expand,
                     children: <Widget>[
                       ColoredBox(color: palette.track),
-                      FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: slice.share, child: ColoredBox(color: color)),
+                      FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: slice.share * (barGrow ?? 1), child: ColoredBox(color: color)),
                     ],
                   ),
                 ),
@@ -226,6 +390,7 @@ class _LegendRow extends StatelessWidget {
             ],
           ],
         ),
+      ),
       ),
     );
   }

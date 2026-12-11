@@ -7,7 +7,7 @@ final class FakeNotificationGateway implements NotificationGateway {
   bool granted = true;
 
   @override
-  Future<void> start() async {}
+  Future<void> start({BillActionLabels? labels, void Function(String payload)? onBillPaid}) async {}
 
   @override
   Future<bool> requestPermission() async => granted;

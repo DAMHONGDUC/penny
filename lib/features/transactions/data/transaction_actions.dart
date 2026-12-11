@@ -8,7 +8,7 @@ import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/budget_alert_service.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../fixed_bills/data/bill_reminder_service.dart';
-import '../../fixed_bills/data/repositories/local_saved_qr_repository.dart';
+import '../../fixed_bills/domain/saved_qr_repository.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/repositories/transaction_repository.dart';
@@ -19,7 +19,7 @@ final class TransactionActions {
 
   final TransactionRepository _transactions;
   final BudgetAlertService _budget;
-  final LocalSavedQrRepository _savedQrs;
+  final SavedQrRepository _savedQrs;
   final BillReminderService _reminders;
   final BillPhotoStore _photos;
 

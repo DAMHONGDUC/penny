@@ -3,13 +3,13 @@ import '../../../core/notifications/notification_gateway.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/reminder_planner.dart';
 import '../domain/saved_qr.dart';
-import 'repositories/local_saved_qr_repository.dart';
+import '../domain/saved_qr_repository.dart';
 
 /// Replaces every scheduled bill reminder with the planner's current answer (PLAN.md §2.8 step 1).
 final class BillReminderService {
   const BillReminderService(this._repository, this._gateway);
 
-  final LocalSavedQrRepository _repository;
+  final SavedQrRepository _repository;
   final NotificationGateway _gateway;
 
   Future<int> reschedule(AppLocalizations l10n, {DateTime? now}) async {

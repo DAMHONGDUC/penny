@@ -6,13 +6,13 @@ import '../../categories/domain/entities/category.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/domain/repositories/transaction_repository.dart';
 import '../domain/budget.dart';
-import 'local_budget_repository.dart';
+import '../domain/budget_repository.dart';
 
 /// Runs after a save on this device: today's total against the limit, each threshold once a day.
 final class BudgetAlertService {
   const BudgetAlertService(this._budget, this._transactions, this._gateway);
 
-  final LocalBudgetRepository _budget;
+  final BudgetRepository _budget;
   final TransactionRepository _transactions;
   final NotificationGateway _gateway;
 

@@ -27,7 +27,7 @@ final class CloudBudgetRepository implements BudgetRepository {
   }
 
   @override
-  Future<void> save(BudgetSettings settings) async => CloudWrite.send(LogFlow.budget, 'save', _store.budget.set(BudgetDoc.write(settings)), <String, Object?>{
+  Future<void> save(BudgetSettings settings) async => CloudWrite.send(LogFlow.budget, 'save', () => _store.budget.set(BudgetDoc.write(settings)), <String, Object?>{
         'daily': settings.dailyAmount,
         'excluded': settings.excludedCategoryIds.length,
         'at80': settings.alertAt80,
@@ -49,7 +49,7 @@ final class CloudBudgetRepository implements BudgetRepository {
   Future<void> markSent(String dayKey, int threshold) async => CloudWrite.send(
         LogFlow.budget,
         'alert sent',
-        _store.budgetAlerts.doc(dayKey).set(<String, Object?>{
+        () => _store.budgetAlerts.doc(dayKey).set(<String, Object?>{
           BudgetDoc.thresholds: FieldValue.arrayUnion(<int>[threshold]),
         }, SetOptions(merge: true)),
         <String, Object?>{'day': dayKey, 'threshold': threshold},

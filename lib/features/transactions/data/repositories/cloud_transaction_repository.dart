@@ -66,7 +66,7 @@ final class CloudTransactionRepository implements TransactionRepository {
   Future<String> add(TransactionDraft draft) async {
     final String id = IdUtils.newId();
 
-    CloudWrite.send(LogFlow.transactions, 'add transaction', _all.doc(id).set(TransactionDoc.create(draft, DateTime.now())), <String, Object?>{
+    CloudWrite.send(LogFlow.transactions, 'add transaction', () => _all.doc(id).set(TransactionDoc.create(draft, DateTime.now())), <String, Object?>{
       'id': id,
       'kind': draft.kind.name,
       'amount': draft.amount,
@@ -80,7 +80,7 @@ final class CloudTransactionRepository implements TransactionRepository {
 
   @override
   Future<void> update(String id, TransactionDraft draft) async =>
-      CloudWrite.send(LogFlow.transactions, 'update transaction', _all.doc(id).update(TransactionDoc.editable(draft, DateTime.now())), <String, Object?>{'id': id});
+      CloudWrite.send(LogFlow.transactions, 'update transaction', () => _all.doc(id).update(TransactionDoc.editable(draft, DateTime.now())), <String, Object?>{'id': id});
 
   @override
   Future<void> confirm(String id) async {
@@ -89,7 +89,7 @@ final class CloudTransactionRepository implements TransactionRepository {
     CloudWrite.send(
       LogFlow.transactions,
       'confirm transaction',
-      _all.doc(id).update(<String, Object?>{
+      () => _all.doc(id).update(<String, Object?>{
         TransactionDoc.status: TransactionStatus.paid.name,
         TransactionDoc.paidAt: CloudTime.write(now),
         TransactionDoc.updatedAt: CloudTime.write(now),
@@ -102,7 +102,7 @@ final class CloudTransactionRepository implements TransactionRepository {
   Future<void> setBillPhoto(String id, {required String? photoPath, required String? thumbPath}) async => CloudWrite.send(
         LogFlow.transactions,
         'set bill photo',
-        _all.doc(id).update(<String, Object?>{
+        () => _all.doc(id).update(<String, Object?>{
           TransactionDoc.billPhotoPath: photoPath,
           TransactionDoc.billThumbPath: thumbPath,
           TransactionDoc.updatedAt: CloudTime.write(DateTime.now()),
@@ -111,7 +111,7 @@ final class CloudTransactionRepository implements TransactionRepository {
       );
 
   @override
-  Future<void> delete(String id) async => CloudWrite.send(LogFlow.transactions, 'delete transaction', _all.doc(id).delete(), <String, Object?>{'id': id});
+  Future<void> delete(String id) async => CloudWrite.send(LogFlow.transactions, 'delete transaction', () => _all.doc(id).delete(), <String, Object?>{'id': id});
 
   Query<Map<String, Object?>> _range(DateTime start, DateTime end) => _all
       .where(TransactionDoc.occurredAt, isGreaterThanOrEqualTo: CloudTime.write(start))

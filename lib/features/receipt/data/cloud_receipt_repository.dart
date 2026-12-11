@@ -30,7 +30,7 @@ final class CloudReceiptRepository implements ReceiptRepository {
   Future<void> record(ParsedReceipt receipt, {required String key, required String transactionId}) async => CloudWrite.send(
         LogFlow.receipts,
         'receipt recorded',
-        _store.receipts.doc(key).set(<String, Object?>{
+        () => _store.receipts.doc(key).set(<String, Object?>{
           CloudReceiptRepository.transactionId: transactionId,
           amount: receipt.amount ?? 0,
           occurredAt: CloudTime.write(receipt.time),

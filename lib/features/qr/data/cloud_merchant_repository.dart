@@ -32,7 +32,7 @@ final class CloudMerchantRepository implements MerchantRepository {
   Future<void> remember(String merchantKey, {required String categoryId, required String displayName}) async => CloudWrite.send(
         LogFlow.qr,
         'remember payee',
-        _store.merchants.doc(merchantKey).set(<String, Object?>{name: displayName, lastCategoryId: categoryId, updatedAt: CloudTime.write(DateTime.now())}),
+        () => _store.merchants.doc(merchantKey).set(<String, Object?>{name: displayName, lastCategoryId: categoryId, updatedAt: CloudTime.write(DateTime.now())}),
         <String, Object?>{'merchant': merchantKey, 'category': categoryId},
       );
 }

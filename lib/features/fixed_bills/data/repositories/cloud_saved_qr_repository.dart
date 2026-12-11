@@ -40,7 +40,7 @@ final class CloudSavedQrRepository implements SavedQrRepository {
   }
 
   @override
-  Future<void> save(SavedQr bill) async => CloudWrite.send(LogFlow.fixedBills, 'save', _store.savedQrs.doc(bill.id).set(SavedQrDoc.write(bill)), <String, Object?>{
+  Future<void> save(SavedQr bill) async => CloudWrite.send(LogFlow.fixedBills, 'save', () => _store.savedQrs.doc(bill.id).set(SavedQrDoc.write(bill)), <String, Object?>{
         'id': bill.id,
         'bank': bill.bankBin,
         'repeat': bill.repeat.name,
@@ -49,7 +49,7 @@ final class CloudSavedQrRepository implements SavedQrRepository {
       });
 
   @override
-  Future<void> delete(String id) async => CloudWrite.send(LogFlow.fixedBills, 'delete', _store.savedQrs.doc(id).delete(), <String, Object?>{'id': id});
+  Future<void> delete(String id) async => CloudWrite.send(LogFlow.fixedBills, 'delete', () => _store.savedQrs.doc(id).delete(), <String, Object?>{'id': id});
 
   @override
   Future<void> markPaid(String id, String period, {int? amount}) async {

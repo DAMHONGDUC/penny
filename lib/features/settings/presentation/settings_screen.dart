@@ -21,6 +21,7 @@ import '../../backup/data/backup_files.dart';
 import '../../backup/domain/backup_service.dart';
 import '../../backup/presentation/backup_password_sheet.dart';
 import '../../backup/providers.dart';
+import '../../bills/providers.dart';
 import '../../demo/providers.dart';
 import '../../lock/providers.dart';
 import '../providers.dart';
@@ -81,6 +82,16 @@ class SettingsScreen extends ConsumerWidget {
                   label: l10n.settingsOsBackup,
                   subtitle: l10n.settingsOsBackupBody,
                   trailing: AppSwitch(value: ref.watch(osBackupProvider), semanticLabel: l10n.settingsOsBackup, onChanged: (bool on) => _setOsBackup(context, ref, on)),
+                ),
+                const AppDivider(),
+                AppRow(
+                  label: l10n.settingsBillAlbum,
+                  subtitle: l10n.settingsBillAlbumBody,
+                  trailing: AppSwitch(
+                    value: ref.watch(billAlbumProvider),
+                    semanticLabel: l10n.settingsBillAlbum,
+                    onChanged: (bool on) => ref.read(billAlbumProvider.notifier).set(on),
+                  ),
                 ),
               ],
             ),

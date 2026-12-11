@@ -56,6 +56,22 @@
   "@storageContinue": {
     "description": "Confirm the storage choice"
   },
+  "storageSignInTitle": "Đăng nhập để đồng bộ",
+  "@storageSignInTitle": {
+    "description": "Sheet title after choosing cloud mode"
+  },
+  "storageSignInBody": "Dữ liệu lưu trong tài khoản của bạn và mở được trên máy khác.",
+  "@storageSignInBody": {
+    "description": "Sheet body under the sign-in title"
+  },
+  "storageSignInApple": "Tiếp tục với Apple",
+  "@storageSignInApple": {
+    "description": "Sign in with Apple button"
+  },
+  "storageSignInGoogle": "Tiếp tục với Google",
+  "@storageSignInGoogle": {
+    "description": "Sign in with Google button"
+  },
   "lockTitle": "Sổ chi tiêu\nđang được khoá",
   "@lockTitle": {
     "description": "Lock screen headline, two lines"

@@ -3,11 +3,14 @@ import '../../transactions/domain/entities/transaction_record.dart';
 
 /// One slice of the donut: a category's spending in the month.
 final class CategorySpend {
-  const CategorySpend({required this.categoryId, required this.name, required this.iconKey, required this.amount, required this.share});
+  const CategorySpend({required this.categoryId, required this.name, required this.iconKey, required this.amount, required this.share, this.tone});
 
   final String categoryId;
   final String name;
   final String iconKey;
+
+  /// The picked colour on the first transaction seen; null follows [iconKey].
+  final int? tone;
   final int amount;
 
   /// 0–1 of the month's spending.
@@ -34,6 +37,7 @@ final class SpendingBreakdown {
           categoryId: entry.key,
           name: firstSeen[entry.key]!.categoryName,
           iconKey: firstSeen[entry.key]!.categoryIcon,
+          tone: firstSeen[entry.key]!.categoryTone,
           amount: entry.value,
           share: total == 0 ? 0 : entry.value / total,
         ),

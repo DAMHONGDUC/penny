@@ -198,7 +198,7 @@ class _Legend extends StatelessWidget {
         for (final (int index, CategorySpend slice) in breakdown.slices.indexed)
           _LegendRow(
             slice: slice,
-            color: palette.categoryColor(slice.iconKey),
+            color: palette.categoryColor(slice.iconKey, tone: slice.tone),
             barGrow: barGrow,
             selected: index == selected,
             onTap: tap == null ? null : () => tap(index),
@@ -286,7 +286,7 @@ class _Donut extends StatelessWidget {
                   for (final (int index, CategorySpend slice) in breakdown.slices.indexed)
                     PieChartSectionData(
                       value: slice.amount.toDouble(),
-                      color: palette.categoryColor(slice.iconKey),
+                      color: palette.categoryColor(slice.iconKey, tone: slice.tone),
                       radius: index == selected ? ring + AppSpacing.w4 : ring,
                       showTitle: false,
                     ),

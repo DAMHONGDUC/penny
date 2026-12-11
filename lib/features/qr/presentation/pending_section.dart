@@ -100,7 +100,7 @@ class PendingSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          CategoryBadge(iconKey: record.categoryIcon),
+          CategoryBadge(iconKey: record.categoryIcon, tone: record.categoryTone),
           SizedBox(height: AppSpacing.h12),
           Text(
             l10n.pendingQuestion('${MoneyUtils.format(record.amount)}${l10n.currencySuffix}', name),

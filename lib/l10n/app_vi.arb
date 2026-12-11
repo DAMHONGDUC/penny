@@ -1761,5 +1761,13 @@
         "type": "int"
       }
     }
+  },
+  "settingsOsBackup": "Đưa vào bản sao lưu iPhone",
+  "@settingsOsBackup": {
+    "description": "Settings switch: let iCloud/computer backups carry Penny's data"
+  },
+  "settingsOsBackupBody": "Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.",
+  "@settingsOsBackupBody": {
+    "description": "Under the OS backup switch"
   }
 }

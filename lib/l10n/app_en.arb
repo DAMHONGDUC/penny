@@ -377,5 +377,7 @@
   "onboardingQrBody": "Scan a VietQR: Penny records the spend and opens your bank app.",
   "onboardingInsightTitle": "See where money goes",
   "onboardingInsightBody": "A daily budget, fixed bills with reminders, and charts by day, month or year.",
-  "onboardingPage": "Page {page} of {total}"
+  "onboardingPage": "Page {page} of {total}",
+  "settingsOsBackup": "Include in iPhone backup",
+  "settingsOsBackupBody": "Off: data stays on this phone and in the .penny files you make."
 }

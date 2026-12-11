@@ -425,12 +425,13 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 |---|---|---|
 | Phase 2 · QR | VietQR parse/encode with CRC, confirm screen, merchant category memory, pending → Paid / Not this one, one-time codes refused, QR image saved to Photos (add-only, Swift channel) | Bank deeplink prefill checked on real bank apps |
 | Phase 2 · Fixed bills | Add/edit, amount modes, monthly/quarterly/yearly, due-day clamp, reminders (60-alert cap), mark paid, notification actions Trả ngay / Đã trả (both open the app; `ask` bills open the QR confirm) | Action labels on iOS follow a language change only after the next launch |
-| Phase 2 · Receipts | On-device OCR (Apple Vision channel, not ML Kit), parser for Vietcombank / Techcombank / MB text, matching (±15 min printed, else 24 h), `receipts` table dedupe (schema v3), "Khớp bằng biên lai" on Needs confirmation | Share Extension `PennyShare` + App Group (needs a new Xcode target), parsers checked on real receipts, Android |
+| Phase 2 · Receipts | On-device OCR (Apple Vision channel, not ML Kit), parser for Vietcombank / Techcombank / MB text, matching (±15 min printed, else 24 h), `receipts` table dedupe (schema v3), "Khớp bằng biên lai" on Needs confirmation; Share Extension `PennyShare` (image or text → App Group `group.app.dd.penny` inbox, matched when Penny opens or resumes) | App Group enabled on the App ID for device builds, parsers checked on real receipts, Android |
 | Phase 2 · Budget | Daily amount, excluded categories, Home row, once-a-day alerts | — |
 | Phase 3 · Stats | Donut, bars, by day, 6-month trend, kept per device; date filter (day / range / month / year) with comparison; chart motion §2.7 #12–15 (fade, span slide, donut sweep, legend lift) | — |
 | Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore, icon change (the colour follows the icon's tone) | A colour picked apart from the icon |
 | Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer; CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan, album sha256 dedupe, cloud ↔ local migration |
 | Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
+| Cloud mode | `firebase_core` + `firebase_auth`; Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Apple / Google sign-in through `signInWithProvider` (no extra SDK); Sign in with Apple entitlement | Firebase config files and URL scheme, Firestore repositories and rules, Face ID claims (§2.1), cloud ↔ local migration; the cloud card stays "Sắp có" until then |
 | Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |
 
 ### Phase 1 – Core ledger (weeks 1–5)

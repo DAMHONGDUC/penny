@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/firebase/firebase_boot.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -11,6 +14,8 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/domain/account_gateway.dart';
+import '../../account/providers.dart';
 import '../domain/storage_mode.dart';
 import '../providers.dart';
 
@@ -30,6 +35,7 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool cloudReady = ref.watch(cloudReadyProvider);
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -54,7 +60,14 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
                 onTap: () => setState(() => _selected = StorageMode.local),
               ),
               SizedBox(height: AppSpacing.h12),
-              _ModeCard(icon: AppIcons.cloud, title: l10n.storageCloudTitle, body: l10n.storageCloudBody, selected: false, badge: l10n.storageCloudSoon),
+              _ModeCard(
+                icon: AppIcons.cloud,
+                title: l10n.storageCloudTitle,
+                body: l10n.storageCloudBody,
+                selected: _selected == StorageMode.cloud,
+                badge: cloudReady ? null : l10n.storageCloudSoon,
+                onTap: cloudReady ? () => setState(() => _selected = StorageMode.cloud) : null,
+              ),
             ],
           ),
         ),
@@ -68,6 +81,11 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
 
     setState(() => _saving = true);
     try {
+      if (_selected == StorageMode.cloud && !await _signIn()) {
+        if (mounted) setState(() => _saving = false);
+
+        return;
+      }
       await ref.read(storageModeProvider.notifier).choose(_selected);
       await AppMotion.success();
     } catch (error) {
@@ -75,6 +93,46 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
       if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     }
     if (mounted) setState(() => _saving = false);
+  }
+
+  /// True once an account is signed in; false when the user closed the sheet or the provider's page.
+  Future<bool> _signIn() async {
+    final AccountGateway? gateway = ref.read(accountGatewayProvider);
+    final AccountProvider? provider = await const AppSheet(child: _SignInSheet()).show<AccountProvider>(context);
+
+    if (gateway == null || provider == null) {
+      AppLogger.info(LogFlow.account, 'sign in skipped', <String, Object?>{'gateway': gateway != null, 'provider': provider?.name});
+
+      return false;
+    }
+
+    return await gateway.signIn(provider) != null;
+  }
+}
+
+/// Cloud mode needs an account: Apple or Google, both through Firebase Auth.
+class _SignInSheet extends StatelessWidget {
+  const _SignInSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SizedBox(height: AppSpacing.h16),
+        Text(l10n.storageSignInTitle, style: AppTypography.title(palette)),
+        SizedBox(height: AppSpacing.h8),
+        Text(l10n.storageSignInBody, style: AppTypography.body(palette).copyWith(color: palette.muted)),
+        SizedBox(height: AppSpacing.h24),
+        AppButton(label: l10n.storageSignInApple, onPressed: () => context.pop(AccountProvider.apple)),
+        SizedBox(height: AppSpacing.h20),
+        AppButton(label: l10n.storageSignInGoogle, variant: AppButtonVariant.secondary, onPressed: () => context.pop(AccountProvider.google)),
+      ],
+    );
   }
 }
 

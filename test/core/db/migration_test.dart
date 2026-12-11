@@ -10,21 +10,16 @@ void main() {
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
-  test('v2 upgrades to exactly the v3 schema', () async {
-    final InitializedSchema schema = await verifier.schemaAt(2);
-    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+  // The app always migrates to its current version, so every older schema is checked against it.
+  for (final int from in <int>[1, 2, 3]) {
+    test('v$from upgrades to exactly the current schema', () async {
+      final InitializedSchema schema = await verifier.schemaAt(from);
+      final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
 
-    await verifier.migrateAndValidate(db, 3);
-    await db.close();
-  });
-
-  test('v1 upgrades to exactly the v2 schema', () async {
-    final InitializedSchema schema = await verifier.schemaAt(1);
-    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
-
-    await verifier.migrateAndValidate(db, 2);
-    await db.close();
-  });
+      await verifier.migrateAndValidate(db, db.schemaVersion);
+      await db.close();
+    });
+  }
 
   test('a v1 transaction survives the upgrade as paid with no photo', () async {
     final InitializedSchema schema = await verifier.schemaAt(1);
@@ -57,6 +52,7 @@ void main() {
     expect(row.amount, 85000);
     expect(row.status, 'paid');
     expect(row.billPhotoPath, isNull);
+    expect(row.categoryTone, isNull);
     expect(await db.select(db.savedQrs).get(), isEmpty);
     await db.close();
   });

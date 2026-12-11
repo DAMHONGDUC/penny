@@ -872,7 +872,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingShareHint =>
-      'In your bank app, tap Share on the receipt and pick Penny';
+      'Screenshot the receipt in your bank app, then tap Match a receipt';
 
   @override
   String get settingsLastBackup => 'Last backup';
@@ -1299,4 +1299,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsBillAlbumBody =>
       'Album photos belong to your library; iCloud Photos may upload them.';
+
+  @override
+  String get receiptFromPhoto => 'Match a receipt';
+
+  @override
+  String get receiptNoAmount => 'No amount could be read in this picture';
+
+  @override
+  String get receiptUsed => 'This receipt was already used';
+
+  @override
+  String receiptMatched(String amount) {
+    return 'Confirmed $amount with the receipt';
+  }
+
+  @override
+  String receiptNoMatch(String amount) {
+    return 'No pending $amount around the receipt\'s time';
+  }
+
+  @override
+  String get receiptPickTitle => 'Which payment is this receipt for?';
 }

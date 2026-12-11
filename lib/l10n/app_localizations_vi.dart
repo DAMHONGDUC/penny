@@ -868,7 +868,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pendingShareHint =>
-      'Trong app ngân hàng, bấm Chia sẻ biên lai rồi chọn Penny';
+      'Chụp màn hình biên lai trong app ngân hàng, rồi bấm Khớp bằng biên lai';
 
   @override
   String get settingsLastBackup => 'Sao lưu gần nhất';
@@ -1293,4 +1293,26 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsBillAlbumBody =>
       'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.';
+
+  @override
+  String get receiptFromPhoto => 'Khớp bằng biên lai';
+
+  @override
+  String get receiptNoAmount => 'Không đọc được số tiền trên ảnh này';
+
+  @override
+  String get receiptUsed => 'Biên lai này đã dùng để xác nhận rồi';
+
+  @override
+  String receiptMatched(String amount) {
+    return 'Đã xác nhận $amount bằng biên lai';
+  }
+
+  @override
+  String receiptNoMatch(String amount) {
+    return 'Không có khoản chờ nào $amount quanh giờ trên biên lai';
+  }
+
+  @override
+  String get receiptPickTitle => 'Biên lai này cho khoản nào?';
 }

@@ -1670,7 +1670,7 @@ abstract class AppLocalizations {
   /// Pending screen footer
   ///
   /// In vi, this message translates to:
-  /// **'Trong app ngân hàng, bấm Chia sẻ biên lai rồi chọn Penny'**
+  /// **'Chụp màn hình biên lai trong app ngân hàng, rồi bấm Khớp bằng biên lai'**
   String get pendingShareHint;
 
   /// Settings storage card
@@ -2416,6 +2416,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.'**
   String get settingsBillAlbumBody;
+
+  /// Pending screen: pick a receipt screenshot to confirm a payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Khớp bằng biên lai'**
+  String get receiptFromPhoto;
+
+  /// Receipt OCR found no amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được số tiền trên ảnh này'**
+  String get receiptNoAmount;
+
+  /// Receipt already matched before
+  ///
+  /// In vi, this message translates to:
+  /// **'Biên lai này đã dùng để xác nhận rồi'**
+  String get receiptUsed;
+
+  /// Receipt matched a pending payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận {amount} bằng biên lai'**
+  String receiptMatched(String amount);
+
+  /// Receipt matched nothing
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản chờ nào {amount} quanh giờ trên biên lai'**
+  String receiptNoMatch(String amount);
+
+  /// Several pending payments match one receipt
+  ///
+  /// In vi, this message translates to:
+  /// **'Biên lai này cho khoản nào?'**
+  String get receiptPickTitle;
 }
 
 class _AppLocalizationsDelegate

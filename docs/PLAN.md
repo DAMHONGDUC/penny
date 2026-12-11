@@ -429,10 +429,11 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 | Phase 2 · Budget | Daily amount, excluded categories, Home row, once-a-day alerts | — |
 | Phase 3 · Stats | Donut, bars, by day, 6-month trend, kept per device; date filter (day / range / month / year) with comparison; chart motion §2.7 #12–15 (fade, span slide, donut sweep, legend lift) | — |
 | Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore, icon change (the colour follows the icon's tone) | A colour picked apart from the icon |
-| Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer; CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan, album sha256 dedupe, cloud ↔ local migration |
+| Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan |
 | Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
-| Cloud mode | `firebase_core`, `firebase_auth`, `cloud_firestore`; Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Apple / Google sign-in through `signInWithProvider` (no extra SDK), from the cloud card once Firebase is set up; a `Cloud…Repository` behind each of the 6 repository interfaces, chosen by `cloudStoreProvider` (cloud mode + signed in + sample data off); writes not awaited (logged when they land) so screens work offline; defaults seeded once per account; `firebase/firestore.rules` with the §2.1 claims and the transaction field checks; queries need no composite index | Firebase config files and URL scheme, bill photos in Storage, cloud ↔ local migration, a signed-out cloud user falls back to the device database |
-| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`, `verifyLocal`); `CloudUnlockGate`: device registered at sign-in, server unlock → custom token, offline → on-device check and read-only writes, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); cloud mode always locks; a lost key or unknown device switches the lock screen to Apple / Google sign-in with the same account (another account is signed out and refused) | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing"), `deleteUserData` |
+| Cloud mode | `firebase_core`, `firebase_auth`, `cloud_firestore`; Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Apple / Google sign-in through `signInWithProvider` (no extra SDK), from the cloud card once Firebase is set up; a `Cloud…Repository` behind each of the 6 repository interfaces, chosen by `cloudStoreProvider` (cloud mode + signed in + sample data off); writes not awaited (logged when they land) so screens work offline; defaults seeded once per account; `firebase/firestore.rules` with the §2.1 claims and the transaction field checks; queries need no composite index | Firebase config files and URL scheme, bill photos in Storage (photo paths move as device paths for now), merging an account that already has data asks nothing: the device copy wins per id |
+| Account §2.3 | Settings → Tài khoản (cloud mode): sign out (mode reset, key forgotten, data stays in the cloud), delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user); storage card moves the data to the cloud (sign in, register, server unlock, awaited copy, then cloud mode) or back (server read replaces the device data, then phone-only and signed out); a cloud session lost under the app locks and asks for sign-in | Real Firebase run of both moves and the deletion |
+| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`, `verifyLocal`); `CloudUnlockGate`: device registered at sign-in, server unlock → custom token, offline → on-device check and read-only writes, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); cloud mode always locks; a lost key or unknown device switches the lock screen to Apple / Google sign-in with the same account (another account is signed out and refused) | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
 | Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |
 
 ### Phase 1 – Core ledger (weeks 1–5)
@@ -461,8 +462,8 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Sign in with Google + Apple (nonce)
 - [ ] Account linking in Settings, handle `account-exists-with-different-credential`
 - [ ] Seed on sign-up: the 13 + 4 default categories (§3) + 4 wallets (batch, fixed IDs)
-- [ ] Cloud Function `deleteUserData` + deletion flow (Apple re-auth → revoke → delete)
-- [ ] Sign out
+- [x] Cloud Function `deleteUserData` + deletion flow (Apple re-auth → revoke → delete)
+- [x] Sign out
 
 #### Week 3 – Face ID + server challenge (§2.1)
 
@@ -471,7 +472,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Rules require `deviceId` + `unlockedAt` claims; emulator tests: missing claim / claim older than 30 days / reused challenge / expired challenge are all denied
 - [ ] Lock screen: online → server; offline → local verify, read-only
 - [ ] Local mode: `local_auth` gate only, key not bound to biometrics (§2.3)
-- [ ] Invalidated key → re-sign in with Google/Apple → new key
+- [x] Invalidated key → re-sign in with Google/Apple → new key
 - [ ] Server unit tests: valid / invalid signature / wrong `deviceId`
 - [ ] Motion §2.7 #1–2: unlock fade-through, failed-unlock shake + haptic
 

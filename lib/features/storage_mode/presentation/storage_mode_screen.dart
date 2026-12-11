@@ -16,6 +16,8 @@ import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/domain/account_gateway.dart';
 import '../../account/providers.dart';
+import '../../lock/data/cloud_unlock_gate.dart';
+import '../../lock/providers.dart';
 import '../domain/storage_mode.dart';
 import '../providers.dart';
 
@@ -95,18 +97,23 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
     if (mounted) setState(() => _saving = false);
   }
 
-  /// True once an account is signed in; false when the user closed the sheet or the provider's page.
+  /// True once signed in, the device key registered and the first unlock done (PLAN.md §2.1);
+  /// false when the user closed the sheet, the provider's page or Face ID.
   Future<bool> _signIn() async {
+    final String reason = AppLocalizations.of(context).lockReason;
     final AccountGateway? gateway = ref.read(accountGatewayProvider);
+    final CloudUnlockGate? unlock = ref.read(cloudUnlockGateProvider);
     final AccountProvider? provider = await const AppSheet(child: _SignInSheet()).show<AccountProvider>(context);
 
-    if (gateway == null || provider == null) {
+    if (gateway == null || unlock == null || provider == null) {
       AppLogger.info(LogFlow.account, 'sign in skipped', <String, Object?>{'gateway': gateway != null, 'provider': provider?.name});
 
       return false;
     }
+    if (await gateway.signIn(provider) == null) return false;
+    await unlock.register();
 
-    return await gateway.signIn(provider) != null;
+    return unlock.confirm(reason);
   }
 }
 

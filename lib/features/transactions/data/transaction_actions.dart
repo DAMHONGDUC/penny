@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
 import '../../../core/logging/app_logger.dart';
-import '../../../core/platform/photo_library.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../bills/data/bill_album.dart';
 import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/budget_alert_service.dart';
 import '../../categories/domain/entities/category.dart';
@@ -15,13 +15,14 @@ import '../domain/repositories/transaction_repository.dart';
 
 /// What happens around a save: the budget check, fixed bill periods, reminders and bill photos.
 final class TransactionActions {
-  const TransactionActions(this._transactions, this._budget, this._savedQrs, this._reminders, this._photos);
+  const TransactionActions(this._transactions, this._budget, this._savedQrs, this._reminders, this._photos, this._album);
 
   final TransactionRepository _transactions;
   final BudgetAlertService _budget;
   final SavedQrRepository _savedQrs;
   final BillReminderService _reminders;
   final BillPhotoStore _photos;
+  final BillAlbum _album;
 
   /// Saves, then checks today's budget. Returns the new id.
   Future<String> add(TransactionDraft draft, {required List<Category> categories, required AppLocalizations l10n}) async {
@@ -113,7 +114,8 @@ final class TransactionActions {
     await _photos.delete(<String?>[record.billPhotoPath, record.billThumbPath]);
   }
 
-  /// Keeps the photo with the transaction; [toAlbum] also copies it to the "Penny" album, dated at the transaction.
+  /// Keeps the photo with the transaction; [toAlbum] also copies it to the "Penny" album, dated at the
+  /// transaction, unless this phone already added the same picture.
   Future<void> attachPhoto(TransactionRecord record, List<int> bytes, {bool toAlbum = false}) async {
     final Uint8List data = Uint8List.fromList(bytes);
     final BillPhotoPaths paths = await _photos.save(record.id, data);
@@ -122,7 +124,7 @@ final class TransactionActions {
     await _photos.delete(<String?>[record.billPhotoPath, record.billThumbPath]);
     if (!toAlbum) return;
     try {
-      await PhotoLibrary.save(data, album: true, takenAt: record.occurredAt);
+      await _album.addOnce(data, record.occurredAt);
     } catch (error, stackTrace) {
       // The in-app copy is saved; a failed album copy never undoes it.
       AppLogger.error(LogFlow.bills, 'album copy failed', error, stackTrace, <String, Object?>{'transaction': record.id});

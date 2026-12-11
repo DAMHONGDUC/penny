@@ -2,6 +2,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/db/app_database.dart';
+import 'package:penny/features/bills/data/bill_album.dart';
 import 'package:penny/features/bills/data/bill_photo_store.dart';
 import 'package:penny/features/budget/data/budget_alert_service.dart';
 import 'package:penny/features/budget/data/local_budget_repository.dart';
@@ -14,6 +15,7 @@ import 'package:penny/features/transactions/data/repositories/local_transaction_
 import 'package:penny/features/transactions/data/transaction_actions.dart';
 import 'package:penny/features/transactions/domain/entities/transaction_record.dart';
 import 'package:penny/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_notifications.dart';
 import '../../helpers/test_database.dart';
@@ -55,7 +57,9 @@ void main() {
 
   Future<List<TransactionRecord>> recorded() => transactions.listBetween(DateTime(2000), DateTime(2100));
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
     final FakeNotificationGateway gateway = FakeNotificationGateway();
 
     db = TestDatabase.open();
@@ -67,6 +71,7 @@ void main() {
       bills,
       BillReminderService(bills, gateway),
       BillPhotoStore(),
+      BillAlbum(preferences),
     );
   });
 

@@ -5,6 +5,7 @@ import '../../core/bootstrap/core_providers.dart';
 import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/utils/month_utils.dart';
+import '../bills/data/bill_album.dart';
 import '../bills/data/bill_photo_store.dart';
 import '../budget/providers.dart';
 import '../fixed_bills/providers.dart';
@@ -101,6 +102,7 @@ final Provider<TransactionActions> transactionActionsProvider = Provider<Transac
     ref.watch(savedQrRepositoryProvider),
     ref.watch(billReminderServiceProvider),
     ref.watch(billPhotoStoreProvider),
+    BillAlbum(ref.watch(preferencesProvider)),
   ),
 );
 

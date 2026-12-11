@@ -11,6 +11,9 @@ final class PreferenceKeys {
   static const String osBackup = 'os_backup';
   static const String billAlbum = 'bill_album';
 
+  /// sha256 of the bill photos this phone already copied to its "Penny" album (§2.6).
+  static const String billAlbumHashes = 'bill_album_hashes';
+
   /// Cloud mode: this install's id in `users/{uid}/devices`, set when its Secure Enclave key is registered.
   static const String cloudDeviceId = 'cloud_device_id';
 }

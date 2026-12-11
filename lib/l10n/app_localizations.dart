@@ -2386,6 +2386,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã trả'**
   String get billActionPaid;
+
+  /// Fixed bill: saves the QR code as a picture to Photos
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ảnh QR'**
+  String get fixedBillSaveQr;
+
+  /// After the QR image is saved
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu ảnh QR vào Ảnh'**
+  String get fixedBillQrSaved;
+
+  /// Photos permission refused
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny chưa được phép lưu vào Ảnh. Bật trong Cài đặt iPhone.'**
+  String get photosDenied;
+
+  /// Settings switch: copy bill photos into a Penny album in Photos
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu hoá đơn vào album Penny'**
+  String get settingsBillAlbum;
+
+  /// Under the Penny album switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.'**
+  String get settingsBillAlbumBody;
 }
 
 class _AppLocalizationsDelegate

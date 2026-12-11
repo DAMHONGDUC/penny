@@ -1282,4 +1282,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billActionPaid => 'Paid';
+
+  @override
+  String get fixedBillSaveQr => 'Save QR image';
+
+  @override
+  String get fixedBillQrSaved => 'QR image saved to Photos';
+
+  @override
+  String get photosDenied =>
+      'Penny may not save to Photos. Allow it in iPhone Settings.';
+
+  @override
+  String get settingsBillAlbum => 'Save bills to a Penny album';
+
+  @override
+  String get settingsBillAlbumBody =>
+      'Album photos belong to your library; iCloud Photos may upload them.';
 }

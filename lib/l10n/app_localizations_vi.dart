@@ -1276,4 +1276,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get billActionPaid => 'Đã trả';
+
+  @override
+  String get fixedBillSaveQr => 'Lưu ảnh QR';
+
+  @override
+  String get fixedBillQrSaved => 'Đã lưu ảnh QR vào Ảnh';
+
+  @override
+  String get photosDenied =>
+      'Penny chưa được phép lưu vào Ảnh. Bật trong Cài đặt iPhone.';
+
+  @override
+  String get settingsBillAlbum => 'Lưu hoá đơn vào album Penny';
+
+  @override
+  String get settingsBillAlbumBody =>
+      'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.';
 }

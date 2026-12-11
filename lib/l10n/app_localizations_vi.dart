@@ -1263,4 +1263,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String onboardingPage(int page, int total) {
     return 'Trang $page trên $total';
   }
+
+  @override
+  String get settingsOsBackup => 'Đưa vào bản sao lưu iPhone';
+
+  @override
+  String get settingsOsBackupBody =>
+      'Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.';
 }

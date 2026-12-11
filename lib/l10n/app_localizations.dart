@@ -2362,6 +2362,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Trang {page} trên {total}'**
   String onboardingPage(int page, int total);
+
+  /// Settings switch: let iCloud/computer backups carry Penny's data
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa vào bản sao lưu iPhone'**
+  String get settingsOsBackup;
+
+  /// Under the OS backup switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.'**
+  String get settingsOsBackupBody;
 }
 
 class _AppLocalizationsDelegate

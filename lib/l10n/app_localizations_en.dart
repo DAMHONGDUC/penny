@@ -1269,4 +1269,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingPage(int page, int total) {
     return 'Page $page of $total';
   }
+
+  @override
+  String get settingsOsBackup => 'Include in iPhone backup';
+
+  @override
+  String get settingsOsBackupBody =>
+      'Off: data stays on this phone and in the .penny files you make.';
 }

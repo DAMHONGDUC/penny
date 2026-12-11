@@ -1,18 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/bootstrap/core_providers.dart';
+import '../../core/firebase/user_store.dart';
 import '../../core/notifications/providers.dart';
 import '../../core/utils/month_utils.dart';
 import '../categories/domain/entities/category.dart';
 import '../categories/domain/enums/category_enums.dart';
 import '../categories/providers.dart';
+import '../storage_mode/providers.dart';
 import '../transactions/domain/entities/transaction_record.dart';
 import '../transactions/providers.dart';
 import 'data/budget_alert_service.dart';
+import 'data/cloud_budget_repository.dart';
 import 'data/local_budget_repository.dart';
 import 'domain/budget.dart';
+import 'domain/budget_repository.dart';
 
-final Provider<LocalBudgetRepository> budgetRepositoryProvider = Provider<LocalBudgetRepository>((Ref ref) => LocalBudgetRepository(ref.watch(databaseProvider)));
+final Provider<BudgetRepository> budgetRepositoryProvider = Provider<BudgetRepository>((Ref ref) {
+  final UserStore? store = ref.watch(cloudStoreProvider);
+
+  return store == null ? LocalBudgetRepository(ref.watch(databaseProvider)) : CloudBudgetRepository(store);
+});
 
 final StreamProvider<BudgetSettings> budgetSettingsProvider = StreamProvider<BudgetSettings>((Ref ref) => ref.watch(budgetRepositoryProvider).watch());
 

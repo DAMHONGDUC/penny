@@ -1,0 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/bootstrap/core_providers.dart';
+import '../../core/constants/preference_keys.dart';
+import '../../core/logging/app_logger.dart';
+
+/// Whether new bill photos are also copied to the "Penny" album; off by default (PLAN.md §2.6).
+final NotifierProvider<BillAlbumController, bool> billAlbumProvider = NotifierProvider<BillAlbumController, bool>(BillAlbumController.new);
+
+final class BillAlbumController extends Notifier<bool> {
+  @override
+  bool build() => ref.read(preferencesProvider).getBool(PreferenceKeys.billAlbum) ?? false;
+
+  Future<void> set(bool on) async {
+    state = on;
+    try {
+      await ref.read(preferencesProvider).setBool(PreferenceKeys.billAlbum, on);
+      AppLogger.info(LogFlow.bills, 'album choice', <String, Object?>{'on': on});
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.bills, 'album choice not saved', error, stackTrace, <String, Object?>{'on': on});
+    }
+  }
+}

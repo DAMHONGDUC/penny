@@ -25,6 +25,7 @@ import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
 import '../../qr/presentation/pending_section.dart';
 import '../domain/entities/transaction_record.dart';
+import '../../bills/providers.dart';
 import '../providers.dart';
 import 'widgets/transaction_edit_sheets.dart';
 
@@ -259,7 +260,7 @@ class TransactionDetailScreen extends ConsumerWidget {
       final XFile? picked = await ImagePicker().pickImage(source: source);
 
       if (picked == null) return;
-      await ref.read(transactionActionsProvider).attachPhoto(record, await picked.readAsBytes());
+      await ref.read(transactionActionsProvider).attachPhoto(record, await picked.readAsBytes(), toAlbum: ref.read(billAlbumProvider));
       ref.invalidate(transactionProvider(id));
       await AppMotion.success();
     } catch (error, stackTrace) {

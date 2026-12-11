@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../../core/logging/app_logger.dart';
+import '../../../core/platform/photo_library.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../bills/data/bill_photo_store.dart';
@@ -112,11 +113,20 @@ final class TransactionActions {
     await _photos.delete(<String?>[record.billPhotoPath, record.billThumbPath]);
   }
 
-  Future<void> attachPhoto(TransactionRecord record, List<int> bytes) async {
-    final BillPhotoPaths paths = await _photos.save(record.id, Uint8List.fromList(bytes));
+  /// Keeps the photo with the transaction; [toAlbum] also copies it to the "Penny" album, dated at the transaction.
+  Future<void> attachPhoto(TransactionRecord record, List<int> bytes, {bool toAlbum = false}) async {
+    final Uint8List data = Uint8List.fromList(bytes);
+    final BillPhotoPaths paths = await _photos.save(record.id, data);
 
     await _transactions.setBillPhoto(record.id, photoPath: paths.photoPath, thumbPath: paths.thumbPath);
     await _photos.delete(<String?>[record.billPhotoPath, record.billThumbPath]);
+    if (!toAlbum) return;
+    try {
+      await PhotoLibrary.save(data, album: true, takenAt: record.occurredAt);
+    } catch (error, stackTrace) {
+      // The in-app copy is saved; a failed album copy never undoes it.
+      AppLogger.error(LogFlow.bills, 'album copy failed', error, stackTrace, <String, Object?>{'transaction': record.id});
+    }
   }
 
   Future<void> removePhoto(TransactionRecord record) async {

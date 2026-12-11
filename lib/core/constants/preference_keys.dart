@@ -9,4 +9,5 @@ final class PreferenceKeys {
   static const String lastBackupAt = 'last_backup_at';
   static const String onboarded = 'onboarded';
   static const String osBackup = 'os_backup';
+  static const String billAlbum = 'bill_album';
 }

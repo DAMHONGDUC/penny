@@ -29,6 +29,7 @@ import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/presentation/category_grid.dart';
 import '../../categories/providers.dart';
 import '../domain/entities/transaction_record.dart';
+import '../../bills/providers.dart';
 import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_edit_sheets.dart';
@@ -276,7 +277,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           );
       final TransactionRecord? saved = _photo == null ? null : await ref.read(transactionRepositoryProvider).get(id);
 
-      if (saved != null) await ref.read(transactionActionsProvider).attachPhoto(saved, _photo!);
+      if (saved != null) await ref.read(transactionActionsProvider).attachPhoto(saved, _photo!, toAlbum: ref.read(billAlbumProvider));
       await AppMotion.success();
       if (mounted) context.pop();
     } catch (error) {

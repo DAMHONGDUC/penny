@@ -14,12 +14,14 @@ import '../../../core/firebase/user_store.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/platform/secure_enclave.dart';
 import '../../../core/utils/id_utils.dart';
+import '../../account/domain/account_gateway.dart';
 import '../domain/biometric_gate.dart';
+import '../domain/server_unlock.dart';
 
 /// Cloud-mode unlock (PLAN.md §2.1): Face ID signs a server nonce with the Secure Enclave key and the
 /// server answers with a custom token whose claims open the Firestore rules. Offline, the signature is
 /// checked on the device and the session turns read-only until the next server unlock.
-final class CloudUnlockGate implements BiometricGate {
+final class CloudUnlockGate implements BiometricGate, ServerUnlock {
   CloudUnlockGate({required this._auth, required this._functions, required this._firestore, required this._preferences});
 
   /// Where the functions run (`firebase/functions/src/index.ts`).
@@ -28,6 +30,9 @@ final class CloudUnlockGate implements BiometricGate {
   static const String verifySignature = 'verifySignature';
   static const String devUnlock = 'devUnlock';
   static const int localNonceBytes = 32;
+
+  /// `verifySignature`'s message when the signature does not match the registered key.
+  static const String signatureRefused = 'signature';
 
   /// Network failures that fall back to the offline unlock.
   static const Set<String> offlineCodes = <String>{'unavailable', 'deadline-exceeded'};
@@ -66,14 +71,17 @@ final class CloudUnlockGate implements BiometricGate {
   Future<bool> isAvailable() async => _auth.currentUser != null && deviceId != null;
 
   @override
-  Future<bool> confirm(String reason) async {
+  Future<bool> confirm(String reason) async => (await unlock(reason)).opened;
+
+  @override
+  Future<CloudUnlockOutcome> unlock(String reason) async {
     final String? id = deviceId;
     final String? uid = _auth.currentUser?.uid;
 
     if (id == null || uid == null) {
       AppLogger.warning(LogFlow.lock, 'cloud unlock: no device or account', <String, Object?>{'device': id, 'uid': uid});
 
-      return false;
+      return CloudUnlockOutcome.needsSignIn;
     }
     try {
       final String token = await SecureEnclave.isAvailable() ? await _serverToken(id, reason) : await _devToken(id);
@@ -82,12 +90,11 @@ final class CloudUnlockGate implements BiometricGate {
       CloudWrite.readOnly = false;
       AppLogger.info(LogFlow.lock, 'cloud unlock', <String, Object?>{'uid': uid, 'device': id});
 
-      return true;
+      return CloudUnlockOutcome.unlocked;
     } on SecureEnclaveException catch (error) {
-      // Cancelled: the lock screen offers another try. Missing: the key is gone and needs a new sign-in.
       AppLogger.warning(LogFlow.lock, 'cloud unlock: key refused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
 
-      return false;
+      return outcomeForKey(error.failure);
     } on FirebaseFunctionsException catch (error, stackTrace) {
       if (offlineCodes.contains(error.code)) {
         AppLogger.info(LogFlow.lock, 'cloud unlock offline', <String, Object?>{'code': error.code});
@@ -96,13 +103,54 @@ final class CloudUnlockGate implements BiometricGate {
       }
       AppLogger.error(LogFlow.lock, 'cloud unlock refused', error, stackTrace, <String, Object?>{'code': error.code, 'device': id});
 
-      return false;
+      return outcomeForServer(error.code, error.message);
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.lock, 'cloud unlock failed', error, stackTrace, <String, Object?>{'device': id});
 
-      return false;
+      return CloudUnlockOutcome.failed;
     }
   }
+
+  @override
+  Future<CloudUnlockOutcome> signInAgain(AccountGateway accounts, AccountProvider provider, String reason) async {
+    final String? previous = _auth.currentUser?.uid;
+
+    try {
+      final String? uid = await accounts.signIn(provider);
+
+      if (uid == null) return CloudUnlockOutcome.cancelled;
+      if (previous != null && uid != previous) {
+        // The data on this device belongs to the other account; never mix the two.
+        await accounts.signOut();
+        AppLogger.warning(LogFlow.lock, 'sign in again: other account', <String, Object?>{'previous': previous, 'uid': uid});
+
+        return CloudUnlockOutcome.wrongAccount;
+      }
+      await register();
+
+      return await unlock(reason);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.lock, 'sign in again failed', error, stackTrace, <String, Object?>{'provider': provider.name});
+
+      return CloudUnlockOutcome.failed;
+    }
+  }
+
+  /// A key that is gone needs a new sign-in; a closed prompt is just another try.
+  static CloudUnlockOutcome outcomeForKey(SecureEnclaveFailure failure) => switch (failure) {
+        SecureEnclaveFailure.missing => CloudUnlockOutcome.needsSignIn,
+        SecureEnclaveFailure.cancelled => CloudUnlockOutcome.cancelled,
+        SecureEnclaveFailure.unavailable || SecureEnclaveFailure.failed => CloudUnlockOutcome.failed,
+      };
+
+  /// The functions' refusals (`firebase/functions/src/index.ts`): an unknown device or a signature
+  /// that no longer matches its stored key both mean this device must register again.
+  static CloudUnlockOutcome outcomeForServer(String code, String? message) => switch (code) {
+        'failed-precondition' => CloudUnlockOutcome.needsSignIn,
+        'permission-denied' when message == signatureRefused => CloudUnlockOutcome.needsSignIn,
+        'unauthenticated' => CloudUnlockOutcome.needsSignIn,
+        _ => CloudUnlockOutcome.failed,
+      };
 
   Future<String> _serverToken(String id, String reason) async {
     final Map<String, Object?> challenge = await _call(issueChallenge, <String, Object?>{'deviceId': id});
@@ -124,7 +172,7 @@ final class CloudUnlockGate implements BiometricGate {
   }
 
   /// Face ID signs a local nonce and the device checks it with its own public key; writes stay off.
-  Future<bool> _offline(String reason) async {
+  Future<CloudUnlockOutcome> _offline(String reason) async {
     final Random random = Random.secure();
     final Uint8List nonce = Uint8List.fromList(List<int>.generate(localNonceBytes, (int _) => random.nextInt(256)));
 
@@ -134,11 +182,11 @@ final class CloudUnlockGate implements BiometricGate {
       if (valid) CloudWrite.readOnly = true;
       AppLogger.info(LogFlow.lock, 'offline unlock', <String, Object?>{'valid': valid});
 
-      return valid;
+      return valid ? CloudUnlockOutcome.unlockedOffline : CloudUnlockOutcome.failed;
     } on SecureEnclaveException catch (error) {
       AppLogger.warning(LogFlow.lock, 'offline unlock refused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
 
-      return false;
+      return outcomeForKey(error.failure);
     }
   }
 }

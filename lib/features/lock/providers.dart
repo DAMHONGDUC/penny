@@ -7,11 +7,14 @@ import '../../core/bootstrap/core_providers.dart';
 import '../../core/constants/preference_keys.dart';
 import '../../core/firebase/firebase_boot.dart';
 import '../../core/logging/app_logger.dart';
+import '../account/domain/account_gateway.dart';
+import '../account/providers.dart';
 import '../storage_mode/domain/storage_mode.dart';
 import '../storage_mode/providers.dart';
 import 'data/cloud_unlock_gate.dart';
 import 'data/local_auth_gate.dart';
 import 'domain/biometric_gate.dart';
+import 'domain/server_unlock.dart';
 
 /// Null until Firebase has started; the storage screen also uses it to register the device at sign-in.
 final Provider<CloudUnlockGate?> cloudUnlockGateProvider = Provider<CloudUnlockGate?>(
@@ -25,6 +28,11 @@ final Provider<CloudUnlockGate?> cloudUnlockGateProvider = Provider<CloudUnlockG
       : null,
 );
 
+/// The server unlock while cloud mode is on, else null.
+final Provider<ServerUnlock?> serverUnlockProvider = Provider<ServerUnlock?>(
+  (Ref ref) => ref.watch(storageModeProvider) == StorageMode.cloud ? ref.watch(cloudUnlockGateProvider) : null,
+);
+
 /// Cloud mode unlocks through the server challenge (§2.1); phone-only mode through `local_auth` (§2.3).
 final Provider<BiometricGate> biometricGateProvider = Provider<BiometricGate>((Ref ref) {
   final CloudUnlockGate? cloud = ref.watch(cloudUnlockGateProvider);
@@ -35,12 +43,16 @@ final Provider<BiometricGate> biometricGateProvider = Provider<BiometricGate>((R
 final NotifierProvider<LockController, LockState> lockProvider = NotifierProvider<LockController, LockState>(LockController.new);
 
 final class LockState {
-  const LockState({required this.enabled, required this.locked});
+  const LockState({required this.enabled, required this.locked, this.needsSignIn = false});
 
   final bool enabled;
   final bool locked;
 
-  LockState copyWith({bool? enabled, bool? locked}) => LockState(enabled: enabled ?? this.enabled, locked: locked ?? this.locked);
+  /// Cloud mode: the device key is gone; the lock screen asks for Apple / Google sign-in instead of Face ID.
+  final bool needsSignIn;
+
+  LockState copyWith({bool? enabled, bool? locked, bool? needsSignIn}) =>
+      LockState(enabled: enabled ?? this.enabled, locked: locked ?? this.locked, needsSignIn: needsSignIn ?? this.needsSignIn);
 }
 
 /// Locks on launch and after the app was away longer than [relockAfter].
@@ -59,12 +71,43 @@ class LockController extends Notifier<LockState> {
   }
 
   Future<bool> unlock(String reason) async {
+    final ServerUnlock? server = ref.read(serverUnlockProvider);
+
+    if (server != null) return _settle('unlock', await server.unlock(reason));
     final bool confirmed = await ref.read(biometricGateProvider).confirm(reason);
 
     if (confirmed) state = state.copyWith(locked: false);
     AppLogger.info(LogFlow.lock, 'unlock', <String, Object?>{'confirmed': confirmed});
 
     return confirmed;
+  }
+
+  /// Cloud mode after the key was lost: sign in with the same account, register a new key, unlock.
+  Future<CloudUnlockOutcome> signInAgain(AccountProvider provider, String reason) async {
+    final ServerUnlock? server = ref.read(serverUnlockProvider);
+    final AccountGateway? accounts = ref.read(accountGatewayProvider);
+
+    if (server == null || accounts == null) {
+      AppLogger.warning(LogFlow.lock, 'sign in again: not in cloud mode', <String, Object?>{'server': server != null, 'accounts': accounts != null});
+
+      return CloudUnlockOutcome.failed;
+    }
+    final CloudUnlockOutcome outcome = await server.signInAgain(accounts, provider, reason);
+
+    _settle('sign in again', outcome);
+
+    return outcome;
+  }
+
+  bool _settle(String action, CloudUnlockOutcome outcome) {
+    if (outcome.opened) {
+      state = state.copyWith(locked: false, needsSignIn: false);
+    } else if (outcome == CloudUnlockOutcome.needsSignIn) {
+      state = state.copyWith(needsSignIn: true);
+    }
+    AppLogger.info(LogFlow.lock, action, <String, Object?>{'outcome': outcome.name});
+
+    return outcome.opened;
   }
 
   /// Turning the lock on asks for a confirmation first, so a user cannot lock themselves out.

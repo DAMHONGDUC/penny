@@ -1207,7 +1207,7 @@
   "@pendingTitle": {
     "description": "Pending screen title"
   },
-  "pendingShareHint": "Trong app ngân hàng, bấm Chia sẻ biên lai rồi chọn Penny",
+  "pendingShareHint": "Chụp màn hình biên lai trong app ngân hàng, rồi bấm Khớp bằng biên lai",
   "@pendingShareHint": {
     "description": "Pending screen footer"
   },
@@ -1797,5 +1797,39 @@
   "settingsBillAlbumBody": "Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.",
   "@settingsBillAlbumBody": {
     "description": "Under the Penny album switch"
+  },
+  "receiptFromPhoto": "Khớp bằng biên lai",
+  "@receiptFromPhoto": {
+    "description": "Pending screen: pick a receipt screenshot to confirm a payment"
+  },
+  "receiptNoAmount": "Không đọc được số tiền trên ảnh này",
+  "@receiptNoAmount": {
+    "description": "Receipt OCR found no amount"
+  },
+  "receiptUsed": "Biên lai này đã dùng để xác nhận rồi",
+  "@receiptUsed": {
+    "description": "Receipt already matched before"
+  },
+  "receiptMatched": "Đã xác nhận {amount} bằng biên lai",
+  "@receiptMatched": {
+    "description": "Receipt matched a pending payment",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNoMatch": "Không có khoản chờ nào {amount} quanh giờ trên biên lai",
+  "@receiptNoMatch": {
+    "description": "Receipt matched nothing",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPickTitle": "Biên lai này cho khoản nào?",
+  "@receiptPickTitle": {
+    "description": "Several pending payments match one receipt"
   }
 }

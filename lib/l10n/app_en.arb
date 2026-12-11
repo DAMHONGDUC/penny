@@ -262,7 +262,7 @@
   "txBills": "Bills",
   "txMonthBills": "{month} · {count} BILLS",
   "pendingTitle": "Needs confirmation",
-  "pendingShareHint": "In your bank app, tap Share on the receipt and pick Penny",
+  "pendingShareHint": "Screenshot the receipt in your bank app, then tap Match a receipt",
   "settingsLastBackup": "Last backup",
   "settingsLastBackupNever": "Never backed up",
   "settingsLastBackupAgo": "{days, plural, =0{Today} =1{Yesterday} other{{days} days ago}}",
@@ -386,5 +386,11 @@
   "fixedBillQrSaved": "QR image saved to Photos",
   "photosDenied": "Penny may not save to Photos. Allow it in iPhone Settings.",
   "settingsBillAlbum": "Save bills to a Penny album",
-  "settingsBillAlbumBody": "Album photos belong to your library; iCloud Photos may upload them."
+  "settingsBillAlbumBody": "Album photos belong to your library; iCloud Photos may upload them.",
+  "receiptFromPhoto": "Match a receipt",
+  "receiptNoAmount": "No amount could be read in this picture",
+  "receiptUsed": "This receipt was already used",
+  "receiptMatched": "Confirmed {amount} with the receipt",
+  "receiptNoMatch": "No pending {amount} around the receipt's time",
+  "receiptPickTitle": "Which payment is this receipt for?"
 }

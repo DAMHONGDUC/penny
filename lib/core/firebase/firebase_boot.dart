@@ -10,6 +10,9 @@ final Provider<bool> cloudReadyProvider = Provider<bool>((Ref ref) => false);
 
 /// Starts Firebase from the bundled config. A build without it keeps working in phone-only mode.
 final class FirebaseBoot {
+  /// Where the Cloud Functions run (`firebase/functions/src/index.ts`).
+  static const String functionsRegion = 'asia-southeast1';
+
   static Future<bool> start() async {
     try {
       await Firebase.initializeApp();

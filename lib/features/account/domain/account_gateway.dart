@@ -12,4 +12,20 @@ abstract interface class AccountGateway {
   Future<String?> signIn(AccountProvider provider);
 
   Future<void> signOut();
+
+  /// The provider the signed-in account uses, or null when signed out.
+  AccountProvider? get provider;
+
+  /// App Store 5.1.1(v): sign in again, revoke Apple's token, then `deleteUserData` removes the
+  /// account and its cloud data. False when the user closed the sign-in sheet. The caller signs out
+  /// after leaving cloud mode, so the lock does not read it as a lost session.
+  Future<bool> deleteAccount();
+}
+
+/// The account the device syncs was not the one signed in again before deleting.
+final class AccountMismatch implements Exception {
+  const AccountMismatch();
+
+  @override
+  String toString() => 'AccountMismatch: signed in again with another account';
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +39,12 @@ final class _NoAccounts implements AccountGateway {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  AccountProvider? get provider => AccountProvider.apple;
+
+  @override
+  Future<bool> deleteAccount() async => true;
 }
 
 void main() {
@@ -56,7 +64,7 @@ void main() {
   });
 
   group('LockController in cloud mode', () {
-    Future<ProviderContainer> containerWith(_ScriptedUnlock server) async {
+    Future<ProviderContainer> containerWith(_ScriptedUnlock server, {Stream<String?>? uid}) async {
       SharedPreferences.setMockInitialValues(<String, Object>{PreferenceKeys.biometricLock: true});
       final SharedPreferences preferences = await SharedPreferences.getInstance();
       final ProviderContainer container = ProviderContainer(
@@ -64,6 +72,7 @@ void main() {
           preferencesProvider.overrideWithValue(preferences),
           serverUnlockProvider.overrideWithValue(server),
           accountGatewayProvider.overrideWithValue(_NoAccounts()),
+          if (uid != null) accountUidProvider.overrideWith((Ref ref) => uid),
         ],
       );
 
@@ -92,6 +101,27 @@ void main() {
       expect(await lock.signInAgain(AccountProvider.apple, 'r'), CloudUnlockOutcome.unlocked);
       expect(container.read(lockProvider).locked, isFalse);
       expect(container.read(lockProvider).needsSignIn, isFalse);
+    });
+
+    test('a session lost under the app locks it and asks for a sign-in', () async {
+      final StreamController<String?> uid = StreamController<String?>();
+      final ProviderContainer container = await containerWith(
+        _ScriptedUnlock(<CloudUnlockOutcome>[CloudUnlockOutcome.unlocked], <CloudUnlockOutcome>[]),
+        uid: uid.stream,
+      );
+
+      addTearDown(uid.close);
+      // The router keeps the lock listened in the app; an unlistened provider is paused.
+      container.listen<LockState>(lockProvider, (LockState? _, LockState _) {});
+      await container.read(lockProvider.notifier).unlock('r');
+      uid.add('u1');
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(lockProvider).locked, isFalse);
+      uid.add(null);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(lockProvider).locked, isTrue);
+      expect(container.read(lockProvider).needsSignIn, isTrue);
     });
 
     test('an offline unlock opens the app', () async {

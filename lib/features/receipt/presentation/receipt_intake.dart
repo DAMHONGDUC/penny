@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -5,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/logging/app_logger.dart';
+import '../../../core/platform/share_inbox.dart';
 import '../../../core/platform/text_reader.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -25,12 +28,29 @@ import '../providers.dart';
 /// A receipt screenshot closes a pending payment: read on the device, matched by amount and time, kept as the bill photo.
 abstract final class ReceiptIntake {
   static Future<void> fromPhoto(BuildContext context, WidgetRef ref) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final XFile? picked = await ImagePicker().pickImage(source: ImageSource.gallery);
 
     if (picked == null || !context.mounted) return;
+    await _process(context, ref, path: picked.path, isText: false);
+  }
+
+  /// A receipt shared from a bank app (PennyShare): a picture is read like a screenshot, text is parsed as it is.
+  static Future<void> fromShared(BuildContext context, WidgetRef ref, String path) async {
+    await _process(context, ref, path: path, isText: path.endsWith(ShareInbox.textExtension));
     try {
-      final ParsedReceipt receipt = ReceiptParser.parse(await TextReader.read(picked.path));
+      await File(path).delete();
+    } catch (error, stackTrace) {
+      // The temp folder is the OS's to clear; a leftover file is never read twice.
+      AppLogger.warning(LogFlow.receipts, 'shared file not deleted', <String, Object?>{'error': '$error', 'stack': '$stackTrace'});
+    }
+  }
+
+  static Future<void> _process(BuildContext context, WidgetRef ref, {required String path, required bool isText}) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    try {
+      final List<String> lines = isText ? await File(path).readAsLines() : await TextReader.read(path);
+      final ParsedReceipt receipt = ReceiptParser.parse(lines);
       final int? amount = receipt.amount;
       final String? key = receipt.key;
 
@@ -60,7 +80,7 @@ abstract final class ReceiptIntake {
 
       if (chosen == null) return;
       await ref.read(transactionActionsProvider).confirmPending(chosen, l10n: l10n);
-      await ref.read(transactionActionsProvider).attachPhoto(chosen, await picked.readAsBytes(), toAlbum: ref.read(billAlbumProvider));
+      if (!isText) await ref.read(transactionActionsProvider).attachPhoto(chosen, await File(path).readAsBytes(), toAlbum: ref.read(billAlbumProvider));
       if (key != null) await ref.read(receiptRepositoryProvider).record(receipt, key: key, transactionId: chosen.id);
       if (context.mounted) await _tell(context, l10n.receiptMatched(shown));
     } catch (error, stackTrace) {

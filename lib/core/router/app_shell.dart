@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/qr/presentation/pending_prompt.dart';
+import '../../features/receipt/presentation/receipt_inbox.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_motion.dart';
@@ -30,7 +31,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: palette.background,
       extendBody: true,
-      body: PendingPrompt(child: shell),
+      body: ReceiptInbox(child: PendingPrompt(child: shell)),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(

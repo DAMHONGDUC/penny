@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide LockState;
 import '../../../core/logging/app_logger.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../lock/providers.dart';
+import '../../receipt/providers.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
 import '../providers.dart';
@@ -41,6 +42,9 @@ class _PendingPromptState extends ConsumerState<PendingPrompt> {
     ref.listen<LockState>(lockProvider, (LockState? before, LockState after) {
       if ((before?.locked ?? false) && !after.locked) _ask();
     });
+    ref.listen<bool>(receiptInboxBusyProvider, (bool? before, bool after) {
+      if ((before ?? false) && !after) _ask();
+    });
 
     return widget.child;
   }
@@ -48,7 +52,7 @@ class _PendingPromptState extends ConsumerState<PendingPrompt> {
   Future<void> _ask() async {
     final String? id = ref.read(pendingPromptProvider);
 
-    if (id == null || _asking || ref.read(lockProvider).locked) return;
+    if (id == null || _asking || ref.read(lockProvider).locked || ref.read(receiptInboxBusyProvider)) return;
     _asking = true;
     try {
       final TransactionRecord? record = await ref.read(transactionRepositoryProvider).get(id);

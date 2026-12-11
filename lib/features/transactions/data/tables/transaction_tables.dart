@@ -11,6 +11,9 @@ class LedgerTransactions extends Table {
   TextColumn get categoryName => text()();
   TextColumn get categoryIcon => text()();
   TextColumn get categoryRole => text()();
+
+  /// The category's picked colour at save time; null follows [categoryIcon] (v4).
+  IntColumn get categoryTone => integer().nullable()();
   TextColumn get walletId => text()();
   TextColumn get note => text().withDefault(const Constant(''))();
   DateTimeColumn get occurredAt => dateTime()();

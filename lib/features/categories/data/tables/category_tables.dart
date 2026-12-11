@@ -14,6 +14,9 @@ class CategoryTemplates extends Table {
   /// Hidden from pickers; past transactions keep their snapshot (v2).
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
 
+  /// A `CategoryTones` index the user picked; null follows the icon (v4).
+  IntColumn get tone => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
@@ -32,6 +35,9 @@ class MonthCategories extends Table {
 
   /// Hidden from pickers; past transactions keep their snapshot (v2).
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
+
+  /// A `CategoryTones` index the user picked; null follows the icon (v4).
+  IntColumn get tone => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{monthKey, id};

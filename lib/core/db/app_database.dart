@@ -39,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +64,12 @@ class AppDatabase extends _$AppDatabase {
           }
           // v3: receipts already used to confirm a payment.
           if (from < 3) await migrator.createTable(receipts);
+          // v4: a category colour picked apart from its icon, kept on transactions as a snapshot.
+          if (from < 4) {
+            await migrator.addColumn(categoryTemplates, categoryTemplates.tone);
+            await migrator.addColumn(monthCategories, monthCategories.tone);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.categoryTone);
+          }
         },
       );
 

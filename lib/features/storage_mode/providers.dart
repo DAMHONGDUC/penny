@@ -7,7 +7,10 @@ import '../../core/constants/preference_keys.dart';
 import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
 import '../account/providers.dart';
+import 'data/cloud_session.dart';
 import 'domain/storage_mode.dart';
+
+final Provider<CloudSession> cloudSessionProvider = Provider<CloudSession>(CloudSession.new);
 
 final NotifierProvider<StorageModeController, StorageMode?> storageModeProvider =
     NotifierProvider<StorageModeController, StorageMode?>(StorageModeController.new);
@@ -39,6 +42,18 @@ class StorageModeController extends Notifier<StorageMode?> {
       AppLogger.info(LogFlow.storageMode, 'choose', <String, Object?>{'mode': mode.name});
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.storageMode, 'choose failed', error, stackTrace, <String, Object?>{'mode': mode.name});
+      rethrow;
+    }
+  }
+
+  /// After signing out or deleting the account: the router shows the first-launch choice again.
+  Future<void> reset() async {
+    try {
+      await ref.read(preferencesProvider).remove(PreferenceKeys.storageMode);
+      state = null;
+      AppLogger.info(LogFlow.storageMode, 'reset');
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.storageMode, 'reset failed', error, stackTrace);
       rethrow;
     }
   }

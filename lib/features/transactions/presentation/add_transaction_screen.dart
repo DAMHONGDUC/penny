@@ -270,6 +270,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               categoryName: category.name,
               categoryIcon: category.iconKey,
               categoryRole: category.role,
+              categoryTone: category.tone,
               walletId: walletId,
               note: _note.text.trim(),
               occurredAt: _date,

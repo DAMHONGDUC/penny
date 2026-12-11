@@ -198,7 +198,7 @@ class TransactionDetailScreen extends ConsumerWidget {
     final Category? category = await TransactionEditSheets.category(context, record);
 
     if (category == null || category.id == record.categoryId || !context.mounted) return;
-    await _save(context, ref, record, record.toDraft().withCategory(category.id, category.name, category.iconKey, category.role, category.kind));
+    await _save(context, ref, record, record.toDraft().withCategory(category.id, category.name, category.iconKey, category.role, category.kind, tone: category.tone));
   }
 
   Future<void> _editWallet(BuildContext context, WidgetRef ref, TransactionRecord record, List<Wallet> wallets) async {

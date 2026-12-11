@@ -327,6 +327,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
               categoryName: category.name,
               categoryIcon: category.iconKey,
               categoryRole: category.role,
+              categoryTone: category.tone,
               walletId: walletId,
               note: _note.text.trim(),
               occurredAt: DateTime.now(),

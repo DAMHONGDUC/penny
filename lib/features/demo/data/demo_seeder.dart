@@ -73,6 +73,7 @@ final class DemoSeeder {
               categoryName: category.name,
               categoryIcon: category.iconKey,
               categoryRole: category.role,
+              categoryTone: category.tone,
               walletId: walletId,
               note: note,
               occurredAt: at,

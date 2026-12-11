@@ -88,6 +88,7 @@ final class TransactionActions {
         categoryName: category.name,
         categoryIcon: category.iconKey,
         categoryRole: category.role,
+        categoryTone: category.tone,
         walletId: bill.walletId,
         note: bill.name,
         occurredAt: DateTime.now(),

@@ -29,9 +29,15 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if signedIn(uid) && unlocked();
 
-      // Registering a device happens before the first unlock, so it needs the account only.
+      // Registering happens right after Apple / Google sign-in, before any unlock, so it needs that
+      // sign-in itself; removing a device (sign out elsewhere) needs an unlocked session.
       match /devices/{deviceId} {
-        allow read, write: if signedIn(uid);
+        allow read: if signedIn(uid);
+        allow create, update: if signedIn(uid)
+          && request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com']
+          && request.resource.data.keys().hasOnly(['publicKey', 'name', 'createdAt', 'lastUnlockAt'])
+          && (request.resource.data.publicKey == null || request.resource.data.publicKey is string);
+        allow delete: if signedIn(uid) && unlocked();
       }
 
       match /transactions/{id} {

@@ -195,6 +195,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get catToneHeader => 'COLOUR';
+
+  @override
+  String catToneLabel(int index) {
+    return 'Colour $index';
+  }
+
+  @override
   String get catScopeHeader => 'APPLIES TO';
 
   @override

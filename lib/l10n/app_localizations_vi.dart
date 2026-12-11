@@ -196,6 +196,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get catToneHeader => 'MÀU';
+
+  @override
+  String catToneLabel(int index) {
+    return 'Màu $index';
+  }
+
+  @override
   String get catScopeHeader => 'ÁP DỤNG';
 
   @override

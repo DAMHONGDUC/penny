@@ -449,6 +449,18 @@ abstract class AppLocalizations {
   /// **'Biểu tượng {index}'**
   String catIconLabel(int index);
 
+  /// Section header above the colour choices
+  ///
+  /// In vi, this message translates to:
+  /// **'MÀU'**
+  String get catToneHeader;
+
+  /// Semantics label of one colour choice
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu {index}'**
+  String catToneLabel(int index);
+
   /// Section header
   ///
   /// In vi, this message translates to:

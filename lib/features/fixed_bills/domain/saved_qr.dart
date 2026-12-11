@@ -76,6 +76,17 @@ final class SavedQr {
         BillRepeat.none => false,
       };
 
+  /// The bill after [period] is paid: the latest period kept, one more use, and for a `last`-mode bill the amount paid.
+  SavedQr paidFor(String period, {int? amount}) {
+    final String? paid = lastPaidPeriod;
+
+    return copyWith(
+      lastPaidPeriod: paid != null && paid.compareTo(period) > 0 ? paid : period,
+      useCount: useCount + 1,
+      amount: amountMode == AmountMode.last && amount != null ? amount : null,
+    );
+  }
+
   SavedQr copyWith({
     String? name,
     String? iconKey,

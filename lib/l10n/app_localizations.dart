@@ -2374,6 +2374,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.'**
   String get settingsOsBackupBody;
+
+  /// Bill reminder action: opens the QR confirm screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả ngay'**
+  String get billActionPayNow;
+
+  /// Bill reminder action: records the payment with the saved amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả'**
+  String get billActionPaid;
 }
 
 class _AppLocalizationsDelegate

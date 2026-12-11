@@ -1270,4 +1270,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsOsBackupBody =>
       'Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.';
+
+  @override
+  String get billActionPayNow => 'Trả ngay';
+
+  @override
+  String get billActionPaid => 'Đã trả';
 }

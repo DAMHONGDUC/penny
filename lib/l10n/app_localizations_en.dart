@@ -1276,4 +1276,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsOsBackupBody =>
       'Off: data stays on this phone and in the .penny files you make.';
+
+  @override
+  String get billActionPayNow => 'Pay now';
+
+  @override
+  String get billActionPaid => 'Paid';
 }

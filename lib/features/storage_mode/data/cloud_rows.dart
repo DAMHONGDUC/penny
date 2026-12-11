@@ -1,0 +1,239 @@
+import '../../../core/db/app_database.dart';
+import '../../../core/firebase/cloud_seed.dart';
+import '../../../core/firebase/cloud_write.dart';
+import '../../budget/data/cloud/budget_doc.dart';
+import '../../budget/domain/budget.dart';
+import '../../categories/data/cloud/category_doc.dart';
+import '../../fixed_bills/data/cloud/saved_qr_doc.dart';
+import '../../fixed_bills/data/repositories/local_saved_qr_repository.dart';
+import '../../fixed_bills/domain/saved_qr.dart';
+import '../../qr/data/cloud_merchant_repository.dart';
+import '../../receipt/data/cloud_receipt_repository.dart';
+import '../../transactions/data/cloud/transaction_doc.dart';
+
+/// Drift rows ⇄ Firestore documents for moving data between the device and the cloud.
+/// Field names are the cloud repositories' own, so moved data reads like data written in place.
+abstract final class CloudRows {
+  static final DateTime _epoch = DateTime.fromMillisecondsSinceEpoch(0);
+
+  static Map<String, Object?> template(CategoryTemplateRow row) => <String, Object?>{
+        CategoryDoc.name: row.name,
+        CategoryDoc.iconKey: row.iconKey,
+        CategoryDoc.kind: row.kind,
+        CategoryDoc.role: row.role,
+        CategoryDoc.sortOrder: row.sortOrder,
+        CategoryDoc.inDailyBudget: row.inDailyBudget,
+        CategoryDoc.hidden: row.hidden,
+      };
+
+  static CategoryTemplateRow templateRow(String id, Map<String, Object?> data) => CategoryTemplateRow(
+        id: id,
+        name: data[CategoryDoc.name] as String? ?? '',
+        iconKey: data[CategoryDoc.iconKey] as String? ?? '',
+        kind: data[CategoryDoc.kind] as String? ?? 'expense',
+        role: data[CategoryDoc.role] as String? ?? 'spending',
+        sortOrder: (data[CategoryDoc.sortOrder] as num?)?.toInt() ?? 0,
+        inDailyBudget: data[CategoryDoc.inDailyBudget] as bool? ?? true,
+        hidden: data[CategoryDoc.hidden] as bool? ?? false,
+      );
+
+  static Map<String, Object?> monthCategory(MonthCategoryRow row) => template(
+        CategoryTemplateRow(
+          id: row.id,
+          name: row.name,
+          iconKey: row.iconKey,
+          kind: row.kind,
+          role: row.role,
+          sortOrder: row.sortOrder,
+          inDailyBudget: row.inDailyBudget,
+          hidden: row.hidden,
+        ),
+      );
+
+  static MonthCategoryRow monthCategoryRow(String monthKey, String id, Map<String, Object?> data) {
+    final CategoryTemplateRow category = templateRow(id, data);
+
+    return MonthCategoryRow(
+      monthKey: monthKey,
+      id: id,
+      name: category.name,
+      iconKey: category.iconKey,
+      kind: category.kind,
+      role: category.role,
+      sortOrder: category.sortOrder,
+      inDailyBudget: category.inDailyBudget,
+      hidden: category.hidden,
+    );
+  }
+
+  static Map<String, Object?> month(MonthRow row) => <String, Object?>{CategoryDoc.initializedAt: CloudTime.write(row.initializedAt)};
+
+  static MonthRow monthRow(String monthKey, Map<String, Object?> data) =>
+      MonthRow(monthKey: monthKey, initializedAt: CloudTime.readOr(data[CategoryDoc.initializedAt], _epoch));
+
+  static Map<String, Object?> transaction(TransactionRow row) => <String, Object?>{
+        TransactionDoc.monthKey: row.monthKey,
+        TransactionDoc.kind: row.kind,
+        TransactionDoc.amount: row.amount,
+        TransactionDoc.categoryId: row.categoryId,
+        TransactionDoc.categoryName: row.categoryName,
+        TransactionDoc.categoryIcon: row.categoryIcon,
+        TransactionDoc.categoryRole: row.categoryRole,
+        TransactionDoc.walletId: row.walletId,
+        TransactionDoc.note: row.note,
+        TransactionDoc.occurredAt: CloudTime.write(row.occurredAt),
+        TransactionDoc.createdAt: CloudTime.write(row.createdAt),
+        TransactionDoc.updatedAt: CloudTime.write(row.updatedAt),
+        TransactionDoc.status: row.status,
+        TransactionDoc.savedQrId: row.savedQrId,
+        TransactionDoc.billPhotoPath: row.billPhotoPath,
+        TransactionDoc.billThumbPath: row.billThumbPath,
+      };
+
+  static TransactionRow transactionRow(String id, Map<String, Object?> data) => TransactionRow(
+        id: id,
+        monthKey: data[TransactionDoc.monthKey] as String? ?? '',
+        kind: data[TransactionDoc.kind] as String? ?? 'expense',
+        amount: (data[TransactionDoc.amount] as num?)?.toInt() ?? 0,
+        categoryId: data[TransactionDoc.categoryId] as String? ?? '',
+        categoryName: data[TransactionDoc.categoryName] as String? ?? '',
+        categoryIcon: data[TransactionDoc.categoryIcon] as String? ?? '',
+        categoryRole: data[TransactionDoc.categoryRole] as String? ?? 'spending',
+        walletId: data[TransactionDoc.walletId] as String? ?? '',
+        note: data[TransactionDoc.note] as String? ?? '',
+        occurredAt: TransactionDoc.occurredOf(data),
+        createdAt: TransactionDoc.createdOf(data),
+        updatedAt: CloudTime.readOr(data[TransactionDoc.updatedAt], TransactionDoc.createdOf(data)),
+        status: data[TransactionDoc.status] as String? ?? 'paid',
+        savedQrId: data[TransactionDoc.savedQrId] as String?,
+        billPhotoPath: data[TransactionDoc.billPhotoPath] as String?,
+        billThumbPath: data[TransactionDoc.billThumbPath] as String?,
+      );
+
+  static Map<String, Object?> wallet(WalletRow row) => <String, Object?>{CloudSeed.walletName: row.name, CloudSeed.walletOrder: row.sortOrder};
+
+  static WalletRow walletRow(String id, Map<String, Object?> data) =>
+      WalletRow(id: id, name: data[CloudSeed.walletName] as String? ?? id, sortOrder: (data[CloudSeed.walletOrder] as num?)?.toInt() ?? 0);
+
+  static Map<String, Object?> savedQr(SavedQrRow row) => <String, Object?>{
+        SavedQrDoc.name: row.name,
+        SavedQrDoc.iconKey: row.iconKey,
+        SavedQrDoc.payload: row.payload,
+        SavedQrDoc.bankBin: row.bankBin,
+        SavedQrDoc.accountNumber: row.accountNumber,
+        SavedQrDoc.accountName: row.accountName,
+        SavedQrDoc.amountMode: row.amountMode,
+        SavedQrDoc.amount: row.amount,
+        SavedQrDoc.categoryId: row.categoryId,
+        SavedQrDoc.walletId: row.walletId,
+        SavedQrDoc.repeat: row.repeat,
+        SavedQrDoc.dueDay: row.dueDay,
+        SavedQrDoc.dueDate: CloudTime.write(row.dueDate),
+        SavedQrDoc.remindOffsets: _offsets(row.remindOffsets),
+        SavedQrDoc.remindMinutes: row.remindMinutes,
+        SavedQrDoc.remindOverdue: row.remindOverdue,
+        SavedQrDoc.lastPaidPeriod: row.lastPaidPeriod,
+        SavedQrDoc.useCount: row.useCount,
+        SavedQrDoc.createdAt: CloudTime.write(row.createdAt),
+      };
+
+  /// Through [SavedQrDoc.read], so the cloud defaults apply, then back to the local text form.
+  static SavedQrRow savedQrRow(String id, Map<String, Object?> data) {
+    final SavedQr bill = SavedQrDoc.read(id, data);
+
+    return SavedQrRow(
+      id: id,
+      name: bill.name,
+      iconKey: bill.iconKey,
+      payload: bill.payload,
+      bankBin: bill.bankBin,
+      accountNumber: bill.accountNumber,
+      accountName: bill.accountName,
+      amountMode: bill.amountMode.name,
+      amount: bill.amount,
+      categoryId: bill.categoryId,
+      walletId: bill.walletId,
+      repeat: bill.repeat.name,
+      dueDay: bill.dueDay,
+      dueDate: bill.dueDate,
+      remindOffsets: bill.remindOffsets.join(LocalSavedQrRepository.offsetSeparator),
+      remindMinutes: bill.remindMinutes,
+      remindOverdue: bill.remindOverdue,
+      lastPaidPeriod: bill.lastPaidPeriod,
+      useCount: bill.useCount,
+      createdAt: bill.createdAt,
+    );
+  }
+
+  static Map<String, Object?> budget(BudgetSettingsRow? row, List<BudgetExcludedCategoryRow> excluded) => <String, Object?>{
+        BudgetDoc.dailyAmount: row?.dailyAmount,
+        BudgetDoc.excludedCategoryIds: excluded.map((BudgetExcludedCategoryRow e) => e.categoryId).toList()..sort(),
+        BudgetDoc.alertAt80: row?.alertAt80 ?? true,
+        BudgetDoc.alertOver: row?.alertOver ?? true,
+        BudgetDoc.hideAmounts: row?.hideAmounts ?? true,
+      };
+
+  static BudgetSettingsRow budgetRow(int id, Map<String, Object?> data) {
+    final BudgetSettings settings = BudgetDoc.read(data);
+
+    return BudgetSettingsRow(
+      id: id,
+      dailyAmount: settings.dailyAmount,
+      alertAt80: settings.alertAt80,
+      alertOver: settings.alertOver,
+      hideAmounts: settings.hideAmounts,
+    );
+  }
+
+  static List<BudgetExcludedCategoryRow> excludedRows(Map<String, Object?> data) =>
+      BudgetDoc.read(data).excludedCategoryIds.map((String id) => BudgetExcludedCategoryRow(categoryId: id)).toList();
+
+  static Map<String, Object?> alertDay(List<int> thresholds) => <String, Object?>{BudgetDoc.thresholds: thresholds};
+
+  /// Alerts are one row per threshold locally and one document per day in the cloud.
+  static Map<String, List<int>> alertsByDay(List<BudgetAlertRow> rows) {
+    final Map<String, List<int>> days = <String, List<int>>{};
+
+    for (final BudgetAlertRow row in rows) {
+      (days[row.dayKey] ??= <int>[]).add(row.threshold);
+    }
+
+    return days;
+  }
+
+  static List<BudgetAlertRow> alertRows(String dayKey, Map<String, Object?> data) =>
+      BudgetDoc.readThresholds(data).map((int threshold) => BudgetAlertRow(dayKey: dayKey, threshold: threshold)).toList();
+
+  static Map<String, Object?> merchant(MerchantCategoryRow row) => <String, Object?>{
+        CloudMerchantRepository.name: row.displayName,
+        CloudMerchantRepository.lastCategoryId: row.categoryId,
+        CloudMerchantRepository.updatedAt: CloudTime.write(row.updatedAt),
+      };
+
+  static MerchantCategoryRow merchantRow(String key, Map<String, Object?> data) => MerchantCategoryRow(
+        merchantKey: key,
+        categoryId: data[CloudMerchantRepository.lastCategoryId] as String? ?? '',
+        displayName: data[CloudMerchantRepository.name] as String? ?? '',
+        updatedAt: CloudTime.readOr(data[CloudMerchantRepository.updatedAt], _epoch),
+      );
+
+  static Map<String, Object?> receipt(ReceiptRow row) => <String, Object?>{
+        CloudReceiptRepository.transactionId: row.transactionId,
+        CloudReceiptRepository.amount: row.amount,
+        CloudReceiptRepository.occurredAt: CloudTime.write(row.occurredAt),
+        CloudReceiptRepository.source: row.source,
+        CloudReceiptRepository.createdAt: CloudTime.write(row.createdAt),
+      };
+
+  static ReceiptRow receiptRow(String key, Map<String, Object?> data) => ReceiptRow(
+        id: key,
+        transactionId: data[CloudReceiptRepository.transactionId] as String? ?? '',
+        amount: (data[CloudReceiptRepository.amount] as num?)?.toInt() ?? 0,
+        occurredAt: CloudTime.read(data[CloudReceiptRepository.occurredAt]),
+        source: data[CloudReceiptRepository.source] as String? ?? '',
+        createdAt: CloudTime.readOr(data[CloudReceiptRepository.createdAt], _epoch),
+      );
+
+  static List<int> _offsets(String text) =>
+      text.isEmpty ? const <int>[] : text.split(LocalSavedQrRepository.offsetSeparator).map(int.parse).toList();
+}

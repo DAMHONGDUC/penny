@@ -6,8 +6,11 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../receipt/presentation/receipt_intake.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
 import 'pending_section.dart';
@@ -51,9 +54,11 @@ class PendingScreen extends ConsumerWidget {
                 itemBuilder: (BuildContext _, int index) => PendingCard(record: items[index]),
               ),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.w24, AppSpacing.h8, AppSpacing.w24, AppSpacing.h16),
-              child: Text(l10n.pendingShareHint, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
+            AppBottomActions(
+              footer: l10n.pendingShareHint,
+              actions: <Widget>[
+                AppButton(label: l10n.receiptFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: () => ReceiptIntake.fromPhoto(context, ref)),
+              ],
             ),
           ],
         ),

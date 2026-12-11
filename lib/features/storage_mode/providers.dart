@@ -1,13 +1,25 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/bootstrap/core_providers.dart';
 import '../../core/constants/preference_keys.dart';
+import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
+import '../account/providers.dart';
 import 'domain/storage_mode.dart';
 
 final NotifierProvider<StorageModeController, StorageMode?> storageModeProvider =
     NotifierProvider<StorageModeController, StorageMode?>(StorageModeController.new);
+
+/// Where every repository reads and writes: the signed-in user's Firestore paths, or null for the
+/// on-device database. Sample data always stays on the device.
+final Provider<UserStore?> cloudStoreProvider = Provider<UserStore?>((Ref ref) {
+  if (ref.watch(demoDataProvider) || ref.watch(storageModeProvider) != StorageMode.cloud) return null;
+  final String? uid = ref.watch(accountUidProvider).value;
+
+  return uid == null ? null : UserStore(FirebaseFirestore.instance, uid);
+});
 
 /// The chosen storage mode, kept in preferences (a device choice, not user data).
 class StorageModeController extends Notifier<StorageMode?> {

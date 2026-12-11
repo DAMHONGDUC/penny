@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../../core/bootstrap/core_providers.dart';
+import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/utils/month_utils.dart';
 import '../bills/data/bill_photo_store.dart';
 import '../budget/providers.dart';
 import '../fixed_bills/providers.dart';
+import '../storage_mode/providers.dart';
+import 'data/repositories/cloud_transaction_repository.dart';
 import 'data/repositories/local_transaction_repository.dart';
 import 'data/transaction_actions.dart';
 import 'domain/entities/month_summary.dart';
@@ -15,7 +18,11 @@ import 'domain/repositories/transaction_repository.dart';
 import 'domain/transaction_list_filter.dart';
 
 final Provider<TransactionRepository> transactionRepositoryProvider =
-    Provider<TransactionRepository>((Ref ref) => LocalTransactionRepository(ref.watch(databaseProvider)));
+    Provider<TransactionRepository>((Ref ref) {
+  final UserStore? store = ref.watch(cloudStoreProvider);
+
+  return store == null ? LocalTransactionRepository(ref.watch(databaseProvider)) : CloudTransactionRepository(store);
+});
 
 final NotifierProvider<SelectedMonthController, String> selectedMonthProvider =
     NotifierProvider<SelectedMonthController, String>(SelectedMonthController.new);

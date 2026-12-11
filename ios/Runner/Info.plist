@@ -43,8 +43,10 @@
 	<string>Penny dùng camera để quét mã VietQR và chụp ảnh hoá đơn.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Penny dùng Face ID để mở khoá sổ chi tiêu của bạn.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Penny lưu ảnh mã QR vào Ảnh khi bạn chọn Lưu ảnh QR.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Penny đọc ảnh bạn chọn để lấy mã QR hoặc lưu ảnh hoá đơn.</string>
+	<string>Penny đọc ảnh bạn chọn để lấy mã QR, và khi bạn bật album Penny thì lưu ảnh hoá đơn vào album đó.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -1,4 +1,5 @@
 import Flutter
+import Photos
 import UIKit
 
 @main
@@ -16,6 +17,9 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyOsBackup") {
       OsBackupChannel.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyPhotos") {
+      PhotosChannel.register(with: registrar.messenger())
     }
   }
 }
@@ -41,5 +45,76 @@ enum OsBackupChannel {
         result(FlutterError(code: "os_backup", message: error.localizedDescription, details: nil))
       }
     }
+  }
+}
+
+/// Saves a picture to Photos: add-only to Recents, or read-write into a "Penny" album made once and remembered by its identifier.
+enum PhotosChannel {
+  static let albumTitle = "Penny"
+  static let albumKey = "penny.photos.albumId"
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/photos", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "save",
+            let args = call.arguments as? [String: Any],
+            let data = (args["bytes"] as? FlutterStandardTypedData)?.data else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let album = args["album"] as? Bool ?? false
+      let takenAt = (args["takenAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
+
+      PHPhotoLibrary.requestAuthorization(for: album ? .readWrite : .addOnly) { status in
+        let full = status == .authorized
+        let allowed = full || status == .limited
+
+        guard allowed else {
+          DispatchQueue.main.async { result("denied") }
+          return
+        }
+        save(data, takenAt: takenAt, intoAlbum: album && full) { outcome in
+          DispatchQueue.main.async { result(outcome) }
+        }
+      }
+    }
+  }
+
+  private static func save(_ data: Data, takenAt: Date?, intoAlbum: Bool, done: @escaping (Any?) -> Void) {
+    let collection = intoAlbum ? pennyAlbum() : nil
+
+    PHPhotoLibrary.shared().performChanges({
+      let request = PHAssetCreationRequest.forAsset()
+
+      request.addResource(with: .photo, data: data, options: nil)
+      request.creationDate = takenAt ?? Date()
+      if let collection, let placeholder = request.placeholderForCreatedAsset {
+        PHAssetCollectionChangeRequest(for: collection)?.addAssets([placeholder] as NSArray)
+      }
+    }) { ok, error in
+      if ok {
+        done(collection == nil ? "recents" : "album")
+      } else {
+        done(FlutterError(code: "photos", message: error?.localizedDescription, details: nil))
+      }
+    }
+  }
+
+  /// The album made last time, or a new one; nil when it cannot be made (the picture still goes to Recents).
+  private static func pennyAlbum() -> PHAssetCollection? {
+    if let id = UserDefaults.standard.string(forKey: albumKey),
+       let found = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject {
+      return found
+    }
+    var id: String?
+
+    try? PHPhotoLibrary.shared().performChangesAndWait {
+      id = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: albumTitle).placeholderForCreatedAssetCollection.localIdentifier
+    }
+    guard let id else { return nil }
+    UserDefaults.standard.set(id, forKey: albumKey)
+
+    return PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject
   }
 }

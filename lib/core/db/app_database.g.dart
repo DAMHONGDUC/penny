@@ -94,6 +94,15 @@ class $CategoryTemplatesTable extends CategoryTemplates
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _toneMeta = const VerificationMeta('tone');
+  @override
+  late final GeneratedColumn<int> tone = GeneratedColumn<int>(
+    'tone',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -104,6 +113,7 @@ class $CategoryTemplatesTable extends CategoryTemplates
     sortOrder,
     inDailyBudget,
     hidden,
+    tone,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -179,6 +189,12 @@ class $CategoryTemplatesTable extends CategoryTemplates
         hidden.isAcceptableOrUnknown(data['hidden']!, _hiddenMeta),
       );
     }
+    if (data.containsKey('tone')) {
+      context.handle(
+        _toneMeta,
+        tone.isAcceptableOrUnknown(data['tone']!, _toneMeta),
+      );
+    }
     return context;
   }
 
@@ -220,6 +236,10 @@ class $CategoryTemplatesTable extends CategoryTemplates
         DriftSqlType.bool,
         data['${effectivePrefix}hidden'],
       )!,
+      tone: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tone'],
+      ),
     );
   }
 
@@ -241,6 +261,9 @@ class CategoryTemplateRow extends DataClass
 
   /// Hidden from pickers; past transactions keep their snapshot (v2).
   final bool hidden;
+
+  /// A `CategoryTones` index the user picked; null follows the icon (v4).
+  final int? tone;
   const CategoryTemplateRow({
     required this.id,
     required this.name,
@@ -250,6 +273,7 @@ class CategoryTemplateRow extends DataClass
     required this.sortOrder,
     required this.inDailyBudget,
     required this.hidden,
+    this.tone,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -262,6 +286,9 @@ class CategoryTemplateRow extends DataClass
     map['sort_order'] = Variable<int>(sortOrder);
     map['in_daily_budget'] = Variable<bool>(inDailyBudget);
     map['hidden'] = Variable<bool>(hidden);
+    if (!nullToAbsent || tone != null) {
+      map['tone'] = Variable<int>(tone);
+    }
     return map;
   }
 
@@ -275,6 +302,7 @@ class CategoryTemplateRow extends DataClass
       sortOrder: Value(sortOrder),
       inDailyBudget: Value(inDailyBudget),
       hidden: Value(hidden),
+      tone: tone == null && nullToAbsent ? const Value.absent() : Value(tone),
     );
   }
 
@@ -292,6 +320,7 @@ class CategoryTemplateRow extends DataClass
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       inDailyBudget: serializer.fromJson<bool>(json['inDailyBudget']),
       hidden: serializer.fromJson<bool>(json['hidden']),
+      tone: serializer.fromJson<int?>(json['tone']),
     );
   }
   @override
@@ -306,6 +335,7 @@ class CategoryTemplateRow extends DataClass
       'sortOrder': serializer.toJson<int>(sortOrder),
       'inDailyBudget': serializer.toJson<bool>(inDailyBudget),
       'hidden': serializer.toJson<bool>(hidden),
+      'tone': serializer.toJson<int?>(tone),
     };
   }
 
@@ -318,6 +348,7 @@ class CategoryTemplateRow extends DataClass
     int? sortOrder,
     bool? inDailyBudget,
     bool? hidden,
+    Value<int?> tone = const Value.absent(),
   }) => CategoryTemplateRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -327,6 +358,7 @@ class CategoryTemplateRow extends DataClass
     sortOrder: sortOrder ?? this.sortOrder,
     inDailyBudget: inDailyBudget ?? this.inDailyBudget,
     hidden: hidden ?? this.hidden,
+    tone: tone.present ? tone.value : this.tone,
   );
   CategoryTemplateRow copyWithCompanion(CategoryTemplatesCompanion data) {
     return CategoryTemplateRow(
@@ -340,6 +372,7 @@ class CategoryTemplateRow extends DataClass
           ? data.inDailyBudget.value
           : this.inDailyBudget,
       hidden: data.hidden.present ? data.hidden.value : this.hidden,
+      tone: data.tone.present ? data.tone.value : this.tone,
     );
   }
 
@@ -353,7 +386,8 @@ class CategoryTemplateRow extends DataClass
           ..write('role: $role, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('inDailyBudget: $inDailyBudget, ')
-          ..write('hidden: $hidden')
+          ..write('hidden: $hidden, ')
+          ..write('tone: $tone')
           ..write(')'))
         .toString();
   }
@@ -368,6 +402,7 @@ class CategoryTemplateRow extends DataClass
     sortOrder,
     inDailyBudget,
     hidden,
+    tone,
   );
   @override
   bool operator ==(Object other) =>
@@ -380,7 +415,8 @@ class CategoryTemplateRow extends DataClass
           other.role == this.role &&
           other.sortOrder == this.sortOrder &&
           other.inDailyBudget == this.inDailyBudget &&
-          other.hidden == this.hidden);
+          other.hidden == this.hidden &&
+          other.tone == this.tone);
 }
 
 class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
@@ -392,6 +428,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
   final Value<int> sortOrder;
   final Value<bool> inDailyBudget;
   final Value<bool> hidden;
+  final Value<int?> tone;
   final Value<int> rowid;
   const CategoryTemplatesCompanion({
     this.id = const Value.absent(),
@@ -402,6 +439,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
     this.sortOrder = const Value.absent(),
     this.inDailyBudget = const Value.absent(),
     this.hidden = const Value.absent(),
+    this.tone = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoryTemplatesCompanion.insert({
@@ -413,6 +451,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
     required int sortOrder,
     required bool inDailyBudget,
     this.hidden = const Value.absent(),
+    this.tone = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -430,6 +469,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
     Expression<int>? sortOrder,
     Expression<bool>? inDailyBudget,
     Expression<bool>? hidden,
+    Expression<int>? tone,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -441,6 +481,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (inDailyBudget != null) 'in_daily_budget': inDailyBudget,
       if (hidden != null) 'hidden': hidden,
+      if (tone != null) 'tone': tone,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -454,6 +495,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
     Value<int>? sortOrder,
     Value<bool>? inDailyBudget,
     Value<bool>? hidden,
+    Value<int?>? tone,
     Value<int>? rowid,
   }) {
     return CategoryTemplatesCompanion(
@@ -465,6 +507,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
       sortOrder: sortOrder ?? this.sortOrder,
       inDailyBudget: inDailyBudget ?? this.inDailyBudget,
       hidden: hidden ?? this.hidden,
+      tone: tone ?? this.tone,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -496,6 +539,9 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
     if (hidden.present) {
       map['hidden'] = Variable<bool>(hidden.value);
     }
+    if (tone.present) {
+      map['tone'] = Variable<int>(tone.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -513,6 +559,7 @@ class CategoryTemplatesCompanion extends UpdateCompanion<CategoryTemplateRow> {
           ..write('sortOrder: $sortOrder, ')
           ..write('inDailyBudget: $inDailyBudget, ')
           ..write('hidden: $hidden, ')
+          ..write('tone: $tone, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -621,6 +668,15 @@ class $MonthCategoriesTable extends MonthCategories
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _toneMeta = const VerificationMeta('tone');
+  @override
+  late final GeneratedColumn<int> tone = GeneratedColumn<int>(
+    'tone',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     monthKey,
@@ -632,6 +688,7 @@ class $MonthCategoriesTable extends MonthCategories
     sortOrder,
     inDailyBudget,
     hidden,
+    tone,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -715,6 +772,12 @@ class $MonthCategoriesTable extends MonthCategories
         hidden.isAcceptableOrUnknown(data['hidden']!, _hiddenMeta),
       );
     }
+    if (data.containsKey('tone')) {
+      context.handle(
+        _toneMeta,
+        tone.isAcceptableOrUnknown(data['tone']!, _toneMeta),
+      );
+    }
     return context;
   }
 
@@ -760,6 +823,10 @@ class $MonthCategoriesTable extends MonthCategories
         DriftSqlType.bool,
         data['${effectivePrefix}hidden'],
       )!,
+      tone: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tone'],
+      ),
     );
   }
 
@@ -782,6 +849,9 @@ class MonthCategoryRow extends DataClass
 
   /// Hidden from pickers; past transactions keep their snapshot (v2).
   final bool hidden;
+
+  /// A `CategoryTones` index the user picked; null follows the icon (v4).
+  final int? tone;
   const MonthCategoryRow({
     required this.monthKey,
     required this.id,
@@ -792,6 +862,7 @@ class MonthCategoryRow extends DataClass
     required this.sortOrder,
     required this.inDailyBudget,
     required this.hidden,
+    this.tone,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -805,6 +876,9 @@ class MonthCategoryRow extends DataClass
     map['sort_order'] = Variable<int>(sortOrder);
     map['in_daily_budget'] = Variable<bool>(inDailyBudget);
     map['hidden'] = Variable<bool>(hidden);
+    if (!nullToAbsent || tone != null) {
+      map['tone'] = Variable<int>(tone);
+    }
     return map;
   }
 
@@ -819,6 +893,7 @@ class MonthCategoryRow extends DataClass
       sortOrder: Value(sortOrder),
       inDailyBudget: Value(inDailyBudget),
       hidden: Value(hidden),
+      tone: tone == null && nullToAbsent ? const Value.absent() : Value(tone),
     );
   }
 
@@ -837,6 +912,7 @@ class MonthCategoryRow extends DataClass
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       inDailyBudget: serializer.fromJson<bool>(json['inDailyBudget']),
       hidden: serializer.fromJson<bool>(json['hidden']),
+      tone: serializer.fromJson<int?>(json['tone']),
     );
   }
   @override
@@ -852,6 +928,7 @@ class MonthCategoryRow extends DataClass
       'sortOrder': serializer.toJson<int>(sortOrder),
       'inDailyBudget': serializer.toJson<bool>(inDailyBudget),
       'hidden': serializer.toJson<bool>(hidden),
+      'tone': serializer.toJson<int?>(tone),
     };
   }
 
@@ -865,6 +942,7 @@ class MonthCategoryRow extends DataClass
     int? sortOrder,
     bool? inDailyBudget,
     bool? hidden,
+    Value<int?> tone = const Value.absent(),
   }) => MonthCategoryRow(
     monthKey: monthKey ?? this.monthKey,
     id: id ?? this.id,
@@ -875,6 +953,7 @@ class MonthCategoryRow extends DataClass
     sortOrder: sortOrder ?? this.sortOrder,
     inDailyBudget: inDailyBudget ?? this.inDailyBudget,
     hidden: hidden ?? this.hidden,
+    tone: tone.present ? tone.value : this.tone,
   );
   MonthCategoryRow copyWithCompanion(MonthCategoriesCompanion data) {
     return MonthCategoryRow(
@@ -889,6 +968,7 @@ class MonthCategoryRow extends DataClass
           ? data.inDailyBudget.value
           : this.inDailyBudget,
       hidden: data.hidden.present ? data.hidden.value : this.hidden,
+      tone: data.tone.present ? data.tone.value : this.tone,
     );
   }
 
@@ -903,7 +983,8 @@ class MonthCategoryRow extends DataClass
           ..write('role: $role, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('inDailyBudget: $inDailyBudget, ')
-          ..write('hidden: $hidden')
+          ..write('hidden: $hidden, ')
+          ..write('tone: $tone')
           ..write(')'))
         .toString();
   }
@@ -919,6 +1000,7 @@ class MonthCategoryRow extends DataClass
     sortOrder,
     inDailyBudget,
     hidden,
+    tone,
   );
   @override
   bool operator ==(Object other) =>
@@ -932,7 +1014,8 @@ class MonthCategoryRow extends DataClass
           other.role == this.role &&
           other.sortOrder == this.sortOrder &&
           other.inDailyBudget == this.inDailyBudget &&
-          other.hidden == this.hidden);
+          other.hidden == this.hidden &&
+          other.tone == this.tone);
 }
 
 class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
@@ -945,6 +1028,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
   final Value<int> sortOrder;
   final Value<bool> inDailyBudget;
   final Value<bool> hidden;
+  final Value<int?> tone;
   final Value<int> rowid;
   const MonthCategoriesCompanion({
     this.monthKey = const Value.absent(),
@@ -956,6 +1040,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
     this.sortOrder = const Value.absent(),
     this.inDailyBudget = const Value.absent(),
     this.hidden = const Value.absent(),
+    this.tone = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MonthCategoriesCompanion.insert({
@@ -968,6 +1053,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
     required int sortOrder,
     required bool inDailyBudget,
     this.hidden = const Value.absent(),
+    this.tone = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : monthKey = Value(monthKey),
        id = Value(id),
@@ -987,6 +1073,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
     Expression<int>? sortOrder,
     Expression<bool>? inDailyBudget,
     Expression<bool>? hidden,
+    Expression<int>? tone,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -999,6 +1086,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (inDailyBudget != null) 'in_daily_budget': inDailyBudget,
       if (hidden != null) 'hidden': hidden,
+      if (tone != null) 'tone': tone,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1013,6 +1101,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
     Value<int>? sortOrder,
     Value<bool>? inDailyBudget,
     Value<bool>? hidden,
+    Value<int?>? tone,
     Value<int>? rowid,
   }) {
     return MonthCategoriesCompanion(
@@ -1025,6 +1114,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
       sortOrder: sortOrder ?? this.sortOrder,
       inDailyBudget: inDailyBudget ?? this.inDailyBudget,
       hidden: hidden ?? this.hidden,
+      tone: tone ?? this.tone,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1059,6 +1149,9 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
     if (hidden.present) {
       map['hidden'] = Variable<bool>(hidden.value);
     }
+    if (tone.present) {
+      map['tone'] = Variable<int>(tone.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1077,6 +1170,7 @@ class MonthCategoriesCompanion extends UpdateCompanion<MonthCategoryRow> {
           ..write('sortOrder: $sortOrder, ')
           ..write('inDailyBudget: $inDailyBudget, ')
           ..write('hidden: $hidden, ')
+          ..write('tone: $tone, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1393,6 +1487,17 @@ class $LedgerTransactionsTable extends LedgerTransactions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _categoryToneMeta = const VerificationMeta(
+    'categoryTone',
+  );
+  @override
+  late final GeneratedColumn<int> categoryTone = GeneratedColumn<int>(
+    'category_tone',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _walletIdMeta = const VerificationMeta(
     'walletId',
   );
@@ -1500,6 +1605,7 @@ class $LedgerTransactionsTable extends LedgerTransactions
     categoryName,
     categoryIcon,
     categoryRole,
+    categoryTone,
     walletId,
     note,
     occurredAt,
@@ -1591,6 +1697,15 @@ class $LedgerTransactionsTable extends LedgerTransactions
       );
     } else if (isInserting) {
       context.missing(_categoryRoleMeta);
+    }
+    if (data.containsKey('category_tone')) {
+      context.handle(
+        _categoryToneMeta,
+        categoryTone.isAcceptableOrUnknown(
+          data['category_tone']!,
+          _categoryToneMeta,
+        ),
+      );
     }
     if (data.containsKey('wallet_id')) {
       context.handle(
@@ -1701,6 +1816,10 @@ class $LedgerTransactionsTable extends LedgerTransactions
         DriftSqlType.string,
         data['${effectivePrefix}category_role'],
       )!,
+      categoryTone: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_tone'],
+      ),
       walletId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}wallet_id'],
@@ -1755,6 +1874,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   final String categoryName;
   final String categoryIcon;
   final String categoryRole;
+
+  /// The category's picked colour at save time; null follows [categoryIcon] (v4).
+  final int? categoryTone;
   final String walletId;
   final String note;
   final DateTime occurredAt;
@@ -1779,6 +1901,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.categoryName,
     required this.categoryIcon,
     required this.categoryRole,
+    this.categoryTone,
     required this.walletId,
     required this.note,
     required this.occurredAt,
@@ -1800,6 +1923,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     map['category_name'] = Variable<String>(categoryName);
     map['category_icon'] = Variable<String>(categoryIcon);
     map['category_role'] = Variable<String>(categoryRole);
+    if (!nullToAbsent || categoryTone != null) {
+      map['category_tone'] = Variable<int>(categoryTone);
+    }
     map['wallet_id'] = Variable<String>(walletId);
     map['note'] = Variable<String>(note);
     map['occurred_at'] = Variable<DateTime>(occurredAt);
@@ -1828,6 +1954,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       categoryName: Value(categoryName),
       categoryIcon: Value(categoryIcon),
       categoryRole: Value(categoryRole),
+      categoryTone: categoryTone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryTone),
       walletId: Value(walletId),
       note: Value(note),
       occurredAt: Value(occurredAt),
@@ -1860,6 +1989,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       categoryName: serializer.fromJson<String>(json['categoryName']),
       categoryIcon: serializer.fromJson<String>(json['categoryIcon']),
       categoryRole: serializer.fromJson<String>(json['categoryRole']),
+      categoryTone: serializer.fromJson<int?>(json['categoryTone']),
       walletId: serializer.fromJson<String>(json['walletId']),
       note: serializer.fromJson<String>(json['note']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
@@ -1883,6 +2013,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'categoryName': serializer.toJson<String>(categoryName),
       'categoryIcon': serializer.toJson<String>(categoryIcon),
       'categoryRole': serializer.toJson<String>(categoryRole),
+      'categoryTone': serializer.toJson<int?>(categoryTone),
       'walletId': serializer.toJson<String>(walletId),
       'note': serializer.toJson<String>(note),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
@@ -1904,6 +2035,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     String? categoryName,
     String? categoryIcon,
     String? categoryRole,
+    Value<int?> categoryTone = const Value.absent(),
     String? walletId,
     String? note,
     DateTime? occurredAt,
@@ -1922,6 +2054,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     categoryName: categoryName ?? this.categoryName,
     categoryIcon: categoryIcon ?? this.categoryIcon,
     categoryRole: categoryRole ?? this.categoryRole,
+    categoryTone: categoryTone.present ? categoryTone.value : this.categoryTone,
     walletId: walletId ?? this.walletId,
     note: note ?? this.note,
     occurredAt: occurredAt ?? this.occurredAt,
@@ -1954,6 +2087,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       categoryRole: data.categoryRole.present
           ? data.categoryRole.value
           : this.categoryRole,
+      categoryTone: data.categoryTone.present
+          ? data.categoryTone.value
+          : this.categoryTone,
       walletId: data.walletId.present ? data.walletId.value : this.walletId,
       note: data.note.present ? data.note.value : this.note,
       occurredAt: data.occurredAt.present
@@ -1983,6 +2119,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('categoryName: $categoryName, ')
           ..write('categoryIcon: $categoryIcon, ')
           ..write('categoryRole: $categoryRole, ')
+          ..write('categoryTone: $categoryTone, ')
           ..write('walletId: $walletId, ')
           ..write('note: $note, ')
           ..write('occurredAt: $occurredAt, ')
@@ -2006,6 +2143,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     categoryName,
     categoryIcon,
     categoryRole,
+    categoryTone,
     walletId,
     note,
     occurredAt,
@@ -2028,6 +2166,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.categoryName == this.categoryName &&
           other.categoryIcon == this.categoryIcon &&
           other.categoryRole == this.categoryRole &&
+          other.categoryTone == this.categoryTone &&
           other.walletId == this.walletId &&
           other.note == this.note &&
           other.occurredAt == this.occurredAt &&
@@ -2048,6 +2187,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<String> categoryName;
   final Value<String> categoryIcon;
   final Value<String> categoryRole;
+  final Value<int?> categoryTone;
   final Value<String> walletId;
   final Value<String> note;
   final Value<DateTime> occurredAt;
@@ -2067,6 +2207,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.categoryName = const Value.absent(),
     this.categoryIcon = const Value.absent(),
     this.categoryRole = const Value.absent(),
+    this.categoryTone = const Value.absent(),
     this.walletId = const Value.absent(),
     this.note = const Value.absent(),
     this.occurredAt = const Value.absent(),
@@ -2087,6 +2228,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     required String categoryName,
     required String categoryIcon,
     required String categoryRole,
+    this.categoryTone = const Value.absent(),
     required String walletId,
     this.note = const Value.absent(),
     required DateTime occurredAt,
@@ -2118,6 +2260,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<String>? categoryName,
     Expression<String>? categoryIcon,
     Expression<String>? categoryRole,
+    Expression<int>? categoryTone,
     Expression<String>? walletId,
     Expression<String>? note,
     Expression<DateTime>? occurredAt,
@@ -2138,6 +2281,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (categoryName != null) 'category_name': categoryName,
       if (categoryIcon != null) 'category_icon': categoryIcon,
       if (categoryRole != null) 'category_role': categoryRole,
+      if (categoryTone != null) 'category_tone': categoryTone,
       if (walletId != null) 'wallet_id': walletId,
       if (note != null) 'note': note,
       if (occurredAt != null) 'occurred_at': occurredAt,
@@ -2160,6 +2304,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<String>? categoryName,
     Value<String>? categoryIcon,
     Value<String>? categoryRole,
+    Value<int?>? categoryTone,
     Value<String>? walletId,
     Value<String>? note,
     Value<DateTime>? occurredAt,
@@ -2180,6 +2325,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       categoryName: categoryName ?? this.categoryName,
       categoryIcon: categoryIcon ?? this.categoryIcon,
       categoryRole: categoryRole ?? this.categoryRole,
+      categoryTone: categoryTone ?? this.categoryTone,
       walletId: walletId ?? this.walletId,
       note: note ?? this.note,
       occurredAt: occurredAt ?? this.occurredAt,
@@ -2219,6 +2365,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     }
     if (categoryRole.present) {
       map['category_role'] = Variable<String>(categoryRole.value);
+    }
+    if (categoryTone.present) {
+      map['category_tone'] = Variable<int>(categoryTone.value);
     }
     if (walletId.present) {
       map['wallet_id'] = Variable<String>(walletId.value);
@@ -2264,6 +2413,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('categoryName: $categoryName, ')
           ..write('categoryIcon: $categoryIcon, ')
           ..write('categoryRole: $categoryRole, ')
+          ..write('categoryTone: $categoryTone, ')
           ..write('walletId: $walletId, ')
           ..write('note: $note, ')
           ..write('occurredAt: $occurredAt, ')
@@ -5218,6 +5368,7 @@ typedef $$CategoryTemplatesTableCreateCompanionBuilder =
       required int sortOrder,
       required bool inDailyBudget,
       Value<bool> hidden,
+      Value<int?> tone,
       Value<int> rowid,
     });
 typedef $$CategoryTemplatesTableUpdateCompanionBuilder =
@@ -5230,6 +5381,7 @@ typedef $$CategoryTemplatesTableUpdateCompanionBuilder =
       Value<int> sortOrder,
       Value<bool> inDailyBudget,
       Value<bool> hidden,
+      Value<int?> tone,
       Value<int> rowid,
     });
 
@@ -5279,6 +5431,11 @@ class $$CategoryTemplatesTableFilterComposer
 
   ColumnFilters<bool> get hidden => $composableBuilder(
     column: $table.hidden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tone => $composableBuilder(
+    column: $table.tone,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5331,6 +5488,11 @@ class $$CategoryTemplatesTableOrderingComposer
     column: $table.hidden,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get tone => $composableBuilder(
+    column: $table.tone,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoryTemplatesTableAnnotationComposer
@@ -5367,6 +5529,9 @@ class $$CategoryTemplatesTableAnnotationComposer
 
   GeneratedColumn<bool> get hidden =>
       $composableBuilder(column: $table.hidden, builder: (column) => column);
+
+  GeneratedColumn<int> get tone =>
+      $composableBuilder(column: $table.tone, builder: (column) => column);
 }
 
 class $$CategoryTemplatesTableTableManager
@@ -5417,6 +5582,7 @@ class $$CategoryTemplatesTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> inDailyBudget = const Value.absent(),
                 Value<bool> hidden = const Value.absent(),
+                Value<int?> tone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoryTemplatesCompanion(
                 id: id,
@@ -5427,6 +5593,7 @@ class $$CategoryTemplatesTableTableManager
                 sortOrder: sortOrder,
                 inDailyBudget: inDailyBudget,
                 hidden: hidden,
+                tone: tone,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5439,6 +5606,7 @@ class $$CategoryTemplatesTableTableManager
                 required int sortOrder,
                 required bool inDailyBudget,
                 Value<bool> hidden = const Value.absent(),
+                Value<int?> tone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoryTemplatesCompanion.insert(
                 id: id,
@@ -5449,6 +5617,7 @@ class $$CategoryTemplatesTableTableManager
                 sortOrder: sortOrder,
                 inDailyBudget: inDailyBudget,
                 hidden: hidden,
+                tone: tone,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5502,6 +5671,7 @@ typedef $$MonthCategoriesTableCreateCompanionBuilder =
       required int sortOrder,
       required bool inDailyBudget,
       Value<bool> hidden,
+      Value<int?> tone,
       Value<int> rowid,
     });
 typedef $$MonthCategoriesTableUpdateCompanionBuilder =
@@ -5515,6 +5685,7 @@ typedef $$MonthCategoriesTableUpdateCompanionBuilder =
       Value<int> sortOrder,
       Value<bool> inDailyBudget,
       Value<bool> hidden,
+      Value<int?> tone,
       Value<int> rowid,
     });
 
@@ -5569,6 +5740,11 @@ class $$MonthCategoriesTableFilterComposer
 
   ColumnFilters<bool> get hidden => $composableBuilder(
     column: $table.hidden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tone => $composableBuilder(
+    column: $table.tone,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5626,6 +5802,11 @@ class $$MonthCategoriesTableOrderingComposer
     column: $table.hidden,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get tone => $composableBuilder(
+    column: $table.tone,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MonthCategoriesTableAnnotationComposer
@@ -5665,6 +5846,9 @@ class $$MonthCategoriesTableAnnotationComposer
 
   GeneratedColumn<bool> get hidden =>
       $composableBuilder(column: $table.hidden, builder: (column) => column);
+
+  GeneratedColumn<int> get tone =>
+      $composableBuilder(column: $table.tone, builder: (column) => column);
 }
 
 class $$MonthCategoriesTableTableManager
@@ -5713,6 +5897,7 @@ class $$MonthCategoriesTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> inDailyBudget = const Value.absent(),
                 Value<bool> hidden = const Value.absent(),
+                Value<int?> tone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MonthCategoriesCompanion(
                 monthKey: monthKey,
@@ -5724,6 +5909,7 @@ class $$MonthCategoriesTableTableManager
                 sortOrder: sortOrder,
                 inDailyBudget: inDailyBudget,
                 hidden: hidden,
+                tone: tone,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5737,6 +5923,7 @@ class $$MonthCategoriesTableTableManager
                 required int sortOrder,
                 required bool inDailyBudget,
                 Value<bool> hidden = const Value.absent(),
+                Value<int?> tone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MonthCategoriesCompanion.insert(
                 monthKey: monthKey,
@@ -5748,6 +5935,7 @@ class $$MonthCategoriesTableTableManager
                 sortOrder: sortOrder,
                 inDailyBudget: inDailyBudget,
                 hidden: hidden,
+                tone: tone,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5940,6 +6128,7 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder =
       required String categoryName,
       required String categoryIcon,
       required String categoryRole,
+      Value<int?> categoryTone,
       required String walletId,
       Value<String> note,
       required DateTime occurredAt,
@@ -5961,6 +6150,7 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
       Value<String> categoryName,
       Value<String> categoryIcon,
       Value<String> categoryRole,
+      Value<int?> categoryTone,
       Value<String> walletId,
       Value<String> note,
       Value<DateTime> occurredAt,
@@ -6019,6 +6209,11 @@ class $$LedgerTransactionsTableFilterComposer
 
   ColumnFilters<String> get categoryRole => $composableBuilder(
     column: $table.categoryRole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get categoryTone => $composableBuilder(
+    column: $table.categoryTone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6117,6 +6312,11 @@ class $$LedgerTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get categoryTone => $composableBuilder(
+    column: $table.categoryTone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get walletId => $composableBuilder(
     column: $table.walletId,
     builder: (column) => ColumnOrderings(column),
@@ -6204,6 +6404,11 @@ class $$LedgerTransactionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get categoryTone => $composableBuilder(
+    column: $table.categoryTone,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get walletId =>
       $composableBuilder(column: $table.walletId, builder: (column) => column);
 
@@ -6286,6 +6491,7 @@ class $$LedgerTransactionsTableTableManager
                 Value<String> categoryName = const Value.absent(),
                 Value<String> categoryIcon = const Value.absent(),
                 Value<String> categoryRole = const Value.absent(),
+                Value<int?> categoryTone = const Value.absent(),
                 Value<String> walletId = const Value.absent(),
                 Value<String> note = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
@@ -6305,6 +6511,7 @@ class $$LedgerTransactionsTableTableManager
                 categoryName: categoryName,
                 categoryIcon: categoryIcon,
                 categoryRole: categoryRole,
+                categoryTone: categoryTone,
                 walletId: walletId,
                 note: note,
                 occurredAt: occurredAt,
@@ -6326,6 +6533,7 @@ class $$LedgerTransactionsTableTableManager
                 required String categoryName,
                 required String categoryIcon,
                 required String categoryRole,
+                Value<int?> categoryTone = const Value.absent(),
                 required String walletId,
                 Value<String> note = const Value.absent(),
                 required DateTime occurredAt,
@@ -6345,6 +6553,7 @@ class $$LedgerTransactionsTableTableManager
                 categoryName: categoryName,
                 categoryIcon: categoryIcon,
                 categoryRole: categoryRole,
+                categoryTone: categoryTone,
                 walletId: walletId,
                 note: note,
                 occurredAt: occurredAt,

@@ -1,6 +1,7 @@
 import Flutter
 import Photos
 import UIKit
+import Vision
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -20,6 +21,9 @@ import UIKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyPhotos") {
       PhotosChannel.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyText") {
+      TextChannel.register(with: registrar.messenger())
     }
   }
 }
@@ -116,5 +120,44 @@ enum PhotosChannel {
     UserDefaults.standard.set(id, forKey: albumKey)
 
     return PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject
+  }
+}
+
+/// Reads the text of a picture on the device with Apple Vision: nothing leaves the phone and no SDK is added.
+enum TextChannel {
+  static let languages = ["vi-VN", "en-US"]
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/text", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "read", let path = call.arguments as? String,
+            let image = UIImage(contentsOfFile: path)?.cgImage else {
+        result(FlutterError(code: "text", message: "no image", details: nil))
+        return
+      }
+      let request = VNRecognizeTextRequest { request, error in
+        let lines = (request.results as? [VNRecognizedTextObservation])?.compactMap { $0.topCandidates(1).first?.string } ?? []
+
+        DispatchQueue.main.async {
+          if let error {
+            result(FlutterError(code: "text", message: error.localizedDescription, details: nil))
+          } else {
+            result(lines)
+          }
+        }
+      }
+
+      request.recognitionLevel = .accurate
+      request.recognitionLanguages = languages
+      request.usesLanguageCorrection = false
+      DispatchQueue.global(qos: .userInitiated).async {
+        do {
+          try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        } catch {
+          DispatchQueue.main.async { result(FlutterError(code: "text", message: error.localizedDescription, details: nil)) }
+        }
+      }
+    }
   }
 }

@@ -1,5 +1,8 @@
+import CryptoKit
 import Flutter
+import LocalAuthentication
 import Photos
+import Security
 import UIKit
 import Vision
 
@@ -27,6 +30,9 @@ import Vision
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyInbox") {
       InboxChannel.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennySecureEnclave") {
+      SecureEnclaveChannel.register(with: registrar.messenger())
     }
   }
 }
@@ -202,5 +208,127 @@ enum InboxChannel {
         result(FlutterError(code: "inbox", message: error.localizedDescription, details: nil))
       }
     }
+  }
+}
+
+/// The device key of cloud mode (PLAN.md §2.1): P-256 in the Secure Enclave, usable only after
+/// Face ID with the current enrolment. The public half leaves the device as X9.63 (65 bytes).
+enum SecureEnclaveChannel {
+  static let tag = Data("app.dd.penny.device".utf8)
+  static let algorithm = SecKeyAlgorithm.ecdsaSignatureMessageX962SHA256
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/secure_enclave", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      let args = call.arguments as? [String: Any] ?? [:]
+
+      switch call.method {
+      case "isAvailable":
+        result(SecureEnclave.isAvailable)
+      case "createKey":
+        result(createKey())
+      case "deleteKey":
+        deleteKey()
+        result(nil)
+      case "sign":
+        guard let nonce = (args["nonce"] as? FlutterStandardTypedData)?.data, let reason = args["reason"] as? String else {
+          result(FlutterError(code: "bad_args", message: "nonce, reason", details: nil))
+          return
+        }
+        // Signing waits for Face ID, so it runs off the main thread.
+        DispatchQueue.global(qos: .userInitiated).async {
+          let outcome = sign(nonce, reason: reason)
+          DispatchQueue.main.async { result(outcome) }
+        }
+      case "verifyLocal":
+        guard let nonce = (args["nonce"] as? FlutterStandardTypedData)?.data, let signature = (args["signature"] as? FlutterStandardTypedData)?.data else {
+          result(FlutterError(code: "bad_args", message: "nonce, signature", details: nil))
+          return
+        }
+        result(verifyLocal(nonce, signature: signature))
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// Replaces any old key; returns the public key, or an error when there is no Secure Enclave.
+  static func createKey() -> Any {
+    guard SecureEnclave.isAvailable else { return FlutterError(code: "unavailable", message: "no Secure Enclave", details: nil) }
+    deleteKey()
+    var error: Unmanaged<CFError>?
+
+    guard let access = SecAccessControlCreateWithFlags(kCFAllocatorDefault, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, [.privateKeyUsage, .biometryCurrentSet], &error) else {
+      return FlutterError(code: "failed", message: "access control: \(String(describing: error?.takeRetainedValue()))", details: nil)
+    }
+    let attributes: [String: Any] = [
+      kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+      kSecAttrKeySizeInBits as String: 256,
+      kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,
+      kSecPrivateKeyAttrs as String: [
+        kSecAttrIsPermanent as String: true,
+        kSecAttrApplicationTag as String: tag,
+        kSecAttrAccessControl as String: access,
+      ],
+    ]
+
+    guard let key = SecKeyCreateRandomKey(attributes as CFDictionary, &error), let publicKey = SecKeyCopyPublicKey(key),
+      let exported = SecKeyCopyExternalRepresentation(publicKey, &error) as Data?
+    else {
+      return FlutterError(code: "failed", message: "create: \(String(describing: error?.takeRetainedValue()))", details: nil)
+    }
+
+    return FlutterStandardTypedData(bytes: exported)
+  }
+
+  static func deleteKey() {
+    let query: [String: Any] = [kSecClass as String: kSecClassKey, kSecAttrApplicationTag as String: tag]
+
+    SecItemDelete(query as CFDictionary)
+  }
+
+  /// Face ID, then a DER signature of the nonce. "missing" means the key is gone (reinstall, or the
+  /// enrolment changed): the app signs in again and registers a new key.
+  static func sign(_ nonce: Data, reason: String) -> Any {
+    let context = LAContext()
+
+    context.localizedReason = reason
+    guard let key = privateKey(context: context) else { return FlutterError(code: "missing", message: "no device key", details: nil) }
+    var error: Unmanaged<CFError>?
+
+    guard let signature = SecKeyCreateSignature(key, algorithm, nonce as CFData, &error) as Data? else {
+      let failure = error?.takeRetainedValue()
+      let code = failure.map { CFErrorGetCode($0) } ?? 0
+      // errSecUserCanceled / LAError.userCancel
+      let kind = code == -128 || code == Int(LAError.userCancel.rawValue) || code == Int(LAError.appCancel.rawValue) ? "cancelled" : "failed"
+
+      return FlutterError(code: kind, message: "sign: \(String(describing: failure))", details: code)
+    }
+
+    return FlutterStandardTypedData(bytes: signature)
+  }
+
+  /// The offline unlock: the signature checked with this device's own public key.
+  static func verifyLocal(_ nonce: Data, signature: Data) -> Bool {
+    guard let key = privateKey(context: nil), let publicKey = SecKeyCopyPublicKey(key) else { return false }
+    var error: Unmanaged<CFError>?
+
+    return SecKeyVerifySignature(publicKey, algorithm, nonce as CFData, signature as CFData, &error)
+  }
+
+  static func privateKey(context: LAContext?) -> SecKey? {
+    var query: [String: Any] = [
+      kSecClass as String: kSecClassKey,
+      kSecAttrApplicationTag as String: tag,
+      kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+      kSecReturnRef as String: true,
+    ]
+    if let context { query[kSecUseAuthenticationContext as String] = context }
+    var item: CFTypeRef?
+
+    guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let item else { return nil }
+
+    return (item as! SecKey)
   }
 }

@@ -3,15 +3,17 @@ import 'package:drift/drift.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/logging/app_logger.dart';
 import '../domain/budget.dart';
+import '../domain/budget_repository.dart';
 
 /// The daily budget row, its excluded categories and the alerts already sent.
-final class LocalBudgetRepository {
+final class LocalBudgetRepository implements BudgetRepository {
   const LocalBudgetRepository(this._db);
 
   static const int settingsRowId = 1;
 
   final AppDatabase _db;
 
+  @override
   Stream<BudgetSettings> watch() {
     final Stream<BudgetSettingsRow?> row =
         (_db.select(_db.budgetSettingsRows)..where(($BudgetSettingsRowsTable b) => b.id.equals(settingsRowId))).watchSingleOrNull();
@@ -23,12 +25,14 @@ final class LocalBudgetRepository {
     });
   }
 
+  @override
   Future<BudgetSettings> read() async {
     final BudgetSettingsRow? row = await (_db.select(_db.budgetSettingsRows)..where(($BudgetSettingsRowsTable b) => b.id.equals(settingsRowId))).getSingleOrNull();
 
     return _toDomain(row, await _db.select(_db.budgetExcludedCategories).get());
   }
 
+  @override
   Future<void> save(BudgetSettings settings) async {
     final Map<String, Object?> logData = <String, Object?>{
       'daily': settings.dailyAmount,
@@ -61,12 +65,14 @@ final class LocalBudgetRepository {
     }
   }
 
+  @override
   Future<Set<int>> sentOn(String dayKey) async {
     final List<BudgetAlertRow> rows = await (_db.select(_db.budgetAlerts)..where(($BudgetAlertsTable a) => a.dayKey.equals(dayKey))).get();
 
     return rows.map((BudgetAlertRow row) => row.threshold).toSet();
   }
 
+  @override
   Future<void> markSent(String dayKey, int threshold) async {
     await _db.into(_db.budgetAlerts).insert(BudgetAlertsCompanion.insert(dayKey: dayKey, threshold: threshold), mode: InsertMode.insertOrIgnore);
     AppLogger.info(LogFlow.budget, 'alert sent', <String, Object?>{'day': dayKey, 'threshold': threshold});

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/db/app_database.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
@@ -19,6 +18,7 @@ import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -33,9 +33,9 @@ import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/presentation/widgets/wallet_picker.dart';
 import '../../transactions/providers.dart';
 import '../domain/bank_directory.dart';
+import '../domain/merchant_repository.dart';
 import '../domain/viet_qr.dart';
 import '../providers.dart';
-import '../../../core/widgets/app_header.dart';
 
 /// Confirm payment (04): payee, amount, category, wallet, the fixed bill switch, then save as pending and open the bank app.
 class QrConfirmScreen extends ConsumerStatefulWidget {
@@ -89,7 +89,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   bool _suggested = false;
 
   Future<void> _suggestCategory() async {
-    final MerchantCategoryRow? remembered = await ref.read(merchantRepositoryProvider).lookup(_qr.merchantKey);
+    final RememberedPayee? remembered = await ref.read(merchantRepositoryProvider).lookup(_qr.merchantKey);
 
     if (remembered != null && mounted && _categoryId == null) {
       setState(() {

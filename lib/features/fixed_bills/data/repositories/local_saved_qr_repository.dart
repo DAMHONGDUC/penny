@@ -3,15 +3,17 @@ import 'package:drift/drift.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/logging/app_logger.dart';
 import '../../domain/saved_qr.dart';
+import '../../domain/saved_qr_repository.dart';
 
 /// Fixed bills on the device. Saving is an upsert: add and edit share one path.
-final class LocalSavedQrRepository {
+final class LocalSavedQrRepository implements SavedQrRepository {
   const LocalSavedQrRepository(this._db);
 
   static const String offsetSeparator = ',';
 
   final AppDatabase _db;
 
+  @override
   Stream<List<SavedQr>> watchAll() => (_db.select(_db.savedQrs)
         ..orderBy(<OrderClauseGenerator<$SavedQrsTable>>[
           ($SavedQrsTable q) => OrderingTerm.desc(q.useCount),
@@ -20,14 +22,17 @@ final class LocalSavedQrRepository {
       .watch()
       .map((List<SavedQrRow> rows) => rows.map(_toDomain).toList());
 
+  @override
   Future<List<SavedQr>> all() async => (await _db.select(_db.savedQrs).get()).map(_toDomain).toList();
 
+  @override
   Future<SavedQr?> get(String id) async {
     final SavedQrRow? row = await (_db.select(_db.savedQrs)..where(($SavedQrsTable q) => q.id.equals(id))).getSingleOrNull();
 
     return row == null ? null : _toDomain(row);
   }
 
+  @override
   Future<void> save(SavedQr bill) async {
     final Map<String, Object?> logData = <String, Object?>{
       'id': bill.id,
@@ -46,6 +51,7 @@ final class LocalSavedQrRepository {
     }
   }
 
+  @override
   Future<void> delete(String id) async {
     try {
       final int deleted = await (_db.delete(_db.savedQrs)..where(($SavedQrsTable q) => q.id.equals(id))).go();
@@ -57,23 +63,14 @@ final class LocalSavedQrRepository {
     }
   }
 
-  /// Marks [period] paid; with [amount], an `last`-mode bill remembers it for next time.
+  @override
   Future<void> markPaid(String id, String period, {int? amount}) async {
     try {
       await _db.transaction(() async {
         final SavedQr? bill = await get(id);
 
         if (bill == null) return;
-        final String? paid = bill.lastPaidPeriod;
-        final String latest = paid != null && paid.compareTo(period) > 0 ? paid : period;
-
-        await save(
-          bill.copyWith(
-            lastPaidPeriod: latest,
-            useCount: bill.useCount + 1,
-            amount: bill.amountMode == AmountMode.last && amount != null ? amount : null,
-          ),
-        );
+        await save(bill.paidFor(period, amount: amount));
       });
       AppLogger.info(LogFlow.fixedBills, 'mark paid', <String, Object?>{'id': id, 'period': period, 'amount': amount});
     } catch (error, stackTrace) {

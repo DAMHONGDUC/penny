@@ -10,9 +10,24 @@ import '../../../../core/utils/month_utils.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/stats_math.dart';
 
+/// A chart's first show: [builder] gets 0 → 1 over [AppMotion.slow], so donuts sweep and bars grow; Reduce Motion starts at 1.
+class GrowIn extends StatelessWidget {
+  const GrowIn({super.key, required this.builder});
+
+  final Widget Function(double grow) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: AppMotion.of(context, AppMotion.slow),
+        curve: AppMotion.enter,
+        builder: (BuildContext _, double grow, Widget? _) => builder(grow),
+      );
+}
+
 /// Spending per day; the busiest day is named in the screen reader label.
 class DailyChart extends StatelessWidget {
-  const DailyChart({super.key, required this.days, required this.first});
+  const DailyChart({super.key, required this.days, required this.first, this.grow = 1});
 
   /// Every n-th day gets a label so they never collide.
   static const int labelEvery = 5;
@@ -21,6 +36,9 @@ class DailyChart extends StatelessWidget {
 
   /// The day the first bar stands for; each label is its bar's day of the month.
   final DateTime first;
+
+  /// How far the bars have grown, from [GrowIn].
+  final double grow;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +55,7 @@ class DailyChart extends StatelessWidget {
         highlight: days.indexOf(peak),
         label: (int index) => (index + 1) % labelEvery == 0 || index == 0 ? '${_dayAt(index)}' : '',
         barWidth: AppSpacing.barWidth,
+        grow: grow,
         palette: palette,
       ),
     );
@@ -47,9 +66,12 @@ class DailyChart extends StatelessWidget {
 
 /// Six months of spending, the chosen month highlighted, with the average under it.
 class TrendChart extends StatelessWidget {
-  const TrendChart({super.key, required this.months});
+  const TrendChart({super.key, required this.months, this.grow = 1});
 
   final List<MonthSpend> months;
+
+  /// How far the bars have grown, from [GrowIn].
+  final double grow;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +89,7 @@ class TrendChart extends StatelessWidget {
             highlight: months.length - 1,
             label: (int index) => '${MonthUtils.startOf(months[index].monthKey).month}',
             barWidth: AppSpacing.w24,
+            grow: grow,
             palette: palette,
           ),
         ),
@@ -78,12 +101,13 @@ class TrendChart extends StatelessWidget {
 }
 
 class _Bars extends StatelessWidget {
-  const _Bars({required this.values, required this.highlight, required this.label, required this.barWidth, required this.palette});
+  const _Bars({required this.values, required this.highlight, required this.label, required this.barWidth, required this.grow, required this.palette});
 
   final List<int> values;
   final int highlight;
   final String Function(int index) label;
   final double barWidth;
+  final double grow;
   final AppPalette palette;
 
   @override
@@ -95,6 +119,7 @@ class _Bars extends StatelessWidget {
       child: BarChart(
         BarChartData(
           alignment: BarChartAlignment.spaceAround,
+          maxY: values.fold<int>(0, (int a, int b) => b > a ? b : a).toDouble(),
           gridData: const FlGridData(show: false),
           borderData: FlBorderData(show: false),
           barTouchData: const BarTouchData(enabled: false),
@@ -119,7 +144,7 @@ class _Bars extends StatelessWidget {
                 x: index,
                 barRods: <BarChartRodData>[
                   BarChartRodData(
-                    toY: value.toDouble(),
+                    toY: value * grow,
                     width: barWidth,
                     color: index == highlight ? palette.primary : palette.chart[2],
                     borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.r4)),
@@ -128,8 +153,8 @@ class _Bars extends StatelessWidget {
               ),
           ],
         ),
-        duration: AppMotion.of(context, AppMotion.slow),
-        curve: AppMotion.enter,
+        // GrowIn drives the growth; fl_chart's own tween would trail it frame by frame.
+        duration: Duration.zero,
       ),
     );
   }

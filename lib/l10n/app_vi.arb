@@ -1777,5 +1777,25 @@
   "billActionPaid": "Đã trả",
   "@billActionPaid": {
     "description": "Bill reminder action: records the payment with the saved amount"
+  },
+  "fixedBillSaveQr": "Lưu ảnh QR",
+  "@fixedBillSaveQr": {
+    "description": "Fixed bill: saves the QR code as a picture to Photos"
+  },
+  "fixedBillQrSaved": "Đã lưu ảnh QR vào Ảnh",
+  "@fixedBillQrSaved": {
+    "description": "After the QR image is saved"
+  },
+  "photosDenied": "Penny chưa được phép lưu vào Ảnh. Bật trong Cài đặt iPhone.",
+  "@photosDenied": {
+    "description": "Photos permission refused"
+  },
+  "settingsBillAlbum": "Lưu hoá đơn vào album Penny",
+  "@settingsBillAlbum": {
+    "description": "Settings switch: copy bill photos into a Penny album in Photos"
+  },
+  "settingsBillAlbumBody": "Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.",
+  "@settingsBillAlbumBody": {
+    "description": "Under the Penny album switch"
   }
 }

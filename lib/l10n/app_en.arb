@@ -381,5 +381,10 @@
   "settingsOsBackup": "Include in iPhone backup",
   "settingsOsBackupBody": "Off: data stays on this phone and in the .penny files you make.",
   "billActionPayNow": "Pay now",
-  "billActionPaid": "Paid"
+  "billActionPaid": "Paid",
+  "fixedBillSaveQr": "Save QR image",
+  "fixedBillQrSaved": "QR image saved to Photos",
+  "photosDenied": "Penny may not save to Photos. Allow it in iPhone Settings.",
+  "settingsBillAlbum": "Save bills to a Penny album",
+  "settingsBillAlbumBody": "Album photos belong to your library; iCloud Photos may upload them."
 }

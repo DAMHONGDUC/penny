@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/firebase/firebase_boot.dart';
@@ -15,6 +14,7 @@ import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/domain/account_gateway.dart';
+import '../../account/presentation/account_sign_in_sheet.dart';
 import '../../account/providers.dart';
 import '../../lock/data/cloud_unlock_gate.dart';
 import '../../lock/providers.dart';
@@ -103,7 +103,7 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
     final String reason = AppLocalizations.of(context).lockReason;
     final AccountGateway? gateway = ref.read(accountGatewayProvider);
     final CloudUnlockGate? unlock = ref.read(cloudUnlockGateProvider);
-    final AccountProvider? provider = await const AppSheet(child: _SignInSheet()).show<AccountProvider>(context);
+    final AccountProvider? provider = await const AppSheet(child: AccountSignInSheet()).show<AccountProvider>(context);
 
     if (gateway == null || unlock == null || provider == null) {
       AppLogger.info(LogFlow.account, 'sign in skipped', <String, Object?>{'gateway': gateway != null, 'provider': provider?.name});
@@ -114,32 +114,6 @@ class _StorageModeScreenState extends ConsumerState<StorageModeScreen> {
     await unlock.register();
 
     return unlock.confirm(reason);
-  }
-}
-
-/// Cloud mode needs an account: Apple or Google, both through Firebase Auth.
-class _SignInSheet extends StatelessWidget {
-  const _SignInSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        SizedBox(height: AppSpacing.h16),
-        Text(l10n.storageSignInTitle, style: AppTypography.title(palette)),
-        SizedBox(height: AppSpacing.h8),
-        Text(l10n.storageSignInBody, style: AppTypography.body(palette).copyWith(color: palette.muted)),
-        SizedBox(height: AppSpacing.h24),
-        AppButton(label: l10n.storageSignInApple, onPressed: () => context.pop(AccountProvider.apple)),
-        SizedBox(height: AppSpacing.h20),
-        AppButton(label: l10n.storageSignInGoogle, variant: AppButtonVariant.secondary, onPressed: () => context.pop(AccountProvider.google)),
-      ],
-    );
   }
 }
 

@@ -4,6 +4,7 @@ import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { CallableRequest, HttpsError, onCall } from 'firebase-functions/v2/https';
 
+import { signedInRecently } from './account.js';
 import { Challenge, challengeTtlMs, checkChallenge, unlockClaims } from './challenge.js';
 import { newNonce, verifyNonce } from './device_crypto.js';
 
@@ -113,4 +114,26 @@ export const devUnlock = onCall(callable, async (request: CallableRequest<{ devi
   logger.info('devUnlock', { uid, deviceId });
 
   return { token };
+});
+
+/**
+ * Account deletion (App Store 5.1.1(v)): every document under `users/{uid}`, the user's challenges,
+ * then the Auth user. The app signs in again first, so the token's `auth_time` is recent.
+ */
+export const deleteUserData = onCall(callable, async (request: CallableRequest) => {
+  const uid = uidOf(request);
+
+  if (!signedInRecently(request.auth?.token.auth_time, Date.now())) {
+    logger.warn('deleteUserData: sign-in too old', { uid });
+    throw new HttpsError('failed-precondition', 'recent sign-in required');
+  }
+  const db = getFirestore();
+  const challenges = await db.collection('challenges').where('uid', '==', uid).get();
+
+  await db.recursiveDelete(db.collection('users').doc(uid));
+  await Promise.all(challenges.docs.map((doc) => doc.ref.delete()));
+  await getAuth().deleteUser(uid);
+  logger.info('deleteUserData', { uid, challenges: challenges.size });
+
+  return { deleted: true };
 });

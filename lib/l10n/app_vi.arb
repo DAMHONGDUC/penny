@@ -373,6 +373,82 @@
   "@deleteAllDone": {
     "description": "After deleting"
   },
+  "settingsCloudBody": "Đồng bộ với tài khoản của bạn",
+  "@settingsCloudBody": {
+    "description": "Storage card subtitle in cloud mode"
+  },
+  "settingsMoveToCloud": "Chuyển lên cloud",
+  "@settingsMoveToCloud": {
+    "description": "Storage card button: copy device data into an account, then switch to cloud mode"
+  },
+  "moveToCloudTitle": "Chuyển dữ liệu lên cloud?",
+  "@moveToCloudTitle": {
+    "description": "Confirm dialog title"
+  },
+  "moveToCloudBody": "Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.",
+  "@moveToCloudBody": {
+    "description": "Confirm dialog body"
+  },
+  "settingsMoveToDevice": "Chuyển về máy",
+  "@settingsMoveToDevice": {
+    "description": "Storage card button in cloud mode"
+  },
+  "moveToDeviceTitle": "Chuyển dữ liệu về máy?",
+  "@moveToDeviceTitle": {
+    "description": "Confirm dialog title"
+  },
+  "moveToDeviceBody": "Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.",
+  "@moveToDeviceBody": {
+    "description": "Confirm dialog body"
+  },
+  "moveDone": "Đã chuyển xong dữ liệu",
+  "@moveDone": {
+    "description": "Notice after a move"
+  },
+  "moveNeedsNetwork": "Cần có mạng để chuyển dữ liệu. Thử lại sau.",
+  "@moveNeedsNetwork": {
+    "description": "Notice when the unlock could not reach the server"
+  },
+  "settingsAccount": "TÀI KHOẢN",
+  "@settingsAccount": {
+    "description": "Settings section header in cloud mode"
+  },
+  "settingsSignOut": "Đăng xuất",
+  "@settingsSignOut": {
+    "description": "Settings row"
+  },
+  "signOutTitle": "Đăng xuất?",
+  "@signOutTitle": {
+    "description": "Confirm dialog title"
+  },
+  "signOutBody": "Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.",
+  "@signOutBody": {
+    "description": "Confirm dialog body"
+  },
+  "settingsDeleteAccount": "Xoá tài khoản",
+  "@settingsDeleteAccount": {
+    "description": "Settings row"
+  },
+  "deleteAccountTitle": "Xoá tài khoản?",
+  "@deleteAccountTitle": {
+    "description": "Confirm dialog title"
+  },
+  "deleteAccountBody": "Tài khoản và mọi dữ liệu trên cloud sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.",
+  "@deleteAccountBody": {
+    "description": "Confirm dialog body"
+  },
+  "deleteAccountConfirm": "Xoá vĩnh viễn",
+  "@deleteAccountConfirm": {
+    "description": "Confirm dialog button"
+  },
+  "deleteAccountDone": "Đã xoá tài khoản",
+  "@deleteAccountDone": {
+    "description": "Notice after deletion"
+  },
+  "deleteAccountWrong": "Hãy đăng nhập đúng tài khoản cần xoá.",
+  "@deleteAccountWrong": {
+    "description": "Notice when another account signed in"
+  },
   "backupPasswordTitle": "Đặt mật khẩu cho bản sao lưu",
   "@backupPasswordTitle": {
     "description": "Export sheet title"

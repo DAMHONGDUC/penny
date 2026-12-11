@@ -287,6 +287,67 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deleteAllDone => 'Đã xoá toàn bộ dữ liệu';
 
   @override
+  String get settingsCloudBody => 'Đồng bộ với tài khoản của bạn';
+
+  @override
+  String get settingsMoveToCloud => 'Chuyển lên cloud';
+
+  @override
+  String get moveToCloudTitle => 'Chuyển dữ liệu lên cloud?';
+
+  @override
+  String get moveToCloudBody =>
+      'Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.';
+
+  @override
+  String get settingsMoveToDevice => 'Chuyển về máy';
+
+  @override
+  String get moveToDeviceTitle => 'Chuyển dữ liệu về máy?';
+
+  @override
+  String get moveToDeviceBody =>
+      'Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.';
+
+  @override
+  String get moveDone => 'Đã chuyển xong dữ liệu';
+
+  @override
+  String get moveNeedsNetwork => 'Cần có mạng để chuyển dữ liệu. Thử lại sau.';
+
+  @override
+  String get settingsAccount => 'TÀI KHOẢN';
+
+  @override
+  String get settingsSignOut => 'Đăng xuất';
+
+  @override
+  String get signOutTitle => 'Đăng xuất?';
+
+  @override
+  String get signOutBody =>
+      'Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.';
+
+  @override
+  String get settingsDeleteAccount => 'Xoá tài khoản';
+
+  @override
+  String get deleteAccountTitle => 'Xoá tài khoản?';
+
+  @override
+  String get deleteAccountBody =>
+      'Tài khoản và mọi dữ liệu trên cloud sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.';
+
+  @override
+  String get deleteAccountConfirm => 'Xoá vĩnh viễn';
+
+  @override
+  String get deleteAccountDone => 'Đã xoá tài khoản';
+
+  @override
+  String get deleteAccountWrong => 'Hãy đăng nhập đúng tài khoản cần xoá.';
+
+  @override
   String get backupPasswordTitle => 'Đặt mật khẩu cho bản sao lưu';
 
   @override

@@ -286,6 +286,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAllDone => 'All data deleted';
 
   @override
+  String get settingsCloudBody => 'Synced with your account';
+
+  @override
+  String get settingsMoveToCloud => 'Move to the cloud';
+
+  @override
+  String get moveToCloudTitle => 'Move your data to the cloud?';
+
+  @override
+  String get moveToCloudBody =>
+      'You sign in with Apple or Google, then the data on this device is copied into the account. The copy on this device stays as it is.';
+
+  @override
+  String get settingsMoveToDevice => 'Move to this device';
+
+  @override
+  String get moveToDeviceTitle => 'Move your data to this device?';
+
+  @override
+  String get moveToDeviceBody =>
+      'The cloud data replaces what is on this device, then you are signed out. The cloud copy stays until you delete the account.';
+
+  @override
+  String get moveDone => 'Your data has moved';
+
+  @override
+  String get moveNeedsNetwork =>
+      'Moving your data needs a connection. Try again later.';
+
+  @override
+  String get settingsAccount => 'ACCOUNT';
+
+  @override
+  String get settingsSignOut => 'Sign out';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'Your data stays in the account. Sign in again to see it.';
+
+  @override
+  String get settingsDeleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'The account and all its cloud data are deleted for good. You sign in once more to confirm.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete for good';
+
+  @override
+  String get deleteAccountDone => 'Account deleted';
+
+  @override
+  String get deleteAccountWrong => 'Sign in with the account you are deleting.';
+
+  @override
   String get backupPasswordTitle => 'Set a backup password';
 
   @override

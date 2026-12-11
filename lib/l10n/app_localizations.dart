@@ -617,6 +617,120 @@ abstract class AppLocalizations {
   /// **'Đã xoá toàn bộ dữ liệu'**
   String get deleteAllDone;
 
+  /// Storage card subtitle in cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ với tài khoản của bạn'**
+  String get settingsCloudBody;
+
+  /// Storage card button: copy device data into an account, then switch to cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển lên cloud'**
+  String get settingsMoveToCloud;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển dữ liệu lên cloud?'**
+  String get moveToCloudTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.'**
+  String get moveToCloudBody;
+
+  /// Storage card button in cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển về máy'**
+  String get settingsMoveToDevice;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển dữ liệu về máy?'**
+  String get moveToDeviceTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.'**
+  String get moveToDeviceBody;
+
+  /// Notice after a move
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chuyển xong dữ liệu'**
+  String get moveDone;
+
+  /// Notice when the unlock could not reach the server
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần có mạng để chuyển dữ liệu. Thử lại sau.'**
+  String get moveNeedsNetwork;
+
+  /// Settings section header in cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'TÀI KHOẢN'**
+  String get settingsAccount;
+
+  /// Settings row
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất'**
+  String get settingsSignOut;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất?'**
+  String get signOutTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.'**
+  String get signOutBody;
+
+  /// Settings row
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài khoản'**
+  String get settingsDeleteAccount;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài khoản?'**
+  String get deleteAccountTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản và mọi dữ liệu trên cloud sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.'**
+  String get deleteAccountBody;
+
+  /// Confirm dialog button
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá vĩnh viễn'**
+  String get deleteAccountConfirm;
+
+  /// Notice after deletion
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá tài khoản'**
+  String get deleteAccountDone;
+
+  /// Notice when another account signed in
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đăng nhập đúng tài khoản cần xoá.'**
+  String get deleteAccountWrong;
+
   /// Export sheet title
   ///
   /// In vi, this message translates to:

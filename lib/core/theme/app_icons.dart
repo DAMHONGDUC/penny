@@ -35,6 +35,7 @@ final class AppIcons {
   static const IconData themeDark = Icons.dark_mode_outlined;
   static const IconData qr = Icons.qr_code_scanner_rounded;
   static const IconData photo = Icons.photo_library_outlined;
+  static const IconData download = Icons.download_rounded;
   static const IconData camera = Icons.photo_camera_outlined;
   static const IconData bell = Icons.notifications_none_rounded;
   static const IconData search = Icons.search_rounded;

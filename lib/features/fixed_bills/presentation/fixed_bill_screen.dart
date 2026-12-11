@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../core/logging/app_logger.dart';
 import '../../../core/notifications/providers.dart';
+import '../../../core/platform/photo_library.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -36,6 +38,7 @@ import '../domain/saved_qr.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
 import 'due_day_sheet.dart';
+import 'qr_picture.dart';
 
 /// Add (21) or edit (19) a fixed bill: its QR, name, amount mode, category, wallet, deadline and reminders.
 class FixedBillScreen extends ConsumerStatefulWidget {
@@ -141,7 +144,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                     child: ListView(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                       children: <Widget>[
-                        _QrCard(qr: _qr, onScan: _scan),
+                        _QrCard(qr: _qr, onScan: _scan, onSave: _saveQr),
                         SizedBox(height: AppSpacing.h12),
                         AppCard(
                           child: Column(
@@ -324,6 +327,25 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
 
   TimeOfDay get _time => TimeOfDay(hour: _remindMinutes ~/ Duration.minutesPerHour, minute: _remindMinutes % Duration.minutesPerHour);
 
+  /// The code as a picture in Recents, for a bank app's "scan from photo"; add-only access is enough.
+  Future<void> _saveQr() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final VietQr? code = _qr;
+
+    if (code == null) return;
+    try {
+      final PhotoSaveResult result = await PhotoLibrary.save(await QrPicture.png(code.payload), album: false);
+      final bool saved = result != PhotoSaveResult.denied;
+
+      await (saved ? AppMotion.success() : AppMotion.failure());
+      if (mounted) AppNotice(message: saved ? l10n.fixedBillQrSaved : l10n.photosDenied, kind: saved ? AppNoticeKind.success : AppNoticeKind.error).show(context);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.fixedBills, 'qr picture failed', error, stackTrace);
+      await AppMotion.failure();
+      if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
   Future<void> _scan() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final VietQr? scanned = await context.push<VietQr>('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.pickMode}');
@@ -475,13 +497,14 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
 
 /// The bill's code (19/21): a small QR, who it pays, and a way to scan again.
 class _QrCard extends StatelessWidget {
-  const _QrCard({required this.qr, required this.onScan});
+  const _QrCard({required this.qr, required this.onScan, required this.onSave});
 
   /// Digits of the account shown; the rest is masked.
   static const int visibleDigits = 4;
 
   final VietQr? qr;
   final VoidCallback onScan;
+  final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -530,6 +553,10 @@ class _QrCard extends StatelessWidget {
                   if (code != null) Text('$bank · $account', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
                   SizedBox(height: AppSpacing.h8),
                   AppButton(label: code == null ? l10n.fixedBillScan : l10n.fixedBillRescan, variant: AppButtonVariant.secondary, icon: AppIcons.qr, onPressed: onScan),
+                  if (code != null) ...<Widget>[
+                    SizedBox(height: AppSpacing.h8),
+                    AppButton(label: l10n.fixedBillSaveQr, variant: AppButtonVariant.secondary, icon: AppIcons.download, onPressed: onSave),
+                  ],
                 ],
               ),
             ),

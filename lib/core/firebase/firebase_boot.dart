@@ -1,4 +1,6 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../logging/app_logger.dart';
@@ -11,7 +13,11 @@ final class FirebaseBoot {
   static Future<bool> start() async {
     try {
       await Firebase.initializeApp();
-      AppLogger.info(LogFlow.startup, 'firebase', <String, Object?>{'apps': Firebase.apps.length});
+      // The unlock functions enforce App Check; a debug build prints a token to add in the console.
+      await FirebaseAppCheck.instance.activate(
+        providerApple: kDebugMode ? const AppleDebugProvider() : const AppleAppAttestWithDeviceCheckFallbackProvider(),
+      );
+      AppLogger.info(LogFlow.startup, 'firebase', <String, Object?>{'apps': Firebase.apps.length, 'appCheckDebug': kDebugMode});
 
       return true;
     } catch (error, stackTrace) {

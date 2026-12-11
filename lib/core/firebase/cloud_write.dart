@@ -6,14 +6,23 @@ import '../logging/app_logger.dart';
 
 /// Firestore writes land in the offline cache at once but their futures wait for the server,
 /// so they are not awaited: the screen moves on and the outcome is logged when it arrives.
+/// The write is passed as a function so a refused write is never started.
 final class CloudWrite {
   /// Firestore allows 500 writes per batch; this leaves room.
   static const int batchLimit = 400;
 
-  static void send(LogFlow flow, String action, Future<void> write, [Map<String, Object?> data = const <String, Object?>{}]) {
+  /// Set by an offline unlock (PLAN.md §2.1): the session has no fresh claims, so a write queued now
+  /// would be rejected at sync and lost. Cleared by the next server unlock.
+  static bool readOnly = false;
+
+  static void send(LogFlow flow, String action, Future<void> Function() write, [Map<String, Object?> data = const <String, Object?>{}]) {
+    if (readOnly) {
+      AppLogger.warning(flow, '$action refused: read-only', data);
+      throw const CloudReadOnlyException();
+    }
     AppLogger.info(flow, action, data);
     unawaited(
-      write.then(
+      write().then(
         (void _) => AppLogger.info(flow, '$action synced', data),
         onError: (Object error, StackTrace stackTrace) => AppLogger.error(flow, '$action failed', error, stackTrace, data),
       ),
@@ -29,9 +38,17 @@ final class CloudWrite {
       for (final void Function(WriteBatch batch) write in writes.sublist(start, end)) {
         write(batch);
       }
-      send(flow, action, batch.commit(), <String, Object?>{...data, 'writes': end - start});
+      send(flow, action, batch.commit, <String, Object?>{...data, 'writes': end - start});
     }
   }
+}
+
+/// A write tried while unlocked offline; the screen shows its usual failure notice.
+final class CloudReadOnlyException implements Exception {
+  const CloudReadOnlyException();
+
+  @override
+  String toString() => 'CloudReadOnlyException: unlocked offline, writes wait for a server unlock';
 }
 
 /// Timestamp ⇄ DateTime for the mappers; a missing value reads as null.

@@ -24,6 +24,7 @@ abstract final class CloudRows {
         CategoryDoc.sortOrder: row.sortOrder,
         CategoryDoc.inDailyBudget: row.inDailyBudget,
         CategoryDoc.hidden: row.hidden,
+        CategoryDoc.tone: row.tone,
       };
 
   static CategoryTemplateRow templateRow(String id, Map<String, Object?> data) => CategoryTemplateRow(
@@ -35,6 +36,7 @@ abstract final class CloudRows {
         sortOrder: (data[CategoryDoc.sortOrder] as num?)?.toInt() ?? 0,
         inDailyBudget: data[CategoryDoc.inDailyBudget] as bool? ?? true,
         hidden: data[CategoryDoc.hidden] as bool? ?? false,
+        tone: (data[CategoryDoc.tone] as num?)?.toInt(),
       );
 
   static Map<String, Object?> monthCategory(MonthCategoryRow row) => template(
@@ -47,6 +49,7 @@ abstract final class CloudRows {
           sortOrder: row.sortOrder,
           inDailyBudget: row.inDailyBudget,
           hidden: row.hidden,
+          tone: row.tone,
         ),
       );
 
@@ -63,6 +66,7 @@ abstract final class CloudRows {
       sortOrder: category.sortOrder,
       inDailyBudget: category.inDailyBudget,
       hidden: category.hidden,
+      tone: category.tone,
     );
   }
 
@@ -79,6 +83,7 @@ abstract final class CloudRows {
         TransactionDoc.categoryName: row.categoryName,
         TransactionDoc.categoryIcon: row.categoryIcon,
         TransactionDoc.categoryRole: row.categoryRole,
+        TransactionDoc.categoryTone: row.categoryTone,
         TransactionDoc.walletId: row.walletId,
         TransactionDoc.note: row.note,
         TransactionDoc.occurredAt: CloudTime.write(row.occurredAt),
@@ -99,6 +104,7 @@ abstract final class CloudRows {
         categoryName: data[TransactionDoc.categoryName] as String? ?? '',
         categoryIcon: data[TransactionDoc.categoryIcon] as String? ?? '',
         categoryRole: data[TransactionDoc.categoryRole] as String? ?? 'spending',
+        categoryTone: (data[TransactionDoc.categoryTone] as num?)?.toInt(),
         walletId: data[TransactionDoc.walletId] as String? ?? '',
         note: data[TransactionDoc.note] as String? ?? '',
         occurredAt: TransactionDoc.occurredOf(data),

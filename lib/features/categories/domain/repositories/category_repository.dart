@@ -18,14 +18,16 @@ abstract interface class CategoryRepository {
     required CategoryKind kind,
     required bool inDailyBudget,
     required CategoryScope scope,
+    int? tone,
   });
 
-  /// Renames, re-icons or hides [id] in [monthKey], the later months and the templates.
-  Future<void> update({required String monthKey, required String id, String? name, String? iconKey, bool? hidden});
+  /// Renames, re-icons, recolours or hides [id] in [monthKey], the later months and the templates.
+  /// A null argument leaves that field as it is.
+  Future<void> update({required String monthKey, required String id, String? name, String? iconKey, int? tone, bool? hidden});
 
   /// Puts [orderedIds] in that order from [monthKey] on.
   Future<void> reorder({required String monthKey, required List<String> orderedIds});
 
-  /// Default categories get their names and icons back and every category shows again, from [monthKey] on.
+  /// Default categories get their names, icons and icon colours back and every category shows again, from [monthKey] on.
   Future<void> restoreDefaults(String monthKey);
 }

@@ -62,6 +62,7 @@ final class CloudCategoryRepository implements CategoryRepository {
     required CategoryKind kind,
     required bool inDailyBudget,
     required CategoryScope scope,
+    int? tone,
   }) async {
     final String id = IdUtils.newId();
     final Map<String, Object?> logData = <String, Object?>{'id': id, 'month': monthKey, 'kind': kind.name, 'scope': scope.name};
@@ -75,7 +76,7 @@ final class CloudCategoryRepository implements CategoryRepository {
           }) +
           1;
       final Map<String, Object?> data = CategoryDoc.write(
-        Category(id: id, name: name, iconKey: iconKey, kind: kind, role: CategoryRole.spending, sortOrder: sortOrder, inDailyBudget: inDailyBudget),
+        Category(id: id, name: name, iconKey: iconKey, kind: kind, role: CategoryRole.spending, sortOrder: sortOrder, inDailyBudget: inDailyBudget, tone: tone),
       );
       final List<String> months = <String>[monthKey, if (scope == CategoryScope.thisMonthAndLater) ...await _monthsAfter(monthKey)];
 
@@ -92,13 +93,14 @@ final class CloudCategoryRepository implements CategoryRepository {
   }
 
   @override
-  Future<void> update({required String monthKey, required String id, String? name, String? iconKey, bool? hidden}) async {
+  Future<void> update({required String monthKey, required String id, String? name, String? iconKey, int? tone, bool? hidden}) async {
     final Map<String, Object?> changes = <String, Object?>{
       CategoryDoc.name: ?name,
       CategoryDoc.iconKey: ?iconKey,
+      CategoryDoc.tone: ?tone,
       CategoryDoc.hidden: ?hidden,
     };
-    final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'id': id, 'renamed': name != null, 'icon': iconKey, 'hidden': hidden};
+    final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'id': id, 'renamed': name != null, 'icon': iconKey, 'tone': tone, 'hidden': hidden};
 
     if (changes.isEmpty) return;
     try {
@@ -140,6 +142,7 @@ final class CloudCategoryRepository implements CategoryRepository {
             CategoryDoc.hidden: false,
             if (defaults[id] != null) CategoryDoc.name: defaults[id]!.name,
             if (defaults[id] != null) CategoryDoc.iconKey: defaults[id]!.iconKey,
+            if (defaults[id] != null) CategoryDoc.tone: null,
           },
       }, logData);
     } catch (error, stackTrace) {

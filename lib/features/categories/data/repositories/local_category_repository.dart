@@ -61,6 +61,7 @@ final class LocalCategoryRepository implements CategoryRepository {
     required CategoryKind kind,
     required bool inDailyBudget,
     required CategoryScope scope,
+    int? tone,
   }) async {
     final String id = IdUtils.newId();
     final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'kind': kind.name, 'scope': scope.name};
@@ -76,6 +77,7 @@ final class LocalCategoryRepository implements CategoryRepository {
           role: CategoryRole.spending.name,
           sortOrder: sortOrder,
           inDailyBudget: inDailyBudget,
+          tone: Value<int?>(tone),
         );
         final List<String> months = <String>[monthKey];
 
@@ -95,6 +97,7 @@ final class LocalCategoryRepository implements CategoryRepository {
                   role: CategoryRole.spending.name,
                   sortOrder: sortOrder,
                   inDailyBudget: inDailyBudget,
+                  tone: Value<int?>(tone),
                 ),
               );
         }
@@ -110,8 +113,8 @@ final class LocalCategoryRepository implements CategoryRepository {
   }
 
   @override
-  Future<void> update({required String monthKey, required String id, String? name, String? iconKey, bool? hidden}) async {
-    final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'id': id, 'renamed': name != null, 'icon': iconKey, 'hidden': hidden};
+  Future<void> update({required String monthKey, required String id, String? name, String? iconKey, int? tone, bool? hidden}) async {
+    final Map<String, Object?> logData = <String, Object?>{'month': monthKey, 'id': id, 'renamed': name != null, 'icon': iconKey, 'tone': tone, 'hidden': hidden};
 
     try {
       final int updated = await _db.transaction(() async {
@@ -121,6 +124,7 @@ final class LocalCategoryRepository implements CategoryRepository {
           MonthCategoriesCompanion(
             name: name == null ? const Value<String>.absent() : Value<String>(name),
             iconKey: iconKey == null ? const Value<String>.absent() : Value<String>(iconKey),
+            tone: tone == null ? const Value<int?>.absent() : Value<int?>(tone),
             hidden: hidden == null ? const Value<bool>.absent() : Value<bool>(hidden),
           ),
         );
@@ -130,6 +134,7 @@ final class LocalCategoryRepository implements CategoryRepository {
           CategoryTemplatesCompanion(
             name: name == null ? const Value<String>.absent() : Value<String>(name),
             iconKey: iconKey == null ? const Value<String>.absent() : Value<String>(iconKey),
+            tone: tone == null ? const Value<int?>.absent() : Value<int?>(tone),
             hidden: hidden == null ? const Value<bool>.absent() : Value<bool>(hidden),
           ),
         );
@@ -173,9 +178,9 @@ final class LocalCategoryRepository implements CategoryRepository {
         await _db.update(_db.categoryTemplates).write(const CategoryTemplatesCompanion(hidden: Value<bool>(false)));
         for (final DefaultCategory category in DefaultCategories.all) {
           await (_db.update(_db.monthCategories)..where(($MonthCategoriesTable c) => c.id.equals(category.id) & c.monthKey.isBiggerOrEqualValue(monthKey)))
-              .write(MonthCategoriesCompanion(name: Value<String>(category.name), iconKey: Value<String>(category.iconKey)));
+              .write(MonthCategoriesCompanion(name: Value<String>(category.name), iconKey: Value<String>(category.iconKey), tone: const Value<int?>(null)));
           await (_db.update(_db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(category.id)))
-              .write(CategoryTemplatesCompanion(name: Value<String>(category.name), iconKey: Value<String>(category.iconKey)));
+              .write(CategoryTemplatesCompanion(name: Value<String>(category.name), iconKey: Value<String>(category.iconKey), tone: const Value<int?>(null)));
         }
       });
       AppLogger.info(LogFlow.categories, 'restore defaults', <String, Object?>{'month': monthKey});
@@ -205,6 +210,7 @@ final class LocalCategoryRepository implements CategoryRepository {
         sortOrder: template.sortOrder,
         inDailyBudget: template.inDailyBudget,
         hidden: Value<bool>(template.hidden),
+        tone: Value<int?>(template.tone),
       );
 
   Category _toDomain(MonthCategoryRow row) => Category(
@@ -216,5 +222,6 @@ final class LocalCategoryRepository implements CategoryRepository {
         sortOrder: row.sortOrder,
         inDailyBudget: row.inDailyBudget,
         hidden: row.hidden,
+        tone: row.tone,
       );
 }

@@ -15,6 +15,7 @@ void main() {
       sortOrder: 3,
       inDailyBudget: false,
       hidden: true,
+      tone: 6,
     );
 
     expect(CloudRows.templateRow(row.id, CloudRows.template(row)), row);
@@ -46,6 +47,7 @@ void main() {
       categoryName: 'Hoá đơn',
       categoryIcon: 'bills',
       categoryRole: 'fixed',
+      categoryTone: 3,
       walletId: 'bank',
       note: 'điện',
       occurredAt: at,

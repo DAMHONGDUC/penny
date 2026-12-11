@@ -9,6 +9,12 @@ void main() {
     expect(AppRouter.redirect(location: AppRoutes.storage, mode: null, locked: false), isNull);
   });
 
+  test('the welcome pages come first, once', () {
+    expect(AppRouter.redirect(location: AppRoutes.home, mode: null, locked: false, onboarded: false), AppRoutes.welcome);
+    expect(AppRouter.redirect(location: AppRoutes.welcome, mode: null, locked: false, onboarded: false), isNull);
+    expect(AppRouter.redirect(location: AppRoutes.welcome, mode: null, locked: false), AppRoutes.storage);
+  });
+
   test('a locked app stays on the lock screen', () {
     expect(AppRouter.redirect(location: AppRoutes.settings, mode: StorageMode.local, locked: true), AppRoutes.lock);
     expect(AppRouter.redirect(location: AppRoutes.lock, mode: StorageMode.local, locked: true), isNull);

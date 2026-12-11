@@ -29,6 +29,8 @@ import '../../features/transactions/presentation/home_screen.dart';
 import '../../features/transactions/presentation/search_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
+import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/onboarding/providers.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 
@@ -37,6 +39,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   final ValueNotifier<int> gateChanged = ValueNotifier<int>(0);
 
   ref
+    ..listen<bool>(onboardedProvider, (bool? _, bool _) => gateChanged.value++)
     ..listen<StorageMode?>(storageModeProvider, (StorageMode? _, StorageMode? _) => gateChanged.value++)
     ..listen<LockState>(lockProvider, (LockState? _, LockState _) => gateChanged.value++)
     ..onDispose(gateChanged.dispose);
@@ -49,9 +52,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       target: state.uri.toString(),
       next: state.uri.queryParameters[AppRoutes.nextParam],
       mode: ref.read(storageModeProvider),
+      onboarded: ref.read(onboardedProvider),
       locked: ref.read(lockProvider).locked,
     ),
     routes: <RouteBase>[
+      GoRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) => const OnboardingScreen()),
       GoRoute(path: AppRoutes.storage, builder: (BuildContext _, GoRouterState _) => const StorageModeScreen()),
       GoRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) => const LockScreen()),
       StatefulShellRoute.indexedStack(
@@ -124,9 +129,20 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 });
 
 final class AppRouter {
-  /// First launch → storage choice; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
-  static String? redirect({required String location, required StorageMode? mode, required bool locked, String? target, String? next}) {
-    if (mode == null) return location == AppRoutes.storage ? null : AppRoutes.storage;
+  /// First launch → welcome pages, then the storage choice; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
+  static String? redirect({
+    required String location,
+    required StorageMode? mode,
+    required bool locked,
+    bool onboarded = true,
+    String? target,
+    String? next,
+  }) {
+    if (mode == null) {
+      final String first = onboarded ? AppRoutes.storage : AppRoutes.welcome;
+
+      return location == first ? null : first;
+    }
     if (locked) {
       if (location == AppRoutes.lock) return null;
       final bool keep = target != null && location != AppRoutes.home && !AppRoutes.gates.contains(location);

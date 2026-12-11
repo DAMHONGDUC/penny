@@ -1,5 +1,6 @@
 /// Every path the router knows; screens navigate by these, never by typed strings.
 final class AppRoutes {
+  static const String welcome = '/welcome';
   static const String storage = '/storage';
   static const String lock = '/lock';
   static const String home = '/home';
@@ -46,5 +47,5 @@ final class AppRoutes {
   static const String kindParam = 'kind';
 
   /// Gate screens; once past them the redirect sends the user home.
-  static const Set<String> gates = <String>{storage, lock};
+  static const Set<String> gates = <String>{welcome, storage, lock};
 }

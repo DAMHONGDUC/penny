@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// PLAN.md §2.1 and §3. Every path under users/{uid} except devices needs the custom-token claims
+// that verifySignature issues after a Face ID unlock: deviceId, and unlockedAt (seconds) within 30 days.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function unlocked() {
+      return request.auth.token.deviceId is string
+        && request.auth.token.unlockedAt is number
+        && request.time.toMillis() - request.auth.token.unlockedAt * 1000 <= duration.value(30, 'd').toMillis();
+    }
+
+    function validTransaction(data) {
+      return data.amount is int && data.amount > 0
+        && data.type in ['expense', 'income']
+        && data.monthKey is string && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.occurredAt is timestamp;
+    }
+
+    // Admin SDK only: the Face ID challenge nonces.
+    match /challenges/{id} {
+      allow read, write: if false;
+    }
+
+    match /users/{uid} {
+      allow read, write: if signedIn(uid) && unlocked();
+
+      // Registering a device happens before the first unlock, so it needs the account only.
+      match /devices/{deviceId} {
+        allow read, write: if signedIn(uid);
+      }
+
+      match /transactions/{id} {
+        allow read, delete: if signedIn(uid) && unlocked();
+        allow create, update: if signedIn(uid) && unlocked() && validTransaction(request.resource.data);
+      }
+
+      match /{collection}/{document=**} {
+        allow read, write: if signedIn(uid) && unlocked() && collection != 'devices' && collection != 'transactions';
+      }
+    }
+  }
+}

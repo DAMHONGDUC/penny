@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app.dart';
 import '../constants/preference_keys.dart';
+import '../firebase/firebase_boot.dart';
 import '../logging/app_logger.dart';
 import '../logging/crash_reporter.dart';
 import '../platform/os_backup.dart';
@@ -37,8 +38,16 @@ final class AppBootstrap {
     }
     // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
     await _guardAsync('os backup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
-    AppLogger.info(LogFlow.startup, 'ready');
-    runApp(ProviderScope(overrides: <Override>[preferencesProvider.overrideWithValue(preferences)], child: const PennyApp()));
+
+    final bool cloudReady = await FirebaseBoot.start();
+
+    AppLogger.info(LogFlow.startup, 'ready', <String, Object?>{'cloudReady': cloudReady});
+    runApp(
+      ProviderScope(
+        overrides: <Override>[preferencesProvider.overrideWithValue(preferences), cloudReadyProvider.overrideWithValue(cloudReady)],
+        child: const PennyApp(),
+      ),
+    );
   }
 
   /// Be Vietnam Pro ships under the SIL OFL, which asks for its licence to travel with the font.

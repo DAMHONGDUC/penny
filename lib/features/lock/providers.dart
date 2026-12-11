@@ -21,7 +21,7 @@ final Provider<CloudUnlockGate?> cloudUnlockGateProvider = Provider<CloudUnlockG
   (Ref ref) => ref.watch(cloudReadyProvider)
       ? CloudUnlockGate(
           auth: FirebaseAuth.instance,
-          functions: FirebaseFunctions.instanceFor(region: CloudUnlockGate.region),
+          functions: FirebaseFunctions.instanceFor(region: FirebaseBoot.functionsRegion),
           firestore: FirebaseFirestore.instance,
           preferences: ref.read(preferencesProvider),
         )
@@ -67,7 +67,17 @@ class LockController extends Notifier<LockState> {
     final bool cloud = ref.read(cloudReadyProvider) && ref.read(storageModeProvider) == StorageMode.cloud;
     final bool enabled = cloud || (ref.read(preferencesProvider).getBool(PreferenceKeys.biometricLock) ?? false);
 
+    ref.listen<AsyncValue<String?>>(accountUidProvider, (AsyncValue<String?>? before, AsyncValue<String?> now) => _accountChanged(before?.value, now.value));
+
     return LockState(enabled: enabled, locked: enabled);
+  }
+
+  /// Cloud mode signed out under the app (token revoked, account removed elsewhere): lock and ask for
+  /// a sign-in rather than fall back to the device data. Leaving cloud mode resets the mode first.
+  void _accountChanged(String? before, String? now) {
+    if (before == null || now != null || ref.read(serverUnlockProvider) == null) return;
+    state = state.copyWith(enabled: true, locked: true, needsSignIn: true);
+    AppLogger.warning(LogFlow.lock, 'cloud account signed out', <String, Object?>{'uid': before});
   }
 
   Future<bool> unlock(String reason) async {

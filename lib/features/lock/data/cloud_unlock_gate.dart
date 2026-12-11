@@ -24,8 +24,6 @@ import '../domain/server_unlock.dart';
 final class CloudUnlockGate implements BiometricGate, ServerUnlock {
   CloudUnlockGate({required this._auth, required this._functions, required this._firestore, required this._preferences});
 
-  /// Where the functions run (`firebase/functions/src/index.ts`).
-  static const String region = 'asia-southeast1';
   static const String issueChallenge = 'issueChallenge';
   static const String verifySignature = 'verifySignature';
   static const String devUnlock = 'devUnlock';
@@ -63,6 +61,21 @@ final class CloudUnlockGate implements BiometricGate, ServerUnlock {
       AppLogger.info(LogFlow.lock, 'device registered', <String, Object?>{'uid': uid, 'device': id, 'key': publicKey != null});
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.lock, 'device register failed', error, stackTrace, <String, Object?>{'uid': uid, 'device': id});
+      rethrow;
+    }
+  }
+
+  /// Leaving cloud mode on this device: the key goes and writes open again for the device database.
+  Future<void> forget() async {
+    final String? id = deviceId;
+
+    try {
+      if (await SecureEnclave.isAvailable()) await SecureEnclave.deleteKey();
+      await _preferences.remove(PreferenceKeys.cloudDeviceId);
+      CloudWrite.readOnly = false;
+      AppLogger.info(LogFlow.lock, 'device forgotten', <String, Object?>{'device': id});
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.lock, 'device forget failed', error, stackTrace, <String, Object?>{'device': id});
       rethrow;
     }
   }

@@ -140,7 +140,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           AppSectionHeader(AppLocalizations.of(context).fixedBillsTitle.toUpperCase()),
           SizedBox(height: AppSpacing.h8),
           for (final (int index, SavedQr bill) in bills.indexed) ...<Widget>[
-            if (index > 0) const AppDivider(),
+            if (index > 0) AppDivider(inset: AppSpacing.dividerBadgeInset),
             Builder(builder: (BuildContext sheet) => FixedBillTile(bill: bill, onTap: () => Navigator.of(sheet).pop(bill.id))),
           ],
         ],

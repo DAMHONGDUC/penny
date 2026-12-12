@@ -62,9 +62,9 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 _LinkRow(icon: AppIcons.qr, label: l10n.fixedBillsTitle, route: AppRoutes.fixedBills),
-                const AppDivider(),
+                AppDivider(inset: AppSpacing.dividerIconInset),
                 _LinkRow(icon: AppIcons.budget, label: l10n.budgetTitle, route: AppRoutes.budget),
-                const AppDivider(),
+                AppDivider(inset: AppSpacing.dividerIconInset),
                 _LinkRow(icon: AppIcons.categories, label: l10n.categoriesTitle, route: AppRoutes.categories),
               ],
             ),
@@ -76,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
-                const AppDivider(),
+                AppDivider(inset: AppSpacing.dividerIconInset),
                 _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
                 const AppDivider(),
                 AppRow(
@@ -423,7 +423,7 @@ class _StorageCard extends ConsumerWidget {
               ],
             ),
             SizedBox(height: AppSpacing.h12),
-            const AppDivider(),
+            const AppDivider.full(),
             SizedBox(height: AppSpacing.h12),
             if (cloud)
               AppButton(

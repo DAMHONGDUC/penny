@@ -7,7 +7,6 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_controls.dart';
-import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/entities/transaction_record.dart';
@@ -95,10 +94,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       padding: EdgeInsets.only(top: AppSpacing.h48),
                       child: Text(l10n.searchEmpty, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
                     )
-                  : ListView.separated(
+                  // No dividers: the same list as Home and Transactions, rows set apart by their icons.
+                  : ListView.builder(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                       itemCount: results.length,
-                      separatorBuilder: (BuildContext _, int _) => const AppDivider(),
                       itemBuilder: (BuildContext context, int index) => TransactionTile(
                         record: results[index],
                         onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${results[index].id}'),

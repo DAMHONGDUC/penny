@@ -50,7 +50,7 @@ class FixedBillsScreen extends ConsumerWidget {
                 child: Column(
                   children: <Widget>[
                     for (final (int index, SavedQr bill) in items.indexed) ...<Widget>[
-                      if (index > 0) const AppDivider(),
+                      if (index > 0) AppDivider(inset: AppSpacing.dividerBadgeInset),
                       FixedBillTile(
                         bill: bill,
                         onTap: () => context.push('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=${bill.id}'),

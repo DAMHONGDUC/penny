@@ -16,4 +16,7 @@ final class PreferenceKeys {
 
   /// Cloud mode: this install's id in `users/{uid}/devices`, set when its Secure Enclave key is registered.
   static const String cloudDeviceId = 'cloud_device_id';
+
+  /// Cloud mode: bill photos still to upload for one account (BillUploadQueue).
+  static String billUploadQueue(String uid) => 'bill_upload_queue_$uid';
 }

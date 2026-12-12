@@ -7,6 +7,9 @@ import '../../../core/logging/app_logger.dart';
 
 /// Where cloud mode keeps bill photos; the device copy stays the one the app shows.
 abstract interface class BillCloud {
+  /// The account the photos belong to.
+  String get owner;
+
   Future<void> upload(String relativePath, File file);
 
   /// Writes the cloud copy to [target]; false when the cloud has none.
@@ -27,6 +30,9 @@ final class FirebaseBillCloud implements BillCloud {
 
   /// Only the file name travels: the device folder is the same on every phone.
   static String pathOf(String uid, String relativePath) => 'users/$uid/$folder/${p.basename(relativePath)}';
+
+  @override
+  String get owner => uid;
 
   Reference _ref(String relativePath) => _storage.ref(pathOf(uid, relativePath));
 

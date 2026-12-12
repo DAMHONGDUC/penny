@@ -20,7 +20,8 @@ void main() {
   test('placeholders match between the languages', () {
     final Map<String, Object?> vi = read('lib/l10n/app_vi.arb');
     final Map<String, Object?> en = read('lib/l10n/app_en.arb');
-    final RegExp placeholder = RegExp(r'\{(\w+)\}');
+    // A plural case body such as `=0{Today}` follows its selector, so it is not a placeholder.
+    final RegExp placeholder = RegExp(r'(?<!\w)\{(\w+)\}');
 
     for (final String key in keys(vi)) {
       Set<String> names(Object? text) => placeholder.allMatches(text! as String).map((RegExpMatch match) => match.group(1)!).toSet();

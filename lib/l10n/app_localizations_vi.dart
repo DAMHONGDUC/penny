@@ -1207,7 +1207,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get applePayIntro =>
-      'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn, bạn chỉ chọn danh mục.';
+      'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.';
 
   @override
   String get applePaySteps => 'Cách cài';
@@ -1408,4 +1408,55 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get receiptPickTitle => 'Biên lai này cho khoản nào?';
+
+  @override
+  String get paymentMethodsTitle => 'Hình thức thanh toán';
+
+  @override
+  String get homeQuickPayments => 'Thanh toán';
+
+  @override
+  String get paymentMethodsIntro =>
+      'Mỗi cách trả tiền có một cách ghi vào Penny nhanh nhất.';
+
+  @override
+  String get paymentCashTitle => 'Tiền mặt';
+
+  @override
+  String get paymentCashBody =>
+      'Bấm Nhập tay, gõ số tiền, chọn danh mục rồi Lưu.';
+
+  @override
+  String get paymentQrTitle => 'QR thanh toán, chuyển khoản';
+
+  @override
+  String get paymentQrBody =>
+      'Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, bấm Đã trả, hoặc chia sẻ ảnh biên lai từ app ngân hàng sang Penny để tự xác nhận.';
+
+  @override
+  String get paymentCardTitle => 'Thẻ, hoá đơn giấy';
+
+  @override
+  String get paymentCardBody =>
+      'Chụp hoá đơn: chụp xong chọn danh mục, ảnh được lưu kèm giao dịch.';
+
+  @override
+  String get paymentApplePayTitle => 'Apple Pay';
+
+  @override
+  String get paymentApplePayBody =>
+      'Cài một lần trong app Phím tắt: mỗi lần chạm iPhone trả tiền, Penny tự mở với số tiền và nơi mua điền sẵn.';
+
+  @override
+  String get paymentApplePayReady =>
+      'Penny tự mở sau mỗi lần bạn chạm iPhone trả tiền ở quầy.';
+
+  @override
+  String get paymentNeedsSetup => 'Cần cài đặt';
+
+  @override
+  String get paymentReady => 'Đã cài';
+
+  @override
+  String get paymentSetUp => 'Cài đặt';
 }

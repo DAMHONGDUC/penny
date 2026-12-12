@@ -2267,7 +2267,7 @@ abstract class AppLocalizations {
   /// **'Năm sau'**
   String get homeNextYear;
 
-  /// Settings row and title of the Apple Pay shortcut guide
+  /// Title of the Apple Pay shortcut guide
   ///
   /// In vi, this message translates to:
   /// **'Tự ghi khi trả Apple Pay'**
@@ -2276,7 +2276,7 @@ abstract class AppLocalizations {
   /// Apple Pay guide: what the shortcut does
   ///
   /// In vi, this message translates to:
-  /// **'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn, bạn chỉ chọn danh mục.'**
+  /// **'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.'**
   String get applePayIntro;
 
   /// Apple Pay guide: heading over the steps
@@ -2620,6 +2620,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Biên lai này cho khoản nào?'**
   String get receiptPickTitle;
+
+  /// Title of the payment methods guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình thức thanh toán'**
+  String get paymentMethodsTitle;
+
+  /// Home quick access tile that opens the payment methods guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán'**
+  String get homeQuickPayments;
+
+  /// Payment methods guide: one line under the title
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi cách trả tiền có một cách ghi vào Penny nhanh nhất.'**
+  String get paymentMethodsIntro;
+
+  /// Payment method: cash
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền mặt'**
+  String get paymentCashTitle;
+
+  /// How to record a cash payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Nhập tay, gõ số tiền, chọn danh mục rồi Lưu.'**
+  String get paymentCashBody;
+
+  /// Payment method: payment QR or bank transfer
+  ///
+  /// In vi, this message translates to:
+  /// **'QR thanh toán, chuyển khoản'**
+  String get paymentQrTitle;
+
+  /// How to record a QR or bank transfer payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, bấm Đã trả, hoặc chia sẻ ảnh biên lai từ app ngân hàng sang Penny để tự xác nhận.'**
+  String get paymentQrBody;
+
+  /// Payment method: card or paper receipt
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ, hoá đơn giấy'**
+  String get paymentCardTitle;
+
+  /// How to record a card payment with a paper receipt
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp hoá đơn: chụp xong chọn danh mục, ảnh được lưu kèm giao dịch.'**
+  String get paymentCardBody;
+
+  /// Payment method: Apple Pay
+  ///
+  /// In vi, this message translates to:
+  /// **'Apple Pay'**
+  String get paymentApplePayTitle;
+
+  /// Apple Pay before the shortcut is set up
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài một lần trong app Phím tắt: mỗi lần chạm iPhone trả tiền, Penny tự mở với số tiền và nơi mua điền sẵn.'**
+  String get paymentApplePayBody;
+
+  /// Apple Pay once the shortcut has opened Penny
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny tự mở sau mỗi lần bạn chạm iPhone trả tiền ở quầy.'**
+  String get paymentApplePayReady;
+
+  /// Badge on Apple Pay before the shortcut is set up
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần cài đặt'**
+  String get paymentNeedsSetup;
+
+  /// Badge on Apple Pay once set up
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cài'**
+  String get paymentReady;
+
+  /// Button that opens the Apple Pay shortcut guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt'**
+  String get paymentSetUp;
 }
 
 class _AppLocalizationsDelegate

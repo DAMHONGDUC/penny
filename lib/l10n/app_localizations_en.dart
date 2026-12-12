@@ -1212,7 +1212,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applePayIntro =>
-      'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in; you only pick the category.';
+      'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in (still editable); you pick the category and save.';
 
   @override
   String get applePaySteps => 'How to set it up';
@@ -1414,4 +1414,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptPickTitle => 'Which payment is this receipt for?';
+
+  @override
+  String get paymentMethodsTitle => 'Payment methods';
+
+  @override
+  String get homeQuickPayments => 'Payments';
+
+  @override
+  String get paymentMethodsIntro =>
+      'Each way you pay has a quickest way into Penny.';
+
+  @override
+  String get paymentCashTitle => 'Cash';
+
+  @override
+  String get paymentCashBody =>
+      'Tap Manual entry, type the amount, pick a category and save.';
+
+  @override
+  String get paymentQrTitle => 'Payment QR, bank transfer';
+
+  @override
+  String get paymentQrBody =>
+      'Scan the QR code in Penny: it notes the payment and opens your bank app. Once paid, tap Paid, or share the receipt from your bank app to Penny to confirm it for you.';
+
+  @override
+  String get paymentCardTitle => 'Card, paper receipt';
+
+  @override
+  String get paymentCardBody =>
+      'Take a photo of the receipt, then pick a category; the photo is kept with the transaction.';
+
+  @override
+  String get paymentApplePayTitle => 'Apple Pay';
+
+  @override
+  String get paymentApplePayBody =>
+      'Set it up once in the Shortcuts app: each time you tap your iPhone to pay, Penny opens with the amount and the merchant filled in.';
+
+  @override
+  String get paymentApplePayReady =>
+      'Penny opens after each tap-to-pay at the counter.';
+
+  @override
+  String get paymentNeedsSetup => 'Needs setup';
+
+  @override
+  String get paymentReady => 'Set up';
+
+  @override
+  String get paymentSetUp => 'Set up';
 }

@@ -92,7 +92,7 @@ class ApplePayScreen extends StatelessWidget {
   void _try(BuildContext context) {
     final Uri uri = Uri(
       path: AppRoutes.add,
-      queryParameters: <String, String>{AppRoutes.amountParam: sampleAmount, AppRoutes.noteParam: sampleMerchant},
+      queryParameters: <String, String>{AppRoutes.amountParam: sampleAmount, AppRoutes.noteParam: sampleMerchant, AppRoutes.sampleParam: '1'},
     );
 
     unawaited(context.push(uri.toString()));

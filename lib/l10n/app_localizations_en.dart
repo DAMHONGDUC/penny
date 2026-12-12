@@ -423,7 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanTitle => 'Scan QR';
 
   @override
-  String get scanHint => 'Fit the VietQR code in the frame';
+  String get scanHint => 'Fit the payment QR code in the frame';
 
   @override
   String get scanFromPhoto => 'From photo';
@@ -442,7 +442,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrInvalidChecksum => 'The code is damaged, scan again';
 
   @override
-  String get qrInvalidNetwork => 'This is not a VietQR transfer code';
+  String get qrInvalidNetwork => 'This is not a payment QR code';
 
   @override
   String get qrOneTime =>
@@ -1045,7 +1045,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPickCategory => 'Choose a category';
 
   @override
-  String get fixedBillQrRead => 'VietQR read';
+  String get fixedBillQrRead => 'QR code read';
 
   @override
   String get fixedBillPerPeriod => 'Each time';
@@ -1349,7 +1349,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingQrBody =>
-      'Scan a VietQR: Penny records the spend and opens your bank app.';
+      'Scan a payment QR: Penny records the spend and opens your bank app.';
 
   @override
   String get onboardingInsightTitle => 'See where money goes';

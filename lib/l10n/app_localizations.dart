@@ -869,10 +869,10 @@ abstract class AppLocalizations {
   /// **'Quét QR'**
   String get scanTitle;
 
-  /// Under the viewfinder
+  /// Under the fixed scan frame
   ///
   /// In vi, this message translates to:
-  /// **'Đưa mã VietQR vào khung'**
+  /// **'Đưa mã QR thanh toán vào khung'**
   String get scanHint;
 
   /// Decode a QR from a picture
@@ -905,10 +905,10 @@ abstract class AppLocalizations {
   /// **'Mã bị hỏng, thử quét lại'**
   String get qrInvalidChecksum;
 
-  /// Not VietQR
+  /// Not a payment QR the app can read
   ///
   /// In vi, this message translates to:
-  /// **'Mã này không phải VietQR chuyển khoản'**
+  /// **'Mã này không phải QR thanh toán'**
   String get qrInvalidNetwork;
 
   /// One-time QR refused for a fixed bill
@@ -1964,7 +1964,7 @@ abstract class AppLocalizations {
   /// Fixed bill: the code was read
   ///
   /// In vi, this message translates to:
-  /// **'Đã đọc VietQR'**
+  /// **'Đã đọc mã QR'**
   String get fixedBillQrRead;
 
   /// Fixed bill: amount row
@@ -2510,7 +2510,7 @@ abstract class AppLocalizations {
   /// Onboarding page 2 body
   ///
   /// In vi, this message translates to:
-  /// **'Quét mã VietQR: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.'**
+  /// **'Quét mã QR thanh toán: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.'**
   String get onboardingQrBody;
 
   /// Onboarding page 3 title

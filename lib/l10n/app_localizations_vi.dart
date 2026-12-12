@@ -423,7 +423,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanTitle => 'Quét QR';
 
   @override
-  String get scanHint => 'Đưa mã VietQR vào khung';
+  String get scanHint => 'Đưa mã QR thanh toán vào khung';
 
   @override
   String get scanFromPhoto => 'Từ ảnh';
@@ -442,7 +442,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get qrInvalidChecksum => 'Mã bị hỏng, thử quét lại';
 
   @override
-  String get qrInvalidNetwork => 'Mã này không phải VietQR chuyển khoản';
+  String get qrInvalidNetwork => 'Mã này không phải QR thanh toán';
 
   @override
   String get qrOneTime =>
@@ -1040,7 +1040,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirmPickCategory => 'Chọn danh mục';
 
   @override
-  String get fixedBillQrRead => 'Đã đọc VietQR';
+  String get fixedBillQrRead => 'Đã đọc mã QR';
 
   @override
   String get fixedBillPerPeriod => 'Mỗi kỳ';
@@ -1343,7 +1343,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingQrBody =>
-      'Quét mã VietQR: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.';
+      'Quét mã QR thanh toán: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.';
 
   @override
   String get onboardingInsightTitle => 'Biết tiền đi đâu';

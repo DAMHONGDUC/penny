@@ -434,5 +434,13 @@
   "paymentApplePayReady": "Penny opens after each tap-to-pay at the counter.",
   "paymentNeedsSetup": "Needs setup",
   "paymentReady": "Ready to use",
-  "paymentSetUp": "Set up"
+  "paymentSetUp": "Set up",
+  "confirmPayeeBank": "Bank",
+  "confirmPayeeAccount": "Account number",
+  "confirmPayeeHolder": "Account holder",
+  "confirmPayeeNotInCode": "Not in the code",
+  "confirmUnknownBank": "Bank code {bin}",
+  "confirmAmountFromCode": "Amount set by the QR code",
+  "settingsMockScan": "Mock QR scan",
+  "settingsMockScanBody": "Every scan succeeds at once with a sample code, to reach the payment confirm screen. Debug builds only."
 }

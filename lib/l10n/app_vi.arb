@@ -2004,5 +2004,42 @@
   "paymentSetUp": "Cài đặt",
   "@paymentSetUp": {
     "description": "Button that opens the Apple Pay shortcut guide"
+  },
+  "confirmPayeeBank": "Ngân hàng",
+  "@confirmPayeeBank": {
+    "description": "Payee card row: the receiving bank"
+  },
+  "confirmPayeeAccount": "Số tài khoản",
+  "@confirmPayeeAccount": {
+    "description": "Payee card row: the receiving account number"
+  },
+  "confirmPayeeHolder": "Chủ tài khoản",
+  "@confirmPayeeHolder": {
+    "description": "Payee card row: the name on the receiving account"
+  },
+  "confirmPayeeNotInCode": "Không có trong mã",
+  "@confirmPayeeNotInCode": {
+    "description": "Payee card value when the QR leaves the holder's name out"
+  },
+  "confirmUnknownBank": "Mã ngân hàng {bin}",
+  "@confirmUnknownBank": {
+    "description": "Payee card value for a bank Penny cannot name",
+    "placeholders": {
+      "bin": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmAmountFromCode": "Số tiền có sẵn trong mã QR",
+  "@confirmAmountFromCode": {
+    "description": "Caption under an amount the QR code carries"
+  },
+  "settingsMockScan": "Quét QR giả lập",
+  "@settingsMockScan": {
+    "description": "Developer switch: every scan succeeds with a sample code"
+  },
+  "settingsMockScanBody": "Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.",
+  "@settingsMockScanBody": {
+    "description": "Developer switch description"
   }
 }

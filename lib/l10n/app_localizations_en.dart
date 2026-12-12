@@ -1,0 +1,1468 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Penny';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonFailed => 'Not done. Try again.';
+
+  @override
+  String get currencySuffix => '₫';
+
+  @override
+  String get storageTitle => 'Where should your data live?';
+
+  @override
+  String get storageSubtitle => 'You can change this later in Settings.';
+
+  @override
+  String get storageLocalTitle => 'Only on this device';
+
+  @override
+  String get storageLocalBody =>
+      'No account needed. Data never leaves the phone; back up from time to time.';
+
+  @override
+  String get storageCloudTitle => 'Sync to the cloud';
+
+  @override
+  String get storageCloudBody =>
+      'Sign in with Google or Apple and use several devices.';
+
+  @override
+  String get storageCloudSoon => 'Coming soon';
+
+  @override
+  String get storageContinue => 'Continue';
+
+  @override
+  String get storageSignInTitle => 'Sign in to sync';
+
+  @override
+  String get storageSignInBody =>
+      'Your data is kept in your account and opens on your other devices.';
+
+  @override
+  String get storageSignInApple => 'Continue with Apple';
+
+  @override
+  String get storageSignInGoogle => 'Continue with Google';
+
+  @override
+  String get lockTitle => 'Your ledger\nis locked';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockReason => 'Unlock Penny';
+
+  @override
+  String get lockFailed => 'Not unlocked. Try again.';
+
+  @override
+  String get lockKeyLost =>
+      'The Face ID key on this device no longer works. Sign in again to make a new one.';
+
+  @override
+  String get lockSignInAgain => 'Sign in again';
+
+  @override
+  String get lockWrongAccount => 'Sign in with the account this device syncs.';
+
+  @override
+  String homeMonth(int month) {
+    return 'Month $month';
+  }
+
+  @override
+  String get homePreviousMonth => 'Previous month';
+
+  @override
+  String get homeNextMonth => 'Next month';
+
+  @override
+  String get homeRemaining => 'LEFT THIS MONTH';
+
+  @override
+  String get homeIncome => 'In';
+
+  @override
+  String get homeSpent => 'Out';
+
+  @override
+  String get homeSaved => 'Saved';
+
+  @override
+  String get homeCard => 'Card bill';
+
+  @override
+  String get homeRecent => 'Transactions';
+
+  @override
+  String get homeEmptyTitle => 'No transactions yet';
+
+  @override
+  String get homeEmptyBody => 'Tap + to record the first one this month.';
+
+  @override
+  String get homeDeleted => 'Transaction deleted';
+
+  @override
+  String get navHome => 'Overview';
+
+  @override
+  String get navAdd => 'Add transaction';
+
+  @override
+  String get navStats => 'Statistics';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get addExpense => 'Expense';
+
+  @override
+  String get addIncome => 'Income';
+
+  @override
+  String get addAmountLabel => 'AMOUNT';
+
+  @override
+  String get addAmountMissing => 'Enter an amount';
+
+  @override
+  String get addCategoryMissing => 'Pick a category';
+
+  @override
+  String get addNewCategory => 'Add';
+
+  @override
+  String get addWallet => 'Wallet';
+
+  @override
+  String get addDate => 'Date';
+
+  @override
+  String get addToday => 'Today';
+
+  @override
+  String get addNote => 'Note';
+
+  @override
+  String get addNoteHint => 'Optional';
+
+  @override
+  String get addSave => 'Save';
+
+  @override
+  String get addSaveFailed => 'Not saved. Try again.';
+
+  @override
+  String get catTitle => 'Add category';
+
+  @override
+  String get catNameLabel => 'Category name';
+
+  @override
+  String get catNameHint => 'For example: Travel';
+
+  @override
+  String get catNameMissing => 'Enter a name';
+
+  @override
+  String catIconLabel(int index) {
+    return 'Icon $index';
+  }
+
+  @override
+  String get catToneHeader => 'COLOUR';
+
+  @override
+  String catToneLabel(int index) {
+    return 'Colour $index';
+  }
+
+  @override
+  String get catScopeHeader => 'APPLIES TO';
+
+  @override
+  String get catScopeLater => 'This month and later';
+
+  @override
+  String get catScopeLaterBody => 'New months keep this category';
+
+  @override
+  String get catScopeDefault => 'Default';
+
+  @override
+  String catScopeOnly(int month) {
+    return 'Only month $month';
+  }
+
+  @override
+  String get catScopeOnlyBody => 'Gone next month';
+
+  @override
+  String get catBudget => 'Counts toward the daily budget';
+
+  @override
+  String get catBudgetBody => 'Turn off for large, rare costs';
+
+  @override
+  String get catAdd => 'Add category';
+
+  @override
+  String get catAddFailed => 'Not added. Try again.';
+
+  @override
+  String get statsSpent => 'SPENT';
+
+  @override
+  String get statsEmpty => 'No spending this month yet';
+
+  @override
+  String statsChartSummary(String summary) {
+    return 'Spending by category: $summary';
+  }
+
+  @override
+  String statsPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get settingsStorageBody => 'Not synced to the cloud';
+
+  @override
+  String get settingsBackup => 'Back up';
+
+  @override
+  String get settingsRestore => 'Restore';
+
+  @override
+  String get settingsSecurity => 'SECURITY';
+
+  @override
+  String get settingsBiometric => 'Face ID / fingerprint';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'Auto';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsDeleteAll => 'Delete all data on this device';
+
+  @override
+  String get deleteAllTitle => 'Delete all data?';
+
+  @override
+  String get deleteAllBody =>
+      'Every transaction on this device will be gone for good unless you have a backup.';
+
+  @override
+  String get deleteAllConfirm => 'Delete all';
+
+  @override
+  String get deleteAllDone => 'All data deleted';
+
+  @override
+  String get settingsCloudBody => 'Synced with your account';
+
+  @override
+  String get settingsMoveToCloud => 'Move to the cloud';
+
+  @override
+  String get moveToCloudTitle => 'Move your data to the cloud?';
+
+  @override
+  String get moveToCloudBody =>
+      'You sign in with Apple or Google, then the data on this device is copied into the account. The copy on this device stays as it is.';
+
+  @override
+  String get settingsMoveToDevice => 'Move to this device';
+
+  @override
+  String get moveToDeviceTitle => 'Move your data to this device?';
+
+  @override
+  String get moveToDeviceBody =>
+      'The cloud data replaces what is on this device, then you are signed out. The cloud copy stays until you delete the account.';
+
+  @override
+  String get moveDone => 'Your data has moved';
+
+  @override
+  String get moveNeedsNetwork =>
+      'Moving your data needs a connection. Try again later.';
+
+  @override
+  String get settingsAccount => 'ACCOUNT';
+
+  @override
+  String get settingsSignOut => 'Sign out';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'Your data stays in the account. Sign in again to see it.';
+
+  @override
+  String get settingsDeleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'The account and all its cloud data are deleted for good. You sign in once more to confirm.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete for good';
+
+  @override
+  String get deleteAccountDone => 'Account deleted';
+
+  @override
+  String get deleteAccountWrong => 'Sign in with the account you are deleting.';
+
+  @override
+  String get backupPasswordTitle => 'Set a backup password';
+
+  @override
+  String get backupPasswordBody =>
+      'You need it to restore. Penny does not keep it and cannot recover it.';
+
+  @override
+  String get backupPasswordHint => 'Password (8 characters or more)';
+
+  @override
+  String get backupPasswordShort => 'At least 8 characters';
+
+  @override
+  String get backupExport => 'Create backup';
+
+  @override
+  String get restorePasswordTitle => 'Enter the backup password';
+
+  @override
+  String get restoreWarning =>
+      'The data on this device will be replaced by the backup.';
+
+  @override
+  String get backupDone => 'Backup created';
+
+  @override
+  String restoreDone(int count) {
+    return 'Restored $count transactions';
+  }
+
+  @override
+  String get backupWrongPassword => 'Wrong password';
+
+  @override
+  String get backupInvalid => 'This file is not a Penny backup';
+
+  @override
+  String get backupFailed => 'Not done. Try again.';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get languageVi => 'Tiếng Việt';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get scanTitle => 'Scan QR';
+
+  @override
+  String get scanHint => 'Fit the payment QR code in the frame';
+
+  @override
+  String get scanFromPhoto => 'From photo';
+
+  @override
+  String get scanNoCode => 'No QR code in that picture';
+
+  @override
+  String get scanCameraDenied =>
+      'Penny needs the camera to scan. Turn it on in the phone\'s Settings.';
+
+  @override
+  String get qrInvalidEmv => 'This is not a payment code';
+
+  @override
+  String get qrInvalidChecksum => 'The code is damaged, scan again';
+
+  @override
+  String get qrInvalidNetwork => 'This is not a payment QR code';
+
+  @override
+  String get qrOneTime =>
+      'This code is for one payment only, so it cannot be a fixed bill';
+
+  @override
+  String get fixedBillsTitle => 'Fixed bills';
+
+  @override
+  String get fixedBillsEmpty =>
+      'Save the QR for rent, power or water to pay fast each month';
+
+  @override
+  String get fixedBillAdd => 'Add fixed bill';
+
+  @override
+  String get fixedBillEditTitle => 'Edit fixed bill';
+
+  @override
+  String get fixedBillQr => 'QR CODE';
+
+  @override
+  String get fixedBillRescan => 'Scan again';
+
+  @override
+  String get fixedBillNoQr => 'No QR code yet';
+
+  @override
+  String get fixedBillScan => 'Scan code';
+
+  @override
+  String get fixedBillName => 'Name';
+
+  @override
+  String get fixedBillNameHint => 'For example: Rent';
+
+  @override
+  String get fixedBillAmountMode => 'AMOUNT';
+
+  @override
+  String get amountFixed => 'Fixed';
+
+  @override
+  String get amountLast => 'Like last time';
+
+  @override
+  String get amountAsk => 'Ask each time';
+
+  @override
+  String get fixedBillDeadline => 'DUE DATE';
+
+  @override
+  String get repeatMonthly => 'Monthly';
+
+  @override
+  String get repeatQuarterly => 'Quarterly';
+
+  @override
+  String get repeatOnce => 'Once';
+
+  @override
+  String get repeatNone => 'None';
+
+  @override
+  String get fixedBillDueDay => 'Day';
+
+  @override
+  String fixedBillDueDayValue(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get fixedBillDueDate => 'Due date';
+
+  @override
+  String get fixedBillPick => 'Pick';
+
+  @override
+  String get fixedBillRemind => 'REMINDERS';
+
+  @override
+  String get remind3Days => '3 days before';
+
+  @override
+  String get remind1Day => '1 day before';
+
+  @override
+  String get remindDueDay => 'On the day';
+
+  @override
+  String get fixedBillRemindAt => 'Time';
+
+  @override
+  String get fixedBillOverdue => 'Remind each morning when overdue';
+
+  @override
+  String get fixedBillOverdueBody => 'Up to 7 days';
+
+  @override
+  String get fixedBillNeedQr => 'Needs a QR code and a name';
+
+  @override
+  String get fixedBillDeleteTitle => 'Delete fixed bill?';
+
+  @override
+  String get fixedBillDeleteBody => 'Payments already made stay as they are.';
+
+  @override
+  String get fixedBillAccountChangeTitle => 'Change the receiving account?';
+
+  @override
+  String fixedBillAccountChangeBody(String from, String to) {
+    return 'From $from to $to. Later payments go to the new account.';
+  }
+
+  @override
+  String get fixedBillAccountChangeConfirm => 'Change account';
+
+  @override
+  String get fixedBillPaidThisPeriod => 'Paid this period';
+
+  @override
+  String fixedBillDueIn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get fixedBillSaved => 'Fixed bill saved';
+
+  @override
+  String get confirmTitle => 'Confirm payment';
+
+  @override
+  String get confirmTo => 'Pay to';
+
+  @override
+  String confirmPayButton(String bank) {
+    return 'Save & open $bank';
+  }
+
+  @override
+  String get confirmPayNoBank => 'Save & open bank';
+
+  @override
+  String get confirmFixedSwitch => 'Fixed bill';
+
+  @override
+  String get confirmFixedSwitchBody => 'Save this code to pay fast next time';
+
+  @override
+  String get confirmEditFixed => 'Edit name, amount, due date, reminders';
+
+  @override
+  String get confirmRemoveFixedTitle => 'Remove this fixed bill?';
+
+  @override
+  String get confirmAmountCopied => 'Amount copied, paste it in the bank app';
+
+  @override
+  String get confirmBankMissing =>
+      'Could not open the bank app. Open it yourself and scan the code.';
+
+  @override
+  String get pendingHeader => 'NEEDS CONFIRMATION';
+
+  @override
+  String pendingQuestion(String amount, String name) {
+    return 'Paid $amount to $name?';
+  }
+
+  @override
+  String get pendingPaid => 'Paid';
+
+  @override
+  String get pendingNotThis => 'Not this one';
+
+  @override
+  String get pendingConfirmed => 'Payment recorded';
+
+  @override
+  String get pendingRemoved => 'Pending payment removed';
+
+  @override
+  String get budgetTitle => 'Daily budget';
+
+  @override
+  String get budgetAmount => 'PER DAY';
+
+  @override
+  String get budgetCustomHint => 'Other amount';
+
+  @override
+  String get budgetAlerts => 'ALERTS';
+
+  @override
+  String get budgetAlert80 => 'At 80%';
+
+  @override
+  String get budgetAlertOver => 'When over';
+
+  @override
+  String get budgetHideAmounts => 'Hide amounts on the lock screen';
+
+  @override
+  String get budgetExcluded => 'LEFT OUT OF THE BUDGET';
+
+  @override
+  String get budgetOff => 'Turn off daily budget';
+
+  @override
+  String get budgetPermissionDenied =>
+      'Notifications are off. Penny still shows the state on Overview.';
+
+  @override
+  String get budgetHomeToday => 'Today';
+
+  @override
+  String budgetHomeValue(String spent, String limit) {
+    return '$spent / $limit';
+  }
+
+  @override
+  String get budgetHomeSet => 'Set a daily budget';
+
+  @override
+  String get budgetNotice80Hidden => '80% of today\'s budget used';
+
+  @override
+  String get budgetNoticeOverHidden =>
+      'Over today\'s budget — open Penny for details';
+
+  @override
+  String budgetNotice80(String spent, String limit) {
+    return 'Spent $spent of $limit today';
+  }
+
+  @override
+  String budgetNoticeOver(String spent, String over) {
+    return 'Spent $spent, $over over';
+  }
+
+  @override
+  String billNoticeBefore(String name, int days) {
+    return '$name is due in $days days';
+  }
+
+  @override
+  String billNoticeTomorrow(String name) {
+    return '$name is due tomorrow';
+  }
+
+  @override
+  String billNoticeDue(String name) {
+    return '$name is due today';
+  }
+
+  @override
+  String billNoticeOverdue(String name) {
+    return '$name is overdue';
+  }
+
+  @override
+  String get chartDonut => 'Donut';
+
+  @override
+  String get chartBars => 'Bars';
+
+  @override
+  String get chartDaily => 'By day';
+
+  @override
+  String get chartTrend => 'Trend';
+
+  @override
+  String statsVsLastMonthUp(int percent) {
+    return '$percent% more than last month';
+  }
+
+  @override
+  String statsVsLastMonthDown(int percent) {
+    return '$percent% less than last month';
+  }
+
+  @override
+  String get statsVsLastMonthSame => 'Same as last month';
+
+  @override
+  String statsDailySummary(int day, String amount) {
+    return 'Spending by day, highest on day $day: $amount';
+  }
+
+  @override
+  String statsTrendSummary(String summary) {
+    return 'Last 6 months: $summary';
+  }
+
+  @override
+  String statsAverage(String amount) {
+    return 'Average $amount';
+  }
+
+  @override
+  String get searchTitle => 'Find transactions';
+
+  @override
+  String get searchHint => 'Note or category';
+
+  @override
+  String get searchAllWallets => 'All wallets';
+
+  @override
+  String get searchAllCategories => 'All categories';
+
+  @override
+  String get searchEmpty => 'No matching transactions';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoriesHint =>
+      'Hold and drag to reorder. Changes apply from this month.';
+
+  @override
+  String get categoriesRestore => 'Restore defaults';
+
+  @override
+  String get categoriesRestoreBody =>
+      'Shows every category again with default names and icons.';
+
+  @override
+  String get categoriesHidden => 'Hidden';
+
+  @override
+  String get categoriesShow => 'Show';
+
+  @override
+  String get categoriesHide => 'Hide';
+
+  @override
+  String get detailTitle => 'Details';
+
+  @override
+  String get detailBill => 'BILL';
+
+  @override
+  String get detailAddPhoto => 'Add bill photo';
+
+  @override
+  String get detailCamera => 'Take photo';
+
+  @override
+  String get detailLibrary => 'Choose from library';
+
+  @override
+  String get detailReplace => 'Replace photo';
+
+  @override
+  String get detailRemovePhoto => 'Remove photo';
+
+  @override
+  String get detailDeleteTitle => 'Delete transaction?';
+
+  @override
+  String get detailDeleteBody => 'Its bill photo is removed from Penny too.';
+
+  @override
+  String get detailWallet => 'Wallet';
+
+  @override
+  String get detailCategory => 'Category';
+
+  @override
+  String get detailWhen => 'Time';
+
+  @override
+  String get detailNote => 'Note';
+
+  @override
+  String get detailStatus => 'Status';
+
+  @override
+  String get statusPending => 'Waiting for confirmation';
+
+  @override
+  String get statusPaid => 'Paid';
+
+  @override
+  String get billsTitle => 'Bills';
+
+  @override
+  String get billsEmpty => 'Bill photos you add to transactions show up here';
+
+  @override
+  String get photoFailed => 'Photo not saved. Try again.';
+
+  @override
+  String get exportTitle => 'Export data';
+
+  @override
+  String get exportRange => 'RANGE';
+
+  @override
+  String get rangeThisMonth => 'This month';
+
+  @override
+  String get rangeLastMonth => 'Last month';
+
+  @override
+  String get rangeThreeMonths => '3 months';
+
+  @override
+  String get rangeThisYear => 'This year';
+
+  @override
+  String get exportFormat => 'FORMAT';
+
+  @override
+  String get exportWarning =>
+      'CSV and PDF files are not encrypted; anyone with the file can read it. To move phones, use Back up.';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get exportEmpty => 'No transactions in this range';
+
+  @override
+  String get exportDone => 'File created';
+
+  @override
+  String get exportReportTitle => 'Spending report';
+
+  @override
+  String get exportColumnDate => 'Date';
+
+  @override
+  String get exportColumnKind => 'Type';
+
+  @override
+  String get exportColumnCategory => 'Category';
+
+  @override
+  String get exportColumnAmount => 'Amount';
+
+  @override
+  String get exportColumnWallet => 'Wallet';
+
+  @override
+  String get exportColumnNote => 'Note';
+
+  @override
+  String get settingsData => 'DATA';
+
+  @override
+  String get settingsManage => 'MANAGE';
+
+  @override
+  String get settingsDemo => 'Sample data';
+
+  @override
+  String get settingsDemoBody =>
+      'Try Penny with three months of sample transactions. Your real data stays as it is; turn off to go back.';
+
+  @override
+  String get homeDemoBanner => 'Showing sample data';
+
+  @override
+  String get navTransactions => 'Transactions';
+
+  @override
+  String get homeQuickBill => 'Snap a bill';
+
+  @override
+  String get homeQuickManual => 'Type it in';
+
+  @override
+  String homePendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments to confirm',
+      one: '1 payment to confirm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeRecentTitle => 'Recent';
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String get homePickMonth => 'Choose a month';
+
+  @override
+  String budgetHomeLeft(String amount) {
+    return 'Daily budget · $amount left';
+  }
+
+  @override
+  String budgetHomeOver(String amount) {
+    return 'Daily budget · $amount over';
+  }
+
+  @override
+  String get txList => 'List';
+
+  @override
+  String get txBills => 'Bills';
+
+  @override
+  String txMonthBills(String month, int count) {
+    return '$month · $count BILLS';
+  }
+
+  @override
+  String get pendingTitle => 'Needs confirmation';
+
+  @override
+  String get pendingShareHint =>
+      'Screenshot the receipt in your bank app, then tap Match a receipt';
+
+  @override
+  String get settingsLastBackup => 'Last backup';
+
+  @override
+  String get settingsLastBackupNever => 'Never backed up';
+
+  @override
+  String settingsLastBackupAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: 'Yesterday',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetDailyMax => 'MOST PER DAY';
+
+  @override
+  String budgetChipThousand(int n) {
+    return '${n}k';
+  }
+
+  @override
+  String budgetChipMillion(int n) {
+    return '${n}M';
+  }
+
+  @override
+  String get budgetExcludedRow => 'Left out';
+
+  @override
+  String get budgetExcludedNone => 'None';
+
+  @override
+  String budgetLeftToday(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetOverToday(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String get exportCsvTitle => 'CSV spreadsheet';
+
+  @override
+  String get exportCsvBody => 'Opens in Excel, Google Sheets, Numbers';
+
+  @override
+  String get exportPdfTitle => 'PDF report';
+
+  @override
+  String get exportPdfBody => 'Total spending and the list of transactions';
+
+  @override
+  String get exportBackupTitle => 'Full backup (.penny)';
+
+  @override
+  String get exportBackupBody => 'Encrypted with a password, can be restored';
+
+  @override
+  String get exportWhereHint => 'Choose where: Files, Google Drive, AirDrop…';
+
+  @override
+  String get confirmSuggested => 'Suggested';
+
+  @override
+  String get confirmPayFrom => 'Pay from';
+
+  @override
+  String get confirmPickCategory => 'Choose a category';
+
+  @override
+  String get fixedBillQrRead => 'QR code read';
+
+  @override
+  String get fixedBillPerPeriod => 'Each time';
+
+  @override
+  String get fixedBillSaveNew => 'Save fixed bill';
+
+  @override
+  String get fixedBillDeleteLink => 'Delete this QR';
+
+  @override
+  String get detailDeleteLink => 'Delete transaction';
+
+  @override
+  String get detailZoom => 'Enlarge';
+
+  @override
+  String get filterTitle => 'Filter transactions';
+
+  @override
+  String get filterButton => 'Filter';
+
+  @override
+  String filterButtonActive(int count) {
+    return 'Filter, $count on';
+  }
+
+  @override
+  String get filterSort => 'Sort';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortOldest => 'Oldest';
+
+  @override
+  String get sortLargest => 'Largest';
+
+  @override
+  String get sortSmallest => 'Smallest';
+
+  @override
+  String get filterKind => 'Type';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get filterPhoto => 'Bill photo';
+
+  @override
+  String get filterWithPhoto => 'With photo';
+
+  @override
+  String get filterWithoutPhoto => 'No photo';
+
+  @override
+  String get filterAmount => 'Amount';
+
+  @override
+  String get filterMin => 'From';
+
+  @override
+  String get filterMax => 'To';
+
+  @override
+  String get filterDays => 'Days';
+
+  @override
+  String get filterWholeMonth => 'Whole month';
+
+  @override
+  String get filterCategories => 'Categories';
+
+  @override
+  String get filterWallets => 'Wallets';
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String get filterShow => 'Show results';
+
+  @override
+  String get filterClear => 'Clear';
+
+  @override
+  String get filterNoMatch => 'No transactions match the filter';
+
+  @override
+  String filterAmountFrom(String amount) {
+    return 'From $amount';
+  }
+
+  @override
+  String filterAmountTo(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String filterCountMore(String name, int count) {
+    return '$name +$count';
+  }
+
+  @override
+  String get filterPendingShort => 'Pending';
+
+  @override
+  String get detailAmount => 'Amount';
+
+  @override
+  String get detailEditHint => 'Tap a row to edit it';
+
+  @override
+  String get detailNoNote => 'None';
+
+  @override
+  String get editAmountTitle => 'Edit amount';
+
+  @override
+  String get editCategoryTitle => 'Change category';
+
+  @override
+  String get editWalletTitle => 'Change wallet';
+
+  @override
+  String get editWhenTitle => 'Change date and time';
+
+  @override
+  String get editNoteTitle => 'Edit note';
+
+  @override
+  String get editSaved => 'Changes saved';
+
+  @override
+  String get filterBarTitle => 'Filter & sort';
+
+  @override
+  String get filterBarNone => 'No filters';
+
+  @override
+  String filterBarActive(int count) {
+    return '$count on';
+  }
+
+  @override
+  String get homeQuickFixedBills => 'Fixed bills';
+
+  @override
+  String get homeQuickDailyLimit => 'Daily limit';
+
+  @override
+  String get homePreviousYear => 'Previous year';
+
+  @override
+  String get homeNextYear => 'Next year';
+
+  @override
+  String get applePayTitle => 'Log Apple Pay payments';
+
+  @override
+  String get applePayIntro =>
+      'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in (still editable); you pick the category and save.';
+
+  @override
+  String get applePaySteps => 'How to set it up';
+
+  @override
+  String get applePayStep1 =>
+      'Open Shortcuts, go to the Automation tab, tap +.';
+
+  @override
+  String get applePayStep2 =>
+      'Choose Transaction, pick your Apple Pay card, choose Run Immediately, then Next.';
+
+  @override
+  String get applePayStep3 =>
+      'Choose New Blank Automation and add the Open URLs action.';
+
+  @override
+  String get applePayStep4 =>
+      'Paste the link below as the URL. Replace AMOUNT with the Amount variable and MERCHANT with the Merchant variable.';
+
+  @override
+  String get applePayStep5 =>
+      'Tap Done. Next time you pay, Penny opens by itself.';
+
+  @override
+  String get applePayLink => 'Link to paste';
+
+  @override
+  String get applePayCopy => 'Copy link';
+
+  @override
+  String get applePayCopied => 'Link copied';
+
+  @override
+  String get applePayTry => 'Try it';
+
+  @override
+  String get applePayLimits =>
+      'Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till.';
+
+  @override
+  String get categoryMore => 'More';
+
+  @override
+  String get categoryAllTitle => 'All categories';
+
+  @override
+  String get rangeTitle => 'Pick dates';
+
+  @override
+  String get rangePickStart => 'Tap a day, or a last day too for a range';
+
+  @override
+  String get rangePickEnd => 'tap a last day for a range';
+
+  @override
+  String get rangeLast7 => 'Last 7 days';
+
+  @override
+  String get rangeLast30 => 'Last 30 days';
+
+  @override
+  String get rangePreviousMonth => 'Previous month';
+
+  @override
+  String get rangeNextMonth => 'Next month';
+
+  @override
+  String get rangeApply => 'Apply';
+
+  @override
+  String get rangeModeDays => 'Days';
+
+  @override
+  String get rangeModeMonth => 'Month';
+
+  @override
+  String get rangeModeYear => 'Year';
+
+  @override
+  String rangeYear(String year) {
+    return 'Year $year';
+  }
+
+  @override
+  String statsVsLastYearUp(int percent) {
+    return '$percent% more than last year';
+  }
+
+  @override
+  String statsVsLastYearDown(int percent) {
+    return '$percent% less than last year';
+  }
+
+  @override
+  String get statsVsLastYearSame => 'Same as last year';
+
+  @override
+  String statsVsBeforeUp(int percent) {
+    return '$percent% more than the period before';
+  }
+
+  @override
+  String statsVsBeforeDown(int percent) {
+    return '$percent% less than the period before';
+  }
+
+  @override
+  String get statsVsBeforeSame => 'Same as the period before';
+
+  @override
+  String homeRemainingIn(String month) {
+    return 'LEFT IN $month';
+  }
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingRecordTitle => 'Log spending in seconds';
+
+  @override
+  String get onboardingRecordBody =>
+      'Type it in, snap the bill, or let Apple Pay hand Penny the amount.';
+
+  @override
+  String get onboardingQrTitle => 'Scan a QR, pay fast';
+
+  @override
+  String get onboardingQrBody =>
+      'Scan a payment QR: Penny records the spend and opens your bank app.';
+
+  @override
+  String get onboardingInsightTitle => 'See where money goes';
+
+  @override
+  String get onboardingInsightBody =>
+      'A daily budget, fixed bills with reminders, and charts by day, month or year.';
+
+  @override
+  String onboardingPage(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get settingsOsBackup => 'Include in iPhone backup';
+
+  @override
+  String get settingsOsBackupBody =>
+      'Off: data stays on this phone and in the .penny files you make.';
+
+  @override
+  String get billActionPayNow => 'Pay now';
+
+  @override
+  String get billActionPaid => 'Paid';
+
+  @override
+  String get fixedBillSaveQr => 'Save QR image';
+
+  @override
+  String get fixedBillQrSaved => 'QR image saved to Photos';
+
+  @override
+  String get photosDenied =>
+      'Penny may not save to Photos. Allow it in iPhone Settings.';
+
+  @override
+  String get settingsBillAlbum => 'Save bills to a Penny album';
+
+  @override
+  String get settingsBillAlbumBody =>
+      'Album photos belong to your library; iCloud Photos may upload them.';
+
+  @override
+  String get receiptFromPhoto => 'Match a receipt';
+
+  @override
+  String get receiptNoAmount => 'No amount could be read in this picture';
+
+  @override
+  String get receiptUsed => 'This receipt was already used';
+
+  @override
+  String receiptMatched(String amount) {
+    return 'Confirmed $amount with the receipt';
+  }
+
+  @override
+  String receiptNoMatch(String amount) {
+    return 'No pending $amount around the receipt\'s time';
+  }
+
+  @override
+  String get receiptPickTitle => 'Which payment is this receipt for?';
+
+  @override
+  String get paymentMethodsTitle => 'Payment methods';
+
+  @override
+  String get homeQuickPayments => 'Payments';
+
+  @override
+  String get paymentMethodsIntro =>
+      'Each way you pay has a quickest way into Penny.';
+
+  @override
+  String get paymentCashTitle => 'Cash';
+
+  @override
+  String get paymentCashBody =>
+      'Tap Manual entry, type the amount, pick a category and save.';
+
+  @override
+  String get paymentQrTitle => 'Payment QR, bank transfer';
+
+  @override
+  String get paymentQrBody =>
+      'Scan the QR code in Penny: it notes the payment and opens your bank app. Once paid, tap Paid, or share the receipt from your bank app to Penny to confirm it for you.';
+
+  @override
+  String get paymentCardTitle => 'Card, paper receipt';
+
+  @override
+  String get paymentCardBody =>
+      'Take a photo of the receipt, then pick a category; the photo is kept with the transaction.';
+
+  @override
+  String get paymentApplePayTitle => 'Apple Pay';
+
+  @override
+  String get paymentApplePayBody =>
+      'Set it up once in the Shortcuts app: each time you tap your iPhone to pay, Penny opens with the amount and the merchant filled in.';
+
+  @override
+  String get paymentApplePayReady =>
+      'Penny opens after each tap-to-pay at the counter.';
+
+  @override
+  String get paymentNeedsSetup => 'Needs setup';
+
+  @override
+  String get paymentReady => 'Ready to use';
+
+  @override
+  String get paymentSetUp => 'Set up';
+}

@@ -417,6 +417,27 @@ Each phase ends with a build real users can install, so feedback arrives before 
 
 Face ID stays in **week 3**: every data rule depends on its claims, so building it later means rewriting the rules and the sign-in flow. If a phase runs late, its last week's extras move to the next phase; the phase's build still ships.
 
+### Status (2026-12-11)
+
+Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real device or a third-party service waits for those.
+
+| Area | Built | Waiting |
+|---|---|---|
+| Phase 2 · QR | VietQR parse/encode with CRC, confirm screen, merchant category memory, pending → Paid / Not this one, one-time codes refused, QR image saved to Photos (add-only, Swift channel) | Bank deeplink prefill checked on real bank apps |
+| Phase 2 · Fixed bills | Add/edit, amount modes, monthly/quarterly/yearly, due-day clamp, reminders (60-alert cap), mark paid, notification actions Trả ngay / Đã trả (both open the app; `ask` bills open the QR confirm) | Action labels on iOS follow a language change only after the next launch |
+| Phase 2 · Receipts | On-device OCR (Apple Vision channel, not ML Kit), parser for Vietcombank / Techcombank / MB text, matching (±15 min printed, else 24 h), `receipts` table dedupe (schema v3), "Khớp bằng biên lai" on Needs confirmation; Share Extension `PennyShare` (image or text → App Group `group.app.dd.penny` inbox, matched when Penny opens or resumes) | App Group enabled on the App ID for device builds, parsers checked on real receipts, Android |
+| Phase 2 · Budget | Daily amount, excluded categories, Home row, once-a-day alerts | — |
+| Phase 3 · Stats | Donut, bars, by day, 6-month trend, kept per device; date filter (day / range / month / year) with comparison; chart motion §2.7 #12–15 (fade, span slide, donut sweep, legend lift) | — |
+| Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore, icon change; a colour picked apart from the icon (schema v4: `tone` on categories, `categoryTone` snapshot on transactions, cloud field `tone`; null follows the icon, restore defaults clears it) | — |
+| Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan |
+| Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
+| Cloud mode | `firebase_core`, `firebase_auth`, `cloud_firestore`; Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Apple / Google sign-in through `signInWithProvider` (no extra SDK), from the cloud card once Firebase is set up; a `Cloud…Repository` behind each of the 6 repository interfaces, chosen by `cloudStoreProvider` (cloud mode + signed in + sample data off); writes not awaited (logged when they land) so screens work offline; defaults seeded once per account; `firebase/firestore.rules` with the §2.1 claims and the transaction field checks; queries need no composite index; bill photos in Storage at `users/{uid}/bills/` (`firebase_storage`, `firebase/storage.rules` with the same claims, JPEG under 5 MB): uploaded after each save without waiting (a failed upload waits in a per-account queue and is sent again when the app opens, resumes or unlocks), fetched when a phone lacks the file, deleted with the transaction | Firebase config files and URL scheme, merging an account that already has data asks nothing: the device copy wins per id |
+| Account §2.3 | Settings → Tài khoản (cloud mode): sign out (mode reset, key forgotten, data stays in the cloud), delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user); storage card moves the data to the cloud (sign in, register, server unlock, awaited copy, then cloud mode) or back (server read replaces the device data, then phone-only and signed out); bill photos follow both moves file by file, and `deleteUserData` also removes them from Storage; a cloud session lost under the app locks and asks for sign-in | Real Firebase run of both moves and the deletion |
+| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`, `verifyLocal`); `CloudUnlockGate`: device registered at sign-in, server unlock → custom token, offline → on-device check and read-only writes, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); cloud mode always locks; a lost key or unknown device switches the lock screen to Apple / Google sign-in with the same account (another account is signed out and refused) | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
+| Payment methods | Home quick access → Hình thức thanh toán: Apple Pay, payment QR / transfer, card / paper receipt, cash, each with how to record it, a tag (ready to use / needs setup) and its button; Apple Pay needs the Shortcuts automation (`penny://app/add?amount=&note=`) and turns ready the first time that link opens Penny (the guide's test run does not count) | Apple Pay automation checked on a real iPhone |
+| Look | Two looks picked from the OS (`AppLook`): Liquid Glass on iOS 26 and later (`AppGlass`: blur with a colour boost, tint, a rim lit top-left; the iOS 26 tab bar `GlassTabBar` with icon-only tabs, a sliding lens, drag to switch and the scan button in its middle; round and pill buttons, filled buttons, segmented controls, notices and sheets), the classic look on older iOS and Android; content cards stay solid | Android device check |
+| Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |
+
 ### Phase 1 – Core ledger (weeks 1–5)
 
 #### Week 1 – Foundation + spikes
@@ -443,17 +464,17 @@ Face ID stays in **week 3**: every data rule depends on its claims, so building 
 - [ ] Sign in with Google + Apple (nonce)
 - [ ] Account linking in Settings, handle `account-exists-with-different-credential`
 - [ ] Seed on sign-up: the 13 + 4 default categories (§3) + 4 wallets (batch, fixed IDs)
-- [ ] Cloud Function `deleteUserData` + deletion flow (Apple re-auth → revoke → delete)
-- [ ] Sign out
+- [x] Cloud Function `deleteUserData` + deletion flow (Apple re-auth → revoke → delete)
+- [x] Sign out
 
 #### Week 3 – Face ID + server challenge (§2.1)
 
-- [ ] `SecureEnclavePlugin` (Swift, MethodChannel): `createKey` / `sign` / `deleteKey` / `verifyLocal` — tested on a real device
-- [ ] Cloud Functions `issueChallenge`, `verifySignature` (App Check enforced), Token Creator IAM role; `devUnlock` on `penny-dev` only
+- [x] `SecureEnclavePlugin` (Swift, MethodChannel): `createKey` / `sign` / `deleteKey` / `verifyLocal` — real-device test still to do
+- [x] Cloud Functions `issueChallenge`, `verifySignature` (App Check enforced), `devUnlock` on `penny-dev` only — Token Creator IAM role and deploy still to do
 - [ ] Rules require `deviceId` + `unlockedAt` claims; emulator tests: missing claim / claim older than 30 days / reused challenge / expired challenge are all denied
 - [ ] Lock screen: online → server; offline → local verify, read-only
 - [ ] Local mode: `local_auth` gate only, key not bound to biometrics (§2.3)
-- [ ] Invalidated key → re-sign in with Google/Apple → new key
+- [x] Invalidated key → re-sign in with Google/Apple → new key
 - [ ] Server unit tests: valid / invalid signature / wrong `deviceId`
 - [ ] Motion §2.7 #1–2: unlock fade-through, failed-unlock shake + haptic
 
@@ -501,7 +522,7 @@ Face ID stays in **week 3**: every data rule depends on its claims, so building 
 - [ ] OCR (`google_mlkit_text_recognition`) → parse amount, time, transaction code per bank
 - [ ] Matching (§1.1 #4) + dedupe via `receipts/{bankKey_txId}`
 - [ ] "Needs confirmation" section
-- [ ] Unit tests: receipt parsers for the 3 apps, matching (0 / 1 / many results)
+- [x] Unit tests: receipt parsers for the 3 apps, matching (0 / 1 / many results)
 - [ ] Motion §2.7 #10: matched card collapses, list closes the gap
 
 #### Week 9 – Daily budget + Phase 2 build
@@ -531,7 +552,7 @@ Face ID stays in **week 3**: every data rule depends on its claims, so building 
 - [ ] Comparison with the previous month
 - [ ] Filter by wallet / category, search
 - [ ] Categories: reorder, change icon/color, restore defaults, `hidden` / `archived`
-- [ ] Motion §2.7 #12–15: chart fade-through, chart entry, donut tap, month swipe
+- [x] Motion §2.7 #12–15: chart fade-through, chart entry, donut tap, month swipe
 
 #### Week 12 – Export, migration, release
 

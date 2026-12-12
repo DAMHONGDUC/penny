@@ -1,0 +1,212 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/bootstrap/core_providers.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_primitives.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../budget/presentation/budget_home_row.dart';
+import '../domain/entities/month_summary.dart';
+import '../domain/entities/transaction_record.dart';
+import '../providers.dart';
+import 'widgets/balance_card.dart';
+import '../../../core/utils/month_utils.dart';
+import 'widgets/date_filter_chip.dart';
+import 'widgets/date_range_sheet.dart';
+import 'widgets/transaction_tile.dart';
+
+/// Overview (02): balance, today's budget, three ways to record, what waits for confirmation, the latest rows.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  /// Rows under "Gần đây"; the Transactions tab has the rest.
+  static const int recentCount = 5;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String monthKey = ref.watch(selectedMonthProvider);
+    final AsyncValue<List<TransactionRecord>> records = ref.watch(monthTransactionsProvider(monthKey));
+    final MonthSummary summary = ref.watch(monthSummaryProvider(monthKey)).value ?? MonthSummary.of(const <TransactionRecord>[]);
+    final List<TransactionRecord> recent = (records.value ?? const <TransactionRecord>[]).take(recentCount).toList();
+    final int pending = (ref.watch(pendingTransactionsProvider).value ?? const <TransactionRecord>[]).length;
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance(context)),
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              // Home's budget is monthly, so its date chip offers whole months only; Đặt lại goes back to this month.
+              DateFilterChip(
+                range: null,
+                monthKey: ref.watch(selectedMonthProvider),
+                modes: const <DateRangeMode>[DateRangeMode.month],
+                onChanged: ((DateTime, DateTime)? range) =>
+                    ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
+              ),
+              const Spacer(),
+              // Search lives on Transactions; Home keeps the one action worth a shortcut.
+              AppPillButton(
+                icon: AppIcons.camera,
+                label: l10n.homeQuickBill,
+                onTap: () => context.push('${AppRoutes.add}?${AppRoutes.photoParam}=${AppRoutes.cameraPhoto}'),
+              ),
+            ],
+          ),
+          if (ref.watch(demoDataProvider)) ...<Widget>[
+            SizedBox(height: AppSpacing.h4),
+            Row(
+              children: <Widget>[
+                AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
+                SizedBox(width: AppSpacing.w4),
+                Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+              ],
+            ),
+          ],
+          SizedBox(height: AppSpacing.h16),
+          BalanceCard(summary: summary, monthKey: monthKey),
+          SizedBox(height: AppSpacing.h16),
+          const BudgetHomeRow(),
+          SizedBox(height: AppSpacing.h16),
+          // Two by two, so every label stays whole.
+          Row(
+            children: <Widget>[
+              Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
+              SizedBox(width: AppSpacing.w12),
+              Expanded(
+                child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.h12),
+          Row(
+            children: <Widget>[
+              Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
+              SizedBox(width: AppSpacing.w12),
+              Expanded(
+                child: _QuickAction(icon: AppIcons.budget, label: l10n.homeQuickDailyLimit, onTap: () => context.push(AppRoutes.budget)),
+              ),
+            ],
+          ),
+          if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h8), _PendingBanner(count: pending)],
+          SizedBox(height: AppSpacing.h16),
+          Row(
+            children: <Widget>[
+              Expanded(child: Text(l10n.homeRecentTitle, style: AppTypography.bodyStrong(palette))),
+              if (recent.isNotEmpty)
+                TextButton(
+                  onPressed: () => context.go(AppRoutes.transactions),
+                  child: Text(l10n.homeSeeAll, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                ),
+            ],
+          ),
+          if (records.hasValue && recent.isEmpty) const _EmptyMonth(),
+          for (final TransactionRecord record in recent)
+            TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
+        ],
+      ),
+    );
+  }
+}
+
+/// One of the three tiles: Bill cố định, Hạn mức ngày, Nhập tay. Scanning lives in the bottom bar, the bill photo in the app bar.
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: AppCard(
+        radius: AppSpacing.r20,
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h16),
+          // Icon beside the label: a half-width tile stays one line tall.
+          child: Row(
+            children: <Widget>[
+              AppIcon(icon),
+              SizedBox(width: AppSpacing.w8),
+              Expanded(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "2 khoản chờ xác nhận": opens the confirmation screen (05).
+class _PendingBanner extends StatelessWidget {
+  const _PendingBanner({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Material(
+      color: palette.accentSoft,
+      borderRadius: BorderRadius.circular(AppSpacing.r16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.r16),
+        onTap: () => context.push(AppRoutes.pending),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: AppSpacing.bannerHeight),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16),
+            child: Row(
+              children: <Widget>[
+                SizedBox.square(dimension: AppSpacing.w8, child: DecoratedBox(decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle))),
+                SizedBox(width: AppSpacing.w12),
+                Expanded(child: Text(l10n.homePendingCount(count), style: AppTypography.body(palette))),
+                AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.ink),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyMonth extends StatelessWidget {
+  const _EmptyMonth();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.h32),
+      child: Column(
+        children: <Widget>[
+          Text(l10n.homeEmptyTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette)),
+          SizedBox(height: AppSpacing.h4),
+          Text(l10n.homeEmptyBody, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
+        ],
+      ),
+    );
+  }
+}

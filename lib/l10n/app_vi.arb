@@ -1,0 +1,2012 @@
+{
+  "@@locale": "vi",
+  "appName": "Penny",
+  "@appName": {
+    "description": "App name"
+  },
+  "commonCancel": "Huỷ",
+  "@commonCancel": {
+    "description": "Dismiss a dialog or sheet"
+  },
+  "commonClose": "Đóng",
+  "@commonClose": {
+    "description": "Close button label"
+  },
+  "commonBack": "Quay lại",
+  "@commonBack": {
+    "description": "Back button label"
+  },
+  "commonFailed": "Chưa xong. Thử lại.",
+  "@commonFailed": {
+    "description": "Generic failure with a retry hint"
+  },
+  "currencySuffix": "đ",
+  "@currencySuffix": {
+    "description": "Currency after an amount"
+  },
+  "storageTitle": "Dữ liệu của bạn lưu ở đâu?",
+  "@storageTitle": {
+    "description": "First-launch storage question"
+  },
+  "storageSubtitle": "Bạn có thể đổi lại sau trong Cài đặt.",
+  "@storageSubtitle": {
+    "description": "Under the storage question"
+  },
+  "storageLocalTitle": "Chỉ trên máy này",
+  "@storageLocalTitle": {
+    "description": "Local-only option title"
+  },
+  "storageLocalBody": "Không cần tài khoản. Dữ liệu không rời máy; nhớ sao lưu định kỳ.",
+  "@storageLocalBody": {
+    "description": "Local-only option body"
+  },
+  "storageCloudTitle": "Đồng bộ đám mây",
+  "@storageCloudTitle": {
+    "description": "Cloud option title"
+  },
+  "storageCloudBody": "Đăng nhập Google hoặc Apple, dùng trên nhiều máy.",
+  "@storageCloudBody": {
+    "description": "Cloud option body"
+  },
+  "storageCloudSoon": "Sắp có",
+  "@storageCloudSoon": {
+    "description": "Badge on the cloud option until it ships"
+  },
+  "storageContinue": "Tiếp tục",
+  "@storageContinue": {
+    "description": "Confirm the storage choice"
+  },
+  "storageSignInTitle": "Đăng nhập để đồng bộ",
+  "@storageSignInTitle": {
+    "description": "Sheet title after choosing cloud mode"
+  },
+  "storageSignInBody": "Dữ liệu lưu trong tài khoản của bạn và mở được trên máy khác.",
+  "@storageSignInBody": {
+    "description": "Sheet body under the sign-in title"
+  },
+  "storageSignInApple": "Tiếp tục với Apple",
+  "@storageSignInApple": {
+    "description": "Sign in with Apple button"
+  },
+  "storageSignInGoogle": "Tiếp tục với Google",
+  "@storageSignInGoogle": {
+    "description": "Sign in with Google button"
+  },
+  "lockTitle": "Sổ chi tiêu\nđang được khoá",
+  "@lockTitle": {
+    "description": "Lock screen headline, two lines"
+  },
+  "lockUnlock": "Mở khoá",
+  "@lockUnlock": {
+    "description": "Lock screen button"
+  },
+  "lockReason": "Mở khoá Penny",
+  "@lockReason": {
+    "description": "Reason shown in the system biometric prompt"
+  },
+  "lockFailed": "Chưa mở được. Thử lại.",
+  "@lockFailed": {
+    "description": "Unlock failed or was cancelled"
+  },
+  "lockKeyLost": "Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.",
+  "@lockKeyLost": {
+    "description": "Lock screen body when the cloud device key is gone (Face ID re-enrolled, reinstall, device removed)"
+  },
+  "lockSignInAgain": "Đăng nhập lại",
+  "@lockSignInAgain": {
+    "description": "Lock screen button that opens Apple / Google sign-in"
+  },
+  "lockWrongAccount": "Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.",
+  "@lockWrongAccount": {
+    "description": "Shown when the user signed in again with another account"
+  },
+  "homeMonth": "Tháng {month}",
+  "@homeMonth": {
+    "description": "Month title on Home",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "homePreviousMonth": "Tháng trước",
+  "@homePreviousMonth": {
+    "description": "Semantics label of the previous-month arrow"
+  },
+  "homeNextMonth": "Tháng sau",
+  "@homeNextMonth": {
+    "description": "Semantics label of the next-month arrow"
+  },
+  "homeRemaining": "CÒN LẠI THÁNG NÀY",
+  "@homeRemaining": {
+    "description": "Balance card label"
+  },
+  "homeIncome": "Thu",
+  "@homeIncome": {
+    "description": "Income label on the balance card"
+  },
+  "homeSpent": "Chi",
+  "@homeSpent": {
+    "description": "Spending label on the balance card"
+  },
+  "homeSaved": "Để dành",
+  "@homeSaved": {
+    "description": "Savings line on the balance card"
+  },
+  "homeCard": "Trả thẻ",
+  "@homeCard": {
+    "description": "Card payment line on the balance card"
+  },
+  "homeRecent": "Giao dịch",
+  "@homeRecent": {
+    "description": "Header of the month list"
+  },
+  "homeEmptyTitle": "Chưa có giao dịch nào",
+  "@homeEmptyTitle": {
+    "description": "Empty month title"
+  },
+  "homeEmptyBody": "Bấm + để ghi khoản chi đầu tiên của tháng.",
+  "@homeEmptyBody": {
+    "description": "Empty month body"
+  },
+  "homeDeleted": "Đã xoá giao dịch",
+  "@homeDeleted": {
+    "description": "After a swipe to delete"
+  },
+  "navHome": "Tổng quan",
+  "@navHome": {
+    "description": "Bottom navigation"
+  },
+  "navAdd": "Thêm giao dịch",
+  "@navAdd": {
+    "description": "Bottom navigation add button"
+  },
+  "navStats": "Thống kê",
+  "@navStats": {
+    "description": "Bottom navigation"
+  },
+  "navSettings": "Cài đặt",
+  "@navSettings": {
+    "description": "Bottom navigation"
+  },
+  "addExpense": "Chi",
+  "@addExpense": {
+    "description": "Add screen segment"
+  },
+  "addIncome": "Thu",
+  "@addIncome": {
+    "description": "Add screen segment"
+  },
+  "addAmountLabel": "SỐ TIỀN",
+  "@addAmountLabel": {
+    "description": "Above the amount field"
+  },
+  "addAmountMissing": "Nhập số tiền",
+  "@addAmountMissing": {
+    "description": "Validation"
+  },
+  "addCategoryMissing": "Chọn một danh mục",
+  "@addCategoryMissing": {
+    "description": "Validation"
+  },
+  "addNewCategory": "Thêm",
+  "@addNewCategory": {
+    "description": "Last tile of the category grid"
+  },
+  "addWallet": "Ví",
+  "@addWallet": {
+    "description": "Row label"
+  },
+  "addDate": "Ngày",
+  "@addDate": {
+    "description": "Row label"
+  },
+  "addToday": "Hôm nay",
+  "@addToday": {
+    "description": "Date row value for today"
+  },
+  "addNote": "Ghi chú",
+  "@addNote": {
+    "description": "Row label"
+  },
+  "addNoteHint": "Không bắt buộc",
+  "@addNoteHint": {
+    "description": "Note field hint"
+  },
+  "addSave": "Lưu",
+  "@addSave": {
+    "description": "Primary button"
+  },
+  "addSaveFailed": "Chưa lưu được. Thử lại.",
+  "@addSaveFailed": {
+    "description": "Save failed"
+  },
+  "catTitle": "Thêm danh mục",
+  "@catTitle": {
+    "description": "Add category screen title"
+  },
+  "catNameLabel": "Tên danh mục",
+  "@catNameLabel": {
+    "description": "Field label"
+  },
+  "catNameHint": "Ví dụ: Du lịch",
+  "@catNameHint": {
+    "description": "Field hint"
+  },
+  "catNameMissing": "Nhập tên danh mục",
+  "@catNameMissing": {
+    "description": "Validation"
+  },
+  "catIconLabel": "Biểu tượng {index}",
+  "@catIconLabel": {
+    "description": "Semantics label of one icon choice",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "catToneHeader": "MÀU",
+  "@catToneHeader": {
+    "description": "Section header above the colour choices"
+  },
+  "catToneLabel": "Màu {index}",
+  "@catToneLabel": {
+    "description": "Semantics label of one colour choice",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "catScopeHeader": "ÁP DỤNG",
+  "@catScopeHeader": {
+    "description": "Section header"
+  },
+  "catScopeLater": "Tháng này và các tháng sau",
+  "@catScopeLater": {
+    "description": "Default scope"
+  },
+  "catScopeLaterBody": "Tháng mới vẫn có danh mục này",
+  "@catScopeLaterBody": {
+    "description": "Default scope body"
+  },
+  "catScopeDefault": "Mặc định",
+  "@catScopeDefault": {
+    "description": "Badge on the default scope"
+  },
+  "catScopeOnly": "Chỉ tháng {month}",
+  "@catScopeOnly": {
+    "description": "One-month scope",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "catScopeOnlyBody": "Sang tháng sau sẽ không còn",
+  "@catScopeOnlyBody": {
+    "description": "One-month scope body"
+  },
+  "catBudget": "Tính vào ngân sách ngày",
+  "@catBudget": {
+    "description": "Switch label"
+  },
+  "catBudgetBody": "Tắt cho khoản lớn, không thường xuyên",
+  "@catBudgetBody": {
+    "description": "Switch description"
+  },
+  "catAdd": "Thêm danh mục",
+  "@catAdd": {
+    "description": "Primary button"
+  },
+  "catAddFailed": "Chưa thêm được. Thử lại.",
+  "@catAddFailed": {
+    "description": "Add category failed"
+  },
+  "statsSpent": "ĐÃ CHI",
+  "@statsSpent": {
+    "description": "Statistics total label"
+  },
+  "statsEmpty": "Chưa có khoản chi nào trong tháng này",
+  "@statsEmpty": {
+    "description": "Statistics empty state"
+  },
+  "statsChartSummary": "Chi tiêu theo danh mục: {summary}",
+  "@statsChartSummary": {
+    "description": "Text alternative for the donut",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPercent": "{percent}%",
+  "@statsPercent": {
+    "description": "Share of the month",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsStorageBody": "Không đồng bộ lên cloud",
+  "@settingsStorageBody": {
+    "description": "Under the storage mode in Settings"
+  },
+  "settingsBackup": "Sao lưu",
+  "@settingsBackup": {
+    "description": "Backup button"
+  },
+  "settingsRestore": "Khôi phục",
+  "@settingsRestore": {
+    "description": "Restore button"
+  },
+  "settingsSecurity": "BẢO MẬT",
+  "@settingsSecurity": {
+    "description": "Section header"
+  },
+  "settingsBiometric": "Face ID / vân tay",
+  "@settingsBiometric": {
+    "description": "Switch label"
+  },
+  "settingsAppearance": "Giao diện",
+  "@settingsAppearance": {
+    "description": "Row label"
+  },
+  "themeSystem": "Tự động",
+  "@themeSystem": {
+    "description": "Theme follows the system"
+  },
+  "themeLight": "Sáng",
+  "@themeLight": {
+    "description": "Light theme"
+  },
+  "themeDark": "Tối",
+  "@themeDark": {
+    "description": "Dark theme"
+  },
+  "settingsDeleteAll": "Xoá toàn bộ dữ liệu trên máy",
+  "@settingsDeleteAll": {
+    "description": "Destructive link"
+  },
+  "deleteAllTitle": "Xoá toàn bộ dữ liệu?",
+  "@deleteAllTitle": {
+    "description": "Confirm title"
+  },
+  "deleteAllBody": "Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn có bản sao lưu.",
+  "@deleteAllBody": {
+    "description": "Confirm body"
+  },
+  "deleteAllConfirm": "Xoá hết",
+  "@deleteAllConfirm": {
+    "description": "Confirm button"
+  },
+  "deleteAllDone": "Đã xoá toàn bộ dữ liệu",
+  "@deleteAllDone": {
+    "description": "After deleting"
+  },
+  "settingsCloudBody": "Đồng bộ với tài khoản của bạn",
+  "@settingsCloudBody": {
+    "description": "Storage card subtitle in cloud mode"
+  },
+  "settingsMoveToCloud": "Chuyển lên cloud",
+  "@settingsMoveToCloud": {
+    "description": "Storage card button: copy device data into an account, then switch to cloud mode"
+  },
+  "moveToCloudTitle": "Chuyển dữ liệu lên cloud?",
+  "@moveToCloudTitle": {
+    "description": "Confirm dialog title"
+  },
+  "moveToCloudBody": "Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.",
+  "@moveToCloudBody": {
+    "description": "Confirm dialog body"
+  },
+  "settingsMoveToDevice": "Chuyển về máy",
+  "@settingsMoveToDevice": {
+    "description": "Storage card button in cloud mode"
+  },
+  "moveToDeviceTitle": "Chuyển dữ liệu về máy?",
+  "@moveToDeviceTitle": {
+    "description": "Confirm dialog title"
+  },
+  "moveToDeviceBody": "Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.",
+  "@moveToDeviceBody": {
+    "description": "Confirm dialog body"
+  },
+  "moveDone": "Đã chuyển xong dữ liệu",
+  "@moveDone": {
+    "description": "Notice after a move"
+  },
+  "moveNeedsNetwork": "Cần có mạng để chuyển dữ liệu. Thử lại sau.",
+  "@moveNeedsNetwork": {
+    "description": "Notice when the unlock could not reach the server"
+  },
+  "settingsAccount": "TÀI KHOẢN",
+  "@settingsAccount": {
+    "description": "Settings section header in cloud mode"
+  },
+  "settingsSignOut": "Đăng xuất",
+  "@settingsSignOut": {
+    "description": "Settings row"
+  },
+  "signOutTitle": "Đăng xuất?",
+  "@signOutTitle": {
+    "description": "Confirm dialog title"
+  },
+  "signOutBody": "Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.",
+  "@signOutBody": {
+    "description": "Confirm dialog body"
+  },
+  "settingsDeleteAccount": "Xoá tài khoản",
+  "@settingsDeleteAccount": {
+    "description": "Settings row"
+  },
+  "deleteAccountTitle": "Xoá tài khoản?",
+  "@deleteAccountTitle": {
+    "description": "Confirm dialog title"
+  },
+  "deleteAccountBody": "Tài khoản và mọi dữ liệu trên cloud sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.",
+  "@deleteAccountBody": {
+    "description": "Confirm dialog body"
+  },
+  "deleteAccountConfirm": "Xoá vĩnh viễn",
+  "@deleteAccountConfirm": {
+    "description": "Confirm dialog button"
+  },
+  "deleteAccountDone": "Đã xoá tài khoản",
+  "@deleteAccountDone": {
+    "description": "Notice after deletion"
+  },
+  "deleteAccountWrong": "Hãy đăng nhập đúng tài khoản cần xoá.",
+  "@deleteAccountWrong": {
+    "description": "Notice when another account signed in"
+  },
+  "backupPasswordTitle": "Đặt mật khẩu cho bản sao lưu",
+  "@backupPasswordTitle": {
+    "description": "Export sheet title"
+  },
+  "backupPasswordBody": "Cần mật khẩu này để khôi phục. Penny không lưu lại và không lấy lại được.",
+  "@backupPasswordBody": {
+    "description": "Export sheet body"
+  },
+  "backupPasswordHint": "Mật khẩu (ít nhất 8 ký tự)",
+  "@backupPasswordHint": {
+    "description": "Password field hint"
+  },
+  "backupPasswordShort": "Cần ít nhất 8 ký tự",
+  "@backupPasswordShort": {
+    "description": "Validation"
+  },
+  "backupExport": "Tạo bản sao lưu",
+  "@backupExport": {
+    "description": "Export sheet button"
+  },
+  "restorePasswordTitle": "Nhập mật khẩu bản sao lưu",
+  "@restorePasswordTitle": {
+    "description": "Restore sheet title"
+  },
+  "restoreWarning": "Dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu trong bản sao lưu.",
+  "@restoreWarning": {
+    "description": "Restore sheet body"
+  },
+  "backupDone": "Đã tạo bản sao lưu",
+  "@backupDone": {
+    "description": "After export"
+  },
+  "restoreDone": "Đã khôi phục {count} giao dịch",
+  "@restoreDone": {
+    "description": "After restore",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWrongPassword": "Sai mật khẩu",
+  "@backupWrongPassword": {
+    "description": "Restore failed: password"
+  },
+  "backupInvalid": "Tệp này không phải bản sao lưu Penny",
+  "@backupInvalid": {
+    "description": "Restore failed: file"
+  },
+  "backupFailed": "Chưa xong. Thử lại.",
+  "@backupFailed": {
+    "description": "Backup or restore failed"
+  },
+  "settingsLanguage": "Ngôn ngữ",
+  "@settingsLanguage": {
+    "description": "Settings row label"
+  },
+  "languageVi": "Tiếng Việt",
+  "@languageVi": {
+    "description": "Vietnamese, always written in Vietnamese"
+  },
+  "languageEn": "English",
+  "@languageEn": {
+    "description": "English, always written in English"
+  },
+  "commonSave": "Lưu",
+  "@commonSave": {
+    "description": "Save button"
+  },
+  "commonDelete": "Xoá",
+  "@commonDelete": {
+    "description": "Delete button"
+  },
+  "commonEdit": "Sửa",
+  "@commonEdit": {
+    "description": "Edit button"
+  },
+  "commonShare": "Chia sẻ",
+  "@commonShare": {
+    "description": "Share button"
+  },
+  "commonDone": "Xong",
+  "@commonDone": {
+    "description": "Done button"
+  },
+  "scanTitle": "Quét QR",
+  "@scanTitle": {
+    "description": "QR scan screen title"
+  },
+  "scanHint": "Đưa mã QR thanh toán vào khung",
+  "@scanHint": {
+    "description": "Under the fixed scan frame"
+  },
+  "scanFromPhoto": "Từ ảnh",
+  "@scanFromPhoto": {
+    "description": "Decode a QR from a picture"
+  },
+  "scanNoCode": "Không thấy mã QR trong ảnh",
+  "@scanNoCode": {
+    "description": "Picked image had no code"
+  },
+  "scanCameraDenied": "Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.",
+  "@scanCameraDenied": {
+    "description": "Camera permission denied"
+  },
+  "qrInvalidEmv": "Đây không phải mã thanh toán",
+  "@qrInvalidEmv": {
+    "description": "Not an EMV code"
+  },
+  "qrInvalidChecksum": "Mã bị hỏng, thử quét lại",
+  "@qrInvalidChecksum": {
+    "description": "Checksum failed"
+  },
+  "qrInvalidNetwork": "Mã này không phải QR thanh toán",
+  "@qrInvalidNetwork": {
+    "description": "Not a payment QR the app can read"
+  },
+  "qrOneTime": "Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được",
+  "@qrOneTime": {
+    "description": "One-time QR refused for a fixed bill"
+  },
+  "fixedBillsTitle": "Hoá đơn cố định",
+  "@fixedBillsTitle": {
+    "description": "Fixed bills list and section title"
+  },
+  "fixedBillsEmpty": "Lưu mã QR tiền nhà, điện, nước để trả nhanh mỗi tháng",
+  "@fixedBillsEmpty": {
+    "description": "Empty fixed bills list"
+  },
+  "fixedBillAdd": "Thêm hoá đơn cố định",
+  "@fixedBillAdd": {
+    "description": "Add fixed bill screen title and button"
+  },
+  "fixedBillEditTitle": "Sửa hoá đơn cố định",
+  "@fixedBillEditTitle": {
+    "description": "Edit screen title"
+  },
+  "fixedBillQr": "MÃ QR",
+  "@fixedBillQr": {
+    "description": "Section header"
+  },
+  "fixedBillRescan": "Quét lại",
+  "@fixedBillRescan": {
+    "description": "Replace the QR by camera"
+  },
+  "fixedBillNoQr": "Chưa có mã QR",
+  "@fixedBillNoQr": {
+    "description": "Placeholder before a code is scanned"
+  },
+  "fixedBillScan": "Quét mã",
+  "@fixedBillScan": {
+    "description": "Scan the first QR"
+  },
+  "fixedBillName": "Tên",
+  "@fixedBillName": {
+    "description": "Field label"
+  },
+  "fixedBillNameHint": "Ví dụ: Tiền nhà",
+  "@fixedBillNameHint": {
+    "description": "Name hint"
+  },
+  "fixedBillAmountMode": "SỐ TIỀN",
+  "@fixedBillAmountMode": {
+    "description": "Section header"
+  },
+  "amountFixed": "Cố định",
+  "@amountFixed": {
+    "description": "Same amount each time"
+  },
+  "amountLast": "Như lần trước",
+  "@amountLast": {
+    "description": "Prefill last amount"
+  },
+  "amountAsk": "Hỏi mỗi lần",
+  "@amountAsk": {
+    "description": "No prefill"
+  },
+  "fixedBillDeadline": "HẠN TRẢ",
+  "@fixedBillDeadline": {
+    "description": "Section header"
+  },
+  "repeatMonthly": "Hằng tháng",
+  "@repeatMonthly": {
+    "description": "Repeat option"
+  },
+  "repeatQuarterly": "Hằng quý",
+  "@repeatQuarterly": {
+    "description": "Repeat option"
+  },
+  "repeatOnce": "Một lần",
+  "@repeatOnce": {
+    "description": "Repeat option"
+  },
+  "repeatNone": "Không",
+  "@repeatNone": {
+    "description": "Repeat option"
+  },
+  "fixedBillDueDay": "Ngày",
+  "@fixedBillDueDay": {
+    "description": "Due day row"
+  },
+  "fixedBillDueDayValue": "Ngày {day}",
+  "@fixedBillDueDayValue": {
+    "description": "Due day value",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "fixedBillDueDate": "Ngày đến hạn",
+  "@fixedBillDueDate": {
+    "description": "Due date row for once"
+  },
+  "fixedBillPick": "Chọn",
+  "@fixedBillPick": {
+    "description": "Value not chosen yet"
+  },
+  "fixedBillRemind": "NHẮC NHỞ",
+  "@fixedBillRemind": {
+    "description": "Section header"
+  },
+  "remind3Days": "3 ngày trước",
+  "@remind3Days": {
+    "description": "Reminder chip"
+  },
+  "remind1Day": "1 ngày trước",
+  "@remind1Day": {
+    "description": "Reminder chip"
+  },
+  "remindDueDay": "Đúng hạn",
+  "@remindDueDay": {
+    "description": "Reminder chip"
+  },
+  "fixedBillRemindAt": "Giờ nhắc",
+  "@fixedBillRemindAt": {
+    "description": "Reminder time row"
+  },
+  "fixedBillOverdue": "Nhắc mỗi sáng khi quá hạn",
+  "@fixedBillOverdue": {
+    "description": "Overdue switch"
+  },
+  "fixedBillOverdueBody": "Tối đa 7 ngày",
+  "@fixedBillOverdueBody": {
+    "description": "Overdue switch description"
+  },
+  "fixedBillNeedQr": "Cần mã QR và tên",
+  "@fixedBillNeedQr": {
+    "description": "Save disabled reason"
+  },
+  "fixedBillDeleteTitle": "Xoá hoá đơn cố định?",
+  "@fixedBillDeleteTitle": {
+    "description": "Delete confirm title"
+  },
+  "fixedBillDeleteBody": "Các giao dịch đã trả vẫn giữ nguyên.",
+  "@fixedBillDeleteBody": {
+    "description": "Delete confirm body"
+  },
+  "fixedBillAccountChangeTitle": "Đổi tài khoản nhận tiền?",
+  "@fixedBillAccountChangeTitle": {
+    "description": "Account change confirm title"
+  },
+  "fixedBillAccountChangeBody": "Từ {from} sang {to}. Các lần trả sau sẽ chuyển vào tài khoản mới.",
+  "@fixedBillAccountChangeBody": {
+    "description": "Account change confirm body",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedBillAccountChangeConfirm": "Đổi tài khoản",
+  "@fixedBillAccountChangeConfirm": {
+    "description": "Account change confirm button"
+  },
+  "fixedBillPaidThisPeriod": "Đã trả kỳ này",
+  "@fixedBillPaidThisPeriod": {
+    "description": "Badge on a fixed bill row"
+  },
+  "fixedBillDueIn": "Hạn {date}",
+  "@fixedBillDueIn": {
+    "description": "Due label on a row",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedBillSaved": "Đã lưu hoá đơn cố định",
+  "@fixedBillSaved": {
+    "description": "After save"
+  },
+  "confirmTitle": "Xác nhận thanh toán",
+  "@confirmTitle": {
+    "description": "QR confirm screen title"
+  },
+  "confirmTo": "Chuyển đến",
+  "@confirmTo": {
+    "description": "Recipient label"
+  },
+  "confirmPayButton": "Lưu & mở {bank}",
+  "@confirmPayButton": {
+    "description": "Primary button",
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmPayNoBank": "Lưu & mở ngân hàng",
+  "@confirmPayNoBank": {
+    "description": "Primary button without a known bank"
+  },
+  "confirmFixedSwitch": "Hoá đơn cố định",
+  "@confirmFixedSwitch": {
+    "description": "Switch on the confirm screen"
+  },
+  "confirmFixedSwitchBody": "Lưu mã này để trả nhanh lần sau",
+  "@confirmFixedSwitchBody": {
+    "description": "Switch description"
+  },
+  "confirmEditFixed": "Sửa tên, số tiền, hạn, nhắc nhở",
+  "@confirmEditFixed": {
+    "description": "Edit row on the confirm screen"
+  },
+  "confirmRemoveFixedTitle": "Bỏ hoá đơn cố định này?",
+  "@confirmRemoveFixedTitle": {
+    "description": "Switch off confirm"
+  },
+  "confirmAmountCopied": "Đã chép số tiền, dán vào ứng dụng ngân hàng",
+  "@confirmAmountCopied": {
+    "description": "After opening the bank app"
+  },
+  "confirmBankMissing": "Không mở được ứng dụng ngân hàng. Mở thủ công và quét lại mã.",
+  "@confirmBankMissing": {
+    "description": "Bank app launch failed"
+  },
+  "pendingHeader": "CẦN XÁC NHẬN",
+  "@pendingHeader": {
+    "description": "Home section header"
+  },
+  "pendingQuestion": "Đã trả {amount} cho {name}?",
+  "@pendingQuestion": {
+    "description": "Resume sheet question",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingPaid": "Đã trả",
+  "@pendingPaid": {
+    "description": "Confirm button"
+  },
+  "pendingNotThis": "Không phải",
+  "@pendingNotThis": {
+    "description": "Reject pending"
+  },
+  "pendingConfirmed": "Đã ghi nhận thanh toán",
+  "@pendingConfirmed": {
+    "description": "After confirming"
+  },
+  "pendingRemoved": "Đã bỏ giao dịch chờ",
+  "@pendingRemoved": {
+    "description": "After rejecting"
+  },
+  "budgetTitle": "Ngân sách ngày",
+  "@budgetTitle": {
+    "description": "Budget screen title"
+  },
+  "budgetAmount": "MỖI NGÀY",
+  "@budgetAmount": {
+    "description": "Section header"
+  },
+  "budgetCustomHint": "Số khác",
+  "@budgetCustomHint": {
+    "description": "Custom amount hint"
+  },
+  "budgetAlerts": "CẢNH BÁO",
+  "@budgetAlerts": {
+    "description": "Section header"
+  },
+  "budgetAlert80": "Khi dùng 80%",
+  "@budgetAlert80": {
+    "description": "Switch"
+  },
+  "budgetAlertOver": "Khi vượt ngân sách",
+  "@budgetAlertOver": {
+    "description": "Switch"
+  },
+  "budgetHideAmounts": "Ẩn số tiền trên màn hình khoá",
+  "@budgetHideAmounts": {
+    "description": "Switch"
+  },
+  "budgetExcluded": "KHÔNG TÍNH VÀO NGÂN SÁCH",
+  "@budgetExcluded": {
+    "description": "Section header"
+  },
+  "budgetOff": "Tắt ngân sách ngày",
+  "@budgetOff": {
+    "description": "Destructive link"
+  },
+  "budgetPermissionDenied": "Chưa có quyền thông báo. Penny vẫn hiện trạng thái trên Tổng quan.",
+  "@budgetPermissionDenied": {
+    "description": "Permission denied"
+  },
+  "budgetHomeToday": "Hôm nay",
+  "@budgetHomeToday": {
+    "description": "Home row label"
+  },
+  "budgetHomeValue": "{spent} / {limit}",
+  "@budgetHomeValue": {
+    "description": "Home row value",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetHomeSet": "Đặt ngân sách ngày",
+  "@budgetHomeSet": {
+    "description": "Home row when off"
+  },
+  "budgetNotice80Hidden": "Đã dùng 80% ngân sách hôm nay",
+  "@budgetNotice80Hidden": {
+    "description": "Notification body, amounts hidden"
+  },
+  "budgetNoticeOverHidden": "Vượt ngân sách hôm nay — mở Penny để xem",
+  "@budgetNoticeOverHidden": {
+    "description": "Notification body, amounts hidden"
+  },
+  "budgetNotice80": "Đã chi {spent} trên {limit} hôm nay",
+  "@budgetNotice80": {
+    "description": "Notification body with amounts",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoticeOver": "Đã chi {spent}, vượt {over}",
+  "@budgetNoticeOver": {
+    "description": "Notification body with amounts",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoticeBefore": "{name} đến hạn sau {days} ngày",
+  "@billNoticeBefore": {
+    "description": "Bill reminder before the due day",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billNoticeTomorrow": "{name} đến hạn ngày mai",
+  "@billNoticeTomorrow": {
+    "description": "Bill reminder one day before",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoticeDue": "{name} đến hạn hôm nay",
+  "@billNoticeDue": {
+    "description": "Bill reminder on the day",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoticeOverdue": "{name} đã quá hạn",
+  "@billNoticeOverdue": {
+    "description": "Overdue reminder",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chartDonut": "Tròn",
+  "@chartDonut": {
+    "description": "Chart picker"
+  },
+  "chartBars": "Cột",
+  "@chartBars": {
+    "description": "Chart picker"
+  },
+  "chartDaily": "Theo ngày",
+  "@chartDaily": {
+    "description": "Chart picker"
+  },
+  "chartTrend": "6 tháng",
+  "@chartTrend": {
+    "description": "Chart picker"
+  },
+  "statsVsLastMonthUp": "Nhiều hơn tháng trước {percent}%",
+  "@statsVsLastMonthUp": {
+    "description": "Comparison",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastMonthDown": "Ít hơn tháng trước {percent}%",
+  "@statsVsLastMonthDown": {
+    "description": "Comparison",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastMonthSame": "Bằng tháng trước",
+  "@statsVsLastMonthSame": {
+    "description": "Comparison"
+  },
+  "statsDailySummary": "Chi theo ngày, cao nhất ngày {day}: {amount}",
+  "@statsDailySummary": {
+    "description": "Text alternative for the daily chart",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTrendSummary": "Chi 6 tháng gần nhất: {summary}",
+  "@statsTrendSummary": {
+    "description": "Text alternative for the trend chart",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "statsAverage": "Trung bình {amount}",
+  "@statsAverage": {
+    "description": "Trend average label",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTitle": "Tìm giao dịch",
+  "@searchTitle": {
+    "description": "Search screen title"
+  },
+  "searchHint": "Ghi chú hoặc danh mục",
+  "@searchHint": {
+    "description": "Search field hint"
+  },
+  "searchAllWallets": "Mọi ví",
+  "@searchAllWallets": {
+    "description": "Filter chip"
+  },
+  "searchAllCategories": "Mọi danh mục",
+  "@searchAllCategories": {
+    "description": "Filter chip"
+  },
+  "searchEmpty": "Không có giao dịch nào khớp",
+  "@searchEmpty": {
+    "description": "Search empty"
+  },
+  "categoriesTitle": "Danh mục",
+  "@categoriesTitle": {
+    "description": "Manage categories title"
+  },
+  "categoriesHint": "Giữ và kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.",
+  "@categoriesHint": {
+    "description": "Manage categories hint"
+  },
+  "categoriesRestore": "Khôi phục mặc định",
+  "@categoriesRestore": {
+    "description": "Restore button"
+  },
+  "categoriesRestoreBody": "Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.",
+  "@categoriesRestoreBody": {
+    "description": "Restore confirm body"
+  },
+  "categoriesHidden": "Đã ẩn",
+  "@categoriesHidden": {
+    "description": "Hidden badge"
+  },
+  "categoriesShow": "Hiện",
+  "@categoriesShow": {
+    "description": "Show action"
+  },
+  "categoriesHide": "Ẩn",
+  "@categoriesHide": {
+    "description": "Hide action"
+  },
+  "detailTitle": "Chi tiết",
+  "@detailTitle": {
+    "description": "Transaction detail title"
+  },
+  "detailBill": "HOÁ ĐƠN",
+  "@detailBill": {
+    "description": "Bill section header"
+  },
+  "detailAddPhoto": "Thêm ảnh hoá đơn",
+  "@detailAddPhoto": {
+    "description": "Add photo button"
+  },
+  "detailCamera": "Chụp ảnh",
+  "@detailCamera": {
+    "description": "Camera option"
+  },
+  "detailLibrary": "Chọn từ thư viện",
+  "@detailLibrary": {
+    "description": "Library option"
+  },
+  "detailReplace": "Thay ảnh",
+  "@detailReplace": {
+    "description": "Replace photo"
+  },
+  "detailRemovePhoto": "Xoá ảnh",
+  "@detailRemovePhoto": {
+    "description": "Remove photo"
+  },
+  "detailDeleteTitle": "Xoá giao dịch?",
+  "@detailDeleteTitle": {
+    "description": "Delete confirm title"
+  },
+  "detailDeleteBody": "Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.",
+  "@detailDeleteBody": {
+    "description": "Delete confirm body"
+  },
+  "detailWallet": "Ví",
+  "@detailWallet": {
+    "description": "Row label"
+  },
+  "detailCategory": "Danh mục",
+  "@detailCategory": {
+    "description": "Row label"
+  },
+  "detailWhen": "Thời gian",
+  "@detailWhen": {
+    "description": "Row label"
+  },
+  "detailNote": "Ghi chú",
+  "@detailNote": {
+    "description": "Row label"
+  },
+  "detailStatus": "Trạng thái",
+  "@detailStatus": {
+    "description": "Row label"
+  },
+  "statusPending": "Chờ xác nhận",
+  "@statusPending": {
+    "description": "Pending status"
+  },
+  "statusPaid": "Đã trả",
+  "@statusPaid": {
+    "description": "Paid status"
+  },
+  "billsTitle": "Hoá đơn",
+  "@billsTitle": {
+    "description": "Bills grid title"
+  },
+  "billsEmpty": "Ảnh hoá đơn bạn thêm vào giao dịch sẽ nằm ở đây",
+  "@billsEmpty": {
+    "description": "Bills empty"
+  },
+  "photoFailed": "Chưa lưu được ảnh. Thử lại.",
+  "@photoFailed": {
+    "description": "Photo failure"
+  },
+  "exportTitle": "Xuất dữ liệu",
+  "@exportTitle": {
+    "description": "Export screen title"
+  },
+  "exportRange": "KHOẢNG THỜI GIAN",
+  "@exportRange": {
+    "description": "Section header"
+  },
+  "rangeThisMonth": "Tháng này",
+  "@rangeThisMonth": {
+    "description": "Range option"
+  },
+  "rangeLastMonth": "Tháng trước",
+  "@rangeLastMonth": {
+    "description": "Range option"
+  },
+  "rangeThreeMonths": "3 tháng",
+  "@rangeThreeMonths": {
+    "description": "Range option"
+  },
+  "rangeThisYear": "Năm nay",
+  "@rangeThisYear": {
+    "description": "Range option"
+  },
+  "exportFormat": "ĐỊNH DẠNG",
+  "@exportFormat": {
+    "description": "Section header"
+  },
+  "exportWarning": "Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.",
+  "@exportWarning": {
+    "description": "Unencrypted warning"
+  },
+  "exportButton": "Xuất",
+  "@exportButton": {
+    "description": "Export button"
+  },
+  "exportEmpty": "Không có giao dịch trong khoảng này",
+  "@exportEmpty": {
+    "description": "Nothing to export"
+  },
+  "exportDone": "Đã tạo tệp",
+  "@exportDone": {
+    "description": "After export"
+  },
+  "exportReportTitle": "Báo cáo chi tiêu",
+  "@exportReportTitle": {
+    "description": "PDF title"
+  },
+  "exportColumnDate": "Ngày",
+  "@exportColumnDate": {
+    "description": "Column"
+  },
+  "exportColumnKind": "Loại",
+  "@exportColumnKind": {
+    "description": "Column"
+  },
+  "exportColumnCategory": "Danh mục",
+  "@exportColumnCategory": {
+    "description": "Column"
+  },
+  "exportColumnAmount": "Số tiền",
+  "@exportColumnAmount": {
+    "description": "Column"
+  },
+  "exportColumnWallet": "Ví",
+  "@exportColumnWallet": {
+    "description": "Column"
+  },
+  "exportColumnNote": "Ghi chú",
+  "@exportColumnNote": {
+    "description": "Column"
+  },
+  "settingsData": "DỮ LIỆU",
+  "@settingsData": {
+    "description": "Settings section header"
+  },
+  "settingsManage": "QUẢN LÝ",
+  "@settingsManage": {
+    "description": "Settings section header"
+  },
+  "settingsDemo": "Dữ liệu mẫu",
+  "@settingsDemo": {
+    "description": "Settings switch for demo data"
+  },
+  "settingsDemoBody": "Xem thử Penny với 3 tháng giao dịch mẫu. Dữ liệu thật vẫn giữ nguyên, tắt để quay lại.",
+  "@settingsDemoBody": {
+    "description": "Demo switch description"
+  },
+  "homeDemoBanner": "Đang xem dữ liệu mẫu",
+  "@homeDemoBanner": {
+    "description": "Home banner while demo data is on"
+  },
+  "navTransactions": "Giao dịch",
+  "@navTransactions": {
+    "description": "Bottom bar tab: transactions list and bills"
+  },
+  "homeQuickBill": "Chụp hoá đơn",
+  "@homeQuickBill": {
+    "description": "Home quick action: photo of a bill, then the add screen"
+  },
+  "homeQuickManual": "Nhập tay",
+  "@homeQuickManual": {
+    "description": "Home quick action: the add screen"
+  },
+  "homePendingCount": "{count} khoản chờ xác nhận",
+  "@homePendingCount": {
+    "description": "Home banner for pending QR payments",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRecentTitle": "Gần đây",
+  "@homeRecentTitle": {
+    "description": "Home: latest transactions"
+  },
+  "homeSeeAll": "Tất cả",
+  "@homeSeeAll": {
+    "description": "Home: opens the Transactions tab"
+  },
+  "homePickMonth": "Chọn tháng",
+  "@homePickMonth": {
+    "description": "Month picker sheet title and button label"
+  },
+  "budgetHomeLeft": "Ngân sách ngày · còn {amount}",
+  "@budgetHomeLeft": {
+    "description": "Home budget row subtitle",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetHomeOver": "Ngân sách ngày · vượt {amount}",
+  "@budgetHomeOver": {
+    "description": "Home budget row subtitle when over",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "txList": "Danh sách",
+  "@txList": {
+    "description": "Transactions tab segment"
+  },
+  "txBills": "Hoá đơn",
+  "@txBills": {
+    "description": "Transactions tab segment"
+  },
+  "txMonthBills": "{month} · {count} HOÁ ĐƠN",
+  "@txMonthBills": {
+    "description": "Bills grid header",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingTitle": "Cần xác nhận",
+  "@pendingTitle": {
+    "description": "Pending screen title"
+  },
+  "pendingShareHint": "Chụp màn hình biên lai trong app ngân hàng, rồi bấm Khớp bằng biên lai",
+  "@pendingShareHint": {
+    "description": "Pending screen footer"
+  },
+  "settingsLastBackup": "Sao lưu gần nhất",
+  "@settingsLastBackup": {
+    "description": "Settings storage card"
+  },
+  "settingsLastBackupNever": "Chưa sao lưu lần nào",
+  "@settingsLastBackupNever": {
+    "description": "Settings storage card when no backup was made on this device"
+  },
+  "settingsLastBackupAgo": "{days, plural, =0{Hôm nay} =1{Hôm qua} other{{days} ngày trước}}",
+  "@settingsLastBackupAgo": {
+    "description": "Age of the last backup",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyMax": "MỖI NGÀY TỐI ĐA",
+  "@budgetDailyMax": {
+    "description": "Budget screen: label over the big amount"
+  },
+  "budgetChipThousand": "{n}k",
+  "@budgetChipThousand": {
+    "description": "Short budget chip, thousands",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetChipMillion": "{n} tr",
+  "@budgetChipMillion": {
+    "description": "Short budget chip, millions",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetExcludedRow": "Không tính",
+  "@budgetExcludedRow": {
+    "description": "Budget screen row: categories not counted"
+  },
+  "budgetExcludedNone": "Không có",
+  "@budgetExcludedNone": {
+    "description": "Budget screen: no category left out"
+  },
+  "budgetLeftToday": "Còn {amount}",
+  "@budgetLeftToday": {
+    "description": "Budget screen today card",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOverToday": "Vượt {amount}",
+  "@budgetOverToday": {
+    "description": "Budget screen today card when over",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCsvTitle": "Bảng tính CSV",
+  "@exportCsvTitle": {
+    "description": "Export format option"
+  },
+  "exportCsvBody": "Mở bằng Excel, Google Sheets, Numbers",
+  "@exportCsvBody": {
+    "description": "Export format option"
+  },
+  "exportPdfTitle": "Báo cáo PDF",
+  "@exportPdfTitle": {
+    "description": "Export format option"
+  },
+  "exportPdfBody": "Tổng chi tiêu và danh sách giao dịch",
+  "@exportPdfBody": {
+    "description": "Export format option"
+  },
+  "exportBackupTitle": "Sao lưu đầy đủ (.penny)",
+  "@exportBackupTitle": {
+    "description": "Export format option"
+  },
+  "exportBackupBody": "Mã hoá bằng mật khẩu, nhập lại được",
+  "@exportBackupBody": {
+    "description": "Export format option"
+  },
+  "exportWhereHint": "Chọn nơi lưu: Tệp, Google Drive, AirDrop…",
+  "@exportWhereHint": {
+    "description": "Under the export button"
+  },
+  "confirmSuggested": "Gợi ý",
+  "@confirmSuggested": {
+    "description": "Tag beside a category Penny picked from the last payment to this payee"
+  },
+  "confirmPayFrom": "Trả từ",
+  "@confirmPayFrom": {
+    "description": "QR confirm: wallet row"
+  },
+  "confirmPickCategory": "Chọn danh mục",
+  "@confirmPickCategory": {
+    "description": "QR confirm: category row before one is chosen"
+  },
+  "fixedBillQrRead": "Đã đọc mã QR",
+  "@fixedBillQrRead": {
+    "description": "Fixed bill: the code was read"
+  },
+  "fixedBillPerPeriod": "Mỗi kỳ",
+  "@fixedBillPerPeriod": {
+    "description": "Fixed bill: amount row"
+  },
+  "fixedBillSaveNew": "Lưu hoá đơn cố định",
+  "@fixedBillSaveNew": {
+    "description": "Fixed bill add: save button"
+  },
+  "fixedBillDeleteLink": "Xoá QR này",
+  "@fixedBillDeleteLink": {
+    "description": "Fixed bill edit: quiet delete link"
+  },
+  "detailDeleteLink": "Xoá giao dịch",
+  "@detailDeleteLink": {
+    "description": "Detail: quiet delete link at the bottom"
+  },
+  "detailZoom": "Phóng to",
+  "@detailZoom": {
+    "description": "Detail: label on the bill photo"
+  },
+  "filterTitle": "Lọc giao dịch",
+  "@filterTitle": {
+    "description": "Filter sheet title"
+  },
+  "filterButton": "Bộ lọc",
+  "@filterButton": {
+    "description": "Filter button label"
+  },
+  "filterButtonActive": "Bộ lọc, {count} đang bật",
+  "@filterButtonActive": {
+    "description": "Filter button label for screen readers when some are on",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSort": "Sắp xếp",
+  "@filterSort": {
+    "description": "Filter sheet section"
+  },
+  "sortNewest": "Mới nhất",
+  "@sortNewest": {
+    "description": "Sort option"
+  },
+  "sortOldest": "Cũ nhất",
+  "@sortOldest": {
+    "description": "Sort option"
+  },
+  "sortLargest": "Lớn nhất",
+  "@sortLargest": {
+    "description": "Sort option"
+  },
+  "sortSmallest": "Nhỏ nhất",
+  "@sortSmallest": {
+    "description": "Sort option"
+  },
+  "filterKind": "Loại",
+  "@filterKind": {
+    "description": "Filter sheet section"
+  },
+  "filterAll": "Tất cả",
+  "@filterAll": {
+    "description": "Filter option: no narrowing"
+  },
+  "filterStatus": "Trạng thái",
+  "@filterStatus": {
+    "description": "Filter sheet section"
+  },
+  "filterPhoto": "Ảnh hoá đơn",
+  "@filterPhoto": {
+    "description": "Filter sheet section"
+  },
+  "filterWithPhoto": "Có ảnh",
+  "@filterWithPhoto": {
+    "description": "Filter option"
+  },
+  "filterWithoutPhoto": "Không ảnh",
+  "@filterWithoutPhoto": {
+    "description": "Filter option"
+  },
+  "filterAmount": "Số tiền",
+  "@filterAmount": {
+    "description": "Filter sheet section"
+  },
+  "filterMin": "Từ",
+  "@filterMin": {
+    "description": "Amount range start"
+  },
+  "filterMax": "Đến",
+  "@filterMax": {
+    "description": "Amount range end"
+  },
+  "filterDays": "Ngày",
+  "@filterDays": {
+    "description": "Filter sheet section"
+  },
+  "filterWholeMonth": "Cả tháng",
+  "@filterWholeMonth": {
+    "description": "Day range when none is picked"
+  },
+  "filterCategories": "Danh mục",
+  "@filterCategories": {
+    "description": "Filter sheet section"
+  },
+  "filterWallets": "Ví",
+  "@filterWallets": {
+    "description": "Filter sheet section"
+  },
+  "filterReset": "Đặt lại",
+  "@filterReset": {
+    "description": "Filter sheet: clear every option"
+  },
+  "filterShow": "Xem kết quả",
+  "@filterShow": {
+    "description": "Filter sheet primary button: applies the filter and closes the sheet"
+  },
+  "filterClear": "Xoá lọc",
+  "@filterClear": {
+    "description": "Chip that removes every filter"
+  },
+  "filterNoMatch": "Không có giao dịch khớp bộ lọc",
+  "@filterNoMatch": {
+    "description": "Empty state when the filter hides everything"
+  },
+  "filterAmountFrom": "Từ {amount}",
+  "@filterAmountFrom": {
+    "description": "Active amount chip, only a minimum",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAmountTo": "Đến {amount}",
+  "@filterAmountTo": {
+    "description": "Active amount chip, only a maximum",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "filterCountMore": "{name} +{count}",
+  "@filterCountMore": {
+    "description": "Chip naming the first of several choices",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterPendingShort": "Đang chờ",
+  "@filterPendingShort": {
+    "description": "Filter sheet status option, short so three fit on one line"
+  },
+  "detailAmount": "Số tiền",
+  "@detailAmount": {
+    "description": "Detail row: the amount"
+  },
+  "detailEditHint": "Chạm vào từng dòng để sửa",
+  "@detailEditHint": {
+    "description": "Detail screen hint above the editable rows"
+  },
+  "detailNoNote": "Chưa có",
+  "@detailNoNote": {
+    "description": "Detail note row when the note is empty"
+  },
+  "editAmountTitle": "Sửa số tiền",
+  "@editAmountTitle": {
+    "description": "Edit sheet title"
+  },
+  "editCategoryTitle": "Đổi danh mục",
+  "@editCategoryTitle": {
+    "description": "Edit sheet title; the sheet also switches expense or income"
+  },
+  "editWalletTitle": "Đổi ví",
+  "@editWalletTitle": {
+    "description": "Edit sheet title"
+  },
+  "editWhenTitle": "Đổi thời gian",
+  "@editWhenTitle": {
+    "description": "Edit sheet title"
+  },
+  "editNoteTitle": "Sửa ghi chú",
+  "@editNoteTitle": {
+    "description": "Edit sheet title"
+  },
+  "editSaved": "Đã lưu thay đổi",
+  "@editSaved": {
+    "description": "Notice after a field of a transaction is edited"
+  },
+  "filterBarTitle": "Lọc & sắp xếp",
+  "@filterBarTitle": {
+    "description": "Full-width bar under the list/bills switch that opens the filter sheet"
+  },
+  "filterBarNone": "Chưa lọc",
+  "@filterBarNone": {
+    "description": "Filter bar subtitle when nothing is filtered"
+  },
+  "filterBarActive": "{count} đang bật",
+  "@filterBarActive": {
+    "description": "Filter bar subtitle: how many filter groups are on",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeQuickFixedBills": "Bill cố định",
+  "@homeQuickFixedBills": {
+    "description": "Home quick action: opens the fixed bills list (rent, power, water); scanning lives in the bottom bar"
+  },
+  "homeQuickDailyLimit": "Hạn mức ngày",
+  "@homeQuickDailyLimit": {
+    "description": "Home quick action: opens the daily budget screen to set how much may be spent per day"
+  },
+  "homePreviousYear": "Năm trước",
+  "@homePreviousYear": {
+    "description": "Month picker: arrow that shows the year before"
+  },
+  "homeNextYear": "Năm sau",
+  "@homeNextYear": {
+    "description": "Month picker: arrow that shows the year after"
+  },
+  "applePayTitle": "Tự ghi khi trả Apple Pay",
+  "@applePayTitle": {
+    "description": "Title of the Apple Pay shortcut guide"
+  },
+  "applePayIntro": "Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.",
+  "@applePayIntro": {
+    "description": "Apple Pay guide: what the shortcut does"
+  },
+  "applePaySteps": "Cách cài",
+  "@applePaySteps": {
+    "description": "Apple Pay guide: heading over the steps"
+  },
+  "applePayStep1": "Mở app Phím tắt, chọn tab Tự động hoá, bấm +.",
+  "@applePayStep1": {
+    "description": "Apple Pay guide step 1"
+  },
+  "applePayStep2": "Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.",
+  "@applePayStep2": {
+    "description": "Apple Pay guide step 2"
+  },
+  "applePayStep3": "Chọn Tác vụ trống mới, thêm tác vụ Mở URL.",
+  "@applePayStep3": {
+    "description": "Apple Pay guide step 3"
+  },
+  "applePayStep4": "Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.",
+  "@applePayStep4": {
+    "description": "Apple Pay guide step 4"
+  },
+  "applePayStep5": "Bấm Xong. Lần trả tiền tiếp theo, Penny sẽ tự mở.",
+  "@applePayStep5": {
+    "description": "Apple Pay guide step 5"
+  },
+  "applePayLink": "Link để dán",
+  "@applePayLink": {
+    "description": "Apple Pay guide: heading over the link"
+  },
+  "applePayCopy": "Sao chép link",
+  "@applePayCopy": {
+    "description": "Apple Pay guide: copies the link"
+  },
+  "applePayCopied": "Đã chép link",
+  "@applePayCopied": {
+    "description": "Notice after copying the Apple Pay link"
+  },
+  "applePayTry": "Thử ngay",
+  "@applePayTry": {
+    "description": "Apple Pay guide: opens the add screen the way the shortcut would"
+  },
+  "applePayLimits": "Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.",
+  "@applePayLimits": {
+    "description": "Apple Pay guide: limits"
+  },
+  "categoryMore": "Khác",
+  "@categoryMore": {
+    "description": "Grid tile that opens every category in a sheet"
+  },
+  "categoryAllTitle": "Tất cả danh mục",
+  "@categoryAllTitle": {
+    "description": "Title of the sheet listing every category"
+  },
+  "rangeTitle": "Chọn ngày",
+  "@rangeTitle": {
+    "description": "Title of the date range sheet"
+  },
+  "rangePickStart": "Chạm một ngày, hoặc thêm ngày cuối để chọn khoảng",
+  "@rangePickStart": {
+    "description": "Range sheet summary before any day is picked"
+  },
+  "rangePickEnd": "chạm thêm ngày cuối nếu cần khoảng",
+  "@rangePickEnd": {
+    "description": "Range sheet summary after the first day"
+  },
+  "rangeLast7": "7 ngày qua",
+  "@rangeLast7": {
+    "description": "Range preset"
+  },
+  "rangeLast30": "30 ngày qua",
+  "@rangeLast30": {
+    "description": "Range preset"
+  },
+  "rangePreviousMonth": "Tháng trước",
+  "@rangePreviousMonth": {
+    "description": "Calendar arrow tooltip"
+  },
+  "rangeNextMonth": "Tháng sau",
+  "@rangeNextMonth": {
+    "description": "Calendar arrow tooltip"
+  },
+  "rangeApply": "Áp dụng",
+  "@rangeApply": {
+    "description": "Range sheet confirm button"
+  },
+  "rangeModeDays": "Ngày",
+  "@rangeModeDays": {
+    "description": "Range sheet mode: pick days on a calendar"
+  },
+  "rangeModeMonth": "Tháng",
+  "@rangeModeMonth": {
+    "description": "Range sheet mode: pick a whole month"
+  },
+  "rangeModeYear": "Năm",
+  "@rangeModeYear": {
+    "description": "Range sheet mode: pick a whole year"
+  },
+  "rangeYear": "Năm {year}",
+  "@rangeYear": {
+    "description": "Filter chip label for a whole year",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "statsVsLastYearUp": "Nhiều hơn năm trước {percent}%",
+  "@statsVsLastYearUp": {
+    "description": "Comparison with the year before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastYearDown": "Ít hơn năm trước {percent}%",
+  "@statsVsLastYearDown": {
+    "description": "Comparison with the year before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsLastYearSame": "Bằng năm trước",
+  "@statsVsLastYearSame": {
+    "description": "Comparison with the year before"
+  },
+  "statsVsBeforeUp": "Nhiều hơn kỳ trước {percent}%",
+  "@statsVsBeforeUp": {
+    "description": "Comparison with as many days just before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsBeforeDown": "Ít hơn kỳ trước {percent}%",
+  "@statsVsBeforeDown": {
+    "description": "Comparison with as many days just before",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsVsBeforeSame": "Bằng kỳ trước",
+  "@statsVsBeforeSame": {
+    "description": "Comparison with as many days just before"
+  },
+  "homeRemainingIn": "CÒN LẠI {month}",
+  "@homeRemainingIn": {
+    "description": "Balance card label for a month other than this one; month is its name, upper case",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSkip": "Bỏ qua",
+  "@onboardingSkip": {
+    "description": "Onboarding: jump to the storage choice"
+  },
+  "onboardingNext": "Tiếp",
+  "@onboardingNext": {
+    "description": "Onboarding: next page"
+  },
+  "onboardingStart": "Bắt đầu",
+  "@onboardingStart": {
+    "description": "Onboarding: last page button"
+  },
+  "onboardingRecordTitle": "Ghi chi tiêu trong vài giây",
+  "@onboardingRecordTitle": {
+    "description": "Onboarding page 1 title"
+  },
+  "onboardingRecordBody": "Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.",
+  "@onboardingRecordBody": {
+    "description": "Onboarding page 1 body"
+  },
+  "onboardingQrTitle": "Quét QR, trả tiền nhanh",
+  "@onboardingQrTitle": {
+    "description": "Onboarding page 2 title"
+  },
+  "onboardingQrBody": "Quét mã QR thanh toán: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.",
+  "@onboardingQrBody": {
+    "description": "Onboarding page 2 body"
+  },
+  "onboardingInsightTitle": "Biết tiền đi đâu",
+  "@onboardingInsightTitle": {
+    "description": "Onboarding page 3 title"
+  },
+  "onboardingInsightBody": "Ngân sách ngày, bill cố định có nhắc hạn, và biểu đồ theo ngày, tháng, năm.",
+  "@onboardingInsightBody": {
+    "description": "Onboarding page 3 body"
+  },
+  "onboardingPage": "Trang {page} trên {total}",
+  "@onboardingPage": {
+    "description": "Onboarding page indicator, for screen readers",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsOsBackup": "Đưa vào bản sao lưu iPhone",
+  "@settingsOsBackup": {
+    "description": "Settings switch: let iCloud/computer backups carry Penny's data"
+  },
+  "settingsOsBackupBody": "Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.",
+  "@settingsOsBackupBody": {
+    "description": "Under the OS backup switch"
+  },
+  "billActionPayNow": "Trả ngay",
+  "@billActionPayNow": {
+    "description": "Bill reminder action: opens the QR confirm screen"
+  },
+  "billActionPaid": "Đã trả",
+  "@billActionPaid": {
+    "description": "Bill reminder action: records the payment with the saved amount"
+  },
+  "fixedBillSaveQr": "Lưu ảnh QR",
+  "@fixedBillSaveQr": {
+    "description": "Fixed bill: saves the QR code as a picture to Photos"
+  },
+  "fixedBillQrSaved": "Đã lưu ảnh QR vào Ảnh",
+  "@fixedBillQrSaved": {
+    "description": "After the QR image is saved"
+  },
+  "photosDenied": "Penny chưa được phép lưu vào Ảnh. Bật trong Cài đặt iPhone.",
+  "@photosDenied": {
+    "description": "Photos permission refused"
+  },
+  "settingsBillAlbum": "Lưu hoá đơn vào album Penny",
+  "@settingsBillAlbum": {
+    "description": "Settings switch: copy bill photos into a Penny album in Photos"
+  },
+  "settingsBillAlbumBody": "Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.",
+  "@settingsBillAlbumBody": {
+    "description": "Under the Penny album switch"
+  },
+  "receiptFromPhoto": "Khớp bằng biên lai",
+  "@receiptFromPhoto": {
+    "description": "Pending screen: pick a receipt screenshot to confirm a payment"
+  },
+  "receiptNoAmount": "Không đọc được số tiền trên ảnh này",
+  "@receiptNoAmount": {
+    "description": "Receipt OCR found no amount"
+  },
+  "receiptUsed": "Biên lai này đã dùng để xác nhận rồi",
+  "@receiptUsed": {
+    "description": "Receipt already matched before"
+  },
+  "receiptMatched": "Đã xác nhận {amount} bằng biên lai",
+  "@receiptMatched": {
+    "description": "Receipt matched a pending payment",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNoMatch": "Không có khoản chờ nào {amount} quanh giờ trên biên lai",
+  "@receiptNoMatch": {
+    "description": "Receipt matched nothing",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPickTitle": "Biên lai này cho khoản nào?",
+  "@receiptPickTitle": {
+    "description": "Several pending payments match one receipt"
+  },
+  "paymentMethodsTitle": "Hình thức thanh toán",
+  "@paymentMethodsTitle": {
+    "description": "Title of the payment methods guide"
+  },
+  "homeQuickPayments": "Thanh toán",
+  "@homeQuickPayments": {
+    "description": "Home quick access tile that opens the payment methods guide"
+  },
+  "paymentMethodsIntro": "Mỗi cách trả tiền có một cách ghi vào Penny nhanh nhất.",
+  "@paymentMethodsIntro": {
+    "description": "Payment methods guide: one line under the title"
+  },
+  "paymentCashTitle": "Tiền mặt",
+  "@paymentCashTitle": {
+    "description": "Payment method: cash"
+  },
+  "paymentCashBody": "Bấm Nhập tay, gõ số tiền, chọn danh mục rồi Lưu.",
+  "@paymentCashBody": {
+    "description": "How to record a cash payment"
+  },
+  "paymentQrTitle": "QR thanh toán, chuyển khoản",
+  "@paymentQrTitle": {
+    "description": "Payment method: payment QR or bank transfer"
+  },
+  "paymentQrBody": "Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, bấm Đã trả, hoặc chia sẻ ảnh biên lai từ app ngân hàng sang Penny để tự xác nhận.",
+  "@paymentQrBody": {
+    "description": "How to record a QR or bank transfer payment"
+  },
+  "paymentCardTitle": "Thẻ, hoá đơn giấy",
+  "@paymentCardTitle": {
+    "description": "Payment method: card or paper receipt"
+  },
+  "paymentCardBody": "Chụp hoá đơn: chụp xong chọn danh mục, ảnh được lưu kèm giao dịch.",
+  "@paymentCardBody": {
+    "description": "How to record a card payment with a paper receipt"
+  },
+  "paymentApplePayTitle": "Apple Pay",
+  "@paymentApplePayTitle": {
+    "description": "Payment method: Apple Pay"
+  },
+  "paymentApplePayBody": "Cài một lần trong app Phím tắt: mỗi lần chạm iPhone trả tiền, Penny tự mở với số tiền và nơi mua điền sẵn.",
+  "@paymentApplePayBody": {
+    "description": "Apple Pay before the shortcut is set up"
+  },
+  "paymentApplePayReady": "Penny tự mở sau mỗi lần bạn chạm iPhone trả tiền ở quầy.",
+  "@paymentApplePayReady": {
+    "description": "Apple Pay once the shortcut has opened Penny"
+  },
+  "paymentNeedsSetup": "Cần cài đặt",
+  "@paymentNeedsSetup": {
+    "description": "Tag on a payment method that needs setup first"
+  },
+  "paymentReady": "Sẵn sàng",
+  "@paymentReady": {
+    "description": "Tag on a payment method that works now (Apple Pay once its shortcut is set up)"
+  },
+  "paymentSetUp": "Cài đặt",
+  "@paymentSetUp": {
+    "description": "Button that opens the Apple Pay shortcut guide"
+  }
+}

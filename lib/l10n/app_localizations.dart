@@ -1,0 +1,2747 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_vi.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('vi'),
+  ];
+
+  /// App name
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny'**
+  String get appName;
+
+  /// Dismiss a dialog or sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get commonCancel;
+
+  /// Close button label
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get commonClose;
+
+  /// Back button label
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get commonBack;
+
+  /// Generic failure with a retry hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xong. Thử lại.'**
+  String get commonFailed;
+
+  /// Currency after an amount
+  ///
+  /// In vi, this message translates to:
+  /// **'đ'**
+  String get currencySuffix;
+
+  /// First-launch storage question
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu của bạn lưu ở đâu?'**
+  String get storageTitle;
+
+  /// Under the storage question
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có thể đổi lại sau trong Cài đặt.'**
+  String get storageSubtitle;
+
+  /// Local-only option title
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ trên máy này'**
+  String get storageLocalTitle;
+
+  /// Local-only option body
+  ///
+  /// In vi, this message translates to:
+  /// **'Không cần tài khoản. Dữ liệu không rời máy; nhớ sao lưu định kỳ.'**
+  String get storageLocalBody;
+
+  /// Cloud option title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ đám mây'**
+  String get storageCloudTitle;
+
+  /// Cloud option body
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập Google hoặc Apple, dùng trên nhiều máy.'**
+  String get storageCloudBody;
+
+  /// Badge on the cloud option until it ships
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp có'**
+  String get storageCloudSoon;
+
+  /// Confirm the storage choice
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get storageContinue;
+
+  /// Sheet title after choosing cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để đồng bộ'**
+  String get storageSignInTitle;
+
+  /// Sheet body under the sign-in title
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu lưu trong tài khoản của bạn và mở được trên máy khác.'**
+  String get storageSignInBody;
+
+  /// Sign in with Apple button
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Apple'**
+  String get storageSignInApple;
+
+  /// Sign in with Google button
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Google'**
+  String get storageSignInGoogle;
+
+  /// Lock screen headline, two lines
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ chi tiêu\nđang được khoá'**
+  String get lockTitle;
+
+  /// Lock screen button
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá'**
+  String get lockUnlock;
+
+  /// Reason shown in the system biometric prompt
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá Penny'**
+  String get lockReason;
+
+  /// Unlock failed or was cancelled
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa mở được. Thử lại.'**
+  String get lockFailed;
+
+  /// Lock screen body when the cloud device key is gone (Face ID re-enrolled, reinstall, device removed)
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.'**
+  String get lockKeyLost;
+
+  /// Lock screen button that opens Apple / Google sign-in
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập lại'**
+  String get lockSignInAgain;
+
+  /// Shown when the user signed in again with another account
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.'**
+  String get lockWrongAccount;
+
+  /// Month title on Home
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month}'**
+  String homeMonth(int month);
+
+  /// Semantics label of the previous-month arrow
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get homePreviousMonth;
+
+  /// Semantics label of the next-month arrow
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng sau'**
+  String get homeNextMonth;
+
+  /// Balance card label
+  ///
+  /// In vi, this message translates to:
+  /// **'CÒN LẠI THÁNG NÀY'**
+  String get homeRemaining;
+
+  /// Income label on the balance card
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu'**
+  String get homeIncome;
+
+  /// Spending label on the balance card
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi'**
+  String get homeSpent;
+
+  /// Savings line on the balance card
+  ///
+  /// In vi, this message translates to:
+  /// **'Để dành'**
+  String get homeSaved;
+
+  /// Card payment line on the balance card
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả thẻ'**
+  String get homeCard;
+
+  /// Header of the month list
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch'**
+  String get homeRecent;
+
+  /// Empty month title
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch nào'**
+  String get homeEmptyTitle;
+
+  /// Empty month body
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm + để ghi khoản chi đầu tiên của tháng.'**
+  String get homeEmptyBody;
+
+  /// After a swipe to delete
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá giao dịch'**
+  String get homeDeleted;
+
+  /// Bottom navigation
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quan'**
+  String get navHome;
+
+  /// Bottom navigation add button
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm giao dịch'**
+  String get navAdd;
+
+  /// Bottom navigation
+  ///
+  /// In vi, this message translates to:
+  /// **'Thống kê'**
+  String get navStats;
+
+  /// Bottom navigation
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt'**
+  String get navSettings;
+
+  /// Add screen segment
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi'**
+  String get addExpense;
+
+  /// Add screen segment
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu'**
+  String get addIncome;
+
+  /// Above the amount field
+  ///
+  /// In vi, this message translates to:
+  /// **'SỐ TIỀN'**
+  String get addAmountLabel;
+
+  /// Validation
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số tiền'**
+  String get addAmountMissing;
+
+  /// Validation
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một danh mục'**
+  String get addCategoryMissing;
+
+  /// Last tile of the category grid
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get addNewCategory;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get addWallet;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get addDate;
+
+  /// Date row value for today
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get addToday;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get addNote;
+
+  /// Note field hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Không bắt buộc'**
+  String get addNoteHint;
+
+  /// Primary button
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get addSave;
+
+  /// Save failed
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được. Thử lại.'**
+  String get addSaveFailed;
+
+  /// Add category screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm danh mục'**
+  String get catTitle;
+
+  /// Field label
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên danh mục'**
+  String get catNameLabel;
+
+  /// Field hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Du lịch'**
+  String get catNameHint;
+
+  /// Validation
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên danh mục'**
+  String get catNameMissing;
+
+  /// Semantics label of one icon choice
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu tượng {index}'**
+  String catIconLabel(int index);
+
+  /// Section header above the colour choices
+  ///
+  /// In vi, this message translates to:
+  /// **'MÀU'**
+  String get catToneHeader;
+
+  /// Semantics label of one colour choice
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu {index}'**
+  String catToneLabel(int index);
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'ÁP DỤNG'**
+  String get catScopeHeader;
+
+  /// Default scope
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này và các tháng sau'**
+  String get catScopeLater;
+
+  /// Default scope body
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng mới vẫn có danh mục này'**
+  String get catScopeLaterBody;
+
+  /// Badge on the default scope
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định'**
+  String get catScopeDefault;
+
+  /// One-month scope
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tháng {month}'**
+  String catScopeOnly(int month);
+
+  /// One-month scope body
+  ///
+  /// In vi, this message translates to:
+  /// **'Sang tháng sau sẽ không còn'**
+  String get catScopeOnlyBody;
+
+  /// Switch label
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính vào ngân sách ngày'**
+  String get catBudget;
+
+  /// Switch description
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt cho khoản lớn, không thường xuyên'**
+  String get catBudgetBody;
+
+  /// Primary button
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm danh mục'**
+  String get catAdd;
+
+  /// Add category failed
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thêm được. Thử lại.'**
+  String get catAddFailed;
+
+  /// Statistics total label
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐÃ CHI'**
+  String get statsSpent;
+
+  /// Statistics empty state
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khoản chi nào trong tháng này'**
+  String get statsEmpty;
+
+  /// Text alternative for the donut
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiêu theo danh mục: {summary}'**
+  String statsChartSummary(String summary);
+
+  /// Share of the month
+  ///
+  /// In vi, this message translates to:
+  /// **'{percent}%'**
+  String statsPercent(int percent);
+
+  /// Under the storage mode in Settings
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đồng bộ lên cloud'**
+  String get settingsStorageBody;
+
+  /// Backup button
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu'**
+  String get settingsBackup;
+
+  /// Restore button
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục'**
+  String get settingsRestore;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'BẢO MẬT'**
+  String get settingsSecurity;
+
+  /// Switch label
+  ///
+  /// In vi, this message translates to:
+  /// **'Face ID / vân tay'**
+  String get settingsBiometric;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get settingsAppearance;
+
+  /// Theme follows the system
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự động'**
+  String get themeSystem;
+
+  /// Light theme
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get themeLight;
+
+  /// Dark theme
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get themeDark;
+
+  /// Destructive link
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá toàn bộ dữ liệu trên máy'**
+  String get settingsDeleteAll;
+
+  /// Confirm title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá toàn bộ dữ liệu?'**
+  String get deleteAllTitle;
+
+  /// Confirm body
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn có bản sao lưu.'**
+  String get deleteAllBody;
+
+  /// Confirm button
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá hết'**
+  String get deleteAllConfirm;
+
+  /// After deleting
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá toàn bộ dữ liệu'**
+  String get deleteAllDone;
+
+  /// Storage card subtitle in cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ với tài khoản của bạn'**
+  String get settingsCloudBody;
+
+  /// Storage card button: copy device data into an account, then switch to cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển lên cloud'**
+  String get settingsMoveToCloud;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển dữ liệu lên cloud?'**
+  String get moveToCloudTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.'**
+  String get moveToCloudBody;
+
+  /// Storage card button in cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển về máy'**
+  String get settingsMoveToDevice;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển dữ liệu về máy?'**
+  String get moveToDeviceTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.'**
+  String get moveToDeviceBody;
+
+  /// Notice after a move
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chuyển xong dữ liệu'**
+  String get moveDone;
+
+  /// Notice when the unlock could not reach the server
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần có mạng để chuyển dữ liệu. Thử lại sau.'**
+  String get moveNeedsNetwork;
+
+  /// Settings section header in cloud mode
+  ///
+  /// In vi, this message translates to:
+  /// **'TÀI KHOẢN'**
+  String get settingsAccount;
+
+  /// Settings row
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất'**
+  String get settingsSignOut;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất?'**
+  String get signOutTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.'**
+  String get signOutBody;
+
+  /// Settings row
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài khoản'**
+  String get settingsDeleteAccount;
+
+  /// Confirm dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tài khoản?'**
+  String get deleteAccountTitle;
+
+  /// Confirm dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản và mọi dữ liệu trên cloud sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.'**
+  String get deleteAccountBody;
+
+  /// Confirm dialog button
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá vĩnh viễn'**
+  String get deleteAccountConfirm;
+
+  /// Notice after deletion
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá tài khoản'**
+  String get deleteAccountDone;
+
+  /// Notice when another account signed in
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đăng nhập đúng tài khoản cần xoá.'**
+  String get deleteAccountWrong;
+
+  /// Export sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mật khẩu cho bản sao lưu'**
+  String get backupPasswordTitle;
+
+  /// Export sheet body
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần mật khẩu này để khôi phục. Penny không lưu lại và không lấy lại được.'**
+  String get backupPasswordBody;
+
+  /// Password field hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu (ít nhất 8 ký tự)'**
+  String get backupPasswordHint;
+
+  /// Validation
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần ít nhất 8 ký tự'**
+  String get backupPasswordShort;
+
+  /// Export sheet button
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo bản sao lưu'**
+  String get backupExport;
+
+  /// Restore sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mật khẩu bản sao lưu'**
+  String get restorePasswordTitle;
+
+  /// Restore sheet body
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu trong bản sao lưu.'**
+  String get restoreWarning;
+
+  /// After export
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo bản sao lưu'**
+  String get backupDone;
+
+  /// After restore
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khôi phục {count} giao dịch'**
+  String restoreDone(int count);
+
+  /// Restore failed: password
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai mật khẩu'**
+  String get backupWrongPassword;
+
+  /// Restore failed: file
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp này không phải bản sao lưu Penny'**
+  String get backupInvalid;
+
+  /// Backup or restore failed
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xong. Thử lại.'**
+  String get backupFailed;
+
+  /// Settings row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngôn ngữ'**
+  String get settingsLanguage;
+
+  /// Vietnamese, always written in Vietnamese
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếng Việt'**
+  String get languageVi;
+
+  /// English, always written in English
+  ///
+  /// In vi, this message translates to:
+  /// **'English'**
+  String get languageEn;
+
+  /// Save button
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get commonSave;
+
+  /// Delete button
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá'**
+  String get commonDelete;
+
+  /// Edit button
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get commonEdit;
+
+  /// Share button
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ'**
+  String get commonShare;
+
+  /// Done button
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get commonDone;
+
+  /// QR scan screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR'**
+  String get scanTitle;
+
+  /// Under the fixed scan frame
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa mã QR thanh toán vào khung'**
+  String get scanHint;
+
+  /// Decode a QR from a picture
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ảnh'**
+  String get scanFromPhoto;
+
+  /// Picked image had no code
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy mã QR trong ảnh'**
+  String get scanNoCode;
+
+  /// Camera permission denied
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.'**
+  String get scanCameraDenied;
+
+  /// Not an EMV code
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây không phải mã thanh toán'**
+  String get qrInvalidEmv;
+
+  /// Checksum failed
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bị hỏng, thử quét lại'**
+  String get qrInvalidChecksum;
+
+  /// Not a payment QR the app can read
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã này không phải QR thanh toán'**
+  String get qrInvalidNetwork;
+
+  /// One-time QR refused for a fixed bill
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được'**
+  String get qrOneTime;
+
+  /// Fixed bills list and section title
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn cố định'**
+  String get fixedBillsTitle;
+
+  /// Empty fixed bills list
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu mã QR tiền nhà, điện, nước để trả nhanh mỗi tháng'**
+  String get fixedBillsEmpty;
+
+  /// Add fixed bill screen title and button
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hoá đơn cố định'**
+  String get fixedBillAdd;
+
+  /// Edit screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa hoá đơn cố định'**
+  String get fixedBillEditTitle;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'MÃ QR'**
+  String get fixedBillQr;
+
+  /// Replace the QR by camera
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét lại'**
+  String get fixedBillRescan;
+
+  /// Placeholder before a code is scanned
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mã QR'**
+  String get fixedBillNoQr;
+
+  /// Scan the first QR
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã'**
+  String get fixedBillScan;
+
+  /// Field label
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên'**
+  String get fixedBillName;
+
+  /// Name hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Tiền nhà'**
+  String get fixedBillNameHint;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'SỐ TIỀN'**
+  String get fixedBillAmountMode;
+
+  /// Same amount each time
+  ///
+  /// In vi, this message translates to:
+  /// **'Cố định'**
+  String get amountFixed;
+
+  /// Prefill last amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Như lần trước'**
+  String get amountLast;
+
+  /// No prefill
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi mỗi lần'**
+  String get amountAsk;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'HẠN TRẢ'**
+  String get fixedBillDeadline;
+
+  /// Repeat option
+  ///
+  /// In vi, this message translates to:
+  /// **'Hằng tháng'**
+  String get repeatMonthly;
+
+  /// Repeat option
+  ///
+  /// In vi, this message translates to:
+  /// **'Hằng quý'**
+  String get repeatQuarterly;
+
+  /// Repeat option
+  ///
+  /// In vi, this message translates to:
+  /// **'Một lần'**
+  String get repeatOnce;
+
+  /// Repeat option
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get repeatNone;
+
+  /// Due day row
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get fixedBillDueDay;
+
+  /// Due day value
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày {day}'**
+  String fixedBillDueDayValue(int day);
+
+  /// Due date row for once
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày đến hạn'**
+  String get fixedBillDueDate;
+
+  /// Value not chosen yet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn'**
+  String get fixedBillPick;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'NHẮC NHỞ'**
+  String get fixedBillRemind;
+
+  /// Reminder chip
+  ///
+  /// In vi, this message translates to:
+  /// **'3 ngày trước'**
+  String get remind3Days;
+
+  /// Reminder chip
+  ///
+  /// In vi, this message translates to:
+  /// **'1 ngày trước'**
+  String get remind1Day;
+
+  /// Reminder chip
+  ///
+  /// In vi, this message translates to:
+  /// **'Đúng hạn'**
+  String get remindDueDay;
+
+  /// Reminder time row
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ nhắc'**
+  String get fixedBillRemindAt;
+
+  /// Overdue switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc mỗi sáng khi quá hạn'**
+  String get fixedBillOverdue;
+
+  /// Overdue switch description
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 7 ngày'**
+  String get fixedBillOverdueBody;
+
+  /// Save disabled reason
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần mã QR và tên'**
+  String get fixedBillNeedQr;
+
+  /// Delete confirm title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá hoá đơn cố định?'**
+  String get fixedBillDeleteTitle;
+
+  /// Delete confirm body
+  ///
+  /// In vi, this message translates to:
+  /// **'Các giao dịch đã trả vẫn giữ nguyên.'**
+  String get fixedBillDeleteBody;
+
+  /// Account change confirm title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tài khoản nhận tiền?'**
+  String get fixedBillAccountChangeTitle;
+
+  /// Account change confirm body
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {from} sang {to}. Các lần trả sau sẽ chuyển vào tài khoản mới.'**
+  String fixedBillAccountChangeBody(String from, String to);
+
+  /// Account change confirm button
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tài khoản'**
+  String get fixedBillAccountChangeConfirm;
+
+  /// Badge on a fixed bill row
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả kỳ này'**
+  String get fixedBillPaidThisPeriod;
+
+  /// Due label on a row
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn {date}'**
+  String fixedBillDueIn(String date);
+
+  /// After save
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu hoá đơn cố định'**
+  String get fixedBillSaved;
+
+  /// QR confirm screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận thanh toán'**
+  String get confirmTitle;
+
+  /// Recipient label
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển đến'**
+  String get confirmTo;
+
+  /// Primary button
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu & mở {bank}'**
+  String confirmPayButton(String bank);
+
+  /// Primary button without a known bank
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu & mở ngân hàng'**
+  String get confirmPayNoBank;
+
+  /// Switch on the confirm screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn cố định'**
+  String get confirmFixedSwitch;
+
+  /// Switch description
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu mã này để trả nhanh lần sau'**
+  String get confirmFixedSwitchBody;
+
+  /// Edit row on the confirm screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa tên, số tiền, hạn, nhắc nhở'**
+  String get confirmEditFixed;
+
+  /// Switch off confirm
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ hoá đơn cố định này?'**
+  String get confirmRemoveFixedTitle;
+
+  /// After opening the bank app
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chép số tiền, dán vào ứng dụng ngân hàng'**
+  String get confirmAmountCopied;
+
+  /// Bank app launch failed
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được ứng dụng ngân hàng. Mở thủ công và quét lại mã.'**
+  String get confirmBankMissing;
+
+  /// Home section header
+  ///
+  /// In vi, this message translates to:
+  /// **'CẦN XÁC NHẬN'**
+  String get pendingHeader;
+
+  /// Resume sheet question
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả {amount} cho {name}?'**
+  String pendingQuestion(String amount, String name);
+
+  /// Confirm button
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả'**
+  String get pendingPaid;
+
+  /// Reject pending
+  ///
+  /// In vi, this message translates to:
+  /// **'Không phải'**
+  String get pendingNotThis;
+
+  /// After confirming
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi nhận thanh toán'**
+  String get pendingConfirmed;
+
+  /// After rejecting
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ giao dịch chờ'**
+  String get pendingRemoved;
+
+  /// Budget screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày'**
+  String get budgetTitle;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'MỖI NGÀY'**
+  String get budgetAmount;
+
+  /// Custom amount hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Số khác'**
+  String get budgetCustomHint;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'CẢNH BÁO'**
+  String get budgetAlerts;
+
+  /// Switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi dùng 80%'**
+  String get budgetAlert80;
+
+  /// Switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi vượt ngân sách'**
+  String get budgetAlertOver;
+
+  /// Switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn số tiền trên màn hình khoá'**
+  String get budgetHideAmounts;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'KHÔNG TÍNH VÀO NGÂN SÁCH'**
+  String get budgetExcluded;
+
+  /// Destructive link
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt ngân sách ngày'**
+  String get budgetOff;
+
+  /// Permission denied
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền thông báo. Penny vẫn hiện trạng thái trên Tổng quan.'**
+  String get budgetPermissionDenied;
+
+  /// Home row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get budgetHomeToday;
+
+  /// Home row value
+  ///
+  /// In vi, this message translates to:
+  /// **'{spent} / {limit}'**
+  String budgetHomeValue(String spent, String limit);
+
+  /// Home row when off
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt ngân sách ngày'**
+  String get budgetHomeSet;
+
+  /// Notification body, amounts hidden
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã dùng 80% ngân sách hôm nay'**
+  String get budgetNotice80Hidden;
+
+  /// Notification body, amounts hidden
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt ngân sách hôm nay — mở Penny để xem'**
+  String get budgetNoticeOverHidden;
+
+  /// Notification body with amounts
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi {spent} trên {limit} hôm nay'**
+  String budgetNotice80(String spent, String limit);
+
+  /// Notification body with amounts
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi {spent}, vượt {over}'**
+  String budgetNoticeOver(String spent, String over);
+
+  /// Bill reminder before the due day
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đến hạn sau {days} ngày'**
+  String billNoticeBefore(String name, int days);
+
+  /// Bill reminder one day before
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đến hạn ngày mai'**
+  String billNoticeTomorrow(String name);
+
+  /// Bill reminder on the day
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đến hạn hôm nay'**
+  String billNoticeDue(String name);
+
+  /// Overdue reminder
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã quá hạn'**
+  String billNoticeOverdue(String name);
+
+  /// Chart picker
+  ///
+  /// In vi, this message translates to:
+  /// **'Tròn'**
+  String get chartDonut;
+
+  /// Chart picker
+  ///
+  /// In vi, this message translates to:
+  /// **'Cột'**
+  String get chartBars;
+
+  /// Chart picker
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo ngày'**
+  String get chartDaily;
+
+  /// Chart picker
+  ///
+  /// In vi, this message translates to:
+  /// **'6 tháng'**
+  String get chartTrend;
+
+  /// Comparison
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều hơn tháng trước {percent}%'**
+  String statsVsLastMonthUp(int percent);
+
+  /// Comparison
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít hơn tháng trước {percent}%'**
+  String statsVsLastMonthDown(int percent);
+
+  /// Comparison
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng tháng trước'**
+  String get statsVsLastMonthSame;
+
+  /// Text alternative for the daily chart
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi theo ngày, cao nhất ngày {day}: {amount}'**
+  String statsDailySummary(int day, String amount);
+
+  /// Text alternative for the trend chart
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi 6 tháng gần nhất: {summary}'**
+  String statsTrendSummary(String summary);
+
+  /// Trend average label
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {amount}'**
+  String statsAverage(String amount);
+
+  /// Search screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm giao dịch'**
+  String get searchTitle;
+
+  /// Search field hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú hoặc danh mục'**
+  String get searchHint;
+
+  /// Filter chip
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi ví'**
+  String get searchAllWallets;
+
+  /// Filter chip
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi danh mục'**
+  String get searchAllCategories;
+
+  /// Search empty
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch nào khớp'**
+  String get searchEmpty;
+
+  /// Manage categories title
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get categoriesTitle;
+
+  /// Manage categories hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ và kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.'**
+  String get categoriesHint;
+
+  /// Restore button
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục mặc định'**
+  String get categoriesRestore;
+
+  /// Restore confirm body
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.'**
+  String get categoriesRestoreBody;
+
+  /// Hidden badge
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn'**
+  String get categoriesHidden;
+
+  /// Show action
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện'**
+  String get categoriesShow;
+
+  /// Hide action
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn'**
+  String get categoriesHide;
+
+  /// Transaction detail title
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết'**
+  String get detailTitle;
+
+  /// Bill section header
+  ///
+  /// In vi, this message translates to:
+  /// **'HOÁ ĐƠN'**
+  String get detailBill;
+
+  /// Add photo button
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh hoá đơn'**
+  String get detailAddPhoto;
+
+  /// Camera option
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh'**
+  String get detailCamera;
+
+  /// Library option
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn từ thư viện'**
+  String get detailLibrary;
+
+  /// Replace photo
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay ảnh'**
+  String get detailReplace;
+
+  /// Remove photo
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá ảnh'**
+  String get detailRemovePhoto;
+
+  /// Delete confirm title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá giao dịch?'**
+  String get detailDeleteTitle;
+
+  /// Delete confirm body
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.'**
+  String get detailDeleteBody;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get detailWallet;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get detailCategory;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian'**
+  String get detailWhen;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get detailNote;
+
+  /// Row label
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get detailStatus;
+
+  /// Pending status
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ xác nhận'**
+  String get statusPending;
+
+  /// Paid status
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả'**
+  String get statusPaid;
+
+  /// Bills grid title
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn'**
+  String get billsTitle;
+
+  /// Bills empty
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh hoá đơn bạn thêm vào giao dịch sẽ nằm ở đây'**
+  String get billsEmpty;
+
+  /// Photo failure
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được ảnh. Thử lại.'**
+  String get photoFailed;
+
+  /// Export screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu'**
+  String get exportTitle;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'KHOẢNG THỜI GIAN'**
+  String get exportRange;
+
+  /// Range option
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này'**
+  String get rangeThisMonth;
+
+  /// Range option
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get rangeLastMonth;
+
+  /// Range option
+  ///
+  /// In vi, this message translates to:
+  /// **'3 tháng'**
+  String get rangeThreeMonths;
+
+  /// Range option
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm nay'**
+  String get rangeThisYear;
+
+  /// Section header
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐỊNH DẠNG'**
+  String get exportFormat;
+
+  /// Unencrypted warning
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.'**
+  String get exportWarning;
+
+  /// Export button
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất'**
+  String get exportButton;
+
+  /// Nothing to export
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch trong khoảng này'**
+  String get exportEmpty;
+
+  /// After export
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo tệp'**
+  String get exportDone;
+
+  /// PDF title
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo chi tiêu'**
+  String get exportReportTitle;
+
+  /// Column
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get exportColumnDate;
+
+  /// Column
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại'**
+  String get exportColumnKind;
+
+  /// Column
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get exportColumnCategory;
+
+  /// Column
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get exportColumnAmount;
+
+  /// Column
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get exportColumnWallet;
+
+  /// Column
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get exportColumnNote;
+
+  /// Settings section header
+  ///
+  /// In vi, this message translates to:
+  /// **'DỮ LIỆU'**
+  String get settingsData;
+
+  /// Settings section header
+  ///
+  /// In vi, this message translates to:
+  /// **'QUẢN LÝ'**
+  String get settingsManage;
+
+  /// Settings switch for demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu mẫu'**
+  String get settingsDemo;
+
+  /// Demo switch description
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thử Penny với 3 tháng giao dịch mẫu. Dữ liệu thật vẫn giữ nguyên, tắt để quay lại.'**
+  String get settingsDemoBody;
+
+  /// Home banner while demo data is on
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xem dữ liệu mẫu'**
+  String get homeDemoBanner;
+
+  /// Bottom bar tab: transactions list and bills
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch'**
+  String get navTransactions;
+
+  /// Home quick action: photo of a bill, then the add screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp hoá đơn'**
+  String get homeQuickBill;
+
+  /// Home quick action: the add screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tay'**
+  String get homeQuickManual;
+
+  /// Home banner for pending QR payments
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khoản chờ xác nhận'**
+  String homePendingCount(int count);
+
+  /// Home: latest transactions
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần đây'**
+  String get homeRecentTitle;
+
+  /// Home: opens the Transactions tab
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get homeSeeAll;
+
+  /// Month picker sheet title and button label
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tháng'**
+  String get homePickMonth;
+
+  /// Home budget row subtitle
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày · còn {amount}'**
+  String budgetHomeLeft(String amount);
+
+  /// Home budget row subtitle when over
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày · vượt {amount}'**
+  String budgetHomeOver(String amount);
+
+  /// Transactions tab segment
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách'**
+  String get txList;
+
+  /// Transactions tab segment
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn'**
+  String get txBills;
+
+  /// Bills grid header
+  ///
+  /// In vi, this message translates to:
+  /// **'{month} · {count} HOÁ ĐƠN'**
+  String txMonthBills(String month, int count);
+
+  /// Pending screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác nhận'**
+  String get pendingTitle;
+
+  /// Pending screen footer
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp màn hình biên lai trong app ngân hàng, rồi bấm Khớp bằng biên lai'**
+  String get pendingShareHint;
+
+  /// Settings storage card
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu gần nhất'**
+  String get settingsLastBackup;
+
+  /// Settings storage card when no backup was made on this device
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sao lưu lần nào'**
+  String get settingsLastBackupNever;
+
+  /// Age of the last backup
+  ///
+  /// In vi, this message translates to:
+  /// **'{days, plural, =0{Hôm nay} =1{Hôm qua} other{{days} ngày trước}}'**
+  String settingsLastBackupAgo(int days);
+
+  /// Budget screen: label over the big amount
+  ///
+  /// In vi, this message translates to:
+  /// **'MỖI NGÀY TỐI ĐA'**
+  String get budgetDailyMax;
+
+  /// Short budget chip, thousands
+  ///
+  /// In vi, this message translates to:
+  /// **'{n}k'**
+  String budgetChipThousand(int n);
+
+  /// Short budget chip, millions
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} tr'**
+  String budgetChipMillion(int n);
+
+  /// Budget screen row: categories not counted
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính'**
+  String get budgetExcludedRow;
+
+  /// Budget screen: no category left out
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get budgetExcludedNone;
+
+  /// Budget screen today card
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {amount}'**
+  String budgetLeftToday(String amount);
+
+  /// Budget screen today card when over
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt {amount}'**
+  String budgetOverToday(String amount);
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng tính CSV'**
+  String get exportCsvTitle;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bằng Excel, Google Sheets, Numbers'**
+  String get exportCsvBody;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo PDF'**
+  String get exportPdfTitle;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng chi tiêu và danh sách giao dịch'**
+  String get exportPdfBody;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu đầy đủ (.penny)'**
+  String get exportBackupTitle;
+
+  /// Export format option
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã hoá bằng mật khẩu, nhập lại được'**
+  String get exportBackupBody;
+
+  /// Under the export button
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nơi lưu: Tệp, Google Drive, AirDrop…'**
+  String get exportWhereHint;
+
+  /// Tag beside a category Penny picked from the last payment to this payee
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý'**
+  String get confirmSuggested;
+
+  /// QR confirm: wallet row
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả từ'**
+  String get confirmPayFrom;
+
+  /// QR confirm: category row before one is chosen
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn danh mục'**
+  String get confirmPickCategory;
+
+  /// Fixed bill: the code was read
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đọc mã QR'**
+  String get fixedBillQrRead;
+
+  /// Fixed bill: amount row
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi kỳ'**
+  String get fixedBillPerPeriod;
+
+  /// Fixed bill add: save button
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu hoá đơn cố định'**
+  String get fixedBillSaveNew;
+
+  /// Fixed bill edit: quiet delete link
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá QR này'**
+  String get fixedBillDeleteLink;
+
+  /// Detail: quiet delete link at the bottom
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá giao dịch'**
+  String get detailDeleteLink;
+
+  /// Detail: label on the bill photo
+  ///
+  /// In vi, this message translates to:
+  /// **'Phóng to'**
+  String get detailZoom;
+
+  /// Filter sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc giao dịch'**
+  String get filterTitle;
+
+  /// Filter button label
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc'**
+  String get filterButton;
+
+  /// Filter button label for screen readers when some are on
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc, {count} đang bật'**
+  String filterButtonActive(int count);
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp xếp'**
+  String get filterSort;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất'**
+  String get sortNewest;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Cũ nhất'**
+  String get sortOldest;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn nhất'**
+  String get sortLargest;
+
+  /// Sort option
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhỏ nhất'**
+  String get sortSmallest;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại'**
+  String get filterKind;
+
+  /// Filter option: no narrowing
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get filterAll;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get filterStatus;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh hoá đơn'**
+  String get filterPhoto;
+
+  /// Filter option
+  ///
+  /// In vi, this message translates to:
+  /// **'Có ảnh'**
+  String get filterWithPhoto;
+
+  /// Filter option
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ảnh'**
+  String get filterWithoutPhoto;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get filterAmount;
+
+  /// Amount range start
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get filterMin;
+
+  /// Amount range end
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến'**
+  String get filterMax;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get filterDays;
+
+  /// Day range when none is picked
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả tháng'**
+  String get filterWholeMonth;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục'**
+  String get filterCategories;
+
+  /// Filter sheet section
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get filterWallets;
+
+  /// Filter sheet: clear every option
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại'**
+  String get filterReset;
+
+  /// Filter sheet primary button: applies the filter and closes the sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem kết quả'**
+  String get filterShow;
+
+  /// Chip that removes every filter
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá lọc'**
+  String get filterClear;
+
+  /// Empty state when the filter hides everything
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch khớp bộ lọc'**
+  String get filterNoMatch;
+
+  /// Active amount chip, only a minimum
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {amount}'**
+  String filterAmountFrom(String amount);
+
+  /// Active amount chip, only a maximum
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến {amount}'**
+  String filterAmountTo(String amount);
+
+  /// Chip naming the first of several choices
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} +{count}'**
+  String filterCountMore(String name, int count);
+
+  /// Filter sheet status option, short so three fit on one line
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ'**
+  String get filterPendingShort;
+
+  /// Detail row: the amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get detailAmount;
+
+  /// Detail screen hint above the editable rows
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào từng dòng để sửa'**
+  String get detailEditHint;
+
+  /// Detail note row when the note is empty
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có'**
+  String get detailNoNote;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa số tiền'**
+  String get editAmountTitle;
+
+  /// Edit sheet title; the sheet also switches expense or income
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi danh mục'**
+  String get editCategoryTitle;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ví'**
+  String get editWalletTitle;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi thời gian'**
+  String get editWhenTitle;
+
+  /// Edit sheet title
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa ghi chú'**
+  String get editNoteTitle;
+
+  /// Notice after a field of a transaction is edited
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thay đổi'**
+  String get editSaved;
+
+  /// Full-width bar under the list/bills switch that opens the filter sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc & sắp xếp'**
+  String get filterBarTitle;
+
+  /// Filter bar subtitle when nothing is filtered
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lọc'**
+  String get filterBarNone;
+
+  /// Filter bar subtitle: how many filter groups are on
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} đang bật'**
+  String filterBarActive(int count);
+
+  /// Home quick action: opens the fixed bills list (rent, power, water); scanning lives in the bottom bar
+  ///
+  /// In vi, this message translates to:
+  /// **'Bill cố định'**
+  String get homeQuickFixedBills;
+
+  /// Home quick action: opens the daily budget screen to set how much may be spent per day
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức ngày'**
+  String get homeQuickDailyLimit;
+
+  /// Month picker: arrow that shows the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm trước'**
+  String get homePreviousYear;
+
+  /// Month picker: arrow that shows the year after
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm sau'**
+  String get homeNextYear;
+
+  /// Title of the Apple Pay shortcut guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự ghi khi trả Apple Pay'**
+  String get applePayTitle;
+
+  /// Apple Pay guide: what the shortcut does
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.'**
+  String get applePayIntro;
+
+  /// Apple Pay guide: heading over the steps
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách cài'**
+  String get applePaySteps;
+
+  /// Apple Pay guide step 1
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở app Phím tắt, chọn tab Tự động hoá, bấm +.'**
+  String get applePayStep1;
+
+  /// Apple Pay guide step 2
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.'**
+  String get applePayStep2;
+
+  /// Apple Pay guide step 3
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn Tác vụ trống mới, thêm tác vụ Mở URL.'**
+  String get applePayStep3;
+
+  /// Apple Pay guide step 4
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.'**
+  String get applePayStep4;
+
+  /// Apple Pay guide step 5
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Xong. Lần trả tiền tiếp theo, Penny sẽ tự mở.'**
+  String get applePayStep5;
+
+  /// Apple Pay guide: heading over the link
+  ///
+  /// In vi, this message translates to:
+  /// **'Link để dán'**
+  String get applePayLink;
+
+  /// Apple Pay guide: copies the link
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép link'**
+  String get applePayCopy;
+
+  /// Notice after copying the Apple Pay link
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chép link'**
+  String get applePayCopied;
+
+  /// Apple Pay guide: opens the add screen the way the shortcut would
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử ngay'**
+  String get applePayTry;
+
+  /// Apple Pay guide: limits
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.'**
+  String get applePayLimits;
+
+  /// Grid tile that opens every category in a sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get categoryMore;
+
+  /// Title of the sheet listing every category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả danh mục'**
+  String get categoryAllTitle;
+
+  /// Title of the date range sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày'**
+  String get rangeTitle;
+
+  /// Range sheet summary before any day is picked
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm một ngày, hoặc thêm ngày cuối để chọn khoảng'**
+  String get rangePickStart;
+
+  /// Range sheet summary after the first day
+  ///
+  /// In vi, this message translates to:
+  /// **'chạm thêm ngày cuối nếu cần khoảng'**
+  String get rangePickEnd;
+
+  /// Range preset
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày qua'**
+  String get rangeLast7;
+
+  /// Range preset
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày qua'**
+  String get rangeLast30;
+
+  /// Calendar arrow tooltip
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng trước'**
+  String get rangePreviousMonth;
+
+  /// Calendar arrow tooltip
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng sau'**
+  String get rangeNextMonth;
+
+  /// Range sheet confirm button
+  ///
+  /// In vi, this message translates to:
+  /// **'Áp dụng'**
+  String get rangeApply;
+
+  /// Range sheet mode: pick days on a calendar
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get rangeModeDays;
+
+  /// Range sheet mode: pick a whole month
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng'**
+  String get rangeModeMonth;
+
+  /// Range sheet mode: pick a whole year
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm'**
+  String get rangeModeYear;
+
+  /// Filter chip label for a whole year
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm {year}'**
+  String rangeYear(String year);
+
+  /// Comparison with the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều hơn năm trước {percent}%'**
+  String statsVsLastYearUp(int percent);
+
+  /// Comparison with the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít hơn năm trước {percent}%'**
+  String statsVsLastYearDown(int percent);
+
+  /// Comparison with the year before
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng năm trước'**
+  String get statsVsLastYearSame;
+
+  /// Comparison with as many days just before
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều hơn kỳ trước {percent}%'**
+  String statsVsBeforeUp(int percent);
+
+  /// Comparison with as many days just before
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít hơn kỳ trước {percent}%'**
+  String statsVsBeforeDown(int percent);
+
+  /// Comparison with as many days just before
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng kỳ trước'**
+  String get statsVsBeforeSame;
+
+  /// Balance card label for a month other than this one; month is its name, upper case
+  ///
+  /// In vi, this message translates to:
+  /// **'CÒN LẠI {month}'**
+  String homeRemainingIn(String month);
+
+  /// Onboarding: jump to the storage choice
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get onboardingSkip;
+
+  /// Onboarding: next page
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get onboardingNext;
+
+  /// Onboarding: last page button
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get onboardingStart;
+
+  /// Onboarding page 1 title
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chi tiêu trong vài giây'**
+  String get onboardingRecordTitle;
+
+  /// Onboarding page 1 body
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.'**
+  String get onboardingRecordBody;
+
+  /// Onboarding page 2 title
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR, trả tiền nhanh'**
+  String get onboardingQrTitle;
+
+  /// Onboarding page 2 body
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã QR thanh toán: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.'**
+  String get onboardingQrBody;
+
+  /// Onboarding page 3 title
+  ///
+  /// In vi, this message translates to:
+  /// **'Biết tiền đi đâu'**
+  String get onboardingInsightTitle;
+
+  /// Onboarding page 3 body
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày, bill cố định có nhắc hạn, và biểu đồ theo ngày, tháng, năm.'**
+  String get onboardingInsightBody;
+
+  /// Onboarding page indicator, for screen readers
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang {page} trên {total}'**
+  String onboardingPage(int page, int total);
+
+  /// Settings switch: let iCloud/computer backups carry Penny's data
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa vào bản sao lưu iPhone'**
+  String get settingsOsBackup;
+
+  /// Under the OS backup switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.'**
+  String get settingsOsBackupBody;
+
+  /// Bill reminder action: opens the QR confirm screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả ngay'**
+  String get billActionPayNow;
+
+  /// Bill reminder action: records the payment with the saved amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả'**
+  String get billActionPaid;
+
+  /// Fixed bill: saves the QR code as a picture to Photos
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ảnh QR'**
+  String get fixedBillSaveQr;
+
+  /// After the QR image is saved
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu ảnh QR vào Ảnh'**
+  String get fixedBillQrSaved;
+
+  /// Photos permission refused
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny chưa được phép lưu vào Ảnh. Bật trong Cài đặt iPhone.'**
+  String get photosDenied;
+
+  /// Settings switch: copy bill photos into a Penny album in Photos
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu hoá đơn vào album Penny'**
+  String get settingsBillAlbum;
+
+  /// Under the Penny album switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.'**
+  String get settingsBillAlbumBody;
+
+  /// Pending screen: pick a receipt screenshot to confirm a payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Khớp bằng biên lai'**
+  String get receiptFromPhoto;
+
+  /// Receipt OCR found no amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được số tiền trên ảnh này'**
+  String get receiptNoAmount;
+
+  /// Receipt already matched before
+  ///
+  /// In vi, this message translates to:
+  /// **'Biên lai này đã dùng để xác nhận rồi'**
+  String get receiptUsed;
+
+  /// Receipt matched a pending payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận {amount} bằng biên lai'**
+  String receiptMatched(String amount);
+
+  /// Receipt matched nothing
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản chờ nào {amount} quanh giờ trên biên lai'**
+  String receiptNoMatch(String amount);
+
+  /// Several pending payments match one receipt
+  ///
+  /// In vi, this message translates to:
+  /// **'Biên lai này cho khoản nào?'**
+  String get receiptPickTitle;
+
+  /// Title of the payment methods guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình thức thanh toán'**
+  String get paymentMethodsTitle;
+
+  /// Home quick access tile that opens the payment methods guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán'**
+  String get homeQuickPayments;
+
+  /// Payment methods guide: one line under the title
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi cách trả tiền có một cách ghi vào Penny nhanh nhất.'**
+  String get paymentMethodsIntro;
+
+  /// Payment method: cash
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền mặt'**
+  String get paymentCashTitle;
+
+  /// How to record a cash payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Nhập tay, gõ số tiền, chọn danh mục rồi Lưu.'**
+  String get paymentCashBody;
+
+  /// Payment method: payment QR or bank transfer
+  ///
+  /// In vi, this message translates to:
+  /// **'QR thanh toán, chuyển khoản'**
+  String get paymentQrTitle;
+
+  /// How to record a QR or bank transfer payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, bấm Đã trả, hoặc chia sẻ ảnh biên lai từ app ngân hàng sang Penny để tự xác nhận.'**
+  String get paymentQrBody;
+
+  /// Payment method: card or paper receipt
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ, hoá đơn giấy'**
+  String get paymentCardTitle;
+
+  /// How to record a card payment with a paper receipt
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp hoá đơn: chụp xong chọn danh mục, ảnh được lưu kèm giao dịch.'**
+  String get paymentCardBody;
+
+  /// Payment method: Apple Pay
+  ///
+  /// In vi, this message translates to:
+  /// **'Apple Pay'**
+  String get paymentApplePayTitle;
+
+  /// Apple Pay before the shortcut is set up
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài một lần trong app Phím tắt: mỗi lần chạm iPhone trả tiền, Penny tự mở với số tiền và nơi mua điền sẵn.'**
+  String get paymentApplePayBody;
+
+  /// Apple Pay once the shortcut has opened Penny
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny tự mở sau mỗi lần bạn chạm iPhone trả tiền ở quầy.'**
+  String get paymentApplePayReady;
+
+  /// Tag on a payment method that needs setup first
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần cài đặt'**
+  String get paymentNeedsSetup;
+
+  /// Tag on a payment method that works now (Apple Pay once its shortcut is set up)
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẵn sàng'**
+  String get paymentReady;
+
+  /// Button that opens the Apple Pay shortcut guide
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt'**
+  String get paymentSetUp;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'vi'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'vi':
+      return AppLocalizationsVi();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,37 @@
+# Penny Android lanes. Run from android/: bundle exec fastlane <lane>
+# Signing reads android/key.properties; uploads read a Play service-account JSON path from PLAY_JSON_KEY. Both stay out of git.
+default_platform(:android)
+
+FLUTTER = ENV.fetch("FLUTTER", "fvm flutter")
+ROOT = File.expand_path("../..", __dir__)
+AAB = File.join(ROOT, "build/app/outputs/bundle/release/app-release.aab")
+
+platform :android do
+  desc "Analyze and run the tests"
+  lane :check do
+    sh("cd #{ROOT} && #{FLUTTER} analyze --fatal-infos && #{FLUTTER} test")
+  end
+
+  desc "Build a release .aab (options: build_number:42)"
+  lane :build do |options|
+    UI.important("android/key.properties missing: the bundle is debug-signed and Play will refuse it") unless File.exist?(File.join(ROOT, "android/key.properties"))
+    number = options[:build_number] ? "--build-number=#{options[:build_number]}" : ""
+    sh("cd #{ROOT} && #{FLUTTER} build appbundle --release #{number}")
+  end
+
+  desc "Build, then upload to the Play internal track as a draft (needs PLAY_JSON_KEY)"
+  lane :internal do |options|
+    ensure_env_vars(env_vars: %w[PLAY_JSON_KEY])
+    number = options[:build_number] || (google_play_track_version_codes(track: "internal", json_key: ENV["PLAY_JSON_KEY"]).max || 0) + 1
+    build(build_number: number)
+    upload_to_play_store(
+      track: "internal",
+      release_status: "draft",
+      aab: AAB,
+      json_key: ENV["PLAY_JSON_KEY"],
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

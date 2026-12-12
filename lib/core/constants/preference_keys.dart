@@ -1,0 +1,25 @@
+/// Keys in shared preferences; device-level choices only, never user data.
+final class PreferenceKeys {
+  static const String storageMode = 'storage_mode';
+  static const String themeMode = 'theme_mode';
+  static const String biometricLock = 'biometric_lock';
+  static const String language = 'language';
+  static const String statsChart = 'stats_chart';
+  static const String demoData = 'demo_data';
+  static const String lastBackupAt = 'last_backup_at';
+  static const String onboarded = 'onboarded';
+  static const String osBackup = 'os_backup';
+  static const String billAlbum = 'bill_album';
+
+  /// The Apple Pay shortcut has opened Penny at least once.
+  static const String applePayReady = 'apple_pay_ready';
+
+  /// sha256 of the bill photos this phone already copied to its "Penny" album (§2.6).
+  static const String billAlbumHashes = 'bill_album_hashes';
+
+  /// Cloud mode: this install's id in `users/{uid}/devices`, set when its Secure Enclave key is registered.
+  static const String cloudDeviceId = 'cloud_device_id';
+
+  /// Cloud mode: bill photos still to upload for one account (BillUploadQueue).
+  static String billUploadQueue(String uid) => 'bill_upload_queue_$uid';
+}

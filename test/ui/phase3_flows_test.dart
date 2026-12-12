@@ -1,0 +1,118 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:penny/core/constants/preference_keys.dart';
+import 'package:penny/core/router/app_routes.dart';
+import 'package:penny/features/categories/domain/enums/category_enums.dart';
+import 'package:penny/features/transactions/data/repositories/local_transaction_repository.dart';
+import 'package:penny/features/transactions/domain/entities/transaction_record.dart';
+
+import '../helpers/test_app.dart';
+
+void main() {
+  Future<String> addExpense(TestApp app, WidgetTester tester, {String note = 'Phở bò', int amount = 85000}) async => (await tester.runAsync(
+        () => LocalTransactionRepository(app.db).add(
+          TransactionDraft(
+            kind: CategoryKind.expense,
+            amount: amount,
+            categoryId: 'food',
+            categoryName: 'Ăn uống',
+            categoryIcon: 'food',
+            categoryRole: CategoryRole.spending,
+            walletId: 'cash',
+            note: note,
+            occurredAt: DateTime.now(),
+          ),
+        ),
+      ))!;
+
+  testWidgets('Statistics with no data keeps the tab and picker and shows the empty state for every chart', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.tap(find.bySemanticsLabel('Thống kê'));
+    await TestApp.settle(tester);
+    for (final String chart in <String>['Tròn', 'Cột', 'Theo ngày', '6 tháng']) {
+      await tester.tap(find.text(chart));
+      await TestApp.settle(tester);
+      expect(find.text('Chưa có khoản chi nào trong tháng này'), findsOneWidget, reason: chart);
+    }
+    await app.close(tester);
+  });
+
+  testWidgets('the chart picked on Statistics is kept for next time', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await addExpense(app, tester);
+    await tester.tap(find.bySemanticsLabel('Thống kê'));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Theo ngày'));
+    await TestApp.settle(tester);
+    expect(app.preferences.getString(PreferenceKeys.statsChart), 'daily');
+    expect(find.bySemanticsLabel(RegExp('Chi theo ngày')), findsOneWidget);
+
+    await tester.tap(find.text('Cột'));
+    await TestApp.settle(tester);
+    expect(find.text('Ăn uống'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('search finds a note without accents and opens its detail', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await addExpense(app, tester);
+    await addExpense(app, tester, note: 'Taxi', amount: 120000);
+    await app.open(tester, AppRoutes.search);
+    await tester.enterText(find.byType(EditableText), 'pho');
+    await TestApp.settle(tester);
+    expect(find.textContaining('Phở bò'), findsOneWidget);
+    expect(find.textContaining('Taxi'), findsNothing);
+
+    await tester.tap(find.textContaining('Phở bò'));
+    await TestApp.settle(tester);
+    expect(find.text('Chi tiết'), findsOneWidget);
+    expect(find.text('Thêm ảnh hoá đơn'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('deleting from the detail screen asks first, then removes it', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+    final String id = await addExpense(app, tester);
+
+    await app.open(tester, '${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
+    await TestApp.scrollTo(tester, find.text('Xoá giao dịch'));
+    await tester.tap(find.text('Xoá giao dịch'));
+    await TestApp.settle(tester);
+    expect(find.text('Xoá giao dịch?'), findsOneWidget);
+
+    await tester.tap(find.text('Xoá').last);
+    await TestApp.settle(tester);
+    final TransactionRecord? gone = await tester.runAsync<TransactionRecord?>(() => LocalTransactionRepository(app.db).get(id));
+
+    expect(gone, isNull);
+    await app.close(tester);
+  });
+
+  testWidgets('hiding a category marks it hidden on the manage screen', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, AppRoutes.categories);
+    expect(find.text('Đã ẩn'), findsNothing);
+
+    await tester.tap(find.byTooltip('Ẩn').first);
+    await TestApp.settle(tester);
+    expect(find.text('Đã ẩn'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('export warns the file is not encrypted and says when the range is empty', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, AppRoutes.export);
+    expect(find.textContaining('không được mã hoá'), findsOneWidget);
+
+    await tester.tap(find.text('Tháng trước'));
+    await tester.tap(find.text('Xuất'));
+    await TestApp.settle(tester);
+    expect(find.text('Không có giao dịch trong khoảng này'), findsOneWidget);
+    await app.close(tester);
+  });
+}

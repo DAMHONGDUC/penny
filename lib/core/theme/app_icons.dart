@@ -1,0 +1,110 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Every icon the app draws, and the sizes they come in.
+final class AppIcons {
+  static const IconData back = Icons.chevron_left_rounded;
+  static const IconData chevron = Icons.chevron_right_rounded;
+  static const IconData close = Icons.close_rounded;
+  static const IconData add = Icons.add_rounded;
+  static const IconData home = Icons.home_outlined;
+  static const IconData stats = Icons.bar_chart_rounded;
+  static const IconData list = Icons.format_list_bulleted_rounded;
+  static const IconData filter = Icons.filter_list_rounded;
+  static const IconData table = Icons.table_chart_outlined;
+  static const IconData document = Icons.description_outlined;
+  static const IconData shield = Icons.shield_outlined;
+  static const IconData radioOn = Icons.radio_button_checked_rounded;
+  static const IconData radioOff = Icons.radio_button_unchecked_rounded;
+  static const IconData chartDonut = Icons.donut_large_rounded;
+  static const IconData chartBars = Icons.sort_rounded;
+  static const IconData chartTrend = Icons.trending_up_rounded;
+  static const IconData expand = Icons.keyboard_arrow_down_rounded;
+  static const IconData paymentMethods = Icons.account_balance_wallet_outlined;
+  static const IconData zoom = Icons.open_in_full_rounded;
+  static const IconData manual = Icons.edit_outlined;
+  static const IconData incomeArrow = Icons.south_rounded;
+  static const IconData settings = Icons.tune_rounded;
+  static const IconData lock = Icons.lock_outline_rounded;
+  static const IconData faceId = Icons.face_retouching_natural_outlined;
+  static const IconData phone = Icons.smartphone_rounded;
+  static const IconData cloud = Icons.cloud_outlined;
+  static const IconData check = Icons.check_rounded;
+  static const IconData info = Icons.info_outline_rounded;
+  static const IconData warning = Icons.error_outline_rounded;
+  static const IconData delete = Icons.delete_outline_rounded;
+  static const IconData themeAuto = Icons.smartphone_outlined;
+  static const IconData themeLight = Icons.light_mode_outlined;
+  static const IconData themeDark = Icons.dark_mode_outlined;
+  static const IconData qr = Icons.qr_code_scanner_rounded;
+  static const IconData photo = Icons.photo_library_outlined;
+  static const IconData download = Icons.download_rounded;
+  static const IconData camera = Icons.photo_camera_outlined;
+  static const IconData bell = Icons.notifications_none_rounded;
+  static const IconData search = Icons.search_rounded;
+  static const IconData export = Icons.ios_share_rounded;
+  static const IconData receipt = Icons.receipt_long_outlined;
+
+  /// A payment of a fixed bill, beside its yellow amount.
+  static const IconData fixedBill = Icons.event_repeat_rounded;
+  static const IconData applePay = Icons.contactless_rounded;
+  static const IconData copy = Icons.copy_rounded;
+  static const IconData edit = Icons.edit_outlined;
+  static const IconData budget = Icons.speed_rounded;
+  static const IconData drag = Icons.drag_handle_rounded;
+  static const IconData hidden = Icons.visibility_off_outlined;
+  static const IconData visible = Icons.visibility_outlined;
+  static const IconData calendar = Icons.event_outlined;
+  static const IconData bank = Icons.account_balance_outlined;
+  static const IconData pending = Icons.schedule_rounded;
+  static const IconData categories = Icons.category_outlined;
+  static const IconData restore = Icons.restart_alt_rounded;
+  static const IconData up = Icons.arrow_upward_rounded;
+  static const IconData down = Icons.arrow_downward_rounded;
+  static const IconData flat = Icons.remove_rounded;
+
+  /// Category icons by the key stored on each category; unknown keys fall back to [other].
+  static const Map<String, IconData> category = <String, IconData>{
+    'food': Icons.local_cafe_outlined,
+    'transport': Icons.directions_car_outlined,
+    'shopping': Icons.shopping_bag_outlined,
+    'housing': Icons.home_outlined,
+    'bills': Icons.bolt_outlined,
+    'health': Icons.medical_services_outlined,
+    'entertainment': Icons.sports_esports_outlined,
+    'dating': Icons.favorite_border_rounded,
+    'education': Icons.menu_book_outlined,
+    'gifts': Icons.card_giftcard_outlined,
+    'savings': Icons.savings_outlined,
+    'card': Icons.credit_card_outlined,
+    'salary': Icons.payments_outlined,
+    'bonus': Icons.star_border_rounded,
+    'selling': Icons.sell_outlined,
+    'travel': Icons.flight_outlined,
+    'pets': Icons.pets_outlined,
+    'kids': Icons.child_friendly_outlined,
+    'beauty': Icons.spa_outlined,
+    'sport': Icons.fitness_center_outlined,
+    'phone': Icons.phone_iphone_outlined,
+    'coffee': Icons.coffee_outlined,
+    'other': Icons.more_horiz_rounded,
+  };
+
+  /// Choices on the Add category screen, in display order.
+  static const List<String> pickable = <String>['travel', 'pets', 'kids', 'beauty', 'sport', 'phone', 'coffee', 'gifts'];
+
+  static IconData forCategory(String key) => category[key] ?? category['other']!;
+}
+
+/// Icon sizes; a widget never types a number for an icon.
+enum AppIconSize {
+  small(16),
+  medium(20),
+  large(24),
+
+  /// Illustration size, for the one icon a page is about (onboarding).
+  hero(48);
+
+  const AppIconSize(this.value);
+
+  final double value;
+}

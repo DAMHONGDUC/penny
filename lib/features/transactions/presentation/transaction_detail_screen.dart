@@ -61,7 +61,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                   : const <Widget>[],
               actions: record.billPhotoPath != null
                   ? <Widget>[
-                      AppButton(label: l10n.detailRemovePhoto, variant: AppButtonVariant.text, onPressed: () => _removePhoto(context, ref, record)),
+                      AppButton(label: l10n.detailRemovePhoto, variant: AppButtonVariant.danger, onPressed: () => _removePhoto(context, ref, record)),
                       AppButton(label: l10n.detailReplace, variant: AppButtonVariant.secondary, onPressed: () => _addPhoto(context, ref, record)),
                     ]
                   : <Widget>[
@@ -81,40 +81,44 @@ class TransactionDetailScreen extends ConsumerWidget {
                   Text(record.isFixedBill ? '${when.format(record.occurredAt)} · ${l10n.fixedBillsTitle}' : when.format(record.occurredAt), style: AppTypography.caption(palette)),
                   SizedBox(height: AppSpacing.h16),
                   if (record.billPhotoPath != null) ...<Widget>[
-                    Semantics(
-                      button: true,
-                      label: '${l10n.detailBill} · ${l10n.detailZoom}',
-                      excludeSemantics: true,
-                      child: GestureDetector(
-                        onTap: () => BillViewer.show(context, record.billPhotoPath!),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(AppSpacing.r20),
-                          child: SizedBox(
-                            height: AppSpacing.billPreview,
-                            width: double.infinity,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: <Widget>[
-                                BillImage(path: record.billPhotoPath!),
-                                Positioned(
-                                  right: AppSpacing.w12,
-                                  bottom: AppSpacing.h12,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12, vertical: AppSpacing.h4),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          const AppIcon(AppIcons.expand, size: AppIconSize.small),
-                                          SizedBox(width: AppSpacing.w4),
-                                          Text(l10n.detailZoom, style: AppTypography.captionStrong(palette)),
-                                        ],
+                    AppSectionHeader(l10n.detailBill),
+                    SizedBox(height: AppSpacing.h8),
+                    // A thumbnail only: the full photo opens on tap.
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Semantics(
+                        button: true,
+                        label: '${l10n.detailBill} · ${l10n.detailZoom}',
+                        excludeSemantics: true,
+                        child: GestureDetector(
+                          onTap: () => BillViewer.show(context, record.billPhotoPath!),
+                          child: Container(
+                            width: AppSpacing.billThumb,
+                            height: AppSpacing.billThumb,
+                            foregroundDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(AppSpacing.r16),
+                              border: Border.all(color: palette.line, width: AppSpacing.h2 / 2),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(AppSpacing.r16),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: <Widget>[
+                                  BillImage(path: record.billThumbPath ?? record.billPhotoPath!),
+                                  Positioned(
+                                    right: AppSpacing.w4,
+                                    bottom: AppSpacing.h4,
+                                    // Dark in both themes: it must read on a white receipt.
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(color: AppPalette.dark.background.withValues(alpha: AppPalette.badgeOpacity), shape: BoxShape.circle),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(AppSpacing.w4),
+                                        child: AppIcon(AppIcons.zoom, size: AppIconSize.small, color: AppPalette.dark.ink),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),

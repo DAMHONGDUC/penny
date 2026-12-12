@@ -19,6 +19,7 @@ final class AppIcons {
   static const IconData chartBars = Icons.sort_rounded;
   static const IconData chartTrend = Icons.trending_up_rounded;
   static const IconData expand = Icons.keyboard_arrow_down_rounded;
+  static const IconData zoom = Icons.open_in_full_rounded;
   static const IconData manual = Icons.edit_outlined;
   static const IconData incomeArrow = Icons.south_rounded;
   static const IconData settings = Icons.tune_rounded;

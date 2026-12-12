@@ -32,6 +32,9 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// Faded rows: hidden categories and the like; their label still says why.
   static const double disabledOpacity = 0.5;
 
+  /// A small dark badge laid over a photo, such as the zoom mark on a bill thumbnail.
+  static const double badgeOpacity = 0.6;
+
   /// QR codes stay dark on white in both themes so every scanner reads them.
   static const Color qrPaper = Color(0xFFFFFFFF);
   static const Color qrInk = Color(0xFF000000);

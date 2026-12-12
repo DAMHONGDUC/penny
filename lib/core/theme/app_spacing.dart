@@ -69,8 +69,11 @@ final class AppSpacing {
   /// A colour choice under the icon grid; big enough to tap (44 pt).
   static double get toneDot => 44.r;
 
-  /// Bill photo on the transaction detail screen.
-  static double get billPreview => 240.h;
+  /// Outline of a secondary button.
+  static const double stroke = 1.5;
+
+  /// Bill thumbnail on the transaction detail screen; a tap opens the full photo.
+  static double get billThumb => 88.r;
 
   /// Widest a value may grow at the end of a row before it wraps.
   static double get valueMaxWidth => 200.w;

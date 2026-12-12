@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/bootstrap/core_providers.dart';
 import 'core/router/app_router.dart';
+import 'core/theme/app_style.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_presenters.dart';
 import 'features/lock/providers.dart';
@@ -58,6 +60,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
     final GoRouter router = ref.watch(routerProvider);
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final AppLanguage? language = ref.watch(languageProvider);
+    final AppStyle style = ref.watch(appStyleProvider);
 
     return ScreenUtilInit(
       designSize: PennyApp.designSize,
@@ -65,8 +68,8 @@ class _PennyAppState extends ConsumerState<PennyApp> {
       builder: (BuildContext _, Widget? _) => MaterialApp.router(
         onGenerateTitle: (BuildContext context) => AppLocalizations.of(context).appName,
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
+        theme: AppTheme.light(style),
+        darkTheme: AppTheme.dark(style),
         themeMode: themeMode,
         locale: language?.locale,
         supportedLocales: AppLocalizations.supportedLocales,

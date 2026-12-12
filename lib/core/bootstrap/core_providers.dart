@@ -1,14 +1,26 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/preference_keys.dart';
 import '../db/app_database.dart';
 import '../logging/app_logger.dart';
+import '../theme/app_style.dart';
 
 /// Opened by `AppBootstrap` before the first frame and injected as an override.
 final Provider<SharedPreferences> preferencesProvider = Provider<SharedPreferences>(
   (Ref ref) => throw UnimplementedError('preferencesProvider is overridden in AppBootstrap'),
 );
+
+/// Liquid Glass on iOS 26 and later, the classic look elsewhere; read once, the OS cannot change under the app.
+final Provider<AppStyle> appStyleProvider = Provider<AppStyle>((Ref ref) {
+  final AppStyle style = AppLook.detect(isIos: Platform.isIOS, osVersion: Platform.operatingSystemVersion);
+
+  AppLogger.info(LogFlow.startup, 'app style', <String, Object?>{'style': style.name, 'os': Platform.operatingSystemVersion});
+
+  return style;
+});
 
 /// The sample-data switch in Settings; on, every screen reads the demo database instead.
 final NotifierProvider<DemoDataController, bool> demoDataProvider = NotifierProvider<DemoDataController, bool>(DemoDataController.new);

@@ -144,6 +144,20 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// Deeper shadow under the floating bottom bar.
   Color get floatShadow => ink.withValues(alpha: 0.10);
 
+  bool get _light => background.computeLuminance() > 0.5;
+
+  /// Liquid Glass (AppGlass): the tint over the blur, a denser one for sheets, the bright edge and the top-left shine.
+  Color get glassTint => surface.withValues(alpha: _light ? 0.55 : 0.6);
+
+  /// A glass track on the page itself (segmented control): dense enough that the white selection shows on a white page.
+  Color get glassTrack => segment.withValues(alpha: 0.85);
+
+  Color get glassSheet => surface.withValues(alpha: _light ? 0.82 : 0.86);
+
+  Color get glassEdge => Colors.white.withValues(alpha: _light ? 0.75 : 0.16);
+
+  Color get glassShine => Colors.white.withValues(alpha: _light ? 0.5 : 0.1);
+
   @override
   AppPalette copyWith() => this;
 

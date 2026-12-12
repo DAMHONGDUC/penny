@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EA6A2E"/><stop offset="1" stop-color="#C2410C"/></linearGradient>
+<linearGradient id="coin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#F4A62A"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g fill="#FFF4EC" stroke="#FFF4EC" stroke-linejoin="round">
+  <path d="M616 408 L650 346 L702 414 Z" stroke-width="36"/>
+  <rect x="372" y="660" width="78" height="150" rx="26" stroke-width="0"/>
+  <rect x="594" y="660" width="78" height="150" rx="26" stroke-width="0"/>
+  <ellipse cx="522" cy="575" rx="258" ry="200" stroke-width="0"/>
+  <rect x="730" y="508" width="92" height="118" rx="34" stroke-width="0"/>
+</g>
+<path d="M270 548 Q226 552 226 512 Q226 480 256 482" fill="none" stroke="#FFF4EC" stroke-width="30" stroke-linecap="round"/>
+<rect x="457" y="400" width="130" height="26" rx="13" fill="#C2410C" opacity="0.5"/>
+<circle cx="686" cy="530" r="20" fill="#3A1A0A"/>
+<circle cx="792" cy="548" r="10" fill="#C2410C"/><circle cx="792" cy="586" r="10" fill="#C2410C"/>
+<circle cx="522" cy="248" r="90" fill="url(#coin)"/>
+<circle cx="522" cy="248" r="63" fill="none" stroke="#FFF4EC" stroke-opacity="0.55" stroke-width="12"/>
+<rect x="508" y="204" width="28" height="88" rx="14" fill="#FFF4EC" fill-opacity="0.8"/>
+</svg>

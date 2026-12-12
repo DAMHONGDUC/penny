@@ -37,7 +37,13 @@ class TransactionTile extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.h8),
           child: Row(
             children: <Widget>[
-              _RowIcon(iconKey: record.categoryIcon, tone: record.categoryTone, income: record.isIncome),
+              // A paid expense says so on its icon, so it reads apart from one still waiting for confirmation.
+              _RowIcon(
+                iconKey: record.categoryIcon,
+                tone: record.categoryTone,
+                income: record.isIncome,
+                paidLabel: !record.isPending && !record.isIncome ? l10n.statusPaid : null,
+              ),
               SizedBox(width: AppSpacing.w12),
               Expanded(
                 child: Column(
@@ -50,8 +56,6 @@ class TransactionTile extends StatelessWidget {
                       children: <Widget>[
                         if (record.isFixedBill) _Mark(icon: AppIcons.fixedBill, label: l10n.fixedBillsTitle),
                         if (record.isPending) _Mark(icon: AppIcons.pending, label: l10n.pendingTitle),
-                        // A paid expense says so, so it reads apart from one still waiting for confirmation.
-                        if (!record.isPending && !record.isIncome) _Mark(icon: AppIcons.paid, label: l10n.statusPaid, color: palette.primary),
                         if (record.hasBill) _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
                         Flexible(child: Text(detail, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
@@ -72,43 +76,68 @@ class TransactionTile extends StatelessWidget {
   }
 }
 
-/// A small mark before the quiet line; screen readers get its [label].
+/// A small muted mark before the quiet line; screen readers get its [label].
 class _Mark extends StatelessWidget {
-  const _Mark({required this.icon, required this.label, this.color});
+  const _Mark({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
-
-  /// Muted unless the mark is good news, such as paid.
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(right: AppSpacing.w4),
-      child: Semantics(label: label, child: AppIcon(icon, size: AppIconSize.small, color: color ?? context.palette.muted)),
+      child: Semantics(label: label, child: AppIcon(icon, size: AppIconSize.small, color: context.palette.muted)),
     );
   }
 }
 
-/// 40 round with a soft wash of the category's colour; money in stays green.
+/// 40 round with a soft wash of the category's colour; money in stays green. A paid expense wears a verified badge on it.
 class _RowIcon extends StatelessWidget {
-  const _RowIcon({required this.iconKey, required this.tone, required this.income});
+  const _RowIcon({required this.iconKey, required this.tone, required this.income, this.paidLabel});
 
   final String iconKey;
   final int? tone;
   final bool income;
+
+  /// Set on a paid expense: the badge's label for screen readers.
+  final String? paidLabel;
+
+  /// How far the badge hangs past the circle's edge.
+  static double get badgeOverhang => AppSpacing.w4;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final Color colour = income ? palette.income : palette.categoryColor(iconKey, tone: tone);
 
-    return Container(
+    final String? paid = paidLabel;
+    final Widget circle = Container(
       width: AppSpacing.rowIcon,
       height: AppSpacing.rowIcon,
       decoration: BoxDecoration(shape: BoxShape.circle, color: colour.withValues(alpha: AppPalette.washOpacity)),
       child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: colour)),
+    );
+
+    if (paid == null) return circle;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        circle,
+        Positioned(
+          right: -badgeOverhang,
+          bottom: -badgeOverhang,
+          // A ring of the page colour cuts the badge out of the circle under it.
+          child: DecoratedBox(
+            decoration: BoxDecoration(shape: BoxShape.circle, color: palette.background),
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.h2 / 2),
+              child: AppIcon(AppIcons.paid, size: AppIconSize.small, color: palette.primary, semanticLabel: paid),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

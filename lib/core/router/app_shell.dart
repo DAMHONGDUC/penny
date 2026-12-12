@@ -50,7 +50,7 @@ class AppShell extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.navInset, 0, AppSpacing.navInset, AppSpacing.bottomEdge),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.navInset),
           // Liquid Glass: the bar floats as glass over the scrolling list.
           child: context.look.glass
               ? AppGlass(borderRadius: BorderRadius.circular(AppSpacing.r32), child: tabs)

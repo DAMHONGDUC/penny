@@ -93,14 +93,14 @@ final class AppSpacing {
   /// [bottomEdge], or [keyboardGap] while the keyboard is up.
   static double bottomGap(BuildContext context) => MediaQuery.viewInsetsOf(context).bottom > 0 ? keyboardGap : bottomEdge;
 
-  /// Floating bottom bar: height and side inset; it sits [bottomEdge] above the safe area.
+  /// Floating bottom bar: height and side inset; it sits right on the safe area, no extra gap (owner's rule).
   static double get navHeight => 56.h;
   static double get navInset => 20.w;
 
   /// Space a scroll view leaves at its end so the last row sits [h24] above the floating bar.
   /// The home indicator inset is read from the view: the shell's Scaffold zeroes it for its body.
   static double navClearance(BuildContext context) =>
-      MediaQueryData.fromView(View.of(context)).viewPadding.bottom + bottomEdge + navHeight + h24;
+      MediaQueryData.fromView(View.of(context)).viewPadding.bottom + navHeight + h24;
 
   /// The round add button inside the bar.
   static double get navAddButton => 44.r;

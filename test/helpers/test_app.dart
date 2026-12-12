@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:penny/core/theme/app_style.dart';
 import 'package:penny/app.dart';
 import 'package:penny/core/bootstrap/core_providers.dart';
 import 'package:penny/core/constants/preference_keys.dart';
@@ -25,7 +26,12 @@ final class TestApp {
   final FakeNotificationGateway notifications;
   final SharedPreferences preferences;
 
-  static Future<TestApp> pump(WidgetTester tester, {String language = 'vi', Map<String, Object> preferences = const <String, Object>{}}) async {
+  static Future<TestApp> pump(
+    WidgetTester tester, {
+    String language = 'vi',
+    Map<String, Object> preferences = const <String, Object>{},
+    AppStyle style = AppStyle.classic,
+  }) async {
     tester.view
       ..physicalSize = PennyApp.designSize * 3
       ..devicePixelRatio = 3;
@@ -39,6 +45,7 @@ final class TestApp {
       ProviderScope(
         overrides: <Override>[
           preferencesProvider.overrideWithValue(prefs),
+          appStyleProvider.overrideWithValue(style),
           databaseProvider.overrideWithValue(app.db),
           notificationGatewayProvider.overrideWithValue(app.notifications),
         ],

@@ -975,6 +975,7 @@ class AppLocalizationsVi extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days ngày trước',
+      one: 'Hôm qua',
       zero: 'Hôm nay',
     );
     return '$_temp0';

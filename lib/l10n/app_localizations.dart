@@ -1856,7 +1856,7 @@ abstract class AppLocalizations {
   /// Age of the last backup
   ///
   /// In vi, this message translates to:
-  /// **'{days, plural, =0{Hôm nay} other{{days} ngày trước}}'**
+  /// **'{days, plural, =0{Hôm nay} =1{Hôm qua} other{{days} ngày trước}}'**
   String settingsLastBackupAgo(int days);
 
   /// Budget screen: label over the big amount

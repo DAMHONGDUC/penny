@@ -61,7 +61,7 @@ Lanes live in `ios/fastlane/` and `android/fastlane/`; fastlane is pinned in the
 
 ## Sample data
 
-Settings → Data → **Sample data** switches every screen to a second database, `penny_demo`, filled with three months of spending, two fixed bills, a daily budget and one pending QR payment (`lib/features/demo/data/demo_seeder.dart`). The user's own database is never touched; turning the switch off goes back to it. Home shows a banner while it is on.
+Debug builds only: Settings → Data → **Sample data** switches every screen to a second database, `penny_demo`, filled with three months of spending, two fixed bills, a daily budget and one pending QR payment (`lib/features/demo/data/demo_seeder.dart`). The user's own database is never touched; turning the switch off goes back to it. Home shows a banner while it is on. A release build hides the switch and always opens the real database, even if a debug run left it on.
 
 ## App icon
 

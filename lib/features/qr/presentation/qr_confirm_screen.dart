@@ -146,6 +146,10 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                       Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
                     ],
                   ),
+                  if (_amountLocked) ...<Widget>[
+                    SizedBox(height: AppSpacing.h4),
+                    Text(l10n.confirmAmountFromCode, style: AppTypography.caption(palette)),
+                  ],
                   if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h4), AppErrorLine(text: l10n.addAmountMissing)],
                   SizedBox(height: AppSpacing.h20),
                   AppCard(
@@ -167,7 +171,10 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                                 ),
                                 SizedBox(width: AppSpacing.w8),
                               ],
-                              Text(category?.name ?? l10n.confirmPickCategory, style: AppTypography.bodyStrong(palette).copyWith(color: category == null ? palette.muted : palette.ink)),
+                              if (category == null)
+                                Text(l10n.confirmPickCategory, style: AppTypography.bodyStrong(palette).copyWith(color: palette.muted))
+                              else
+                                _CategoryValue(category: category),
                               AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
                             ],
                           ),
@@ -372,11 +379,9 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   }
 }
 
+/// Who receives the money, in full so the user can check it before paying: bank, account number, holder.
 class _Payee extends StatelessWidget {
   const _Payee({required this.name, required this.qr});
-
-  /// Digits of the account shown; the rest is masked.
-  static const int visibleDigits = 4;
 
   final String name;
   final VietQr qr;
@@ -385,36 +390,107 @@ class _Payee extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String bank = BankDirectory.byBin(qr.bankBin)?.name ?? qr.bankBin;
-    final String account = qr.accountNumber.length <= visibleDigits ? qr.accountNumber : '••• ${qr.accountNumber.substring(qr.accountNumber.length - visibleDigits)}';
+    final String bank = BankDirectory.byBin(qr.bankBin)?.name ?? l10n.confirmUnknownBank(qr.bankBin);
+    final String? holder = qr.accountName;
 
-    return Row(
-      children: <Widget>[
-        Container(
-          width: AppSpacing.rowIcon,
-          height: AppSpacing.rowIcon,
-          decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
-          child: Center(
-            child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
-          ),
-        ),
-        SizedBox(width: AppSpacing.w12),
-        Expanded(
-          child: Semantics(
-            label: '${l10n.confirmTo} $name',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      child: Column(
+        children: <Widget>[
+          Padding(
+            padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h16, AppSpacing.w20, AppSpacing.h8),
+            child: Row(
               children: <Widget>[
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
-                Text('$bank · $account', style: AppTypography.caption(palette)),
+                Container(
+                  width: AppSpacing.rowIcon,
+                  height: AppSpacing.rowIcon,
+                  decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
+                  child: Center(
+                    child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.w12),
+                Expanded(
+                  child: Semantics(
+                    label: '${l10n.confirmTo} $name',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(l10n.confirmTo, style: AppTypography.caption(palette)),
+                        Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
+                      ],
+                    ),
+                  ),
+                ),
+                AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.income),
+                SizedBox(width: AppSpacing.w4),
+                Text('VietQR', style: AppTypography.captionStrong(palette).copyWith(color: palette.income)),
               ],
             ),
           ),
+          const AppDivider(),
+          AppRow(label: l10n.confirmPayeeBank, trailing: _PayeeValue(bank)),
+          const AppDivider(),
+          AppRow(label: l10n.confirmPayeeAccount, trailing: _PayeeValue(qr.accountNumber, tabular: true)),
+          const AppDivider(),
+          AppRow(label: l10n.confirmPayeeHolder, trailing: _PayeeValue(holder ?? l10n.confirmPayeeNotInCode, muted: holder == null)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A payee value at the end of its row; long names wrap instead of pushing the label out.
+class _PayeeValue extends StatelessWidget {
+  const _PayeeValue(this.text, {this.tabular = false, this.muted = false});
+
+  final String text;
+  final bool tabular;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
+      child: Text(
+        text,
+        textAlign: TextAlign.end,
+        style: AppTypography.bodyStrong(palette).copyWith(color: muted ? palette.muted : palette.ink, fontFeatures: tabular ? AppTypography.tabular : null),
+      ),
+    );
+  }
+}
+
+/// The picked category as the grid shows it: its icon in its colour, on a wash of that colour, then its name.
+class _CategoryValue extends StatelessWidget {
+  const _CategoryValue({required this.category});
+
+  final Category category;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final Color colour = palette.categoryColor(category.iconKey, tone: category.tone);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: colour.withValues(alpha: AppPalette.washOpacity), borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12, vertical: AppSpacing.h4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              AppIcon(AppIcons.forCategory(category.iconKey), size: AppIconSize.small, color: colour),
+              SizedBox(width: AppSpacing.w4),
+              Flexible(
+                child: Text(category.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette).copyWith(color: palette.ink)),
+              ),
+            ],
+          ),
         ),
-        AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.income),
-        SizedBox(width: AppSpacing.w4),
-        Text('VietQR', style: AppTypography.captionStrong(palette).copyWith(color: palette.income)),
-      ],
+      ),
     );
   }
 }

@@ -7,9 +7,10 @@ import '../theme/app_typography.dart';
 import 'app_glass.dart';
 import 'app_primitives.dart';
 
-enum AppButtonVariant { primary, secondary, text, danger }
+/// Owner's rule: the main action is filled, a side action is outlined, a delete is filled red.
+enum AppButtonVariant { primary, secondary, danger }
 
-/// The one labelled button; the look is the [variant], padding is the same for all.
+/// The one labelled button; the look is the [variant], size and padding are the same for all.
 class AppButton extends StatelessWidget {
   const AppButton({super.key, required this.label, required this.onPressed, this.variant = AppButtonVariant.primary, this.icon});
 
@@ -22,52 +23,45 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final bool enabled = onPressed != null;
-    final (Color background, Color foreground) = switch (variant) {
-      AppButtonVariant.primary => (palette.primary, palette.onPrimary),
-      AppButtonVariant.secondary => (palette.chip, palette.ink),
-      AppButtonVariant.text => (Colors.transparent, palette.ink),
-      AppButtonVariant.danger => (Colors.transparent, palette.danger),
+    // Fill (null: none), label colour, outline (null: none).
+    final (Color? fill, Color foreground, Color? outline) = switch (variant) {
+      AppButtonVariant.primary => (palette.primary, palette.onPrimary, null),
+      AppButtonVariant.secondary => (null, palette.primary, palette.primary),
+      AppButtonVariant.danger => (palette.danger, palette.onPrimary, null),
     };
-    final bool filled = variant == AppButtonVariant.primary || variant == AppButtonVariant.secondary;
-    final double height = filled ? AppSpacing.buttonHeight : AppSpacing.touchTarget;
-    // Liquid Glass: the filled buttons become glass, the primary one tinted with the brand colour.
-    final bool glass = filled && context.look.glass;
+    final StadiumBorder shape = StadiumBorder(side: outline == null ? BorderSide.none : BorderSide(color: outline, width: AppSpacing.stroke));
+    // Liquid Glass: the button becomes glass, a filled one tinted with its colour.
+    final bool glass = context.look.glass;
     final Widget button = Material(
-        color: glass ? Colors.transparent : background,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onPressed,
-          child: SizedBox(
-            height: height,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (icon != null) AppIcon(icon!, color: foreground),
-                  if (icon != null) SizedBox(width: AppSpacing.w8),
-                  // Long labels and large text sizes shorten the label instead of overflowing the pill.
-                  Flexible(
-                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette).copyWith(color: foreground)),
-                  ),
-                ],
-              ),
+      color: glass ? Colors.transparent : (fill ?? Colors.transparent),
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: onPressed,
+        child: SizedBox(
+          height: AppSpacing.buttonHeight,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (icon != null) AppIcon(icon!, color: foreground),
+                if (icon != null) SizedBox(width: AppSpacing.w8),
+                // Long labels and large text sizes shorten the label instead of overflowing the pill.
+                Flexible(
+                  child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette).copyWith(color: foreground)),
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
 
     return Opacity(
       opacity: enabled ? 1 : 0.4,
-      child: glass
-          ? AppGlass(
-              borderRadius: BorderRadius.circular(AppSpacing.rPill),
-              tint: variant == AppButtonVariant.primary ? palette.primary : null,
-              child: button,
-            )
-          : button,
+      child: glass ? AppGlass(borderRadius: BorderRadius.circular(AppSpacing.rPill), tint: fill, child: button) : button,
     );
   }
 }

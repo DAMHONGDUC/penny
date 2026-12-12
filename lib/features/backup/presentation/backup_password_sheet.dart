@@ -57,7 +57,7 @@ class _BackupPasswordSheetState extends State<BackupPasswordSheet> {
         SizedBox(height: AppSpacing.h16),
         AppButton(label: widget.confirmLabel, onPressed: _submit),
         SizedBox(height: AppSpacing.actionGap),
-        AppButton(label: l10n.commonCancel, variant: AppButtonVariant.text, onPressed: () => Navigator.of(context).pop()),
+        AppButton(label: l10n.commonCancel, variant: AppButtonVariant.secondary, onPressed: () => Navigator.of(context).pop()),
       ],
     );
   }

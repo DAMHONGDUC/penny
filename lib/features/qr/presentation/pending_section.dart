@@ -112,7 +112,7 @@ class PendingSheet extends StatelessWidget {
           SizedBox(height: AppSpacing.actionGap),
           SizedBox(
             width: double.infinity,
-            child: AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.text, onPressed: () => context.pop(false)),
+            child: AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.secondary, onPressed: () => context.pop(false)),
           ),
         ],
       ),

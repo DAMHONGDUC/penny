@@ -12,9 +12,9 @@ import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../transactions/providers.dart';
 
-/// The file behind a stored relative path.
+/// The file behind a stored relative path, fetched from the cloud copy when this phone lacks it.
 final FutureProviderFamily<File, String> billFileProvider =
-    FutureProvider.family<File, String>((Ref ref, String relativePath) => ref.watch(billPhotoStoreProvider).resolve(relativePath));
+    FutureProvider.family<File, String>((Ref ref, String relativePath) => ref.watch(billPhotoStoreProvider).fetch(relativePath));
 
 /// A stored bill photo, cropped to its box; a missing file shows the receipt icon instead.
 class BillImage extends ConsumerWidget {

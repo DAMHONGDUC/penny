@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/logging/app_logger.dart';
+import 'bill_cloud.dart';
 
 /// The two files kept per bill (PLAN.md §2.6 step 2).
 final class BillPhotoFiles {
@@ -23,9 +25,10 @@ final class BillPhotoPaths {
   final String thumbPath;
 }
 
-/// Compresses bill photos and keeps them in `documents/bills/`.
+/// Compresses bill photos and keeps them in `documents/bills/`; in cloud mode [cloud] also holds a
+/// copy, so another phone signed in to the same account fetches what it is missing.
 final class BillPhotoStore {
-  BillPhotoStore({Future<Directory> Function()? root}) : _root = root ?? getApplicationDocumentsDirectory;
+  BillPhotoStore({Future<Directory> Function()? root, this.cloud}) : _root = root ?? getApplicationDocumentsDirectory;
 
   static const String folder = 'bills';
   static const int photoEdge = 1600;
@@ -34,6 +37,7 @@ final class BillPhotoStore {
   static const int thumbQuality = 70;
 
   final Future<Directory> Function() _root;
+  final BillCloud? cloud;
 
   /// Longest edge to [photoEdge] and [thumbEdge], JPEG; runs off the UI isolate.
   static Future<BillPhotoFiles> compress(Uint8List source) => compute(_compress, source);
@@ -76,6 +80,8 @@ final class BillPhotoStore {
         'photoBytes': files.photo.length,
         'thumbBytes': files.thumb.length,
       });
+      // Not awaited, like every cloud write: the photo shows from the device while offline.
+      unawaited(upload(<String>[paths.photoPath, paths.thumbPath]));
 
       return paths;
     } catch (error, stackTrace) {
@@ -86,8 +92,66 @@ final class BillPhotoStore {
 
   Future<File> resolve(String relativePath) async => File(p.join((await _root()).path, relativePath));
 
-  /// Penny's copies only; a copy in the phone's photo library belongs to the user.
+  /// The device file, fetched from [cloud] first when this phone does not have it.
+  Future<File> fetch(String relativePath) async {
+    final File file = await resolve(relativePath);
+    final BillCloud? remote = cloud;
+
+    if (remote == null || await file.exists()) return file;
+    try {
+      await remote.download(relativePath, file);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.bills, 'fetch photo failed', error, stackTrace, <String, Object?>{'path': relativePath});
+    }
+
+    return file;
+  }
+
+  /// Copies the device files to [to] (or [cloud]); returns how many landed. One failure skips that file only.
+  Future<int> upload(List<String?> relativePaths, {BillCloud? to}) async {
+    final BillCloud? remote = to ?? cloud;
+    int landed = 0;
+
+    if (remote == null) return landed;
+    for (final String? path in relativePaths) {
+      if (path == null) continue;
+      try {
+        final File file = await resolve(path);
+
+        if (!await file.exists()) continue;
+        await remote.upload(path, file);
+        landed++;
+      } catch (error, stackTrace) {
+        AppLogger.error(LogFlow.bills, 'upload photo failed', error, stackTrace, <String, Object?>{'path': path});
+      }
+    }
+
+    return landed;
+  }
+
+  /// Fetches every file this phone lacks from [from]; returns how many arrived.
+  Future<int> downloadMissing(List<String?> relativePaths, {required BillCloud from}) async {
+    int arrived = 0;
+
+    for (final String? path in relativePaths) {
+      if (path == null) continue;
+      try {
+        final File file = await resolve(path);
+
+        if (await file.exists()) continue;
+        if (await from.download(path, file)) arrived++;
+      } catch (error, stackTrace) {
+        AppLogger.error(LogFlow.bills, 'download photo failed', error, stackTrace, <String, Object?>{'path': path});
+      }
+    }
+
+    return arrived;
+  }
+
+  /// Penny's copies only, on the device and in [cloud]; a copy in the phone's photo library belongs to the user.
   Future<void> delete(List<String?> relativePaths) async {
+    final BillCloud? remote = cloud;
+
     for (final String? path in relativePaths) {
       if (path == null) continue;
       try {
@@ -97,6 +161,7 @@ final class BillPhotoStore {
       } catch (error, stackTrace) {
         AppLogger.error(LogFlow.bills, 'delete photo failed', error, stackTrace, <String, Object?>{'path': path});
       }
+      if (remote != null) unawaited(remote.delete(path).catchError((Object _) {}));
     }
   }
 }

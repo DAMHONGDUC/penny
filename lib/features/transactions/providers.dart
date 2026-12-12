@@ -7,6 +7,7 @@ import '../../core/logging/app_logger.dart';
 import '../../core/utils/month_utils.dart';
 import '../bills/data/bill_album.dart';
 import '../bills/data/bill_photo_store.dart';
+import '../bills/providers.dart';
 import '../budget/providers.dart';
 import '../fixed_bills/providers.dart';
 import '../storage_mode/providers.dart';
@@ -93,7 +94,7 @@ final StreamProvider<List<TransactionRecord>> pendingTransactionsProvider =
 final StreamProvider<List<TransactionRecord>> billTransactionsProvider =
     StreamProvider<List<TransactionRecord>>((Ref ref) => ref.watch(transactionRepositoryProvider).watchWithBills());
 
-final Provider<BillPhotoStore> billPhotoStoreProvider = Provider<BillPhotoStore>((Ref ref) => BillPhotoStore());
+final Provider<BillPhotoStore> billPhotoStoreProvider = Provider<BillPhotoStore>((Ref ref) => BillPhotoStore(cloud: ref.watch(billCloudProvider)));
 
 final Provider<TransactionActions> transactionActionsProvider = Provider<TransactionActions>(
   (Ref ref) => TransactionActions(

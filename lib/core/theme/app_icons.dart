@@ -56,6 +56,7 @@ final class AppIcons {
   static const IconData calendar = Icons.event_outlined;
   static const IconData bank = Icons.account_balance_outlined;
   static const IconData pending = Icons.schedule_rounded;
+  static const IconData paid = Icons.verified_rounded;
   static const IconData categories = Icons.category_outlined;
   static const IconData restore = Icons.restart_alt_rounded;
   static const IconData up = Icons.arrow_upward_rounded;

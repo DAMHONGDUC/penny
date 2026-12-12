@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/router/app_routes.dart';
+import 'package:penny/core/theme/app_icons.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import 'package:penny/features/fixed_bills/domain/saved_qr.dart';
@@ -60,6 +61,23 @@ void main() {
     expect(find.text('Đã ghi nhận thanh toán'), findsOneWidget);
     // Nothing left to confirm: the screen closes and Home drops the banner.
     expect(find.text('1 khoản chờ xác nhận'), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('a pending payment shows the clock, and the paid mark once Paid is tapped', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await addPending(app, tester);
+    await TestApp.settle(tester);
+    expect(find.byIcon(AppIcons.pending), findsOneWidget);
+    expect(find.byIcon(AppIcons.paid), findsNothing);
+
+    await tester.tap(find.text('1 khoản chờ xác nhận'));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Đã trả').first);
+    await TestApp.settle(tester);
+    expect(find.byIcon(AppIcons.paid), findsOneWidget);
+    expect(find.byIcon(AppIcons.pending), findsNothing);
     await app.close(tester);
   });
 

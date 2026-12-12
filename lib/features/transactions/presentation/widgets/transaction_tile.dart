@@ -50,6 +50,8 @@ class TransactionTile extends StatelessWidget {
                       children: <Widget>[
                         if (record.isFixedBill) _Mark(icon: AppIcons.fixedBill, label: l10n.fixedBillsTitle),
                         if (record.isPending) _Mark(icon: AppIcons.pending, label: l10n.pendingTitle),
+                        // A paid expense says so, so it reads apart from one still waiting for confirmation.
+                        if (!record.isPending && !record.isIncome) _Mark(icon: AppIcons.paid, label: l10n.statusPaid, color: palette.primary),
                         if (record.hasBill) _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
                         Flexible(child: Text(detail, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
@@ -70,18 +72,21 @@ class TransactionTile extends StatelessWidget {
   }
 }
 
-/// A small muted mark before the quiet line; screen readers get its [label].
+/// A small mark before the quiet line; screen readers get its [label].
 class _Mark extends StatelessWidget {
-  const _Mark({required this.icon, required this.label});
+  const _Mark({required this.icon, required this.label, this.color});
 
   final IconData icon;
   final String label;
+
+  /// Muted unless the mark is good news, such as paid.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(right: AppSpacing.w4),
-      child: Semantics(label: label, child: AppIcon(icon, size: AppIconSize.small, color: context.palette.muted)),
+      child: Semantics(label: label, child: AppIcon(icon, size: AppIconSize.small, color: color ?? context.palette.muted)),
     );
   }
 }

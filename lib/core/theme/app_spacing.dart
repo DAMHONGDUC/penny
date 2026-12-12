@@ -92,7 +92,8 @@ final class AppSpacing {
   /// Gap between the safe area and anything pinned to the bottom: the nav bar, bottom actions, a sheet's buttons (owner's rule).
   static double get bottomEdge => h4;
 
-  /// Gap between pinned buttons and the keyboard while it is open; the safe area is gone then, so 4 would touch it.
+  /// Gap between a sheet's buttons and the keyboard while it is open; the safe area is gone then, so 4 would touch it.
+  /// A screen's bottom actions stay behind the keyboard instead (AppBottomActions).
   static double get keyboardGap => h16;
 
   /// [bottomEdge], or [keyboardGap] while the keyboard is up.

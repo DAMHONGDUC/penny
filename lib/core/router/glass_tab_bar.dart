@@ -17,9 +17,10 @@ final class GlassTab {
 }
 
 /// The iOS 26 tab bar: a clear glass capsule, the selected tab under a lighter lens that slides between
-/// tabs. Dragging across the bar carries the lens; lifting the finger opens that tab. [trailing] floats beside it.
+/// tabs. Dragging across the bar carries the lens; lifting the finger opens that tab. [center] sits in the
+/// middle slot (the scan button); the lens passes over it and never stops there.
 class GlassTabBar extends StatefulWidget {
-  const GlassTabBar({super.key, required this.tabs, required this.selected, required this.onSelect, required this.trailing});
+  const GlassTabBar({super.key, required this.tabs, required this.selected, required this.onSelect, required this.center});
 
   /// The lens grows a little while a finger carries it, as on iOS.
   static const double carriedScale = 1.08;
@@ -27,7 +28,12 @@ class GlassTabBar extends StatefulWidget {
   final List<GlassTab> tabs;
   final int selected;
   final ValueChanged<int> onSelect;
-  final Widget trailing;
+  final Widget center;
+
+  /// The middle slot, between the first and second half of [tabs].
+  int get centerSlot => tabs.length ~/ 2;
+
+  int slotOf(int tab) => tab < centerSlot ? tab : tab + 1;
 
   @override
   State<GlassTabBar> createState() => _GlassTabBarState();
@@ -43,67 +49,67 @@ class _GlassTabBarState extends State<GlassTabBar> {
     final int shown = _carried ?? widget.selected;
     final double inset = AppSpacing.w4;
 
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: AppGlass(
-            borderRadius: BorderRadius.circular(AppSpacing.rPill),
-            tint: palette.glassClear,
-            child: SizedBox(
-              height: AppSpacing.navHeight,
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  final double slot = constraints.maxWidth / widget.tabs.length;
+    return AppGlass(
+      borderRadius: BorderRadius.circular(AppSpacing.rPill),
+      tint: palette.glassClear,
+      child: SizedBox(
+        height: AppSpacing.navHeight,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double slot = constraints.maxWidth / (widget.tabs.length + 1);
 
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onHorizontalDragStart: (DragStartDetails details) => _carry(details.localPosition.dx, slot),
-                    onHorizontalDragUpdate: (DragUpdateDetails details) => _carry(details.localPosition.dx, slot),
-                    onHorizontalDragEnd: (DragEndDetails _) => _release(),
-                    onHorizontalDragCancel: () => setState(() => _carried = null),
-                    child: Stack(
-                      children: <Widget>[
-                        AnimatedPositioned(
-                          duration: AppMotion.of(context, AppMotion.base),
-                          curve: AppMotion.enter,
-                          left: slot * shown + inset,
-                          top: inset,
-                          bottom: inset,
-                          width: slot - inset * 2,
-                          child: AnimatedScale(
-                            duration: AppMotion.of(context, AppMotion.fast),
-                            scale: _carried == null ? 1 : GlassTabBar.carriedScale,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: palette.glassLens,
-                                borderRadius: BorderRadius.circular(AppSpacing.rPill),
-                                border: Border.all(color: palette.glassEdge, width: AppSpacing.h2 / 2),
-                              ),
-                            ),
-                          ),
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (DragStartDetails details) => _carry(details.localPosition.dx, slot),
+              onHorizontalDragUpdate: (DragUpdateDetails details) => _carry(details.localPosition.dx, slot),
+              onHorizontalDragEnd: (DragEndDetails _) => _release(),
+              onHorizontalDragCancel: () => setState(() => _carried = null),
+              child: Stack(
+                children: <Widget>[
+                  AnimatedPositioned(
+                    duration: AppMotion.of(context, AppMotion.base),
+                    curve: AppMotion.enter,
+                    left: slot * widget.slotOf(shown) + inset,
+                    top: inset,
+                    bottom: inset,
+                    width: slot - inset * 2,
+                    child: AnimatedScale(
+                      duration: AppMotion.of(context, AppMotion.fast),
+                      scale: _carried == null ? 1 : GlassTabBar.carriedScale,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: palette.glassLens,
+                          borderRadius: BorderRadius.circular(AppSpacing.rPill),
+                          border: Border.all(color: palette.glassEdge, width: AppSpacing.h2 / 2),
                         ),
-                        Row(
-                          children: <Widget>[
-                            for (final (int index, GlassTab tab) in widget.tabs.indexed)
-                              Expanded(child: _GlassTabItem(tab: tab, selected: index == shown, onTap: () => widget.onSelect(index))),
-                          ],
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: <Widget>[
+                      for (final (int index, GlassTab tab) in widget.tabs.indexed) ...<Widget>[
+                        if (index == widget.centerSlot) Expanded(child: Center(child: widget.center)),
+                        Expanded(
+                          child: _GlassTabItem(tab: tab, selected: index == shown, onTap: () => widget.onSelect(index)),
                         ),
                       ],
-                    ),
-                  );
-                },
+                    ],
+                  ),
+                ],
               ),
-            ),
-          ),
+            );
+          },
         ),
-        SizedBox(width: AppSpacing.w12),
-        widget.trailing,
-      ],
+      ),
     );
   }
 
   void _carry(double dx, double slot) {
-    final int index = (dx / slot).floor().clamp(0, widget.tabs.length - 1);
+    final int at = (dx / slot).floor().clamp(0, widget.tabs.length);
+
+    // Over the middle slot the lens stays where it was.
+    if (at == widget.centerSlot) return;
+    final int index = at < widget.centerSlot ? at : at - 1;
 
     if (index == _carried) return;
     AppMotion.selection();
@@ -158,7 +164,7 @@ class _GlassTabItem extends StatelessWidget {
   }
 }
 
-/// A round glass button tinted with the brand colour, sized to the bar: the scan action beside the tabs.
+/// A round glass button tinted with the brand colour: the scan action in the middle of the bar.
 class GlassActionButton extends StatelessWidget {
   const GlassActionButton({super.key, required this.icon, required this.label, required this.onTap});
 
@@ -177,9 +183,12 @@ class GlassActionButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AppGlass(
-          borderRadius: BorderRadius.circular(AppSpacing.navHeight / 2),
+          borderRadius: BorderRadius.circular(AppSpacing.navAddButton / 2),
           tint: palette.glassProminent,
-          child: SizedBox.square(dimension: AppSpacing.navHeight, child: Center(child: AppIcon(icon, color: palette.onPrimary))),
+          child: SizedBox.square(
+            dimension: AppSpacing.navAddButton,
+            child: Center(child: AppIcon(icon, color: palette.onPrimary)),
+          ),
         ),
       ),
     );

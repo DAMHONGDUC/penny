@@ -51,7 +51,7 @@ class AppShell extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.navInset),
-          // Liquid Glass: the iOS 26 tab bar, the scan button floating beside it.
+          // Liquid Glass: the iOS 26 tab bar, the scan button in its middle.
           child: context.look.glass
               ? GlassTabBar(
                   tabs: <GlassTab>[
@@ -62,7 +62,7 @@ class AppShell extends StatelessWidget {
                   ],
                   selected: shell.currentIndex,
                   onSelect: _go,
-                  trailing: GlassActionButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.push(AppRoutes.scan)),
+                  center: GlassActionButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.push(AppRoutes.scan)),
                 )
               : DecoratedBox(
                   decoration: BoxDecoration(

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/bootstrap/core_providers.dart';
@@ -6,9 +7,12 @@ import '../../../core/firebase/user_store.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../account/domain/account_gateway.dart';
 import '../../account/providers.dart';
+import '../../bills/data/bill_cloud.dart';
+import '../../bills/providers.dart';
 import '../../lock/data/cloud_unlock_gate.dart';
 import '../../lock/domain/server_unlock.dart';
 import '../../lock/providers.dart';
+import '../../transactions/providers.dart';
 import '../domain/storage_mode.dart';
 import '../providers.dart';
 import 'data_migration.dart';
@@ -43,7 +47,12 @@ final class CloudSession {
 
         return unlocked == CloudUnlockOutcome.cancelled ? MoveOutcome.cancelled : MoveOutcome.notUnlocked;
       }
-      await DataMigration(_ref.read(databaseProvider), UserStore(FirebaseFirestore.instance, uid)).toCloud();
+      await DataMigration(
+        _ref.read(databaseProvider),
+        UserStore(FirebaseFirestore.instance, uid),
+        photos: _ref.read(billPhotoStoreProvider),
+        cloud: FirebaseBillCloud(FirebaseStorage.instance, uid),
+      ).toCloud();
       await _ref.read(storageModeProvider.notifier).choose(StorageMode.cloud);
 
       return MoveOutcome.moved;
@@ -76,7 +85,7 @@ final class CloudSession {
       return MoveOutcome.failed;
     }
     try {
-      await DataMigration(_ref.read(databaseProvider), store).toDevice();
+      await DataMigration(_ref.read(databaseProvider), store, photos: _ref.read(billPhotoStoreProvider), cloud: _ref.read(billCloudProvider)).toDevice();
       await _ref.read(storageModeProvider.notifier).choose(StorageMode.local);
       await _accounts.signOut();
       await _gate.forget();

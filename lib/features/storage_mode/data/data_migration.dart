@@ -5,19 +5,24 @@ import '../../../core/db/app_database.dart';
 import '../../../core/firebase/cloud_write.dart';
 import '../../../core/firebase/user_store.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../bills/data/bill_cloud.dart';
+import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/local_budget_repository.dart';
 import 'cloud_rows.dart';
 
 /// Moves every record between the on-device database and the signed-in user's Firestore paths.
 /// Unlike everyday writes these are awaited: the mode only changes once the copy has landed.
+/// Bill photos follow after the records, file by file; a photo that fails never stops the move.
 final class DataMigration {
-  const DataMigration(this._db, this._store);
+  const DataMigration(this._db, this._store, {this.photos, this.cloud});
 
   /// A commit that has not reached the server by then is treated as offline.
   static const Duration commitTimeout = Duration(seconds: 60);
 
   final AppDatabase _db;
   final UserStore _store;
+  final BillPhotoStore? photos;
+  final BillCloud? cloud;
 
   /// Device → cloud. Ids are kept, so the same record moved twice is one document; the user
   /// document is marked seeded, so the default seed never overwrites the moved categories.
@@ -60,7 +65,14 @@ final class DataMigration {
         }
         await batch.commit().timeout(commitTimeout);
       }
-      AppLogger.info(LogFlow.storageMode, 'moved to cloud', <String, Object?>{'uid': _store.uid, 'docs': writes.length, 'transactions': transactions.length});
+      final int uploaded = await photos?.upload(_photoPaths(transactions), to: cloud) ?? 0;
+
+      AppLogger.info(LogFlow.storageMode, 'moved to cloud', <String, Object?>{
+        'uid': _store.uid,
+        'docs': writes.length,
+        'transactions': transactions.length,
+        'photos': uploaded,
+      });
 
       return transactions.length;
     } catch (error, stackTrace) {
@@ -109,7 +121,15 @@ final class DataMigration {
           }
         });
       });
-      AppLogger.info(LogFlow.storageMode, 'moved to device', <String, Object?>{'uid': _store.uid, 'transactions': transactions.length, 'months': months.length});
+      final BillCloud? remote = cloud;
+      final int downloaded = remote == null ? 0 : await photos?.downloadMissing(_photoPaths(transactions), from: remote) ?? 0;
+
+      AppLogger.info(LogFlow.storageMode, 'moved to device', <String, Object?>{
+        'uid': _store.uid,
+        'transactions': transactions.length,
+        'months': months.length,
+        'photos': downloaded,
+      });
 
       return transactions.length;
     } catch (error, stackTrace) {
@@ -117,6 +137,9 @@ final class DataMigration {
       rethrow;
     }
   }
+
+  static List<String?> _photoPaths(List<TransactionRow> rows) =>
+      <String?>[for (final TransactionRow row in rows) ...<String?>[row.billPhotoPath, row.billThumbPath]];
 
   Future<List<T>> _rows<T>(CollectionReference<Map<String, Object?>> collection, T Function(String id, Map<String, Object?> data) read) async =>
       (await collection.get(const GetOptions(source: Source.server))).docs.map((QueryDocumentSnapshot<Map<String, Object?>> doc) => read(doc.id, doc.data())).toList();

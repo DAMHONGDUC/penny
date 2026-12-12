@@ -181,8 +181,6 @@
   "confirmPayButton": "Save & open {bank}",
   "confirmPayNoBank": "Save & open bank",
   "confirmFixedSwitch": "Fixed bill",
-  "confirmFixedSwitchBody": "Save this code to pay fast next time",
-  "confirmEditFixed": "Edit name, amount, due date, reminders",
   "confirmRemoveFixedTitle": "Remove this fixed bill?",
   "confirmAmountCopied": "Amount copied, paste it in the bank app",
   "confirmBankMissing": "Could not open the bank app. Open it yourself and scan the code.",

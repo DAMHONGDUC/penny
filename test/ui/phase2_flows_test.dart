@@ -119,7 +119,7 @@ void main() {
 
     expect(saved.single.accountNumber, '0123456789');
     expect(saved.single.name, 'CHU NHA');
-    expect(find.text('Sửa tên, số tiền, hạn, nhắc nhở'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Sửa'), findsOneWidget);
     await app.close(tester);
   });
 

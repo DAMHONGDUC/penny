@@ -123,35 +123,55 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
                   _Payee(name: payee, qr: _qr),
-                  SizedBox(height: AppSpacing.h16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: <Widget>[
-                      IntrinsicWidth(
-                        child: _amountLocked
-                            ? Text(_amount.text, style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular))
-                            : AppTextField(
-                                controller: _amount,
-                                autofocus: _amount.text.isEmpty,
-                                plain: true,
-                                hint: '0',
-                                keyboardType: TextInputType.number,
-                                inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                                style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
-                                onChanged: (String _) => setState(() {}),
+                  SizedBox(height: AppSpacing.h12),
+                  // The amount in a card of its own: label, the figure, and where it came from.
+                  AppCard(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20, vertical: AppSpacing.h16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(l10n.detailAmount, style: AppTypography.caption(palette)),
+                          SizedBox(height: AppSpacing.h4),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: <Widget>[
+                              // A long figure shrinks to the card instead of running past it.
+                              Flexible(
+                                child: _amountLocked
+                                    ? FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(_amount.text, style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                                      )
+                                    : IntrinsicWidth(
+                                        child: AppTextField(
+                                          controller: _amount,
+                                          autofocus: _amount.text.isEmpty,
+                                          plain: true,
+                                          hint: '0',
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
+                                          style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
+                                          onChanged: (String _) => setState(() {}),
+                                        ),
+                                      ),
                               ),
+                              SizedBox(width: AppSpacing.w4),
+                              Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
+                            ],
+                          ),
+                          if (_amountLocked) ...<Widget>[
+                            SizedBox(height: AppSpacing.h4),
+                            Text(l10n.confirmAmountFromCode, style: AppTypography.caption(palette)),
+                          ],
+                        ],
                       ),
-                      SizedBox(width: AppSpacing.w4),
-                      Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
-                    ],
+                    ),
                   ),
-                  if (_amountLocked) ...<Widget>[
-                    SizedBox(height: AppSpacing.h4),
-                    Text(l10n.confirmAmountFromCode, style: AppTypography.caption(palette)),
-                  ],
-                  if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h4), AppErrorLine(text: l10n.addAmountMissing)],
-                  SizedBox(height: AppSpacing.h20),
+                  if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
+                  SizedBox(height: AppSpacing.h12),
                   AppCard(
                     child: Column(
                       children: <Widget>[
@@ -197,22 +217,25 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                   ),
                   if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                   SizedBox(height: AppSpacing.h12),
+                  // One row: the switch, and Sửa beside it once the bill exists. A one-time code only says why it cannot be one.
                   AppCard(
-                    child: Column(
-                      children: <Widget>[
-                        AppRow(
-                          label: l10n.confirmFixedSwitch,
-                          subtitle: _qr.isOneTime ? l10n.qrOneTime : l10n.confirmFixedSwitchBody,
-                          emphasized: true,
-                          trailing: _qr.isOneTime
-                              ? null
-                              : AppSwitch(value: _bill != null, semanticLabel: l10n.confirmFixedSwitch, onChanged: (bool on) => _setFixed(on, payee, walletId)),
-                        ),
-                        if (_bill != null) ...<Widget>[
-                          const AppDivider(),
-                          AppRow(label: l10n.confirmEditFixed, onTap: _editFixed, trailing: AppIcon(AppIcons.chevron, color: palette.muted)),
-                        ],
-                      ],
+                    child: AppRow(
+                      label: l10n.confirmFixedSwitch,
+                      subtitle: _qr.isOneTime ? l10n.qrOneTime : null,
+                      emphasized: true,
+                      trailing: _qr.isOneTime
+                          ? null
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                if (_bill != null)
+                                  TextButton(
+                                    onPressed: _editFixed,
+                                    child: Text(l10n.commonEdit, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                                  ),
+                                AppSwitch(value: _bill != null, semanticLabel: l10n.confirmFixedSwitch, onChanged: (bool on) => _setFixed(on, payee, walletId)),
+                              ],
+                            ),
                     ),
                   ),
                 ],
@@ -393,19 +416,21 @@ class _Payee extends StatelessWidget {
     final String bank = BankDirectory.byBin(qr.bankBin)?.name ?? l10n.confirmUnknownBank(qr.bankBin);
     final String? holder = qr.accountName;
 
+    // The one card on the screen in the brand tint: who gets the money is what the user must check first.
     return AppCard(
+      color: palette.accentSoft,
       child: Column(
         children: <Widget>[
           Padding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h16, AppSpacing.w20, AppSpacing.h8),
+            padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h16, AppSpacing.w20, AppSpacing.h12),
             child: Row(
               children: <Widget>[
                 Container(
-                  width: AppSpacing.rowIcon,
-                  height: AppSpacing.rowIcon,
-                  decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
+                  width: AppSpacing.categoryCircle,
+                  height: AppSpacing.categoryCircle,
+                  decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
                   child: Center(
-                    child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
+                    child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: AppTypography.title(palette).copyWith(color: palette.onPrimary)),
                   ),
                 ),
                 SizedBox(width: AppSpacing.w12),
@@ -415,8 +440,9 @@ class _Payee extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(l10n.confirmTo, style: AppTypography.caption(palette)),
-                        Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
+                        Text(l10n.confirmTo, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                        SizedBox(height: AppSpacing.h2),
+                        Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.title(palette)),
                       ],
                     ),
                   ),

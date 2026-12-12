@@ -782,14 +782,6 @@
   "@confirmFixedSwitch": {
     "description": "Switch on the confirm screen"
   },
-  "confirmFixedSwitchBody": "Lưu mã này để trả nhanh lần sau",
-  "@confirmFixedSwitchBody": {
-    "description": "Switch description"
-  },
-  "confirmEditFixed": "Sửa tên, số tiền, hạn, nhắc nhở",
-  "@confirmEditFixed": {
-    "description": "Edit row on the confirm screen"
-  },
   "confirmRemoveFixedTitle": "Bỏ hoá đơn cố định này?",
   "@confirmRemoveFixedTitle": {
     "description": "Switch off confirm"

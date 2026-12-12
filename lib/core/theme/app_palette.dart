@@ -147,6 +147,9 @@ final class AppPalette extends ThemeExtension<AppPalette> {
 
   Color get shadow => ink.withValues(alpha: 0.06);
 
+  /// The faint wash over a card, row or tile while it is pressed (AppTheme turns the ripple off).
+  Color get pressed => ink.withValues(alpha: 0.04);
+
   /// Deeper shadow under the floating bottom bar.
   Color get floatShadow => ink.withValues(alpha: 0.10);
 

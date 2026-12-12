@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -22,6 +23,8 @@ import '../../fixed_bills/presentation/fixed_bill_tile.dart';
 import '../../fixed_bills/providers.dart';
 import '../domain/viet_qr.dart';
 import 'qr_messages.dart';
+import 'scan_frame.dart';
+import 'scan_overlay.dart';
 
 /// Scan (04 entry): the camera, "From photo", and the fixed bills one tap away.
 /// In pick mode it returns the payload to the caller instead of opening the confirm screen.
@@ -49,58 +52,103 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
+    final AppPalette dark = AppPalette.dark;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<SavedQr> bills = widget.pick ? const <SavedQr>[] : ref.watch(savedQrsProvider).value ?? const <SavedQr>[];
+    final EdgeInsets safe = MediaQuery.paddingOf(context);
+    final double topBar = safe.top + AppSpacing.touchTarget + AppSpacing.h8 * 2;
+    final double bottomBar = safe.bottom + AppSpacing.bottomEdge + AppSpacing.buttonHeight + AppSpacing.h8;
 
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppBar(
-        backgroundColor: palette.background,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(tooltip: l10n.commonClose, onPressed: () => context.pop(), icon: const AppIcon(AppIcons.close, size: AppIconSize.large)),
-        title: Text(l10n.scanTitle, style: AppTypography.bodyStrong(palette)),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
-          children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppSpacing.r24),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: MobileScanner(
-                  controller: _camera,
-                  onDetect: _onDetect,
-                  errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: dark.background,
+        body: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final Size screen = constraints.biggest;
+            // The frame stays centred: the user moves the phone, not the frame. The hint pill needs room under it.
+            final Rect bounds = Rect.fromLTRB(
+              AppSpacing.gutter,
+              topBar + AppSpacing.h8,
+              screen.width - AppSpacing.gutter,
+              screen.height - bottomBar - AppSpacing.touchTarget - AppSpacing.h16,
+            );
+            final Rect frame = ScanFrame.initial(bounds);
+
+            return Stack(
+              children: <Widget>[
+                Positioned.fill(
+                  child: MobileScanner(
+                    controller: _camera,
+                    onDetect: _onDetect,
+                    scanWindow: frame,
+                    errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error),
+                  ),
                 ),
-              ),
-            ),
-            SizedBox(height: AppSpacing.h12),
-            Text(l10n.scanHint, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-            if (bills.isNotEmpty) ...<Widget>[
-              SizedBox(height: AppSpacing.sectionGap),
-              AppSectionHeader(l10n.fixedBillsTitle.toUpperCase()),
-              SizedBox(height: AppSpacing.h8),
-              AppCard(
-                child: Column(
-                  children: <Widget>[
-                    for (final (int index, SavedQr bill) in bills.indexed) ...<Widget>[
-                      if (index > 0) const AppDivider(),
-                      FixedBillTile(bill: bill, onTap: () => context.pushReplacement('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=${bill.id}')),
+                Positioned.fill(child: ScanOverlay(frame: frame)),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: frame.bottom + AppSpacing.h16,
+                  child: Center(child: _HintPill(text: l10n.scanHint)),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(AppSpacing.w8, safe.top + AppSpacing.h8, AppSpacing.w8, AppSpacing.h8),
+                    child: Row(
+                      children: <Widget>[
+                        IconButton(
+                          tooltip: l10n.commonClose,
+                          onPressed: () => context.pop(),
+                          icon: AppIcon(AppIcons.close, size: AppIconSize.large, color: dark.ink),
+                        ),
+                        Expanded(child: Text(l10n.scanTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(dark))),
+                        SizedBox.square(dimension: AppSpacing.touchTarget),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: AppBottomActions(
+                    actions: <Widget>[
+                      if (bills.isNotEmpty)
+                        AppButton(label: l10n.homeQuickFixedBills, variant: AppButtonVariant.secondary, icon: AppIcons.fixedBill, onPressed: () => _showBills(bills)),
+                      AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _fromPhoto),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          ],
+              ],
+            );
+          },
         ),
       ),
-      bottomNavigationBar: AppBottomActions(
-        actions: <Widget>[AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _fromPhoto)],
-      ),
     );
+  }
+
+  Future<void> _showBills(List<SavedQr> bills) async {
+    final String? id = await AppSheet(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppSectionHeader(AppLocalizations.of(context).fixedBillsTitle.toUpperCase()),
+          SizedBox(height: AppSpacing.h8),
+          for (final (int index, SavedQr bill) in bills.indexed) ...<Widget>[
+            if (index > 0) const AppDivider(),
+            Builder(builder: (BuildContext sheet) => FixedBillTile(bill: bill, onTap: () => Navigator.of(sheet).pop(bill.id))),
+          ],
+        ],
+      ),
+    ).show<String>(context);
+
+    if (id == null || !mounted) return;
+    context.pushReplacement('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=$id');
   }
 
   void _onDetect(BarcodeCapture capture) {
@@ -161,6 +209,26 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 }
 
+/// The hint under the frame, readable over any camera picture.
+class _HintPill extends StatelessWidget {
+  const _HintPill({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette dark = AppPalette.dark;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(color: dark.background.withValues(alpha: ScanFrame.dimOpacity), borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h8),
+        child: Text(text, textAlign: TextAlign.center, style: AppTypography.caption(dark).copyWith(color: dark.ink)),
+      ),
+    );
+  }
+}
+
 class _CameraProblem extends StatelessWidget {
   const _CameraProblem({required this.error});
 
@@ -168,13 +236,14 @@ class _CameraProblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
+    // Always dark: the screen is a camera screen in both themes.
+    final AppPalette palette = AppPalette.dark;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     AppLogger.warning(LogFlow.qr, 'camera unavailable', <String, Object?>{'code': error.errorCode.name});
 
     return ColoredBox(
-      color: palette.track,
+      color: palette.background,
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.w24),
         child: Column(

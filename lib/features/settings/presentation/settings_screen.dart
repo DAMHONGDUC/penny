@@ -89,12 +89,6 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 AppRow(
-                  label: l10n.settingsDemo,
-                  subtitle: l10n.settingsDemoBody,
-                  trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
-                ),
-                const AppDivider(),
-                AppRow(
                   label: l10n.settingsOsBackup,
                   subtitle: l10n.settingsOsBackupBody,
                   trailing: AppSwitch(value: ref.watch(osBackupProvider), semanticLabel: l10n.settingsOsBackup, onChanged: (bool on) => _setOsBackup(context, ref, on)),
@@ -109,8 +103,14 @@ class SettingsScreen extends ConsumerWidget {
                     onChanged: (bool on) => ref.read(billAlbumProvider.notifier).set(on),
                   ),
                 ),
-                // A developer aid: never shown in a release build.
+                // Developer aids: never shown in a release build.
                 if (!kReleaseMode) ...<Widget>[
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.settingsDemo,
+                    subtitle: l10n.settingsDemoBody,
+                    trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
+                  ),
                   const AppDivider(),
                   AppRow(
                     label: l10n.settingsMockScan,

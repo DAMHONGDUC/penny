@@ -1461,7 +1461,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentNeedsSetup => 'Needs setup';
 
   @override
-  String get paymentReady => 'Set up';
+  String get paymentReady => 'Ready to use';
 
   @override
   String get paymentSetUp => 'Set up';

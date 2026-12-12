@@ -2693,16 +2693,16 @@ abstract class AppLocalizations {
   /// **'Penny tự mở sau mỗi lần bạn chạm iPhone trả tiền ở quầy.'**
   String get paymentApplePayReady;
 
-  /// Badge on Apple Pay before the shortcut is set up
+  /// Tag on a payment method that needs setup first
   ///
   /// In vi, this message translates to:
   /// **'Cần cài đặt'**
   String get paymentNeedsSetup;
 
-  /// Badge on Apple Pay once set up
+  /// Tag on a payment method that works now (Apple Pay once its shortcut is set up)
   ///
   /// In vi, this message translates to:
-  /// **'Đã cài'**
+  /// **'Sẵn sàng'**
   String get paymentReady;
 
   /// Button that opens the Apple Pay shortcut guide

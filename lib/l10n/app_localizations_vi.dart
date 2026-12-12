@@ -1455,7 +1455,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paymentNeedsSetup => 'Cần cài đặt';
 
   @override
-  String get paymentReady => 'Đã cài';
+  String get paymentReady => 'Sẵn sàng';
 
   @override
   String get paymentSetUp => 'Cài đặt';

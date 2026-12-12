@@ -148,6 +148,7 @@ class AppRoundButton extends StatelessWidget {
             child: context.look.glass
                 ? AppGlass(
                     borderRadius: BorderRadius.circular(AppSpacing.rowIcon / 2),
+                    shine: false,
                     child: SizedBox.square(dimension: AppSpacing.rowIcon, child: Center(child: AppIcon(icon, size: AppIconSize.small))),
                   )
                 : Container(
@@ -204,6 +205,7 @@ class AppPillButton extends StatelessWidget {
             child: context.look.glass
                 ? AppGlass(
                     borderRadius: BorderRadius.circular(AppSpacing.rPill),
+                    shine: false,
                     child: SizedBox(height: AppSpacing.rowIcon, child: content),
                   )
                 : Container(

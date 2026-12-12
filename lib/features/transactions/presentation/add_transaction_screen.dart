@@ -67,6 +67,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   bool _saving = false;
   Uint8List? _photo;
 
+  /// "Chụp hoá đơn" before the first photo: the form stays hidden behind the camera.
+  late bool _waitingForCamera = widget.camera;
+
   @override
   void initState() {
     super.initState();
@@ -76,7 +79,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (amount != null && amount > 0) _amount.text = MoneyUtils.format(amount);
     if (note.isNotEmpty) _note.text = note;
     if (amount != null || note.isNotEmpty) AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasNote': note.isNotEmpty});
-    if (widget.camera) WidgetsBinding.instance.addPostFrameCallback((Duration _) => unawaited(_takePhoto()));
+    if (widget.camera) WidgetsBinding.instance.addPostFrameCallback((Duration _) => unawaited(_firstPhoto()));
   }
 
   @override
@@ -95,6 +98,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final String walletId = _walletId ?? (wallets.isEmpty ? '' : wallets.first.id);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
+
+    if (_waitingForCamera) return Scaffold(backgroundColor: palette.background);
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -213,17 +218,36 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     );
   }
 
-  Future<void> _takePhoto() async {
+  /// "Chụp hoá đơn": no photo taken (cancelled or failed) means no transaction, so the screen closes.
+  Future<void> _firstPhoto() async {
+    final bool taken = await _takePhoto();
+
+    if (!mounted) return;
+    if (!taken) {
+      AppLogger.info(LogFlow.bills, 'bill capture cancelled');
+      context.pop();
+
+      return;
+    }
+    setState(() => _waitingForCamera = false);
+  }
+
+  /// True once a photo is kept.
+  Future<bool> _takePhoto() async {
     try {
       final XFile? picked = await ImagePicker().pickImage(source: ImageSource.camera);
 
-      if (picked == null || !mounted) return;
+      if (picked == null || !mounted) return false;
       final Uint8List bytes = await picked.readAsBytes();
 
       if (mounted) setState(() => _photo = bytes);
+
+      return true;
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.bills, 'bill photo not taken', error, stackTrace, <String, Object?>{'from': 'add'});
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+
+      return false;
     }
   }
 

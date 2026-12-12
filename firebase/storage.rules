@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// PLAN.md §2.1 and §2.6. Bill photos live at users/{uid}/bills/{file}; like Firestore, every access
+// needs the custom-token claims that verifySignature issues after a Face ID unlock.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function unlocked() {
+      return request.auth.token.deviceId is string
+        && request.auth.token.unlockedAt is number
+        && request.time.toMillis() - request.auth.token.unlockedAt * 1000 <= duration.value(30, 'd').toMillis();
+    }
+
+    // The app writes JPEGs of at most 1600 px (BillPhotoStore); 5 MB leaves room and stops misuse.
+    match /users/{uid}/bills/{file} {
+      allow read, delete: if signedIn(uid) && unlocked();
+      allow create, update: if signedIn(uid) && unlocked()
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+
+    match /{everything=**} {
+      allow read, write: if false;
+    }
+  }
+}

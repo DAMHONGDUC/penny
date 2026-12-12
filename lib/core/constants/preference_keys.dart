@@ -11,6 +11,9 @@ final class PreferenceKeys {
   static const String osBackup = 'os_backup';
   static const String billAlbum = 'bill_album';
 
+  /// The Apple Pay shortcut has opened Penny at least once.
+  static const String applePayReady = 'apple_pay_ready';
+
   /// sha256 of the bill photos this phone already copied to its "Penny" album (§2.6).
   static const String billAlbumHashes = 'bill_album_hashes';
 

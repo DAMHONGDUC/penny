@@ -21,6 +21,7 @@ final class AppRoutes {
   static const String bills = '/bills';
   static const String export = '/export';
   static const String applePay = '/apple-pay';
+  static const String paymentMethods = '/payment-methods';
 
   /// Query parameter carrying an id ([fixedBill], [transaction]).
   static const String idParam = 'id';
@@ -36,6 +37,9 @@ final class AppRoutes {
   /// Query parameters of [add] from a `penny://app/add` link (the Apple Pay shortcut): amount as Wallet writes it, and the merchant.
   static const String amountParam = 'amount';
   static const String noteParam = 'note';
+
+  /// Set by the guide's "Thử ngay", so a test run does not count as the shortcut being set up.
+  static const String sampleParam = 'sample';
 
   /// The link the Apple Pay shortcut opens; AMOUNT and MERCHANT are replaced by Shortcuts variables.
   static const String applePayLink = 'penny://app/add?amount=AMOUNT&note=MERCHANT';

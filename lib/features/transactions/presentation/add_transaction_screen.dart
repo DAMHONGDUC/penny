@@ -30,6 +30,7 @@ import '../../categories/presentation/category_grid.dart';
 import '../../categories/providers.dart';
 import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
+import '../../payment_methods/providers.dart';
 import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_edit_sheets.dart';
@@ -40,7 +41,7 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
   /// Two rows of the grid; the rest open from its "Khác" tile.
   static const int visibleCategories = 10;
 
-  const AddTransactionScreen({super.key, this.camera = false, this.amount, this.note});
+  const AddTransactionScreen({super.key, this.camera = false, this.amount, this.note, this.fromShortcut = false});
 
   /// Opened from "Chụp hoá đơn": the camera comes first and the photo is saved as the bill.
   final bool camera;
@@ -48,6 +49,9 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
   /// Filled in by a `penny://app/add` link, e.g. the Apple Pay shortcut: what was paid and where.
   final int? amount;
   final String? note;
+
+  /// Opened by the Apple Pay shortcut itself (not its test run): proof that it is set up.
+  final bool fromShortcut;
 
   @override
   ConsumerState<AddTransactionScreen> createState() => _AddTransactionScreenState();
@@ -79,6 +83,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (amount != null && amount > 0) _amount.text = MoneyUtils.format(amount);
     if (note.isNotEmpty) _note.text = note;
     if (amount != null || note.isNotEmpty) AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasNote': note.isNotEmpty});
+    if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
     if (widget.camera) WidgetsBinding.instance.addPostFrameCallback((Duration _) => unawaited(_firstPhoto()));
   }
 

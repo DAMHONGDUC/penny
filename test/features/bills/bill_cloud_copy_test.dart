@@ -5,9 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:penny/features/bills/data/bill_cloud.dart';
 import 'package:penny/features/bills/data/bill_photo_store.dart';
+import 'package:penny/features/bills/data/bill_upload_queue.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Holds uploads in memory by relative path.
 final class _FakeCloud implements BillCloud {
+  _FakeCloud([this.owner = 'u1']);
+
+  @override
+  final String owner;
+
   final Map<String, Uint8List> files = <String, Uint8List>{};
   bool failUploads = false;
 
@@ -100,5 +107,61 @@ void main() {
 
     expect(await other.downloadMissing(all, from: cloud), 2);
     expect(await other.downloadMissing(all, from: cloud), 0);
+  });
+
+  group('upload queue', () {
+    late BillUploadQueue queue;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      queue = BillUploadQueue(await SharedPreferences.getInstance());
+    });
+
+    test('a photo saved offline waits, and the next retry sends it and empties the queue', () async {
+      final BillPhotoStore store = BillPhotoStore(root: () async => phoneA, cloud: cloud, queue: queue);
+
+      cloud.failUploads = true;
+      final BillPhotoPaths paths = await store.save('t1', photo());
+
+      await settle();
+      expect(queue.pending('u1'), <String>[paths.photoPath, paths.thumbPath]);
+      expect(await store.retryPending(), 0);
+      cloud.failUploads = false;
+      expect(await store.retryPending(), 2);
+      expect(queue.pending('u1'), isEmpty);
+      expect(cloud.files.keys, containsAll(<String>[paths.photoPath, paths.thumbPath]));
+    });
+
+    test('another account on this phone never sends the first account\'s photos', () async {
+      final BillPhotoStore first = BillPhotoStore(root: () async => phoneA, cloud: cloud, queue: queue);
+      final _FakeCloud otherCloud = _FakeCloud('u2');
+      final BillPhotoStore second = BillPhotoStore(root: () async => phoneA, cloud: otherCloud, queue: queue);
+
+      cloud.failUploads = true;
+      await first.save('t1', photo());
+      await settle();
+      expect(await second.retryPending(), 0);
+      expect(otherCloud.files, isEmpty);
+      expect(queue.pending('u1'), hasLength(2));
+    });
+
+    test('deleting a waiting photo, or losing its file, drops it from the queue', () async {
+      final BillPhotoStore store = BillPhotoStore(root: () async => phoneA, cloud: cloud, queue: queue);
+
+      cloud.failUploads = true;
+      final BillPhotoPaths paths = await store.save('t1', photo());
+
+      await settle();
+      await store.delete(<String?>[paths.photoPath]);
+      expect(queue.pending('u1'), <String>[paths.thumbPath]);
+      await File('${phoneA.path}/${paths.thumbPath}').delete();
+      cloud.failUploads = false;
+      expect(await store.retryPending(), 0);
+      expect(queue.pending('u1'), isEmpty);
+    });
+
+    test('phone-only mode has nothing to retry', () async {
+      expect(await BillPhotoStore(root: () async => phoneA, queue: queue).retryPending(), 0);
+    });
   });
 }

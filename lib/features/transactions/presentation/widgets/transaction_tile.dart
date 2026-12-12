@@ -10,8 +10,8 @@ import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction_record.dart';
 
-/// One transaction (02): what it was (note, else category), category and time under it, signed amount.
-/// + and − carry the meaning, not colour alone.
+/// One transaction (02): what it was (note, else category), then one muted line with the category,
+/// the time and small marks (fixed bill, pending, photo). + and − carry the meaning, not colour alone.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.record, this.onTap});
 
@@ -24,8 +24,10 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final bool hasNote = record.note.isNotEmpty;
     final String when = DateUtils.isSameDay(record.occurredAt, DateTime.now()) ? _time.format(record.occurredAt) : _dayTime.format(record.occurredAt);
+    final String detail = hasNote ? '${record.categoryName} · $when' : when;
 
     return InkWell(
       onTap: onTap,
@@ -41,21 +43,17 @@ class TransactionTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    Text(hasNote ? record.note : record.categoryName, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    SizedBox(height: AppSpacing.h2),
+                    // Marks sit on the quiet line, so every title starts and ends the same way.
                     Row(
                       children: <Widget>[
-                        Flexible(
-                          child: Text(hasNote ? record.note : record.categoryName, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                        if (record.isFixedBill) ...<Widget>[
-                          SizedBox(width: AppSpacing.w4),
-                          Semantics(label: AppLocalizations.of(context).fixedBillsTitle, child: AppIcon(AppIcons.fixedBill, size: AppIconSize.small, color: palette.fixedBill)),
-                        ],
-                        if (record.isPending) ...<Widget>[SizedBox(width: AppSpacing.w4), AppIcon(AppIcons.pending, size: AppIconSize.small, color: palette.muted)],
-                        if (record.hasBill) ...<Widget>[SizedBox(width: AppSpacing.w4), AppIcon(AppIcons.receipt, size: AppIconSize.small, color: palette.muted)],
+                        if (record.isFixedBill) _Mark(icon: AppIcons.fixedBill, label: l10n.fixedBillsTitle),
+                        if (record.isPending) _Mark(icon: AppIcons.pending, label: l10n.pendingTitle),
+                        if (record.hasBill) _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
+                        Flexible(child: Text(detail, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                     ),
-                    SizedBox(height: AppSpacing.h2),
-                    Text(hasNote ? '${record.categoryName} · $when' : when, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ),
               ),
@@ -72,7 +70,23 @@ class TransactionTile extends StatelessWidget {
   }
 }
 
-/// 40 round on the surface with a soft shadow; the icon takes the category's colour, money in stays green.
+/// A small muted mark before the quiet line; screen readers get its [label].
+class _Mark extends StatelessWidget {
+  const _Mark({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(right: AppSpacing.w4),
+      child: Semantics(label: label, child: AppIcon(icon, size: AppIconSize.small, color: context.palette.muted)),
+    );
+  }
+}
+
+/// 40 round with a soft wash of the category's colour; money in stays green.
 class _RowIcon extends StatelessWidget {
   const _RowIcon({required this.iconKey, required this.tone, required this.income});
 
@@ -83,16 +97,13 @@ class _RowIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
+    final Color colour = income ? palette.income : palette.categoryColor(iconKey, tone: tone);
 
     return Container(
       width: AppSpacing.rowIcon,
       height: AppSpacing.rowIcon,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: palette.surface,
-        boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
-      ),
-      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: income ? palette.income : palette.categoryColor(iconKey, tone: tone))),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: colour.withValues(alpha: AppPalette.washOpacity)),
+      child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: colour)),
     );
   }
 }

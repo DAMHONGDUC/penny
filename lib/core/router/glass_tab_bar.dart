@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_icons.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
-import '../theme/app_typography.dart';
 import '../widgets/app_glass.dart';
 import '../widgets/app_primitives.dart';
 
@@ -124,7 +122,7 @@ class _GlassTabBarState extends State<GlassTabBar> {
   }
 }
 
-/// Icon over a small label; the selected one takes the brand colour, the label says the same without colour.
+/// Icon only (owner's call); the lens marks the selected tab besides its colour, and screen readers get the label.
 class _GlassTabItem extends StatelessWidget {
   const _GlassTabItem({required this.tab, required this.selected, required this.onTap});
 
@@ -135,7 +133,6 @@ class _GlassTabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final Color colour = selected ? palette.primary : palette.ink;
 
     return Semantics(
       button: true,
@@ -145,20 +142,7 @@ class _GlassTabItem extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            AppIcon(tab.icon, size: AppIconSize.small, color: colour),
-            SizedBox(height: AppSpacing.h2),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(tab.label, maxLines: 1, style: AppTypography.captionStrong(palette).copyWith(color: colour)),
-              ),
-            ),
-          ],
-        ),
+        child: Center(child: AppIcon(tab.icon, color: selected ? palette.primary : palette.ink)),
       ),
     );
   }

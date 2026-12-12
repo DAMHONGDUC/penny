@@ -51,14 +51,15 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('Liquid Glass tab bar: labelled tabs, a tap or a drag across opens a tab, scan floats beside', (WidgetTester tester) async {
+  testWidgets('Liquid Glass tab bar: icon tabs with labels for screen readers, a tap or a drag opens a tab, scan in the middle', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, style: AppStyle.glass);
     final Finder bar = find.byType(GlassTabBar);
 
     expect(bar, findsOneWidget);
-    expect(find.descendant(of: bar, matching: find.text('Giao dịch')), findsOneWidget);
-    expect(find.byType(GlassActionButton), findsOneWidget);
-    await tester.tap(find.descendant(of: bar, matching: find.text('Giao dịch')));
+    expect(find.descendant(of: bar, matching: find.text('Giao dịch')), findsNothing);
+    expect(find.descendant(of: bar, matching: find.bySemanticsLabel('Giao dịch')), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.byType(GlassActionButton)), findsOneWidget);
+    await tester.tap(find.descendant(of: bar, matching: find.bySemanticsLabel('Giao dịch')));
     await TestApp.settle(tester);
     expect(find.text('Danh sách'), findsOneWidget);
 
@@ -66,7 +67,7 @@ void main() {
 
     await tester.dragFrom(Offset(area.left + area.width * 0.3, area.center.dy), Offset(area.width * 0.6, 0));
     await TestApp.settle(tester);
-    expect(find.descendant(of: bar, matching: find.text('Cài đặt')), findsOneWidget);
+    expect(find.text('Cài đặt'), findsWidgets);
     expect(find.text('Danh sách'), findsNothing);
     await app.close(tester);
   });

@@ -212,32 +212,29 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                             child: AppTextField(controller: _note, plain: true, textAlign: TextAlign.end, hint: l10n.addNoteHint, textInputAction: TextInputAction.done),
                           ),
                         ),
+                        const AppDivider(),
+                        // The switch, and Sửa beside it once the bill exists. A one-time code only says why it cannot be one.
+                        AppRow(
+                          label: l10n.confirmFixedSwitch,
+                          subtitle: _qr.isOneTime ? l10n.qrOneTime : null,
+                          trailing: _qr.isOneTime
+                              ? null
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    if (_bill != null)
+                                      TextButton(
+                                        onPressed: _editFixed,
+                                        child: Text(l10n.commonEdit, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                                      ),
+                                    AppSwitch(value: _bill != null, semanticLabel: l10n.confirmFixedSwitch, onChanged: (bool on) => _setFixed(on, payee, walletId)),
+                                  ],
+                                ),
+                        ),
                       ],
                     ),
                   ),
                   if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
-                  SizedBox(height: AppSpacing.h12),
-                  // One row: the switch, and Sửa beside it once the bill exists. A one-time code only says why it cannot be one.
-                  AppCard(
-                    child: AppRow(
-                      label: l10n.confirmFixedSwitch,
-                      subtitle: _qr.isOneTime ? l10n.qrOneTime : null,
-                      emphasized: true,
-                      trailing: _qr.isOneTime
-                          ? null
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                if (_bill != null)
-                                  TextButton(
-                                    onPressed: _editFixed,
-                                    child: Text(l10n.commonEdit, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
-                                  ),
-                                AppSwitch(value: _bill != null, semanticLabel: l10n.confirmFixedSwitch, onChanged: (bool on) => _setFixed(on, payee, walletId)),
-                              ],
-                            ),
-                    ),
-                  ),
                 ],
               ),
             ),

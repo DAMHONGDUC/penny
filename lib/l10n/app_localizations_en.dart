@@ -590,12 +590,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmFixedSwitch => 'Fixed bill';
 
   @override
-  String get confirmFixedSwitchBody => 'Save this code to pay fast next time';
-
-  @override
-  String get confirmEditFixed => 'Edit name, amount, due date, reminders';
-
-  @override
   String get confirmRemoveFixedTitle => 'Remove this fixed bill?';
 
   @override

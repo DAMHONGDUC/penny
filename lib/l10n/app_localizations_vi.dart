@@ -590,12 +590,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirmFixedSwitch => 'Hoá đơn cố định';
 
   @override
-  String get confirmFixedSwitchBody => 'Lưu mã này để trả nhanh lần sau';
-
-  @override
-  String get confirmEditFixed => 'Sửa tên, số tiền, hạn, nhắc nhở';
-
-  @override
   String get confirmRemoveFixedTitle => 'Bỏ hoá đơn cố định này?';
 
   @override

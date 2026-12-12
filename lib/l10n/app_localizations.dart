@@ -1181,18 +1181,6 @@ abstract class AppLocalizations {
   /// **'Hoá đơn cố định'**
   String get confirmFixedSwitch;
 
-  /// Switch description
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu mã này để trả nhanh lần sau'**
-  String get confirmFixedSwitchBody;
-
-  /// Edit row on the confirm screen
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa tên, số tiền, hạn, nhắc nhở'**
-  String get confirmEditFixed;
-
   /// Switch off confirm
   ///
   /// In vi, this message translates to:

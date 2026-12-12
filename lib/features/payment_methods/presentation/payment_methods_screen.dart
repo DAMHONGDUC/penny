@@ -40,8 +40,7 @@ class PaymentMethodsScreen extends ConsumerWidget {
               icon: AppIcons.applePay,
               title: l10n.paymentApplePayTitle,
               body: applePayReady ? l10n.paymentApplePayReady : l10n.paymentApplePayBody,
-              badge: applePayReady ? l10n.paymentReady : l10n.paymentNeedsSetup,
-              badgeDone: applePayReady,
+              ready: applePayReady,
               action: applePayReady ? null : _Action(l10n.paymentSetUp, () => unawaited(context.push(AppRoutes.applePay))),
             ),
             SizedBox(height: AppSpacing.h12),
@@ -82,20 +81,20 @@ final class _Action {
 
 /// A method: icon, name and status, how to record it, and the button that does it.
 class _MethodCard extends StatelessWidget {
-  const _MethodCard({required this.icon, required this.title, required this.body, this.badge, this.badgeDone = false, this.action});
+  const _MethodCard({required this.icon, required this.title, required this.body, this.ready = true, this.action});
 
   final IconData icon;
   final String title;
   final String body;
-  final String? badge;
-  final bool badgeDone;
+  /// Works now, or needs setup first; the tag says which.
+  final bool ready;
   final _Action? action;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final _Action? action = this.action;
-    final String? badge = this.badge;
 
     return AppCard(
       child: Padding(
@@ -113,7 +112,7 @@ class _MethodCard extends StatelessWidget {
                 ),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(child: Text(title, style: AppTypography.bodyStrong(palette))),
-                if (badge != null) _Badge(label: badge, done: badgeDone),
+                _Badge(label: ready ? l10n.paymentReady : l10n.paymentNeedsSetup, done: ready),
               ],
             ),
             SizedBox(height: AppSpacing.h12),
@@ -132,7 +131,7 @@ class _MethodCard extends StatelessWidget {
   }
 }
 
-/// "Cần cài đặt" / "Đã cài": an icon says it too, not the colour alone.
+/// "Sẵn sàng" / "Cần cài đặt": an icon says it too, not the colour alone.
 class _Badge extends StatelessWidget {
   const _Badge({required this.label, required this.done});
 

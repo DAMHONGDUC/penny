@@ -1999,11 +1999,11 @@
   },
   "paymentNeedsSetup": "Cần cài đặt",
   "@paymentNeedsSetup": {
-    "description": "Badge on Apple Pay before the shortcut is set up"
+    "description": "Tag on a payment method that needs setup first"
   },
-  "paymentReady": "Đã cài",
+  "paymentReady": "Sẵn sàng",
   "@paymentReady": {
-    "description": "Badge on Apple Pay once set up"
+    "description": "Tag on a payment method that works now (Apple Pay once its shortcut is set up)"
   },
   "paymentSetUp": "Cài đặt",
   "@paymentSetUp": {

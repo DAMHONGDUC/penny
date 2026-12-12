@@ -12,6 +12,7 @@ void main() {
     await tester.tap(find.text('Thanh toán'));
     await TestApp.settle(tester);
     expect(find.text('Cần cài đặt'), findsOneWidget);
+    expect(find.text('Sẵn sàng'), findsWidgets);
     expect(find.text('QR thanh toán, chuyển khoản'), findsOneWidget);
 
     await app.open(tester, sample.toString());
@@ -21,7 +22,7 @@ void main() {
     await app.open(tester, link.toString());
     await app.open(tester, AppRoutes.paymentMethods);
     expect(find.text('Cần cài đặt'), findsNothing);
-    expect(find.text('Đã cài'), findsOneWidget);
+    expect(find.text('Sẵn sàng'), findsNWidgets(3));
     expect(find.text('Cài đặt'), findsNothing);
     await app.close(tester);
   });

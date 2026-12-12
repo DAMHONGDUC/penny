@@ -434,6 +434,6 @@
   "paymentApplePayBody": "Set it up once in the Shortcuts app: each time you tap your iPhone to pay, Penny opens with the amount and the merchant filled in.",
   "paymentApplePayReady": "Penny opens after each tap-to-pay at the counter.",
   "paymentNeedsSetup": "Needs setup",
-  "paymentReady": "Set up",
+  "paymentReady": "Ready to use",
   "paymentSetUp": "Set up"
 }

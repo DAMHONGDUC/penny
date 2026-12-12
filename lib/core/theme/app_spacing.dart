@@ -1,6 +1,8 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext, MediaQuery, MediaQueryData, View;
 
+import 'app_icons.dart';
+
 /// Every dimension in the app, scaled from the 390 × 844 design frame.
 /// `w*` horizontal, `h*` vertical, `r*` radius, `sp*` font.
 final class AppSpacing {
@@ -110,6 +112,15 @@ final class AppSpacing {
 
   /// Round icon or avatar at the start of a list row.
   static double get rowIcon => 40.r;
+
+  /// Divider weight: one device pixel on a 2x screen, lighter than any content line.
+  static const double hairline = 0.5;
+
+  /// Divider insets, each the text start of the rows it separates: a plain row, a row led by an
+  /// icon (settings links), a row led by a category badge (fixed bills).
+  static double get dividerInset => w20;
+  static double get dividerIconInset => w16 + AppIconSize.medium.value + w20;
+  static double get dividerBadgeInset => w16 + categoryCircle + w12;
 
   /// Height of a date or time wheel in a sheet.
   static double get wheelPicker => 216.h;

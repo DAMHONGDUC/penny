@@ -55,10 +55,22 @@ class AppCard extends StatelessWidget {
 
 /// A hairline that takes exactly the space it draws; placed between items only.
 class AppDivider extends StatelessWidget {
-  const AppDivider({super.key});
+  /// Between rows of one group: starts where the row's text starts (iOS inset), so leading icons stay one column.
+  const AppDivider({super.key, this.inset});
+
+  /// Across the whole width: a break between two parts of one card.
+  const AppDivider.full({super.key}) : inset = 0;
+
+  /// Left inset; null is a plain row's text start ([AppSpacing.dividerInset]).
+  final double? inset;
 
   @override
-  Widget build(BuildContext context) => SizedBox(height: 1, child: ColoredBox(color: context.palette.line));
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: inset ?? AppSpacing.dividerInset),
+      child: SizedBox(height: AppSpacing.hairline, width: double.infinity, child: ColoredBox(color: context.palette.line)),
+    );
+  }
 }
 
 /// A form error: an icon and red text, so colour is not the only signal.

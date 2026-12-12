@@ -10,9 +10,9 @@ import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_style.dart';
-import '../widgets/app_glass.dart';
 import '../widgets/app_primitives.dart';
 import 'app_routes.dart';
+import 'glass_tab_bar.dart';
 
 /// Floating bar (02): Overview, Transactions, add in the middle (thumb zone), Statistics, Settings.
 /// Screens scroll under it and end with [AppSpacing.navClearance] so the last row stays reachable.
@@ -51,9 +51,19 @@ class AppShell extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.navInset),
-          // Liquid Glass: the bar floats as glass over the scrolling list.
+          // Liquid Glass: the iOS 26 tab bar, the scan button floating beside it.
           child: context.look.glass
-              ? AppGlass(borderRadius: BorderRadius.circular(AppSpacing.r32), child: tabs)
+              ? GlassTabBar(
+                  tabs: <GlassTab>[
+                    GlassTab(icon: AppIcons.home, label: l10n.navHome),
+                    GlassTab(icon: AppIcons.list, label: l10n.navTransactions),
+                    GlassTab(icon: AppIcons.stats, label: l10n.navStats),
+                    GlassTab(icon: AppIcons.settings, label: l10n.navSettings),
+                  ],
+                  selected: shell.currentIndex,
+                  onSelect: _go,
+                  trailing: GlassActionButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.push(AppRoutes.scan)),
+                )
               : DecoratedBox(
                   decoration: BoxDecoration(
                     color: palette.surface,

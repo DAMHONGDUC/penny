@@ -9,6 +9,8 @@ import '../theme/app_icons.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_style.dart';
+import '../widgets/app_glass.dart';
 import '../widgets/app_primitives.dart';
 import 'app_routes.dart';
 
@@ -28,6 +30,18 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final Widget tabs = SizedBox(
+      height: AppSpacing.navHeight,
+      child: Row(
+        children: <Widget>[
+          _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == home, onTap: () => _go(home)),
+          _Tab(icon: AppIcons.list, label: l10n.navTransactions, selected: shell.currentIndex == transactions, onTap: () => _go(transactions)),
+          Expanded(child: Center(child: _ScanButton(label: l10n.scanTitle))),
+          _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == stats, onTap: () => _go(stats)),
+          _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == settings, onTap: () => _go(settings)),
+        ],
+      ),
+    );
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -37,30 +51,20 @@ class AppShell extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(AppSpacing.navInset, 0, AppSpacing.navInset, AppSpacing.bottomEdge),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.r32),
-              boxShadow: <BoxShadow>[
-                BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2)),
-                BoxShadow(color: palette.floatShadow, blurRadius: AppSpacing.r32, offset: Offset(0, AppSpacing.h12)),
-              ],
-            ),
-            child: SizedBox(
-              height: AppSpacing.navHeight,
-              child: Row(
-                children: <Widget>[
-                  _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == home, onTap: () => _go(home)),
-                  _Tab(icon: AppIcons.list, label: l10n.navTransactions, selected: shell.currentIndex == transactions, onTap: () => _go(transactions)),
-                  Expanded(
-                    child: Center(child: _ScanButton(label: l10n.scanTitle)),
+          // Liquid Glass: the bar floats as glass over the scrolling list.
+          child: context.look.glass
+              ? AppGlass(borderRadius: BorderRadius.circular(AppSpacing.r32), child: tabs)
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.surface,
+                    borderRadius: BorderRadius.circular(AppSpacing.r32),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2)),
+                      BoxShadow(color: palette.floatShadow, blurRadius: AppSpacing.r32, offset: Offset(0, AppSpacing.h12)),
+                    ],
                   ),
-                  _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == stats, onTap: () => _go(stats)),
-                  _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == settings, onTap: () => _go(settings)),
-                ],
-              ),
-            ),
-          ),
+                  child: tabs,
+                ),
         ),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../core/logging/app_logger.dart';
 import 'bill_cloud.dart';
+import 'bill_upload_queue.dart';
 
 /// The two files kept per bill (PLAN.md §2.6 step 2).
 final class BillPhotoFiles {
@@ -26,9 +27,10 @@ final class BillPhotoPaths {
 }
 
 /// Compresses bill photos and keeps them in `documents/bills/`; in cloud mode [cloud] also holds a
-/// copy, so another phone signed in to the same account fetches what it is missing.
+/// copy, so another phone signed in to the same account fetches what it is missing. An upload that
+/// fails waits in [queue] until [retryPending] sends it.
 final class BillPhotoStore {
-  BillPhotoStore({Future<Directory> Function()? root, this.cloud}) : _root = root ?? getApplicationDocumentsDirectory;
+  BillPhotoStore({Future<Directory> Function()? root, this.cloud, this.queue}) : _root = root ?? getApplicationDocumentsDirectory;
 
   static const String folder = 'bills';
   static const int photoEdge = 1600;
@@ -38,6 +40,7 @@ final class BillPhotoStore {
 
   final Future<Directory> Function() _root;
   final BillCloud? cloud;
+  final BillUploadQueue? queue;
 
   /// Longest edge to [photoEdge] and [thumbEdge], JPEG; runs off the UI isolate.
   static Future<BillPhotoFiles> compress(Uint8List source) => compute(_compress, source);
@@ -107,7 +110,8 @@ final class BillPhotoStore {
     return file;
   }
 
-  /// Copies the device files to [to] (or [cloud]); returns how many landed. One failure skips that file only.
+  /// Copies the device files to [to] (or [cloud]); returns how many landed. A failed file waits in
+  /// [queue]; one that landed, or is gone from the device, leaves it.
   Future<int> upload(List<String?> relativePaths, {BillCloud? to}) async {
     final BillCloud? remote = to ?? cloud;
     int landed = 0;
@@ -118,13 +122,29 @@ final class BillPhotoStore {
       try {
         final File file = await resolve(path);
 
-        if (!await file.exists()) continue;
-        await remote.upload(path, file);
-        landed++;
+        if (await file.exists()) {
+          await remote.upload(path, file);
+          landed++;
+        }
+        await queue?.remove(remote.owner, path);
       } catch (error, stackTrace) {
         AppLogger.error(LogFlow.bills, 'upload photo failed', error, stackTrace, <String, Object?>{'path': path});
+        await queue?.add(remote.owner, path);
       }
     }
+
+    return landed;
+  }
+
+  /// Sends what earlier uploads left in [queue]; called when the app opens, comes back or unlocks.
+  Future<int> retryPending() async {
+    final BillCloud? remote = cloud;
+    final List<String> pending = remote == null ? <String>[] : queue?.pending(remote.owner) ?? <String>[];
+
+    if (pending.isEmpty) return 0;
+    final int landed = await upload(pending);
+
+    AppLogger.info(LogFlow.bills, 'upload retry', <String, Object?>{'pending': pending.length, 'landed': landed});
 
     return landed;
   }
@@ -161,7 +181,10 @@ final class BillPhotoStore {
       } catch (error, stackTrace) {
         AppLogger.error(LogFlow.bills, 'delete photo failed', error, stackTrace, <String, Object?>{'path': path});
       }
-      if (remote != null) unawaited(remote.delete(path).catchError((Object _) {}));
+      if (remote == null) continue;
+      await queue?.remove(remote.owner, path);
+      // BillCloud.delete logs its own failure.
+      unawaited(remote.delete(path).catchError((Object _) {}));
     }
   }
 }

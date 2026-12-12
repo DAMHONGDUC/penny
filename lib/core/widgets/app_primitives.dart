@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_style.dart';
 import '../theme/app_typography.dart';
 import '../utils/money_utils.dart';
 import '../../l10n/app_localizations.dart';
+import 'app_glass.dart';
 
 /// Icon at a size from [AppIconSize]; never a raw `Icon` in feature code.
 class AppIcon extends StatelessWidget {
@@ -131,16 +133,21 @@ class AppRoundButton extends StatelessWidget {
         child: SizedBox.square(
           dimension: AppSpacing.touchTarget,
           child: Center(
-            child: Container(
-              width: AppSpacing.rowIcon,
-              height: AppSpacing.rowIcon,
-              decoration: BoxDecoration(
-                color: palette.surface,
-                shape: BoxShape.circle,
-                boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
-              ),
-              child: Center(child: AppIcon(icon, size: AppIconSize.small)),
-            ),
+            child: context.look.glass
+                ? AppGlass(
+                    borderRadius: BorderRadius.circular(AppSpacing.rowIcon / 2),
+                    child: SizedBox.square(dimension: AppSpacing.rowIcon, child: Center(child: AppIcon(icon, size: AppIconSize.small))),
+                  )
+                : Container(
+                    width: AppSpacing.rowIcon,
+                    height: AppSpacing.rowIcon,
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      shape: BoxShape.circle,
+                      boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
+                    ),
+                    child: Center(child: AppIcon(icon, size: AppIconSize.small)),
+                  ),
           ),
         ),
       ),
@@ -159,6 +166,17 @@ class AppPillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
+    final Widget content = Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          AppIcon(icon, size: AppIconSize.small),
+          SizedBox(width: AppSpacing.w8),
+          Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+        ],
+      ),
+    );
 
     return Semantics(
       button: true,
@@ -171,23 +189,20 @@ class AppPillButton extends StatelessWidget {
           constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
           child: Center(
             widthFactor: 1,
-            child: Container(
-              height: AppSpacing.rowIcon,
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(AppSpacing.rPill),
-                boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  AppIcon(icon, size: AppIconSize.small),
-                  SizedBox(width: AppSpacing.w8),
-                  Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
-                ],
-              ),
-            ),
+            child: context.look.glass
+                ? AppGlass(
+                    borderRadius: BorderRadius.circular(AppSpacing.rPill),
+                    child: SizedBox(height: AppSpacing.rowIcon, child: content),
+                  )
+                : Container(
+                    height: AppSpacing.rowIcon,
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.circular(AppSpacing.rPill),
+                      boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
+                    ),
+                    child: content,
+                  ),
           ),
         ),
       ),

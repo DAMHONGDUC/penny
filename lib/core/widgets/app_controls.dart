@@ -4,7 +4,9 @@ import '../theme/app_icons.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_style.dart';
 import '../theme/app_typography.dart';
+import 'app_glass.dart';
 import 'app_primitives.dart';
 
 /// One option of an [AppSegmented].
@@ -33,10 +35,8 @@ class AppSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(color: palette.segment, borderRadius: BorderRadius.circular(stacked ? AppSpacing.r16 : AppSpacing.rPill)),
-      child: Padding(
+    final BorderRadius radius = BorderRadius.circular(stacked ? AppSpacing.r16 : AppSpacing.rPill);
+    final Widget track = Padding(
         padding: EdgeInsets.all(AppSpacing.w4),
         child: Row(
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
@@ -51,8 +51,11 @@ class AppSegmented<T> extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
+      );
+
+    if (context.look.glass) return AppGlass(borderRadius: radius, tint: palette.glassTrack, shadow: false, child: track);
+
+    return DecoratedBox(decoration: BoxDecoration(color: palette.segment, borderRadius: radius), child: track);
   }
 }
 

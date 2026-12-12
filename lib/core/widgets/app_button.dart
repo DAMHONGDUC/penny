@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_style.dart';
 import '../theme/app_typography.dart';
+import 'app_glass.dart';
 import 'app_primitives.dart';
 
 enum AppButtonVariant { primary, secondary, text, danger }
@@ -26,12 +28,12 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.text => (Colors.transparent, palette.ink),
       AppButtonVariant.danger => (Colors.transparent, palette.danger),
     };
-    final double height = variant == AppButtonVariant.primary || variant == AppButtonVariant.secondary ? AppSpacing.buttonHeight : AppSpacing.touchTarget;
-
-    return Opacity(
-      opacity: enabled ? 1 : 0.4,
-      child: Material(
-        color: background,
+    final bool filled = variant == AppButtonVariant.primary || variant == AppButtonVariant.secondary;
+    final double height = filled ? AppSpacing.buttonHeight : AppSpacing.touchTarget;
+    // Liquid Glass: the filled buttons become glass, the primary one tinted with the brand colour.
+    final bool glass = filled && context.look.glass;
+    final Widget button = Material(
+        color: glass ? Colors.transparent : background,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -55,7 +57,17 @@ class AppButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      );
+
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: glass
+          ? AppGlass(
+              borderRadius: BorderRadius.circular(AppSpacing.rPill),
+              tint: variant == AppButtonVariant.primary ? palette.primary : null,
+              child: button,
+            )
+          : button,
     );
   }
 }

@@ -6,9 +6,11 @@ import '../theme/app_icons.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_style.dart';
 import '../theme/app_typography.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_button.dart';
+import 'app_glass.dart';
 import 'app_primitives.dart';
 
 enum AppNoticeKind { success, error }
@@ -27,25 +29,24 @@ class AppNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final bool isError = kind == AppNoticeKind.error;
+    final Widget body = Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          AppIcon(isError ? AppIcons.warning : AppIcons.check, color: isError ? palette.danger : palette.income),
+          SizedBox(width: AppSpacing.w8),
+          Flexible(child: Text(message, style: AppTypography.bodyStrong(palette))),
+        ],
+      ),
+    );
 
     return SafeArea(
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
-          child: AppCard(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  AppIcon(isError ? AppIcons.warning : AppIcons.check, color: isError ? palette.danger : palette.income),
-                  SizedBox(width: AppSpacing.w8),
-                  Flexible(child: Text(message, style: AppTypography.bodyStrong(palette))),
-                ],
-              ),
-            ),
-          ),
+          child: context.look.glass ? AppGlass(borderRadius: BorderRadius.circular(AppSpacing.r24), child: body) : AppCard(child: body),
         ),
       ),
     );
@@ -156,15 +157,21 @@ class AppSheet extends StatelessWidget {
 }
 
 extension AppSheetPresenter on AppSheet {
-  Future<T?> show<T>(BuildContext context) => showModalBottomSheet<T>(
-        context: context,
-        useRootNavigator: true,
-        isScrollControlled: true,
-        backgroundColor: context.palette.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.r24))),
-        sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.base)),
-        builder: (BuildContext _) => this,
-      );
+  /// Liquid Glass: the sheet is a denser glass over the screen it rises from.
+  Future<T?> show<T>(BuildContext context) {
+    final bool glass = context.look.glass;
+    final BorderRadius top = BorderRadius.vertical(top: Radius.circular(AppSpacing.r32));
+
+    return showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: glass ? Colors.transparent : context.palette.surface,
+      shape: glass ? null : RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.r24))),
+      sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.base)),
+      builder: (BuildContext sheet) => glass ? AppGlass(borderRadius: top, tint: sheet.palette.glassSheet, shadow: false, child: this) : this,
+    );
+  }
 }
 
 /// A tap on nothing closes the keyboard; wraps the whole app once.

@@ -1,7 +1,6 @@
 // Draws Penny's launcher icon with the app's own font and writes the PNGs flutter_launcher_icons reads.
 // Run: flutter test tool/app_icon/render_app_icon_test.dart
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';

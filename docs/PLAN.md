@@ -288,7 +288,7 @@ Bills paid to the same QR every month — rent, electricity, water, internet, sc
 | Settings → Hoá đơn cố định → "+ Thêm" | Camera |
 | "Hoá đơn cố định" switch on the QR confirm screen, turned on | QR, recipient and amount already filled; back to the confirm screen after "Lưu" |
 
-**Editing** (screen 19) opens from: the "Sửa tên, số tiền, hạn, nhắc nhở" row on the confirm screen when paying a fixed bill, a long press on a row in the scan screen's list, and Settings → Hoá đơn cố định. Turning the confirm screen's switch off asks before deleting the fixed bill; the switch is hidden for a dynamic one-time QR.
+**Editing** (screen 19) opens from: the "Sửa" button beside the confirm screen's fixed bill switch when paying a fixed bill, a long press on a row in the scan screen's list, and Settings → Hoá đơn cố định. Turning the confirm screen's switch off asks before deleting the fixed bill; the switch is hidden for a dynamic one-time QR.
 
 ```text
 "+ Thêm" ──▶ Thêm hoá đơn cố định ──(1) QR: Quét / Từ ảnh ──▶ parse VietQR (static only)
@@ -305,7 +305,7 @@ Home "Quét QR" ──▶ QR scan ──(5) tap a fixed bill ──▶ QR confir
 | 2 | Name is suggested from the account name (tag 59); category suggested from `merchants/{bin_account}` |
 | 3 | Defaults: monthly, due day empty (no reminders until set), reminders 1 day before + due day at 09:00 |
 | 4 | "Lưu" is enabled once there is a QR and a name; nothing is written before |
-| 5 | The scan screen lists fixed bills under the viewfinder, sorted by **due soon**, then most used. Tap → the confirm screen filled in, with the switch on and the edit row under it; the transaction links `savedQrId` |
+| 5 | The scan screen lists fixed bills under the viewfinder, sorted by **due soon**, then most used. Tap → the confirm screen filled in, with the switch on and Sửa beside it; the transaction links `savedQrId` |
 
 **What is stored.** The raw EMVCo payload (so the same QR image can be shown again to the bank app, rendered with `qr_flutter`), parsed bank BIN + account + account name, and the user's own fields:
 

@@ -152,6 +152,15 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// A glass track on the page itself (segmented control): dense enough that the white selection shows on a white page.
   Color get glassTrack => segment.withValues(alpha: 0.85);
 
+  /// The tab bar: clearer glass, so the list scrolling under it shows through.
+  Color get glassClear => surface.withValues(alpha: _light ? 0.32 : 0.4);
+
+  /// The lens over the selected tab.
+  Color get glassLens => Colors.white.withValues(alpha: _light ? 0.7 : 0.14);
+
+  /// A brand-tinted glass action, such as the scan button beside the tab bar.
+  Color get glassProminent => primary.withValues(alpha: 0.88);
+
   Color get glassSheet => surface.withValues(alpha: _light ? 0.82 : 0.86);
 
   Color get glassEdge => Colors.white.withValues(alpha: _light ? 0.75 : 0.16);

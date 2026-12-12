@@ -6,8 +6,8 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_style.dart';
 
-/// A Liquid Glass surface (iOS 26+): what lies behind blurs through a light tint, with a bright edge
-/// and a shine from the top-left. [tint] replaces the plain glass tint, e.g. for a prominent button.
+/// A Liquid Glass surface (iOS 26+): what lies behind blurs and turns more vivid through a light tint,
+/// with an edge that catches the light top-left. [tint] replaces the plain tint, e.g. for a prominent button.
 class AppGlass extends StatelessWidget {
   const AppGlass({super.key, required this.borderRadius, required this.child, this.tint, this.shadow = true});
 
@@ -30,24 +30,57 @@ class AppGlass extends StatelessWidget {
       child: ClipRRect(
         borderRadius: borderRadius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: AppLook.glassBlur, sigmaY: AppLook.glassBlur),
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: tint ?? palette.glassTint, borderRadius: borderRadius),
+          filter: ImageFilter.compose(
+            outer: ColorFilter.matrix(AppLook.saturate(AppLook.glassVibrancy)),
+            inner: ImageFilter.blur(sigmaX: AppLook.glassBlur, sigmaY: AppLook.glassBlur),
+          ),
+          child: CustomPaint(
+            foregroundPainter: _GlassEdge(radius: borderRadius, light: palette.glassEdge, width: AppSpacing.h2 / 2),
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: borderRadius,
-                border: Border.all(color: palette.glassEdge, width: AppSpacing.h2 / 2),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.center,
-                  colors: <Color>[palette.glassShine, palette.glassShine.withValues(alpha: 0)],
+              decoration: BoxDecoration(color: tint ?? palette.glassTint, borderRadius: borderRadius),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: borderRadius,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.center,
+                    colors: <Color>[palette.glassShine, palette.glassShine.withValues(alpha: 0)],
+                  ),
                 ),
+                child: child,
               ),
-              child: child,
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The rim: bright where the light comes from (top-left), fading to a faint line bottom-right.
+class _GlassEdge extends CustomPainter {
+  const _GlassEdge({required this.radius, required this.light, required this.width});
+
+  final BorderRadius radius;
+  final Color light;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect bounds = Offset.zero & size;
+    final Paint rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: <Color>[light, light.withValues(alpha: light.a * AppLook.glassRimFade), light],
+        stops: const <double>[0, 0.6, 1],
+      ).createShader(bounds);
+
+    canvas.drawRRect(radius.toRRect(bounds).deflate(width / 2), rim);
+  }
+
+  @override
+  bool shouldRepaint(_GlassEdge old) => old.radius != radius || old.light != light || old.width != width;
 }

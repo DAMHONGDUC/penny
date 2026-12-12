@@ -551,9 +551,9 @@
   "@scanTitle": {
     "description": "QR scan screen title"
   },
-  "scanHint": "Đưa mã VietQR vào khung",
+  "scanHint": "Đưa mã QR thanh toán vào khung",
   "@scanHint": {
-    "description": "Under the viewfinder"
+    "description": "Under the fixed scan frame"
   },
   "scanFromPhoto": "Từ ảnh",
   "@scanFromPhoto": {
@@ -575,9 +575,9 @@
   "@qrInvalidChecksum": {
     "description": "Checksum failed"
   },
-  "qrInvalidNetwork": "Mã này không phải VietQR chuyển khoản",
+  "qrInvalidNetwork": "Mã này không phải QR thanh toán",
   "@qrInvalidNetwork": {
-    "description": "Not VietQR"
+    "description": "Not a payment QR the app can read"
   },
   "qrOneTime": "Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được",
   "@qrOneTime": {
@@ -1433,7 +1433,7 @@
   "@confirmPickCategory": {
     "description": "QR confirm: category row before one is chosen"
   },
-  "fixedBillQrRead": "Đã đọc VietQR",
+  "fixedBillQrRead": "Đã đọc mã QR",
   "@fixedBillQrRead": {
     "description": "Fixed bill: the code was read"
   },
@@ -1855,7 +1855,7 @@
   "@onboardingQrTitle": {
     "description": "Onboarding page 2 title"
   },
-  "onboardingQrBody": "Quét mã VietQR: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.",
+  "onboardingQrBody": "Quét mã QR thanh toán: Penny ghi sẵn khoản chi rồi mở app ngân hàng cho bạn.",
   "@onboardingQrBody": {
     "description": "Onboarding page 2 body"
   },

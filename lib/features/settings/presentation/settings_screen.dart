@@ -78,7 +78,14 @@ class SettingsScreen extends ConsumerWidget {
                 _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
                 AppDivider(inset: AppSpacing.dividerIconInset),
                 _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
-                const AppDivider(),
+              ],
+            ),
+          ),
+          // Switches get their own card: a column of icon rows never shares a card with rows that have none.
+          SizedBox(height: AppSpacing.h12),
+          AppCard(
+            child: Column(
+              children: <Widget>[
                 AppRow(
                   label: l10n.settingsDemo,
                   subtitle: l10n.settingsDemoBody,

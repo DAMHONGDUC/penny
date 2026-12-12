@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText;
+import 'package:material_ui/material_ui.dart' show EditableText, Offset, Rect, Stack;
 import 'package:penny/core/router/app_routes.dart';
+import 'package:penny/core/router/glass_tab_bar.dart';
 import 'package:penny/core/theme/app_style.dart';
 import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/core/widgets/app_glass.dart';
@@ -47,6 +48,26 @@ void main() {
     await TestApp.settle(tester);
     await TestApp.scrollTo(tester, find.text('Du lịch'));
     expect(find.text('Du lịch'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('Liquid Glass tab bar: labelled tabs, a tap or a drag across opens a tab, scan floats beside', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, style: AppStyle.glass);
+    final Finder bar = find.byType(GlassTabBar);
+
+    expect(bar, findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.text('Giao dịch')), findsOneWidget);
+    expect(find.byType(GlassActionButton), findsOneWidget);
+    await tester.tap(find.descendant(of: bar, matching: find.text('Giao dịch')));
+    await TestApp.settle(tester);
+    expect(find.text('Danh sách'), findsOneWidget);
+
+    final Rect area = tester.getRect(find.descendant(of: bar, matching: find.byType(Stack)).first);
+
+    await tester.dragFrom(Offset(area.left + area.width * 0.3, area.center.dy), Offset(area.width * 0.6, 0));
+    await TestApp.settle(tester);
+    expect(find.descendant(of: bar, matching: find.text('Cài đặt')), findsOneWidget);
+    expect(find.text('Danh sách'), findsNothing);
     await app.close(tester);
   });
 }

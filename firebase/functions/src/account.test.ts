@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { recentSignInMs, signedInRecently } from './account.js';
+import { recentSignInMs, signedInRecently, userStoragePrefix } from './account.js';
 
 const now = 1_800_000_000_000;
 
@@ -15,4 +15,8 @@ test('a sign-in older than the window may not', () => {
 
 test('a token without auth_time may not', () => {
   assert.equal(signedInRecently(undefined, now), false);
+});
+
+test('the storage prefix ends in a slash, so one uid never matches another that starts the same', () => {
+  assert.equal(userStoragePrefix('abc'), 'users/abc/');
 });

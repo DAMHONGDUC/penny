@@ -1195,9 +1195,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeQuickFixedBills => 'Bill cố định';
 
   @override
-  String get homeQuickDailyLimit => 'Hạn mức ngày';
-
-  @override
   String get homePreviousYear => 'Năm trước';
 
   @override
@@ -1460,4 +1457,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paymentSetUp => 'Cài đặt';
+
+  @override
+  String get confirmPayeeBank => 'Ngân hàng';
+
+  @override
+  String get confirmPayeeAccount => 'Số tài khoản';
+
+  @override
+  String get confirmPayeeHolder => 'Chủ tài khoản';
+
+  @override
+  String get confirmPayeeNotInCode => 'Không có trong mã';
+
+  @override
+  String confirmUnknownBank(String bin) {
+    return 'Mã ngân hàng $bin';
+  }
+
+  @override
+  String get confirmAmountFromCode => 'Số tiền có sẵn trong mã QR';
+
+  @override
+  String get settingsMockScan => 'Quét QR giả lập';
+
+  @override
+  String get settingsMockScanBody =>
+      'Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.';
 }

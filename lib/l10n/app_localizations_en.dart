@@ -1199,9 +1199,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickFixedBills => 'Fixed bills';
 
   @override
-  String get homeQuickDailyLimit => 'Daily limit';
-
-  @override
   String get homePreviousYear => 'Previous year';
 
   @override
@@ -1465,4 +1462,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentSetUp => 'Set up';
+
+  @override
+  String get confirmPayeeBank => 'Bank';
+
+  @override
+  String get confirmPayeeAccount => 'Account number';
+
+  @override
+  String get confirmPayeeHolder => 'Account holder';
+
+  @override
+  String get confirmPayeeNotInCode => 'Not in the code';
+
+  @override
+  String confirmUnknownBank(String bin) {
+    return 'Bank code $bin';
+  }
+
+  @override
+  String get confirmAmountFromCode => 'Amount set by the QR code';
+
+  @override
+  String get settingsMockScan => 'Mock QR scan';
+
+  @override
+  String get settingsMockScanBody =>
+      'Every scan succeeds at once with a sample code, to reach the payment confirm screen. Debug builds only.';
 }

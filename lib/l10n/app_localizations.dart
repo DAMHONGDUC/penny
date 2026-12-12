@@ -2249,12 +2249,6 @@ abstract class AppLocalizations {
   /// **'Bill cố định'**
   String get homeQuickFixedBills;
 
-  /// Home quick action: opens the daily budget screen to set how much may be spent per day
-  ///
-  /// In vi, this message translates to:
-  /// **'Hạn mức ngày'**
-  String get homeQuickDailyLimit;
-
   /// Month picker: arrow that shows the year before
   ///
   /// In vi, this message translates to:
@@ -2710,6 +2704,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cài đặt'**
   String get paymentSetUp;
+
+  /// Payee card row: the receiving bank
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng'**
+  String get confirmPayeeBank;
+
+  /// Payee card row: the receiving account number
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tài khoản'**
+  String get confirmPayeeAccount;
+
+  /// Payee card row: the name on the receiving account
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ tài khoản'**
+  String get confirmPayeeHolder;
+
+  /// Payee card value when the QR leaves the holder's name out
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có trong mã'**
+  String get confirmPayeeNotInCode;
+
+  /// Payee card value for a bank Penny cannot name
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã ngân hàng {bin}'**
+  String confirmUnknownBank(String bin);
+
+  /// Caption under an amount the QR code carries
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền có sẵn trong mã QR'**
+  String get confirmAmountFromCode;
+
+  /// Developer switch: every scan succeeds with a sample code
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR giả lập'**
+  String get settingsMockScan;
+
+  /// Developer switch description
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.'**
+  String get settingsMockScanBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1336,7 +1336,7 @@
   "@settingsLastBackupNever": {
     "description": "Settings storage card when no backup was made on this device"
   },
-  "settingsLastBackupAgo": "{days, plural, =0{Hôm nay} other{{days} ngày trước}}",
+  "settingsLastBackupAgo": "{days, plural, =0{Hôm nay} =1{Hôm qua} other{{days} ngày trước}}",
   "@settingsLastBackupAgo": {
     "description": "Age of the last backup",
     "placeholders": {

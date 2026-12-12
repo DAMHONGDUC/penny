@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/transaction_record.dart';
 import 'row_value.dart';
@@ -24,7 +25,7 @@ class WalletPicker extends StatelessWidget {
       onTap: () => unawaited(_pick(context)),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
-        child: Center(widthFactor: 1, child: RowValue(selected?.name ?? '')),
+        child: Center(widthFactor: 1, child: RowValue(selected?.name ?? '', icon: selected == null ? null : AppIcons.forWallet(selected.id))),
       ),
     );
   }

@@ -55,6 +55,8 @@ final class AppIcons {
   static const IconData visible = Icons.visibility_outlined;
   static const IconData calendar = Icons.event_outlined;
   static const IconData bank = Icons.account_balance_outlined;
+  static const IconData cash = Icons.payments_outlined;
+  static const IconData eWallet = Icons.account_balance_wallet_outlined;
   static const IconData pending = Icons.schedule_rounded;
   static const IconData paid = Icons.verified_rounded;
   static const IconData categories = Icons.category_outlined;
@@ -94,6 +96,11 @@ final class AppIcons {
   static const List<String> pickable = <String>['travel', 'pets', 'kids', 'beauty', 'sport', 'phone', 'coffee', 'gifts'];
 
   static IconData forCategory(String key) => category[key] ?? category['other']!;
+
+  /// Each seeded wallet (DefaultWallets) by id: notes for cash, a bank for a bank account, a wallet for an e-wallet.
+  static const Map<String, IconData> wallet = <String, IconData>{'cash': cash, 'vcb': bank, 'vietinbank': bank, 'momo': eWallet};
+
+  static IconData forWallet(String id) => wallet[id] ?? eWallet;
 }
 
 /// Icon sizes; a widget never types a number for an icon.

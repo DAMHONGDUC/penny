@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/router/app_routes.dart';
+import 'package:penny/core/theme/app_icons.dart';
 import 'package:penny/features/qr/domain/viet_qr.dart';
 
 import '../helpers/test_app.dart';
@@ -41,6 +42,9 @@ void main() {
     await TestApp.settle(tester);
     expect(find.text('Đổi ví'), findsOneWidget);
     expect(find.text('Lưu'), findsNothing);
+    // Each wallet wears its kind: notes for cash, a bank, an e-wallet.
+    expect(find.byIcon(AppIcons.cash), findsOneWidget);
+    expect(find.byIcon(AppIcons.eWallet), findsOneWidget);
 
     await tester.tap(find.text('MoMo'));
     await TestApp.settle(tester);

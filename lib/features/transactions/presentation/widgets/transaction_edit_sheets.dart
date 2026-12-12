@@ -225,14 +225,27 @@ class _WalletEditor extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     for (final (int index, Wallet wallet) in wallets.indexed) ...<Widget>[
-                      if (index > 0) const AppDivider(),
+                      if (index > 0) AppDivider(inset: AppSpacing.dividerIconInset),
+                      // Its icon before the name, the way Settings lists its links; the whole row is the tap target.
                       Semantics(
                         selected: wallet.id == current,
-                        child: AppRow(
-                          label: wallet.name,
-                          emphasized: true,
+                        child: InkWell(
                           onTap: () => Navigator.of(context).pop(wallet.id),
-                          trailing: wallet.id == current ? AppIcon(AppIcons.check, color: palette.primary) : null,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: AppSpacing.w16),
+                            child: Row(
+                              children: <Widget>[
+                                AppIcon(AppIcons.forWallet(wallet.id), color: palette.primary),
+                                Expanded(
+                                  child: AppRow(
+                                    label: wallet.name,
+                                    emphasized: true,
+                                    trailing: wallet.id == current ? AppIcon(AppIcons.check, color: palette.primary) : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ],

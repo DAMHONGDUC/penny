@@ -10,7 +10,8 @@ import '../../features/budget/presentation/budget_screen.dart';
 import '../../features/categories/presentation/add_category_screen.dart';
 import '../../features/categories/presentation/manage_categories_screen.dart';
 import '../../features/export/presentation/export_screen.dart';
-import '../../features/settings/presentation/apple_pay_screen.dart';
+import '../../features/payment_methods/presentation/apple_pay_screen.dart';
+import '../../features/payment_methods/presentation/payment_methods_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bill_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
@@ -78,6 +79,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             camera: state.uri.queryParameters[AppRoutes.photoParam] == AppRoutes.cameraPhoto,
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
             note: state.uri.queryParameters[AppRoutes.noteParam],
+            fromShortcut: state.uri.queryParameters.containsKey(AppRoutes.amountParam) && !state.uri.queryParameters.containsKey(AppRoutes.sampleParam),
           ),
         ),
       ),
@@ -113,6 +115,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) => const BillsScreen()),
       GoRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) => const ExportScreen()),
       GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) => const ApplePayScreen()),
+      GoRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) => const PaymentMethodsScreen()),
       GoRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) => const ManageCategoriesScreen()),
       GoRoute(
         path: AppRoutes.addCategory,

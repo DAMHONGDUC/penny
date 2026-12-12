@@ -76,6 +76,17 @@ class HomeScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.h16),
           const BudgetHomeRow(),
           SizedBox(height: AppSpacing.h16),
+          // Two by two, so every label stays whole.
+          Row(
+            children: <Widget>[
+              Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
+              SizedBox(width: AppSpacing.w12),
+              Expanded(
+                child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.h12),
           Row(
             children: <Widget>[
               Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
@@ -83,8 +94,6 @@ class HomeScreen extends ConsumerWidget {
               Expanded(
                 child: _QuickAction(icon: AppIcons.budget, label: l10n.homeQuickDailyLimit, onTap: () => context.push(AppRoutes.budget)),
               ),
-              SizedBox(width: AppSpacing.w12),
-              Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
             ],
           ),
           if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h8), _PendingBanner(count: pending)],
@@ -128,12 +137,15 @@ class _QuickAction extends StatelessWidget {
         radius: AppSpacing.r20,
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8, vertical: AppSpacing.h16),
-          child: Column(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h16),
+          // Icon beside the label: a half-width tile stays one line tall.
+          child: Row(
             children: <Widget>[
               AppIcon(icon),
-              SizedBox(height: AppSpacing.h8),
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+              SizedBox(width: AppSpacing.w8),
+              Expanded(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+              ),
             ],
           ),
         ),

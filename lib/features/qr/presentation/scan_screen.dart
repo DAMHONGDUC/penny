@@ -22,6 +22,7 @@ import '../../fixed_bills/domain/saved_qr.dart';
 import '../../fixed_bills/presentation/fixed_bill_tile.dart';
 import '../../fixed_bills/providers.dart';
 import '../domain/viet_qr.dart';
+import '../providers.dart';
 import 'qr_messages.dart';
 import 'scan_frame.dart';
 import 'scan_overlay.dart';
@@ -38,15 +39,34 @@ class ScanScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanScreenState extends ConsumerState<ScanScreen> {
-  final MobileScannerController _camera = MobileScannerController(formats: const <BarcodeFormat>[BarcodeFormat.qrCode]);
+  /// Mock scan (Settings, debug builds): no camera at all, the sample code lands instead. Read once: the screen is short-lived.
+  late final bool _mocking = ref.read(mockScanProvider);
+
+  /// Made on first use, so a mock scan never starts the camera (the simulator has none).
+  MobileScannerController? _controller;
+  MobileScannerController get _camera => _controller ??= MobileScannerController(formats: const <BarcodeFormat>[BarcodeFormat.qrCode]);
 
   /// One code at a time: the camera keeps reporting the same code while it is in view.
   bool _handling = false;
   String? _lastRefused;
 
   @override
+  void initState() {
+    super.initState();
+    if (_mocking) WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mock());
+  }
+
+  Future<void> _mock() async {
+    await Future<void>.delayed(mockDelay);
+    if (mounted) await _handle(MockScan.payload);
+  }
+
+  /// Long enough to see the scan screen before the mock code lands.
+  static const Duration mockDelay = Duration(milliseconds: 600);
+
+  @override
   void dispose() {
-    _camera.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -78,12 +98,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             return Stack(
               children: <Widget>[
                 Positioned.fill(
-                  child: MobileScanner(
-                    controller: _camera,
-                    onDetect: _onDetect,
-                    scanWindow: frame,
-                    errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error),
-                  ),
+                  child: _mocking
+                      ? ColoredBox(color: dark.background)
+                      : MobileScanner(
+                          controller: _camera,
+                          onDetect: _onDetect,
+                          scanWindow: frame,
+                          errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error),
+                        ),
                 ),
                 Positioned.fill(child: ScanOverlay(frame: frame)),
                 Positioned(

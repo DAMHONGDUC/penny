@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,7 @@ import '../../bills/providers.dart';
 import '../../account/domain/account_gateway.dart';
 import '../../account/presentation/account_sign_in_sheet.dart';
 import '../../demo/providers.dart';
+import '../../qr/providers.dart';
 import '../../lock/providers.dart';
 import '../../storage_mode/data/cloud_session.dart';
 import '../../storage_mode/domain/storage_mode.dart';
@@ -107,6 +109,19 @@ class SettingsScreen extends ConsumerWidget {
                     onChanged: (bool on) => ref.read(billAlbumProvider.notifier).set(on),
                   ),
                 ),
+                // A developer aid: never shown in a release build.
+                if (!kReleaseMode) ...<Widget>[
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.settingsMockScan,
+                    subtitle: l10n.settingsMockScanBody,
+                    trailing: AppSwitch(
+                      value: ref.watch(mockScanProvider),
+                      semanticLabel: l10n.settingsMockScan,
+                      onChanged: (bool on) => ref.read(mockScanProvider.notifier).set(on),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

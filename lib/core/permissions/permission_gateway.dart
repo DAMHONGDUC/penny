@@ -1,0 +1,88 @@
+import 'package:flutter/services.dart';
+
+import '../logging/app_logger.dart';
+import '../notifications/notification_gateway.dart';
+
+/// What the app asks the OS for.
+enum AppPermission { notifications, camera, photos }
+
+/// Where a permission stands.
+enum PermissionState {
+  granted,
+
+  /// Never asked: asking shows the system dialog.
+  undetermined,
+
+  /// Refused: the system dialog will not show again, only Settings can turn it on.
+  denied,
+}
+
+/// The OS permissions, behind a contract so widget tests run without the platform.
+abstract interface class PermissionGateway {
+  Future<PermissionState> status(AppPermission permission);
+
+  /// Shows the system dialog when it can; true when the permission is on afterwards.
+  Future<bool> request(AppPermission permission);
+
+  /// Penny's page in the system Settings.
+  Future<void> openSettings();
+}
+
+/// A small `penny/permissions` channel (iOS only for now). Elsewhere, and on any channel failure, nothing is blocked:
+/// the camera and photo plugins ask for themselves, and notifications are asked through [NotificationGateway].
+final class ChannelPermissionGateway implements PermissionGateway {
+  ChannelPermissionGateway(this._notifications);
+
+  static const MethodChannel _channel = MethodChannel('penny/permissions');
+
+  final NotificationGateway _notifications;
+
+  @override
+  Future<PermissionState> status(AppPermission permission) async {
+    try {
+      final String? result = await _channel.invokeMethod<String>('status', permission.name);
+      final PermissionState state = PermissionState.values.asNameMap()[result] ?? PermissionState.undetermined;
+
+      AppLogger.info(LogFlow.permissions, 'status', <String, Object?>{'permission': permission.name, 'state': state.name});
+
+      return state;
+    } on MissingPluginException {
+      return permission == AppPermission.notifications ? PermissionState.undetermined : PermissionState.granted;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.permissions, 'status failed', error, stackTrace, <String, Object?>{'permission': permission.name});
+
+      return PermissionState.undetermined;
+    }
+  }
+
+  @override
+  Future<bool> request(AppPermission permission) async {
+    // Notifications go through the notification plugin, which also sets itself up on the way.
+    if (permission == AppPermission.notifications) return _notifications.requestPermission();
+    try {
+      final bool granted = await _channel.invokeMethod<bool>('request', permission.name) ?? false;
+
+      AppLogger.info(LogFlow.permissions, 'request', <String, Object?>{'permission': permission.name, 'granted': granted});
+
+      return granted;
+    } on MissingPluginException {
+      return true;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.permissions, 'request failed', error, stackTrace, <String, Object?>{'permission': permission.name});
+
+      return false;
+    }
+  }
+
+  @override
+  Future<void> openSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openSettings');
+      AppLogger.info(LogFlow.permissions, 'open settings');
+    } on MissingPluginException {
+      return;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.permissions, 'open settings failed', error, stackTrace);
+    }
+  }
+}

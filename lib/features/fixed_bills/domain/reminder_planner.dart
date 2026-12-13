@@ -42,7 +42,7 @@ final class ReminderPlanner {
 
   /// The next [perBill] alerts for [bill] after [now], skipping paid periods.
   static List<ReminderAlert> plan(SavedQr bill, DateTime now) {
-    if (!bill.hasDeadline) return const <ReminderAlert>[];
+    if (!bill.hasDeadline || !bill.remindOn) return const <ReminderAlert>[];
     final List<ReminderAlert> alerts = <ReminderAlert>[];
 
     for (final DateTime due in dueDates(bill, from: DateTime(now.year, now.month - 1))) {

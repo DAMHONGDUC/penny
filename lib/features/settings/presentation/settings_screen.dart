@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/bootstrap/core_providers.dart';
+import '../../../core/constants/app_env.dart';
 import '../../../core/firebase/firebase_boot.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
@@ -189,6 +191,16 @@ class SettingsScreen extends ConsumerWidget {
               child: TextButton(
                 onPressed: () => _deleteAll(context, ref),
                 child: Text(l10n.settingsDeleteAll, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+              ),
+            ),
+          // Says which build is on the phone when a bug is reported: version, build number, environment.
+          if (ref.watch(packageInfoProvider).value case final PackageInfo info)
+            Padding(
+              padding: EdgeInsets.only(top: AppSpacing.h12),
+              child: Text(
+                l10n.settingsVersion(appVersionLabel(info)),
+                textAlign: TextAlign.center,
+                style: AppTypography.caption(palette).copyWith(color: palette.muted),
               ),
             ),
         ],

@@ -6,7 +6,7 @@ import 'package:penny/features/transactions/domain/entities/transaction_record.d
 
 void main() {
   const ExportLabels labels = ExportLabels(
-    columns: <String>['Ngày', 'Loại', 'Danh mục', 'Số tiền', 'Ví', 'Ghi chú'],
+    columns: <String>['Ngày', 'Loại', 'Danh mục', 'Số tiền', 'Nguồn tiền', 'Ghi chú'],
     expense: 'Chi',
     income: 'Thu',
     walletNames: <String, String>{'cash': 'Tiền mặt'},
@@ -33,7 +33,7 @@ void main() {
     final List<String> lines = csv.substring(1).split(CsvExport.lineEnd);
 
     expect(csv.startsWith(CsvExport.bom), isTrue);
-    expect(lines.first, 'Ngày,Loại,Danh mục,Số tiền,Ví,Ghi chú');
+    expect(lines.first, 'Ngày,Loại,Danh mục,Số tiền,Nguồn tiền,Ghi chú');
     expect(lines[1], '2026-12-01 12:30,Chi,Ăn uống,-85000,Tiền mặt,Phở');
     expect(lines[2], '2026-12-05 09:00,Thu,Ăn uống,18000000,Tiền mặt,');
   });

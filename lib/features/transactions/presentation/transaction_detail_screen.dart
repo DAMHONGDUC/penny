@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../payment_methods/presentation/wallet_mark.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -148,6 +149,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                         _EditRow(
                           label: l10n.detailWallet,
                           value: wallets.where((Wallet w) => w.id == record.walletId).firstOrNull?.name ?? record.walletId,
+                          leading: WalletMark(walletId: record.walletId),
                           onTap: () => _editWallet(context, ref, record, wallets),
                         ),
                         const AppDivider(),
@@ -314,10 +316,13 @@ class TransactionDetailScreen extends ConsumerWidget {
 
 /// A field that opens its edit sheet; the chevron says it can be changed.
 class _EditRow extends StatelessWidget {
-  const _EditRow({required this.label, required this.value, required this.onTap});
+  const _EditRow({required this.label, required this.value, required this.onTap, this.leading});
 
   final String label;
   final String value;
+
+  /// Before the value, such as the wallet's logo.
+  final Widget? leading;
   final VoidCallback onTap;
 
   @override
@@ -329,6 +334,7 @@ class _EditRow extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              if (leading case final Widget mark) ...<Widget>[mark, SizedBox(width: AppSpacing.w8)],
               _Value(value),
               SizedBox(width: AppSpacing.w4),
               AppIcon(AppIcons.chevron, size: AppIconSize.small, color: context.palette.muted),

@@ -13,8 +13,6 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
@@ -22,7 +20,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
-import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/app_amount_input.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
@@ -43,10 +41,10 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
   /// Two rows of the grid; the rest open from its "Khác" tile.
   static const int visibleCategories = 10;
 
-  const AddTransactionScreen({super.key, this.camera = false, this.amount, this.note, this.fromShortcut = false});
+  const AddTransactionScreen({super.key, this.photo, this.amount, this.note, this.fromShortcut = false});
 
-  /// Opened from "Chụp hoá đơn": the camera comes first and the photo is saved as the bill.
-  final bool camera;
+  /// The bill photo taken on the camera screen's Hoá đơn mode; saved with the transaction.
+  final Uint8List? photo;
 
   /// Filled in by a `penny://app/add` link, e.g. the Apple Pay shortcut: what was paid and where.
   final int? amount;
@@ -71,10 +69,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   DateTime _date = DateTime.now();
   bool _showErrors = false;
   bool _saving = false;
-  Uint8List? _photo;
-
-  /// "Chụp hoá đơn" before the first photo: the form stays hidden behind the camera.
-  late bool _waitingForCamera = widget.camera;
+  late Uint8List? _photo = widget.photo;
 
   @override
   void initState() {
@@ -86,7 +81,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (note.isNotEmpty) _note.text = note;
     if (amount != null || note.isNotEmpty) AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasNote': note.isNotEmpty});
     if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
-    if (widget.camera) WidgetsBinding.instance.addPostFrameCallback((Duration _) => unawaited(_firstPhoto()));
   }
 
   @override
@@ -106,8 +100,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final String walletId = _walletId ?? (wallets.isEmpty ? '' : wallets.first.id);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
 
-    if (_waitingForCamera) return Scaffold(backgroundColor: palette.background);
-
     return Scaffold(
       backgroundColor: palette.background,
       body: SafeArea(
@@ -120,8 +112,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   AppRoundButton(icon: AppIcons.close, label: l10n.commonClose, onTap: () => context.pop()),
                   Expanded(
                     child: Center(
+                      child: SizedBox(
+                      width: AppSpacing.kindSwitch,
                       child: AppSegmented<CategoryKind>(
-                        shrinkWrap: true,
                         segments: <AppSegment<CategoryKind>>[
                           AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
                           AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
@@ -131,6 +124,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                           _kind = kind;
                           _category = null;
                         }),
+                      ),
                       ),
                     ),
                   ),
@@ -143,29 +137,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h16),
                 children: <Widget>[
-                  Text(l10n.addAmountLabel, textAlign: TextAlign.center, style: AppTypography.overline(palette)),
-                  SizedBox(height: AppSpacing.h8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: <Widget>[
-                      IntrinsicWidth(
-                        child: AppTextField(
-                          controller: _amount,
-                          autofocus: !widget.camera,
-                          plain: true,
-                          textAlign: TextAlign.center,
-                          hint: '0',
-                          keyboardType: TextInputType.number,
-                          inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                          style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
-                          onChanged: (String _) => setState(() {}),
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.w4),
-                      Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
-                    ],
+                  AppAmountInput(
+                    controller: _amount,
+                    label: l10n.addAmountLabel,
+                    autofocus: widget.photo == null,
+                    onChanged: (String _) => setState(() {}),
                   ),
                   if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h4), Center(child: AppErrorLine(text: l10n.addAmountMissing))],
                   SizedBox(height: AppSpacing.h24),
@@ -223,20 +199,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         ),
       ),
     );
-  }
-
-  /// "Chụp hoá đơn": no photo taken (cancelled or failed) means no transaction, so the screen closes.
-  Future<void> _firstPhoto() async {
-    final bool taken = await _takePhoto();
-
-    if (!mounted) return;
-    if (!taken) {
-      AppLogger.info(LogFlow.bills, 'bill capture cancelled');
-      context.pop();
-
-      return;
-    }
-    setState(() => _waitingForCamera = false);
   }
 
   /// True once a photo is kept.

@@ -68,7 +68,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     onChanged: (String _) => setState(() {}),
                   ),
                   SizedBox(height: AppSpacing.h8),
-                  Row(
+                  // Wraps, so long names (a source, a category) take a second line instead of running off.
+                  Wrap(
+                    spacing: AppSpacing.w8,
+                    runSpacing: AppSpacing.h8,
                     children: <Widget>[
                       _FilterMenu(
                         label: wallets.where((Wallet w) => w.id == _walletId).firstOrNull?.name ?? l10n.searchAllWallets,
@@ -76,7 +79,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         options: <String?, String>{null: l10n.searchAllWallets, for (final Wallet w in wallets) w.id: w.name},
                         onSelected: (String? id) => setState(() => _walletId = id),
                       ),
-                      SizedBox(width: AppSpacing.w8),
                       _FilterMenu(
                         label: categories[_categoryId] ?? l10n.searchAllCategories,
                         active: _categoryId != null,

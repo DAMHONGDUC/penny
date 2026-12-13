@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_refresh.dart';
 import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
@@ -40,76 +42,82 @@ class HomeScreen extends ConsumerWidget {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance(context)),
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              // Home's budget is monthly, so its date chip offers whole months only; Đặt lại goes back to this month.
-              DateFilterChip(
-                range: null,
-                monthKey: ref.watch(selectedMonthProvider),
-                modes: const <DateRangeMode>[DateRangeMode.month],
-                onChanged: ((DateTime, DateTime)? range) =>
-                    ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
-              ),
-              const Spacer(),
-              // Search lives on Transactions; Home keeps the one action worth a shortcut.
-              AppPillButton(
-                icon: AppIcons.camera,
-                label: l10n.homeQuickBill,
-                onTap: () => context.push('${AppRoutes.add}?${AppRoutes.photoParam}=${AppRoutes.cameraPhoto}'),
-              ),
-            ],
-          ),
-          if (ref.watch(demoDataProvider)) ...<Widget>[
-            SizedBox(height: AppSpacing.h4),
+      child: AppRefresh(
+        screen: 'home',
+        providers: <ProviderOrFamily>[monthTransactionsProvider, monthSummaryProvider, pendingTransactionsProvider],
+        child: ListView(
+          physics: AppRefresh.physics,
+          padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance(context)),
+          children: <Widget>[
             Row(
               children: <Widget>[
-                AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
-                SizedBox(width: AppSpacing.w4),
-                Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                // Home's budget is monthly, so its date chip offers whole months only; Đặt lại goes back to this month.
+                DateFilterChip(
+                  range: null,
+                  monthKey: ref.watch(selectedMonthProvider),
+                  modes: const <DateRangeMode>[DateRangeMode.month],
+                  onChanged: ((DateTime, DateTime)? range) =>
+                      ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
+                ),
+                const Spacer(),
+                // Search lives on Transactions; Home keeps the one action worth a shortcut.
+                AppPillButton(
+                  icon: AppIcons.camera,
+                  label: l10n.homeQuickBill,
+                  onTap: () => context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'),
+                ),
               ],
             ),
-          ],
-          SizedBox(height: AppSpacing.h16),
-          // The month at a glance: balance, then today's budget under it.
-          BalanceCard(summary: summary, monthKey: monthKey),
-          SizedBox(height: AppSpacing.h12),
-          const BudgetHomeRow(),
-          SizedBox(height: AppSpacing.sectionGap),
-          // Quick access: three in one row; the daily budget already has its row above.
-          Row(
-            children: <Widget>[
-              Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
-              SizedBox(width: AppSpacing.w12),
-              Expanded(
-                child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
+            if (ref.watch(demoDataProvider)) ...<Widget>[
+              SizedBox(height: AppSpacing.h4),
+              Row(
+                children: <Widget>[
+                  AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
+                  SizedBox(width: AppSpacing.w4),
+                  Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                ],
               ),
-              SizedBox(width: AppSpacing.w12),
-              Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
             ],
-          ),
-          if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h12), _PendingBanner(count: pending)],
-          // The header is a 44 tap area tall, with or without its button, so this gap plus its slack reads as one section gap.
-          SizedBox(height: AppSpacing.h8),
-          Row(
-            children: <Widget>[
-              SizedBox(height: AppSpacing.touchTarget),
-              Expanded(child: Text(l10n.homeRecentTitle, style: AppTypography.bodyStrong(palette))),
-              if (recent.isNotEmpty)
-                TextButton(
-                  onPressed: () => context.go(AppRoutes.transactions),
-                  child: Text(l10n.homeSeeAll, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+            SizedBox(height: AppSpacing.h16),
+            // The month at a glance: balance, then today's budget under it.
+            BalanceCard(summary: summary, monthKey: monthKey),
+            SizedBox(height: AppSpacing.h12),
+            const BudgetHomeRow(),
+            // The same gap above and below the budget row.
+            SizedBox(height: AppSpacing.h12),
+            // Quick access: three in one row; the daily budget already has its row above.
+            Row(
+              children: <Widget>[
+                Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
+                SizedBox(width: AppSpacing.w12),
+                Expanded(
+                  child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
                 ),
-            ],
-          ),
-          if (records.hasValue && recent.isEmpty) const _EmptyMonth(),
-          for (final TransactionRecord record in recent)
-            TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
-        ],
+                SizedBox(width: AppSpacing.w12),
+                Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
+              ],
+            ),
+            if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h12), _PendingBanner(count: pending)],
+            // The header is a 44 tap area tall, with or without its button, so this gap plus its slack reads as one section gap.
+            SizedBox(height: AppSpacing.h8),
+            Row(
+              children: <Widget>[
+                SizedBox(height: AppSpacing.touchTarget),
+                Expanded(child: Text(l10n.homeRecentTitle, style: AppTypography.bodyStrong(palette))),
+                if (recent.isNotEmpty)
+                  TextButton(
+                    onPressed: () => context.go(AppRoutes.transactions),
+                    child: Text(l10n.homeSeeAll, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                  ),
+              ],
+            ),
+            if (records.hasValue && recent.isEmpty) const _EmptyMonth(),
+            for (final TransactionRecord record in recent)
+              TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
+          ],
+        ),
       ),
-    );
+      );
   }
 }
 

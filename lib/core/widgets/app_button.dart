@@ -46,8 +46,7 @@ class AppButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                if (icon != null) AppIcon(icon!, color: foreground),
-                if (icon != null) SizedBox(width: AppSpacing.w8),
+                if (icon case final IconData glyph) ...<Widget>[AppIcon(glyph, color: foreground), SizedBox(width: AppSpacing.w8)],
                 // Long labels and large text sizes shorten the label instead of overflowing the pill.
                 Flexible(
                   child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette).copyWith(color: foreground)),

@@ -133,19 +133,38 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
     final List<Rect>? rects = _rects;
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
 
-    final Widget labels = Row(
-      mainAxisSize: widget.shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
-      children: <Widget>[
-        for (final (int index, AppSegment<T> segment) in widget.segments.indexed)
-          _SegmentPill<T>(
-            key: keys[index],
-            segment: segment,
-            selected: segment.value == widget.selected,
-            paintBackground: rects == null,
-            shrinkWrap: widget.shrinkWrap,
-            onTap: () => widget.onChanged(segment.value),
-          ),
-      ],
+    // Every label of the control at one size: each pill gets its label's natural width plus an equal share of what is
+    // left, and only a control too narrow for its labels shrinks them, all by the same factor.
+    final Widget labels = LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final TextStyle style = AppTypography.bodyStrong(palette);
+        final TextScaler scaler = MediaQuery.textScalerOf(context);
+        final double inset = AppSpacing.w8 * 2;
+        final List<double> textWidths = <double>[
+          for (final AppSegment<T> segment in widget.segments)
+            (TextPainter(text: TextSpan(text: segment.label, style: style), textDirection: Directionality.of(context), textScaler: scaler, maxLines: 1)..layout()).width,
+        ];
+        final double natural = textWidths.fold<double>(0, (double sum, double w) => sum + w) + inset * textWidths.length;
+        final double available = constraints.maxWidth;
+        final double scale = available.isFinite && natural > available ? ((available - inset * textWidths.length) / (natural - inset * textWidths.length)).clamp(0.5, 1) : 1;
+        final double extra = !widget.shrinkWrap && available.isFinite && natural < available ? (available - natural) / textWidths.length : 0;
+
+        return Row(
+          mainAxisSize: widget.shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
+          children: <Widget>[
+            for (final (int index, AppSegment<T> segment) in widget.segments.indexed)
+              _SegmentPill<T>(
+                key: keys[index],
+                segment: segment,
+                selected: segment.value == widget.selected,
+                paintBackground: rects == null,
+                width: textWidths[index] * scale + inset + extra,
+                fontScale: scale,
+                onTap: () => widget.onChanged(segment.value),
+              ),
+          ],
+        );
+      },
     );
 
     final Widget track = GestureDetector(
@@ -193,7 +212,8 @@ class _SegmentPill<T> extends StatelessWidget {
     required this.segment,
     required this.selected,
     required this.paintBackground,
-    required this.shrinkWrap,
+    required this.width,
+    required this.fontScale,
     required this.onTap,
   });
 
@@ -202,13 +222,18 @@ class _SegmentPill<T> extends StatelessWidget {
 
   /// Only before the thumb is measured: the selected pill paints the thumb's colour itself for that first frame.
   final bool paintBackground;
-  final bool shrinkWrap;
+
+  /// Worked out by the control for all its pills at once, so they share one text size.
+  final double width;
+  final double fontScale;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final Widget pill = Semantics(
+    final TextStyle base = AppTypography.bodyStrong(palette);
+
+    return Semantics(
       selected: selected,
       button: true,
       child: GestureDetector(
@@ -218,27 +243,21 @@ class _SegmentPill<T> extends StatelessWidget {
           onTap();
         },
         child: Container(
+          width: width,
           height: AppSpacing.segmentHeight,
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected && paintBackground ? palette.segmentOn : Colors.transparent,
             borderRadius: BorderRadius.circular(AppSpacing.rPill),
           ),
-          // A label longer than its share shrinks a little rather than being cut off.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: AnimatedDefaultTextStyle(
-              duration: AppMotion.of(context, AppMotion.fast),
-              style: AppTypography.bodyStrong(palette).copyWith(color: selected ? palette.ink : palette.muted),
-              child: Text(segment.label, maxLines: 1),
-            ),
+          child: AnimatedDefaultTextStyle(
+            duration: AppMotion.of(context, AppMotion.fast),
+            style: base.copyWith(color: selected ? palette.ink : palette.muted, fontSize: (base.fontSize ?? 14) * fontScale),
+            child: Text(segment.label, maxLines: 1, softWrap: false, overflow: TextOverflow.visible),
           ),
         ),
       ),
     );
-
-    return shrinkWrap ? pill : Expanded(child: pill);
   }
 }
 
@@ -339,9 +358,12 @@ class AppDimmed extends StatelessWidget {
 
 /// A pill that toggles on its own, for multi-select choices; the check icon marks it on.
 class AppChoiceChip extends StatelessWidget {
-  const AppChoiceChip({super.key, required this.label, required this.selected, required this.onTap});
+  const AppChoiceChip({super.key, required this.label, required this.selected, required this.onTap, this.leading});
 
   final String label;
+
+  /// Drawn before the label, such as a wallet's logo.
+  final Widget? leading;
   final bool selected;
   final VoidCallback onTap;
 
@@ -371,6 +393,7 @@ class AppChoiceChip extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   if (selected) ...<Widget>[AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.primary), SizedBox(width: AppSpacing.w4)],
+                  if (leading case final Widget mark) ...<Widget>[mark, SizedBox(width: AppSpacing.w8)],
                   Text(label, style: AppTypography.captionStrong(palette).copyWith(color: selected ? palette.ink : palette.muted)),
                 ],
               ),

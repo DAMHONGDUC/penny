@@ -56,4 +56,13 @@ void main() {
   test('day keys are zero padded', () {
     expect(BudgetMath.dayKey(DateTime(2027, 1, 5)), '2027-01-05');
   });
+
+  test('notices off sends nothing, though both points stay on', () {
+    final List<TransactionRecord> today = <TransactionRecord>[spend('a', 100000), spend('b', 450000)];
+
+    expect(
+      BudgetMath.alertsFor(settings: settings.copyWith(notify: false), saved: today.last, today: today, outOfBudget: const <String>{}, alreadySent: const <int>{}, now: now),
+      isEmpty,
+    );
+  });
 }

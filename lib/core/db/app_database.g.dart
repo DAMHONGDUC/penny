@@ -2732,34 +2732,12 @@ class $SavedQrsTable extends SavedQrs
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _bankBinMeta = const VerificationMeta(
-    'bankBin',
+  static const VerificationMeta _payeeNameMeta = const VerificationMeta(
+    'payeeName',
   );
   @override
-  late final GeneratedColumn<String> bankBin = GeneratedColumn<String>(
-    'bank_bin',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _accountNumberMeta = const VerificationMeta(
-    'accountNumber',
-  );
-  @override
-  late final GeneratedColumn<String> accountNumber = GeneratedColumn<String>(
-    'account_number',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _accountNameMeta = const VerificationMeta(
-    'accountName',
-  );
-  @override
-  late final GeneratedColumn<String> accountName = GeneratedColumn<String>(
-    'account_name',
+  late final GeneratedColumn<String> payeeName = GeneratedColumn<String>(
+    'payee_name',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -2836,6 +2814,21 @@ class $SavedQrsTable extends SavedQrs
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remindOnMeta = const VerificationMeta(
+    'remindOn',
+  );
+  @override
+  late final GeneratedColumn<bool> remindOn = GeneratedColumn<bool>(
+    'remind_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("remind_on" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _remindOffsetsMeta = const VerificationMeta(
     'remindOffsets',
@@ -2916,9 +2909,7 @@ class $SavedQrsTable extends SavedQrs
     name,
     iconKey,
     payload,
-    bankBin,
-    accountNumber,
-    accountName,
+    payeeName,
     amountMode,
     amount,
     categoryId,
@@ -2926,6 +2917,7 @@ class $SavedQrsTable extends SavedQrs
     repeat,
     dueDay,
     dueDate,
+    remindOn,
     remindOffsets,
     remindMinutes,
     remindOverdue,
@@ -2974,32 +2966,10 @@ class $SavedQrsTable extends SavedQrs
     } else if (isInserting) {
       context.missing(_payloadMeta);
     }
-    if (data.containsKey('bank_bin')) {
+    if (data.containsKey('payee_name')) {
       context.handle(
-        _bankBinMeta,
-        bankBin.isAcceptableOrUnknown(data['bank_bin']!, _bankBinMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_bankBinMeta);
-    }
-    if (data.containsKey('account_number')) {
-      context.handle(
-        _accountNumberMeta,
-        accountNumber.isAcceptableOrUnknown(
-          data['account_number']!,
-          _accountNumberMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_accountNumberMeta);
-    }
-    if (data.containsKey('account_name')) {
-      context.handle(
-        _accountNameMeta,
-        accountName.isAcceptableOrUnknown(
-          data['account_name']!,
-          _accountNameMeta,
-        ),
+        _payeeNameMeta,
+        payeeName.isAcceptableOrUnknown(data['payee_name']!, _payeeNameMeta),
       );
     }
     if (data.containsKey('amount_mode')) {
@@ -3050,6 +3020,12 @@ class $SavedQrsTable extends SavedQrs
       context.handle(
         _dueDateMeta,
         dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
+    }
+    if (data.containsKey('remind_on')) {
+      context.handle(
+        _remindOnMeta,
+        remindOn.isAcceptableOrUnknown(data['remind_on']!, _remindOnMeta),
       );
     }
     if (data.containsKey('remind_offsets')) {
@@ -3127,17 +3103,9 @@ class $SavedQrsTable extends SavedQrs
         DriftSqlType.string,
         data['${effectivePrefix}payload'],
       )!,
-      bankBin: attachedDatabase.typeMapping.read(
+      payeeName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}bank_bin'],
-      )!,
-      accountNumber: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}account_number'],
-      )!,
-      accountName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}account_name'],
+        data['${effectivePrefix}payee_name'],
       )!,
       amountMode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -3167,6 +3135,10 @@ class $SavedQrsTable extends SavedQrs
         DriftSqlType.dateTime,
         data['${effectivePrefix}due_date'],
       ),
+      remindOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}remind_on'],
+      )!,
       remindOffsets: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remind_offsets'],
@@ -3205,11 +3177,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   final String name;
   final String iconKey;
 
-  /// The raw EMVCo payload, so the same code can be shown to a bank app again.
+  /// The raw code text, so the same code can be shown again; bank and account, if any, are read from it.
   final String payload;
-  final String bankBin;
-  final String accountNumber;
-  final String accountName;
+  final String payeeName;
 
   /// `fixed`, `last` or `ask`.
   final String amountMode;
@@ -3221,6 +3191,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   final String repeat;
   final int? dueDay;
   final DateTime? dueDate;
+
+  /// The master switch for this bill's reminders.
+  final bool remindOn;
 
   /// Days before the due day, comma separated ("1,0").
   final String remindOffsets;
@@ -3238,9 +3211,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     required this.name,
     required this.iconKey,
     required this.payload,
-    required this.bankBin,
-    required this.accountNumber,
-    required this.accountName,
+    required this.payeeName,
     required this.amountMode,
     this.amount,
     required this.categoryId,
@@ -3248,6 +3219,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     required this.repeat,
     this.dueDay,
     this.dueDate,
+    required this.remindOn,
     required this.remindOffsets,
     required this.remindMinutes,
     required this.remindOverdue,
@@ -3262,9 +3234,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     map['name'] = Variable<String>(name);
     map['icon_key'] = Variable<String>(iconKey);
     map['payload'] = Variable<String>(payload);
-    map['bank_bin'] = Variable<String>(bankBin);
-    map['account_number'] = Variable<String>(accountNumber);
-    map['account_name'] = Variable<String>(accountName);
+    map['payee_name'] = Variable<String>(payeeName);
     map['amount_mode'] = Variable<String>(amountMode);
     if (!nullToAbsent || amount != null) {
       map['amount'] = Variable<int>(amount);
@@ -3278,6 +3248,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     if (!nullToAbsent || dueDate != null) {
       map['due_date'] = Variable<DateTime>(dueDate);
     }
+    map['remind_on'] = Variable<bool>(remindOn);
     map['remind_offsets'] = Variable<String>(remindOffsets);
     map['remind_minutes'] = Variable<int>(remindMinutes);
     map['remind_overdue'] = Variable<bool>(remindOverdue);
@@ -3295,9 +3266,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       name: Value(name),
       iconKey: Value(iconKey),
       payload: Value(payload),
-      bankBin: Value(bankBin),
-      accountNumber: Value(accountNumber),
-      accountName: Value(accountName),
+      payeeName: Value(payeeName),
       amountMode: Value(amountMode),
       amount: amount == null && nullToAbsent
           ? const Value.absent()
@@ -3311,6 +3280,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       dueDate: dueDate == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDate),
+      remindOn: Value(remindOn),
       remindOffsets: Value(remindOffsets),
       remindMinutes: Value(remindMinutes),
       remindOverdue: Value(remindOverdue),
@@ -3332,9 +3302,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       name: serializer.fromJson<String>(json['name']),
       iconKey: serializer.fromJson<String>(json['iconKey']),
       payload: serializer.fromJson<String>(json['payload']),
-      bankBin: serializer.fromJson<String>(json['bankBin']),
-      accountNumber: serializer.fromJson<String>(json['accountNumber']),
-      accountName: serializer.fromJson<String>(json['accountName']),
+      payeeName: serializer.fromJson<String>(json['payeeName']),
       amountMode: serializer.fromJson<String>(json['amountMode']),
       amount: serializer.fromJson<int?>(json['amount']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
@@ -3342,6 +3310,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       repeat: serializer.fromJson<String>(json['repeat']),
       dueDay: serializer.fromJson<int?>(json['dueDay']),
       dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
+      remindOn: serializer.fromJson<bool>(json['remindOn']),
       remindOffsets: serializer.fromJson<String>(json['remindOffsets']),
       remindMinutes: serializer.fromJson<int>(json['remindMinutes']),
       remindOverdue: serializer.fromJson<bool>(json['remindOverdue']),
@@ -3358,9 +3327,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       'name': serializer.toJson<String>(name),
       'iconKey': serializer.toJson<String>(iconKey),
       'payload': serializer.toJson<String>(payload),
-      'bankBin': serializer.toJson<String>(bankBin),
-      'accountNumber': serializer.toJson<String>(accountNumber),
-      'accountName': serializer.toJson<String>(accountName),
+      'payeeName': serializer.toJson<String>(payeeName),
       'amountMode': serializer.toJson<String>(amountMode),
       'amount': serializer.toJson<int?>(amount),
       'categoryId': serializer.toJson<String>(categoryId),
@@ -3368,6 +3335,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       'repeat': serializer.toJson<String>(repeat),
       'dueDay': serializer.toJson<int?>(dueDay),
       'dueDate': serializer.toJson<DateTime?>(dueDate),
+      'remindOn': serializer.toJson<bool>(remindOn),
       'remindOffsets': serializer.toJson<String>(remindOffsets),
       'remindMinutes': serializer.toJson<int>(remindMinutes),
       'remindOverdue': serializer.toJson<bool>(remindOverdue),
@@ -3382,9 +3350,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     String? name,
     String? iconKey,
     String? payload,
-    String? bankBin,
-    String? accountNumber,
-    String? accountName,
+    String? payeeName,
     String? amountMode,
     Value<int?> amount = const Value.absent(),
     String? categoryId,
@@ -3392,6 +3358,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     String? repeat,
     Value<int?> dueDay = const Value.absent(),
     Value<DateTime?> dueDate = const Value.absent(),
+    bool? remindOn,
     String? remindOffsets,
     int? remindMinutes,
     bool? remindOverdue,
@@ -3403,9 +3370,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     name: name ?? this.name,
     iconKey: iconKey ?? this.iconKey,
     payload: payload ?? this.payload,
-    bankBin: bankBin ?? this.bankBin,
-    accountNumber: accountNumber ?? this.accountNumber,
-    accountName: accountName ?? this.accountName,
+    payeeName: payeeName ?? this.payeeName,
     amountMode: amountMode ?? this.amountMode,
     amount: amount.present ? amount.value : this.amount,
     categoryId: categoryId ?? this.categoryId,
@@ -3413,6 +3378,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     repeat: repeat ?? this.repeat,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    remindOn: remindOn ?? this.remindOn,
     remindOffsets: remindOffsets ?? this.remindOffsets,
     remindMinutes: remindMinutes ?? this.remindMinutes,
     remindOverdue: remindOverdue ?? this.remindOverdue,
@@ -3428,13 +3394,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       name: data.name.present ? data.name.value : this.name,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       payload: data.payload.present ? data.payload.value : this.payload,
-      bankBin: data.bankBin.present ? data.bankBin.value : this.bankBin,
-      accountNumber: data.accountNumber.present
-          ? data.accountNumber.value
-          : this.accountNumber,
-      accountName: data.accountName.present
-          ? data.accountName.value
-          : this.accountName,
+      payeeName: data.payeeName.present ? data.payeeName.value : this.payeeName,
       amountMode: data.amountMode.present
           ? data.amountMode.value
           : this.amountMode,
@@ -3446,6 +3406,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       repeat: data.repeat.present ? data.repeat.value : this.repeat,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      remindOn: data.remindOn.present ? data.remindOn.value : this.remindOn,
       remindOffsets: data.remindOffsets.present
           ? data.remindOffsets.value
           : this.remindOffsets,
@@ -3470,9 +3431,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ..write('name: $name, ')
           ..write('iconKey: $iconKey, ')
           ..write('payload: $payload, ')
-          ..write('bankBin: $bankBin, ')
-          ..write('accountNumber: $accountNumber, ')
-          ..write('accountName: $accountName, ')
+          ..write('payeeName: $payeeName, ')
           ..write('amountMode: $amountMode, ')
           ..write('amount: $amount, ')
           ..write('categoryId: $categoryId, ')
@@ -3480,6 +3439,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ..write('repeat: $repeat, ')
           ..write('dueDay: $dueDay, ')
           ..write('dueDate: $dueDate, ')
+          ..write('remindOn: $remindOn, ')
           ..write('remindOffsets: $remindOffsets, ')
           ..write('remindMinutes: $remindMinutes, ')
           ..write('remindOverdue: $remindOverdue, ')
@@ -3496,9 +3456,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     name,
     iconKey,
     payload,
-    bankBin,
-    accountNumber,
-    accountName,
+    payeeName,
     amountMode,
     amount,
     categoryId,
@@ -3506,6 +3464,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     repeat,
     dueDay,
     dueDate,
+    remindOn,
     remindOffsets,
     remindMinutes,
     remindOverdue,
@@ -3521,9 +3480,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           other.name == this.name &&
           other.iconKey == this.iconKey &&
           other.payload == this.payload &&
-          other.bankBin == this.bankBin &&
-          other.accountNumber == this.accountNumber &&
-          other.accountName == this.accountName &&
+          other.payeeName == this.payeeName &&
           other.amountMode == this.amountMode &&
           other.amount == this.amount &&
           other.categoryId == this.categoryId &&
@@ -3531,6 +3488,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           other.repeat == this.repeat &&
           other.dueDay == this.dueDay &&
           other.dueDate == this.dueDate &&
+          other.remindOn == this.remindOn &&
           other.remindOffsets == this.remindOffsets &&
           other.remindMinutes == this.remindMinutes &&
           other.remindOverdue == this.remindOverdue &&
@@ -3544,9 +3502,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   final Value<String> name;
   final Value<String> iconKey;
   final Value<String> payload;
-  final Value<String> bankBin;
-  final Value<String> accountNumber;
-  final Value<String> accountName;
+  final Value<String> payeeName;
   final Value<String> amountMode;
   final Value<int?> amount;
   final Value<String> categoryId;
@@ -3554,6 +3510,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   final Value<String> repeat;
   final Value<int?> dueDay;
   final Value<DateTime?> dueDate;
+  final Value<bool> remindOn;
   final Value<String> remindOffsets;
   final Value<int> remindMinutes;
   final Value<bool> remindOverdue;
@@ -3566,9 +3523,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     this.name = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.payload = const Value.absent(),
-    this.bankBin = const Value.absent(),
-    this.accountNumber = const Value.absent(),
-    this.accountName = const Value.absent(),
+    this.payeeName = const Value.absent(),
     this.amountMode = const Value.absent(),
     this.amount = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -3576,6 +3531,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     this.repeat = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.remindOn = const Value.absent(),
     this.remindOffsets = const Value.absent(),
     this.remindMinutes = const Value.absent(),
     this.remindOverdue = const Value.absent(),
@@ -3589,9 +3545,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     required String name,
     required String iconKey,
     required String payload,
-    required String bankBin,
-    required String accountNumber,
-    this.accountName = const Value.absent(),
+    this.payeeName = const Value.absent(),
     required String amountMode,
     this.amount = const Value.absent(),
     required String categoryId,
@@ -3599,6 +3553,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     required String repeat,
     this.dueDay = const Value.absent(),
     this.dueDate = const Value.absent(),
+    this.remindOn = const Value.absent(),
     this.remindOffsets = const Value.absent(),
     this.remindMinutes = const Value.absent(),
     this.remindOverdue = const Value.absent(),
@@ -3610,8 +3565,6 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
        name = Value(name),
        iconKey = Value(iconKey),
        payload = Value(payload),
-       bankBin = Value(bankBin),
-       accountNumber = Value(accountNumber),
        amountMode = Value(amountMode),
        categoryId = Value(categoryId),
        walletId = Value(walletId),
@@ -3622,9 +3575,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Expression<String>? name,
     Expression<String>? iconKey,
     Expression<String>? payload,
-    Expression<String>? bankBin,
-    Expression<String>? accountNumber,
-    Expression<String>? accountName,
+    Expression<String>? payeeName,
     Expression<String>? amountMode,
     Expression<int>? amount,
     Expression<String>? categoryId,
@@ -3632,6 +3583,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Expression<String>? repeat,
     Expression<int>? dueDay,
     Expression<DateTime>? dueDate,
+    Expression<bool>? remindOn,
     Expression<String>? remindOffsets,
     Expression<int>? remindMinutes,
     Expression<bool>? remindOverdue,
@@ -3645,9 +3597,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       if (name != null) 'name': name,
       if (iconKey != null) 'icon_key': iconKey,
       if (payload != null) 'payload': payload,
-      if (bankBin != null) 'bank_bin': bankBin,
-      if (accountNumber != null) 'account_number': accountNumber,
-      if (accountName != null) 'account_name': accountName,
+      if (payeeName != null) 'payee_name': payeeName,
       if (amountMode != null) 'amount_mode': amountMode,
       if (amount != null) 'amount': amount,
       if (categoryId != null) 'category_id': categoryId,
@@ -3655,6 +3605,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       if (repeat != null) 'repeat': repeat,
       if (dueDay != null) 'due_day': dueDay,
       if (dueDate != null) 'due_date': dueDate,
+      if (remindOn != null) 'remind_on': remindOn,
       if (remindOffsets != null) 'remind_offsets': remindOffsets,
       if (remindMinutes != null) 'remind_minutes': remindMinutes,
       if (remindOverdue != null) 'remind_overdue': remindOverdue,
@@ -3670,9 +3621,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Value<String>? name,
     Value<String>? iconKey,
     Value<String>? payload,
-    Value<String>? bankBin,
-    Value<String>? accountNumber,
-    Value<String>? accountName,
+    Value<String>? payeeName,
     Value<String>? amountMode,
     Value<int?>? amount,
     Value<String>? categoryId,
@@ -3680,6 +3629,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Value<String>? repeat,
     Value<int?>? dueDay,
     Value<DateTime?>? dueDate,
+    Value<bool>? remindOn,
     Value<String>? remindOffsets,
     Value<int>? remindMinutes,
     Value<bool>? remindOverdue,
@@ -3693,9 +3643,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       name: name ?? this.name,
       iconKey: iconKey ?? this.iconKey,
       payload: payload ?? this.payload,
-      bankBin: bankBin ?? this.bankBin,
-      accountNumber: accountNumber ?? this.accountNumber,
-      accountName: accountName ?? this.accountName,
+      payeeName: payeeName ?? this.payeeName,
       amountMode: amountMode ?? this.amountMode,
       amount: amount ?? this.amount,
       categoryId: categoryId ?? this.categoryId,
@@ -3703,6 +3651,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       repeat: repeat ?? this.repeat,
       dueDay: dueDay ?? this.dueDay,
       dueDate: dueDate ?? this.dueDate,
+      remindOn: remindOn ?? this.remindOn,
       remindOffsets: remindOffsets ?? this.remindOffsets,
       remindMinutes: remindMinutes ?? this.remindMinutes,
       remindOverdue: remindOverdue ?? this.remindOverdue,
@@ -3728,14 +3677,8 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     if (payload.present) {
       map['payload'] = Variable<String>(payload.value);
     }
-    if (bankBin.present) {
-      map['bank_bin'] = Variable<String>(bankBin.value);
-    }
-    if (accountNumber.present) {
-      map['account_number'] = Variable<String>(accountNumber.value);
-    }
-    if (accountName.present) {
-      map['account_name'] = Variable<String>(accountName.value);
+    if (payeeName.present) {
+      map['payee_name'] = Variable<String>(payeeName.value);
     }
     if (amountMode.present) {
       map['amount_mode'] = Variable<String>(amountMode.value);
@@ -3757,6 +3700,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     }
     if (dueDate.present) {
       map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
+    if (remindOn.present) {
+      map['remind_on'] = Variable<bool>(remindOn.value);
     }
     if (remindOffsets.present) {
       map['remind_offsets'] = Variable<String>(remindOffsets.value);
@@ -3789,9 +3735,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
           ..write('name: $name, ')
           ..write('iconKey: $iconKey, ')
           ..write('payload: $payload, ')
-          ..write('bankBin: $bankBin, ')
-          ..write('accountNumber: $accountNumber, ')
-          ..write('accountName: $accountName, ')
+          ..write('payeeName: $payeeName, ')
           ..write('amountMode: $amountMode, ')
           ..write('amount: $amount, ')
           ..write('categoryId: $categoryId, ')
@@ -3799,6 +3743,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
           ..write('repeat: $repeat, ')
           ..write('dueDay: $dueDay, ')
           ..write('dueDate: $dueDate, ')
+          ..write('remindOn: $remindOn, ')
           ..write('remindOffsets: $remindOffsets, ')
           ..write('remindMinutes: $remindMinutes, ')
           ..write('remindOverdue: $remindOverdue, ')
@@ -3836,6 +3781,19 @@ class $BudgetSettingsRowsTable extends BudgetSettingsRows
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notifyMeta = const VerificationMeta('notify');
+  @override
+  late final GeneratedColumn<bool> notify = GeneratedColumn<bool>(
+    'notify',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notify" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _alertAt80Meta = const VerificationMeta(
     'alertAt80',
@@ -3886,6 +3844,7 @@ class $BudgetSettingsRowsTable extends BudgetSettingsRows
   List<GeneratedColumn> get $columns => [
     id,
     dailyAmount,
+    notify,
     alertAt80,
     alertOver,
     hideAmounts,
@@ -3912,6 +3871,12 @@ class $BudgetSettingsRowsTable extends BudgetSettingsRows
           data['daily_amount']!,
           _dailyAmountMeta,
         ),
+      );
+    }
+    if (data.containsKey('notify')) {
+      context.handle(
+        _notifyMeta,
+        notify.isAcceptableOrUnknown(data['notify']!, _notifyMeta),
       );
     }
     if (data.containsKey('alert_at80')) {
@@ -3952,6 +3917,10 @@ class $BudgetSettingsRowsTable extends BudgetSettingsRows
         DriftSqlType.int,
         data['${effectivePrefix}daily_amount'],
       ),
+      notify: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notify'],
+      )!,
       alertAt80: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}alert_at80'],
@@ -3977,12 +3946,14 @@ class BudgetSettingsRow extends DataClass
     implements Insertable<BudgetSettingsRow> {
   final int id;
   final int? dailyAmount;
+  final bool notify;
   final bool alertAt80;
   final bool alertOver;
   final bool hideAmounts;
   const BudgetSettingsRow({
     required this.id,
     this.dailyAmount,
+    required this.notify,
     required this.alertAt80,
     required this.alertOver,
     required this.hideAmounts,
@@ -3994,6 +3965,7 @@ class BudgetSettingsRow extends DataClass
     if (!nullToAbsent || dailyAmount != null) {
       map['daily_amount'] = Variable<int>(dailyAmount);
     }
+    map['notify'] = Variable<bool>(notify);
     map['alert_at80'] = Variable<bool>(alertAt80);
     map['alert_over'] = Variable<bool>(alertOver);
     map['hide_amounts'] = Variable<bool>(hideAmounts);
@@ -4006,6 +3978,7 @@ class BudgetSettingsRow extends DataClass
       dailyAmount: dailyAmount == null && nullToAbsent
           ? const Value.absent()
           : Value(dailyAmount),
+      notify: Value(notify),
       alertAt80: Value(alertAt80),
       alertOver: Value(alertOver),
       hideAmounts: Value(hideAmounts),
@@ -4020,6 +3993,7 @@ class BudgetSettingsRow extends DataClass
     return BudgetSettingsRow(
       id: serializer.fromJson<int>(json['id']),
       dailyAmount: serializer.fromJson<int?>(json['dailyAmount']),
+      notify: serializer.fromJson<bool>(json['notify']),
       alertAt80: serializer.fromJson<bool>(json['alertAt80']),
       alertOver: serializer.fromJson<bool>(json['alertOver']),
       hideAmounts: serializer.fromJson<bool>(json['hideAmounts']),
@@ -4031,6 +4005,7 @@ class BudgetSettingsRow extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'dailyAmount': serializer.toJson<int?>(dailyAmount),
+      'notify': serializer.toJson<bool>(notify),
       'alertAt80': serializer.toJson<bool>(alertAt80),
       'alertOver': serializer.toJson<bool>(alertOver),
       'hideAmounts': serializer.toJson<bool>(hideAmounts),
@@ -4040,12 +4015,14 @@ class BudgetSettingsRow extends DataClass
   BudgetSettingsRow copyWith({
     int? id,
     Value<int?> dailyAmount = const Value.absent(),
+    bool? notify,
     bool? alertAt80,
     bool? alertOver,
     bool? hideAmounts,
   }) => BudgetSettingsRow(
     id: id ?? this.id,
     dailyAmount: dailyAmount.present ? dailyAmount.value : this.dailyAmount,
+    notify: notify ?? this.notify,
     alertAt80: alertAt80 ?? this.alertAt80,
     alertOver: alertOver ?? this.alertOver,
     hideAmounts: hideAmounts ?? this.hideAmounts,
@@ -4056,6 +4033,7 @@ class BudgetSettingsRow extends DataClass
       dailyAmount: data.dailyAmount.present
           ? data.dailyAmount.value
           : this.dailyAmount,
+      notify: data.notify.present ? data.notify.value : this.notify,
       alertAt80: data.alertAt80.present ? data.alertAt80.value : this.alertAt80,
       alertOver: data.alertOver.present ? data.alertOver.value : this.alertOver,
       hideAmounts: data.hideAmounts.present
@@ -4069,6 +4047,7 @@ class BudgetSettingsRow extends DataClass
     return (StringBuffer('BudgetSettingsRow(')
           ..write('id: $id, ')
           ..write('dailyAmount: $dailyAmount, ')
+          ..write('notify: $notify, ')
           ..write('alertAt80: $alertAt80, ')
           ..write('alertOver: $alertOver, ')
           ..write('hideAmounts: $hideAmounts')
@@ -4078,13 +4057,14 @@ class BudgetSettingsRow extends DataClass
 
   @override
   int get hashCode =>
-      Object.hash(id, dailyAmount, alertAt80, alertOver, hideAmounts);
+      Object.hash(id, dailyAmount, notify, alertAt80, alertOver, hideAmounts);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is BudgetSettingsRow &&
           other.id == this.id &&
           other.dailyAmount == this.dailyAmount &&
+          other.notify == this.notify &&
           other.alertAt80 == this.alertAt80 &&
           other.alertOver == this.alertOver &&
           other.hideAmounts == this.hideAmounts);
@@ -4093,12 +4073,14 @@ class BudgetSettingsRow extends DataClass
 class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
   final Value<int> id;
   final Value<int?> dailyAmount;
+  final Value<bool> notify;
   final Value<bool> alertAt80;
   final Value<bool> alertOver;
   final Value<bool> hideAmounts;
   const BudgetSettingsRowsCompanion({
     this.id = const Value.absent(),
     this.dailyAmount = const Value.absent(),
+    this.notify = const Value.absent(),
     this.alertAt80 = const Value.absent(),
     this.alertOver = const Value.absent(),
     this.hideAmounts = const Value.absent(),
@@ -4106,6 +4088,7 @@ class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
   BudgetSettingsRowsCompanion.insert({
     this.id = const Value.absent(),
     this.dailyAmount = const Value.absent(),
+    this.notify = const Value.absent(),
     this.alertAt80 = const Value.absent(),
     this.alertOver = const Value.absent(),
     this.hideAmounts = const Value.absent(),
@@ -4113,6 +4096,7 @@ class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
   static Insertable<BudgetSettingsRow> custom({
     Expression<int>? id,
     Expression<int>? dailyAmount,
+    Expression<bool>? notify,
     Expression<bool>? alertAt80,
     Expression<bool>? alertOver,
     Expression<bool>? hideAmounts,
@@ -4120,6 +4104,7 @@ class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (dailyAmount != null) 'daily_amount': dailyAmount,
+      if (notify != null) 'notify': notify,
       if (alertAt80 != null) 'alert_at80': alertAt80,
       if (alertOver != null) 'alert_over': alertOver,
       if (hideAmounts != null) 'hide_amounts': hideAmounts,
@@ -4129,6 +4114,7 @@ class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
   BudgetSettingsRowsCompanion copyWith({
     Value<int>? id,
     Value<int?>? dailyAmount,
+    Value<bool>? notify,
     Value<bool>? alertAt80,
     Value<bool>? alertOver,
     Value<bool>? hideAmounts,
@@ -4136,6 +4122,7 @@ class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
     return BudgetSettingsRowsCompanion(
       id: id ?? this.id,
       dailyAmount: dailyAmount ?? this.dailyAmount,
+      notify: notify ?? this.notify,
       alertAt80: alertAt80 ?? this.alertAt80,
       alertOver: alertOver ?? this.alertOver,
       hideAmounts: hideAmounts ?? this.hideAmounts,
@@ -4150,6 +4137,9 @@ class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
     }
     if (dailyAmount.present) {
       map['daily_amount'] = Variable<int>(dailyAmount.value);
+    }
+    if (notify.present) {
+      map['notify'] = Variable<bool>(notify.value);
     }
     if (alertAt80.present) {
       map['alert_at80'] = Variable<bool>(alertAt80.value);
@@ -4168,6 +4158,7 @@ class BudgetSettingsRowsCompanion extends UpdateCompanion<BudgetSettingsRow> {
     return (StringBuffer('BudgetSettingsRowsCompanion(')
           ..write('id: $id, ')
           ..write('dailyAmount: $dailyAmount, ')
+          ..write('notify: $notify, ')
           ..write('alertAt80: $alertAt80, ')
           ..write('alertOver: $alertOver, ')
           ..write('hideAmounts: $hideAmounts')
@@ -6767,9 +6758,7 @@ typedef $$SavedQrsTableCreateCompanionBuilder = SavedQrsCompanion Function({
   required String name,
   required String iconKey,
   required String payload,
-  required String bankBin,
-  required String accountNumber,
-  Value<String> accountName,
+  Value<String> payeeName,
   required String amountMode,
   Value<int?> amount,
   required String categoryId,
@@ -6777,6 +6766,7 @@ typedef $$SavedQrsTableCreateCompanionBuilder = SavedQrsCompanion Function({
   required String repeat,
   Value<int?> dueDay,
   Value<DateTime?> dueDate,
+  Value<bool> remindOn,
   Value<String> remindOffsets,
   Value<int> remindMinutes,
   Value<bool> remindOverdue,
@@ -6790,9 +6780,7 @@ typedef $$SavedQrsTableUpdateCompanionBuilder = SavedQrsCompanion Function({
   Value<String> name,
   Value<String> iconKey,
   Value<String> payload,
-  Value<String> bankBin,
-  Value<String> accountNumber,
-  Value<String> accountName,
+  Value<String> payeeName,
   Value<String> amountMode,
   Value<int?> amount,
   Value<String> categoryId,
@@ -6800,6 +6788,7 @@ typedef $$SavedQrsTableUpdateCompanionBuilder = SavedQrsCompanion Function({
   Value<String> repeat,
   Value<int?> dueDay,
   Value<DateTime?> dueDate,
+  Value<bool> remindOn,
   Value<String> remindOffsets,
   Value<int> remindMinutes,
   Value<bool> remindOverdue,
@@ -6838,18 +6827,8 @@ class $$SavedQrsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get bankBin => $composableBuilder(
-    column: $table.bankBin,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get accountNumber => $composableBuilder(
-    column: $table.accountNumber,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get accountName => $composableBuilder(
-    column: $table.accountName,
+  ColumnFilters<String> get payeeName => $composableBuilder(
+    column: $table.payeeName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6885,6 +6864,11 @@ class $$SavedQrsTableFilterComposer
 
   ColumnFilters<DateTime> get dueDate => $composableBuilder(
     column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get remindOn => $composableBuilder(
+    column: $table.remindOn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6948,18 +6932,8 @@ class $$SavedQrsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get bankBin => $composableBuilder(
-    column: $table.bankBin,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get accountNumber => $composableBuilder(
-    column: $table.accountNumber,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get accountName => $composableBuilder(
-    column: $table.accountName,
+  ColumnOrderings<String> get payeeName => $composableBuilder(
+    column: $table.payeeName,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6995,6 +6969,11 @@ class $$SavedQrsTableOrderingComposer
 
   ColumnOrderings<DateTime> get dueDate => $composableBuilder(
     column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get remindOn => $composableBuilder(
+    column: $table.remindOn,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7050,18 +7029,8 @@ class $$SavedQrsTableAnnotationComposer
   GeneratedColumn<String> get payload =>
       $composableBuilder(column: $table.payload, builder: (column) => column);
 
-  GeneratedColumn<String> get bankBin =>
-      $composableBuilder(column: $table.bankBin, builder: (column) => column);
-
-  GeneratedColumn<String> get accountNumber => $composableBuilder(
-    column: $table.accountNumber,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get accountName => $composableBuilder(
-    column: $table.accountName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get payeeName =>
+      $composableBuilder(column: $table.payeeName, builder: (column) => column);
 
   GeneratedColumn<String> get amountMode => $composableBuilder(
     column: $table.amountMode,
@@ -7087,6 +7056,9 @@ class $$SavedQrsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get dueDate =>
       $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<bool> get remindOn =>
+      $composableBuilder(column: $table.remindOn, builder: (column) => column);
 
   GeneratedColumn<String> get remindOffsets => $composableBuilder(
     column: $table.remindOffsets,
@@ -7150,9 +7122,7 @@ class $$SavedQrsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
                 Value<String> payload = const Value.absent(),
-                Value<String> bankBin = const Value.absent(),
-                Value<String> accountNumber = const Value.absent(),
-                Value<String> accountName = const Value.absent(),
+                Value<String> payeeName = const Value.absent(),
                 Value<String> amountMode = const Value.absent(),
                 Value<int?> amount = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
@@ -7160,6 +7130,7 @@ class $$SavedQrsTableTableManager
                 Value<String> repeat = const Value.absent(),
                 Value<int?> dueDay = const Value.absent(),
                 Value<DateTime?> dueDate = const Value.absent(),
+                Value<bool> remindOn = const Value.absent(),
                 Value<String> remindOffsets = const Value.absent(),
                 Value<int> remindMinutes = const Value.absent(),
                 Value<bool> remindOverdue = const Value.absent(),
@@ -7172,9 +7143,7 @@ class $$SavedQrsTableTableManager
                 name: name,
                 iconKey: iconKey,
                 payload: payload,
-                bankBin: bankBin,
-                accountNumber: accountNumber,
-                accountName: accountName,
+                payeeName: payeeName,
                 amountMode: amountMode,
                 amount: amount,
                 categoryId: categoryId,
@@ -7182,6 +7151,7 @@ class $$SavedQrsTableTableManager
                 repeat: repeat,
                 dueDay: dueDay,
                 dueDate: dueDate,
+                remindOn: remindOn,
                 remindOffsets: remindOffsets,
                 remindMinutes: remindMinutes,
                 remindOverdue: remindOverdue,
@@ -7196,9 +7166,7 @@ class $$SavedQrsTableTableManager
                 required String name,
                 required String iconKey,
                 required String payload,
-                required String bankBin,
-                required String accountNumber,
-                Value<String> accountName = const Value.absent(),
+                Value<String> payeeName = const Value.absent(),
                 required String amountMode,
                 Value<int?> amount = const Value.absent(),
                 required String categoryId,
@@ -7206,6 +7174,7 @@ class $$SavedQrsTableTableManager
                 required String repeat,
                 Value<int?> dueDay = const Value.absent(),
                 Value<DateTime?> dueDate = const Value.absent(),
+                Value<bool> remindOn = const Value.absent(),
                 Value<String> remindOffsets = const Value.absent(),
                 Value<int> remindMinutes = const Value.absent(),
                 Value<bool> remindOverdue = const Value.absent(),
@@ -7218,9 +7187,7 @@ class $$SavedQrsTableTableManager
                 name: name,
                 iconKey: iconKey,
                 payload: payload,
-                bankBin: bankBin,
-                accountNumber: accountNumber,
-                accountName: accountName,
+                payeeName: payeeName,
                 amountMode: amountMode,
                 amount: amount,
                 categoryId: categoryId,
@@ -7228,6 +7195,7 @@ class $$SavedQrsTableTableManager
                 repeat: repeat,
                 dueDay: dueDay,
                 dueDate: dueDate,
+                remindOn: remindOn,
                 remindOffsets: remindOffsets,
                 remindMinutes: remindMinutes,
                 remindOverdue: remindOverdue,
@@ -7271,6 +7239,7 @@ typedef $$BudgetSettingsRowsTableCreateCompanionBuilder =
     BudgetSettingsRowsCompanion Function({
       Value<int> id,
       Value<int?> dailyAmount,
+      Value<bool> notify,
       Value<bool> alertAt80,
       Value<bool> alertOver,
       Value<bool> hideAmounts,
@@ -7279,6 +7248,7 @@ typedef $$BudgetSettingsRowsTableUpdateCompanionBuilder =
     BudgetSettingsRowsCompanion Function({
       Value<int> id,
       Value<int?> dailyAmount,
+      Value<bool> notify,
       Value<bool> alertAt80,
       Value<bool> alertOver,
       Value<bool> hideAmounts,
@@ -7300,6 +7270,11 @@ class $$BudgetSettingsRowsTableFilterComposer
 
   ColumnFilters<int> get dailyAmount => $composableBuilder(
     column: $table.dailyAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notify => $composableBuilder(
+    column: $table.notify,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7338,6 +7313,11 @@ class $$BudgetSettingsRowsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get notify => $composableBuilder(
+    column: $table.notify,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get alertAt80 => $composableBuilder(
     column: $table.alertAt80,
     builder: (column) => ColumnOrderings(column),
@@ -7370,6 +7350,9 @@ class $$BudgetSettingsRowsTableAnnotationComposer
     column: $table.dailyAmount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get notify =>
+      $composableBuilder(column: $table.notify, builder: (column) => column);
 
   GeneratedColumn<bool> get alertAt80 =>
       $composableBuilder(column: $table.alertAt80, builder: (column) => column);
@@ -7425,12 +7408,14 @@ class $$BudgetSettingsRowsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int?> dailyAmount = const Value.absent(),
+                Value<bool> notify = const Value.absent(),
                 Value<bool> alertAt80 = const Value.absent(),
                 Value<bool> alertOver = const Value.absent(),
                 Value<bool> hideAmounts = const Value.absent(),
               }) => BudgetSettingsRowsCompanion(
                 id: id,
                 dailyAmount: dailyAmount,
+                notify: notify,
                 alertAt80: alertAt80,
                 alertOver: alertOver,
                 hideAmounts: hideAmounts,
@@ -7439,12 +7424,14 @@ class $$BudgetSettingsRowsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int?> dailyAmount = const Value.absent(),
+                Value<bool> notify = const Value.absent(),
                 Value<bool> alertAt80 = const Value.absent(),
                 Value<bool> alertOver = const Value.absent(),
                 Value<bool> hideAmounts = const Value.absent(),
               }) => BudgetSettingsRowsCompanion.insert(
                 id: id,
                 dailyAmount: dailyAmount,
+                notify: notify,
                 alertAt80: alertAt80,
                 alertOver: alertOver,
                 hideAmounts: hideAmounts,

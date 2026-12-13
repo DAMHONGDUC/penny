@@ -1,7 +1,6 @@
 /// Every path the router knows; screens navigate by these, never by typed strings.
 final class AppRoutes {
   static const String welcome = '/welcome';
-  static const String storage = '/storage';
   static const String lock = '/lock';
   static const String home = '/home';
   static const String transactions = '/transactions';
@@ -30,9 +29,8 @@ final class AppRoutes {
   static const String modeParam = 'mode';
   static const String pickMode = 'pick';
 
-  /// Query parameter of [add]: `camera` opens the camera first and attaches the photo as the bill.
-  static const String photoParam = 'photo';
-  static const String cameraPhoto = 'camera';
+  /// The camera screen opened on its Hoá đơn (bill photo) mode instead of QR.
+  static const String receiptMode = 'receipt';
 
   /// Query parameters of [add] from a `penny://app/add` link (the Apple Pay shortcut): amount as Wallet writes it, and the merchant.
   static const String amountParam = 'amount';
@@ -51,5 +49,5 @@ final class AppRoutes {
   static const String kindParam = 'kind';
 
   /// Gate screens; once past them the redirect sends the user home.
-  static const Set<String> gates = <String>{welcome, storage, lock};
+  static const Set<String> gates = <String>{welcome, lock};
 }

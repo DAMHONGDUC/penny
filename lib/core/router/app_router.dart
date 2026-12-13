@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 // Flutter's shortcuts library has a LockState too.
@@ -22,9 +24,6 @@ import '../../features/qr/presentation/qr_confirm_screen.dart';
 import '../../features/qr/presentation/scan_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/stats_screen.dart';
-import '../../features/storage_mode/domain/storage_mode.dart';
-import '../../features/storage_mode/presentation/storage_mode_screen.dart';
-import '../../features/storage_mode/providers.dart';
 import '../../features/transactions/presentation/add_transaction_screen.dart';
 import '../../features/transactions/presentation/home_screen.dart';
 import '../../features/transactions/presentation/search_screen.dart';
@@ -41,7 +40,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 
   ref
     ..listen<bool>(onboardedProvider, (bool? _, bool _) => gateChanged.value++)
-    ..listen<StorageMode?>(storageModeProvider, (StorageMode? _, StorageMode? _) => gateChanged.value++)
     ..listen<LockState>(lockProvider, (LockState? _, LockState _) => gateChanged.value++)
     ..onDispose(gateChanged.dispose);
 
@@ -52,13 +50,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       location: state.matchedLocation,
       target: state.uri.toString(),
       next: state.uri.queryParameters[AppRoutes.nextParam],
-      mode: ref.read(storageModeProvider),
       onboarded: ref.read(onboardedProvider),
       locked: ref.read(lockProvider).locked,
     ),
     routes: <RouteBase>[
       GoRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) => const OnboardingScreen()),
-      GoRoute(path: AppRoutes.storage, builder: (BuildContext _, GoRouterState _) => const StorageModeScreen()),
       GoRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) => const LockScreen()),
       StatefulShellRoute.indexedStack(
         builder: (BuildContext _, GoRouterState _, StatefulNavigationShell shell) => AppShell(shell: shell),
@@ -76,7 +72,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.add,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: AddTransactionScreen(
-            camera: state.uri.queryParameters[AppRoutes.photoParam] == AppRoutes.cameraPhoto,
+            photo: state.extra is Uint8List ? state.extra! as Uint8List : null,
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
             note: state.uri.queryParameters[AppRoutes.noteParam],
             fromShortcut: state.uri.queryParameters.containsKey(AppRoutes.amountParam) && !state.uri.queryParameters.containsKey(AppRoutes.sampleParam),
@@ -88,7 +84,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
           fullscreenDialog: true,
-          child: ScanScreen(pick: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.pickMode),
+          child: ScanScreen(
+            pick: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.pickMode,
+            receipt: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.receiptMode,
+          ),
         ),
       ),
       GoRoute(
@@ -132,20 +131,15 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 });
 
 final class AppRouter {
-  /// First launch → welcome pages, then the storage choice; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
+  /// First launch → welcome pages; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
   static String? redirect({
     required String location,
-    required StorageMode? mode,
     required bool locked,
     bool onboarded = true,
     String? target,
     String? next,
   }) {
-    if (mode == null) {
-      final String first = onboarded ? AppRoutes.storage : AppRoutes.welcome;
-
-      return location == first ? null : first;
-    }
+    if (!onboarded) return location == AppRoutes.welcome ? null : AppRoutes.welcome;
     if (locked) {
       if (location == AppRoutes.lock) return null;
       final bool keep = target != null && location != AppRoutes.home && !AppRoutes.gates.contains(location);

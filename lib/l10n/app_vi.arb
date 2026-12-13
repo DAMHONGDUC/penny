@@ -24,37 +24,9 @@
   "@currencySuffix": {
     "description": "Currency after an amount"
   },
-  "storageTitle": "Dữ liệu của bạn lưu ở đâu?",
-  "@storageTitle": {
-    "description": "First-launch storage question"
-  },
-  "storageSubtitle": "Bạn có thể đổi lại sau trong Cài đặt.",
-  "@storageSubtitle": {
-    "description": "Under the storage question"
-  },
-  "storageLocalTitle": "Chỉ trên máy này",
+  "storageLocalTitle": "Dữ liệu trên máy",
   "@storageLocalTitle": {
     "description": "Local-only option title"
-  },
-  "storageLocalBody": "Không cần tài khoản. Dữ liệu không rời máy; nhớ sao lưu định kỳ.",
-  "@storageLocalBody": {
-    "description": "Local-only option body"
-  },
-  "storageCloudTitle": "Đồng bộ đám mây",
-  "@storageCloudTitle": {
-    "description": "Cloud option title"
-  },
-  "storageCloudBody": "Đăng nhập Google hoặc Apple, dùng trên nhiều máy.",
-  "@storageCloudBody": {
-    "description": "Cloud option body"
-  },
-  "storageCloudSoon": "Sắp có",
-  "@storageCloudSoon": {
-    "description": "Badge on the cloud option until it ships"
-  },
-  "storageContinue": "Tiếp tục",
-  "@storageContinue": {
-    "description": "Confirm the storage choice"
   },
   "storageSignInTitle": "Đăng nhập để đồng bộ",
   "@storageSignInTitle": {
@@ -87,18 +59,6 @@
   "lockFailed": "Chưa mở được. Thử lại.",
   "@lockFailed": {
     "description": "Unlock failed or was cancelled"
-  },
-  "lockKeyLost": "Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.",
-  "@lockKeyLost": {
-    "description": "Lock screen body when the cloud device key is gone (Face ID re-enrolled, reinstall, device removed)"
-  },
-  "lockSignInAgain": "Đăng nhập lại",
-  "@lockSignInAgain": {
-    "description": "Lock screen button that opens Apple / Google sign-in"
-  },
-  "lockWrongAccount": "Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.",
-  "@lockWrongAccount": {
-    "description": "Shown when the user signed in again with another account"
   },
   "homeMonth": "Tháng {month}",
   "@homeMonth": {
@@ -193,7 +153,7 @@
   "@addNewCategory": {
     "description": "Last tile of the category grid"
   },
-  "addWallet": "Ví",
+  "addWallet": "Nguồn tiền",
   "@addWallet": {
     "description": "Row label"
   },
@@ -330,7 +290,7 @@
       }
     }
   },
-  "settingsStorageBody": "Không đồng bộ lên cloud",
+  "settingsStorageBody": "Sao lưu thành file mã hoá, cất ở nơi bạn chọn",
   "@settingsStorageBody": {
     "description": "Under the storage mode in Settings"
   },
@@ -403,57 +363,9 @@
   "@deleteAllDone": {
     "description": "After deleting"
   },
-  "settingsCloudBody": "Đồng bộ với tài khoản của bạn",
-  "@settingsCloudBody": {
-    "description": "Storage card subtitle in cloud mode"
-  },
-  "settingsMoveToCloud": "Chuyển lên cloud",
-  "@settingsMoveToCloud": {
-    "description": "Storage card button: copy device data into an account, then switch to cloud mode"
-  },
-  "moveToCloudTitle": "Chuyển dữ liệu lên cloud?",
-  "@moveToCloudTitle": {
-    "description": "Confirm dialog title"
-  },
-  "moveToCloudBody": "Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.",
-  "@moveToCloudBody": {
-    "description": "Confirm dialog body"
-  },
-  "settingsMoveToDevice": "Chuyển về máy",
-  "@settingsMoveToDevice": {
-    "description": "Storage card button in cloud mode"
-  },
-  "moveToDeviceTitle": "Chuyển dữ liệu về máy?",
-  "@moveToDeviceTitle": {
-    "description": "Confirm dialog title"
-  },
-  "moveToDeviceBody": "Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.",
-  "@moveToDeviceBody": {
-    "description": "Confirm dialog body"
-  },
-  "moveDone": "Đã chuyển xong dữ liệu",
-  "@moveDone": {
-    "description": "Notice after a move"
-  },
-  "moveNeedsNetwork": "Cần có mạng để chuyển dữ liệu. Thử lại sau.",
-  "@moveNeedsNetwork": {
-    "description": "Notice when the unlock could not reach the server"
-  },
   "settingsAccount": "TÀI KHOẢN",
   "@settingsAccount": {
     "description": "Settings section header in cloud mode"
-  },
-  "settingsSignOut": "Đăng xuất",
-  "@settingsSignOut": {
-    "description": "Settings row"
-  },
-  "signOutTitle": "Đăng xuất?",
-  "@signOutTitle": {
-    "description": "Confirm dialog title"
-  },
-  "signOutBody": "Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.",
-  "@signOutBody": {
-    "description": "Confirm dialog body"
   },
   "settingsDeleteAccount": "Xoá tài khoản",
   "@settingsDeleteAccount": {
@@ -567,6 +479,103 @@
   "scanTitle": "Quét QR",
   "@scanTitle": {
     "description": "QR scan screen title"
+  },
+  "accountTitle": "Sao lưu & đồng bộ",
+  "@accountTitle": {
+    "description": "Settings account card title when signed out."
+  },
+  "accountSignedOutBody": "Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để tự sao lưu, đồng bộ và dùng trên máy khác.",
+  "@accountSignedOutBody": {
+    "description": "Settings account card line when signed out."
+  },
+  "accountSignIn": "Đăng nhập",
+  "@accountSignIn": {
+    "description": "Button that opens the Apple / Google sign-in sheet."
+  },
+  "accountSignedIn": "Đã đăng nhập",
+  "@accountSignedIn": {
+    "description": "Settings account card title when signed in."
+  },
+  "accountSignOut": "Đăng xuất",
+  "@accountSignOut": {
+    "description": "Button that signs out."
+  },
+  "accountSignOutTitle": "Đăng xuất khỏi Penny?",
+  "@accountSignOutTitle": {
+    "description": "Sign-out confirmation title."
+  },
+  "accountSignOutBody": "Dữ liệu vẫn nằm trên máy này và trong tài khoản.",
+  "@accountSignOutBody": {
+    "description": "Sign-out confirmation body: local data is kept."
+  },
+  "accountSoon": "Đăng nhập sẽ dùng được khi Penny bật đồng bộ đám mây.",
+  "@accountSoon": {
+    "description": "Notice when sign-in is tapped before cloud sync is set up."
+  },
+  "syncNow": "Đồng bộ ngay",
+  "@syncNow": {
+    "description": "Account card: sync with the cloud copy now"
+  },
+  "syncRunning": "Đang đồng bộ…",
+  "@syncRunning": {
+    "description": "Account card: a sync is running"
+  },
+  "syncNever": "Chưa đồng bộ lần nào",
+  "@syncNever": {
+    "description": "Account card: signed in, no sync finished yet"
+  },
+  "syncNeedsUnlock": "Cần xác nhận Face ID để đồng bộ tiếp",
+  "@syncNeedsUnlock": {
+    "description": "Account card: the unlock ran out; Sync now asks for Face ID"
+  },
+  "syncFailed": "Lần đồng bộ trước chưa xong, Penny sẽ thử lại",
+  "@syncFailed": {
+    "description": "Account card: the last sync failed"
+  },
+  "syncDone": "Đã đồng bộ",
+  "@syncDone": {
+    "description": "Notice after a sync the user started"
+  },
+  "syncOffline": "Cần có mạng để đồng bộ",
+  "@syncOffline": {
+    "description": "Notice: sync could not reach the server"
+  },
+  "syncSignInAgain": "Khoá trên máy này không còn dùng được. Hãy đăng nhập lại để đồng bộ.",
+  "@syncSignInAgain": {
+    "description": "Notice: the device key is gone, the user was signed out"
+  },
+  "syncAuto": "Tự đồng bộ 6 tiếng một lần",
+  "@syncAuto": {
+    "description": "Account card: how often the automatic sync runs"
+  },
+  "syncLast": "Đồng bộ lần cuối {time}",
+  "@syncLast": {
+    "description": "Account card: when this device last synced",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scanReceiptNoCamera": "Không mở được camera. Bật quyền camera trong Cài đặt của máy, hoặc chọn Từ ảnh.",
+  "@scanReceiptNoCamera": {
+    "description": "Hoá đơn mode when the camera cannot start (refused, or no camera)."
+  },
+  "scanModeQr": "Mã QR",
+  "@scanModeQr": {
+    "description": "Camera screen switch: read a payment QR code."
+  },
+  "scanModeReceipt": "Hoá đơn",
+  "@scanModeReceipt": {
+    "description": "Camera screen switch: photograph a bill."
+  },
+  "scanReceiptHint": "Để cả tờ hoá đơn trong khung hình",
+  "@scanReceiptHint": {
+    "description": "Hint over the camera in bill photo mode."
+  },
+  "scanReceiptShoot": "Chụp",
+  "@scanReceiptShoot": {
+    "description": "Button that takes the bill photo."
   },
   "scanHint": "Đưa mã QR thanh toán vào khung",
   "@scanHint": {
@@ -799,6 +808,10 @@
   "@confirmAmountCopied": {
     "description": "After opening the bank app"
   },
+  "confirmQrInPhotos": "Đã lưu mã QR kèm số tiền vào Ảnh. Trong app ngân hàng chọn Quét QR → Ảnh để tự điền.",
+  "@confirmQrInPhotos": {
+    "description": "Notice after the amount-filled QR is saved to Photos and the bank app opens."
+  },
   "confirmBankMissing": "Không mở được ứng dụng ngân hàng. Mở thủ công và quét lại mã.",
   "@confirmBankMissing": {
     "description": "Bank app launch failed"
@@ -871,7 +884,7 @@
   "@budgetExcluded": {
     "description": "Section header"
   },
-  "budgetOff": "Tắt ngân sách ngày",
+  "budgetOff": "Xoá ngân sách ngày",
   "@budgetOff": {
     "description": "Destructive link"
   },
@@ -1051,7 +1064,7 @@
   "@searchHint": {
     "description": "Search field hint"
   },
-  "searchAllWallets": "Mọi ví",
+  "searchAllWallets": "Mọi nguồn tiền",
   "@searchAllWallets": {
     "description": "Filter chip"
   },
@@ -1127,7 +1140,7 @@
   "@detailDeleteBody": {
     "description": "Delete confirm body"
   },
-  "detailWallet": "Ví",
+  "detailWallet": "Nguồn tiền",
   "@detailWallet": {
     "description": "Row label"
   },
@@ -1231,7 +1244,7 @@
   "@exportColumnAmount": {
     "description": "Column"
   },
-  "exportColumnWallet": "Ví",
+  "exportColumnWallet": "Nguồn tiền",
   "@exportColumnWallet": {
     "description": "Column"
   },
@@ -1552,7 +1565,7 @@
   "@filterCategories": {
     "description": "Filter sheet section"
   },
-  "filterWallets": "Ví",
+  "filterWallets": "Nguồn tiền",
   "@filterWallets": {
     "description": "Filter sheet section"
   },
@@ -1626,7 +1639,7 @@
   "@editCategoryTitle": {
     "description": "Edit sheet title; the sheet also switches expense or income"
   },
-  "editWalletTitle": "Đổi ví",
+  "editWalletTitle": "Đổi nguồn tiền",
   "@editWalletTitle": {
     "description": "Edit sheet title"
   },
@@ -1679,7 +1692,23 @@
   "@applePayIntro": {
     "description": "Apple Pay guide: what the shortcut does"
   },
-  "applePaySteps": "Cách cài",
+  "applePayAddShortcut": "Thêm phím tắt",
+  "@applePayAddShortcut": {
+    "description": "Button that adds Penny's ready-made shortcut from iCloud."
+  },
+  "applePayQuick1": "Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.",
+  "@applePayQuick1": {
+    "description": "Apple Pay quick setup step 1: add the shortcut."
+  },
+  "applePayQuick2": "Bật tự chạy: tab Tự động hoá → + → Giao dịch → chọn thẻ → Chạy ngay → chọn phím tắt Ghi vào Penny.",
+  "@applePayQuick2": {
+    "description": "Apple Pay quick setup step 2: create the Transaction automation."
+  },
+  "applePayOpenShortcuts": "Mở app Phím tắt",
+  "@applePayOpenShortcuts": {
+    "description": "Button that opens the Shortcuts app."
+  },
+  "applePaySteps": "Cài thủ công",
   "@applePaySteps": {
     "description": "Apple Pay guide: heading over the steps"
   },
@@ -2058,60 +2087,68 @@
   },
   "permissionNotifications": "Thông báo",
   "@permissionNotifications": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionCamera": "Camera",
   "@permissionCamera": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionPhotos": "Ảnh",
   "@permissionPhotos": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionTitle": "Bật quyền {name} cho Penny",
   "@permissionTitle": {
-      "description": "Permission guide sheet",
-      "placeholders": {
-          "name": {
-              "type": "String"
-          }
+    "description": "Permission guide sheet",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
+    }
   },
   "permissionNotificationsWhy": "Penny cần quyền thông báo để nhắc hạn trả hoá đơn cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
   "@permissionNotificationsWhy": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionCameraWhy": "Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
   "@permissionCameraWhy": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionPhotosWhy": "Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
   "@permissionPhotosWhy": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionStepOpen": "Chạm \"Mở Cài đặt\" bên dưới",
   "@permissionStepOpen": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionStepPick": "Chọn mục {name}",
   "@permissionStepPick": {
-      "description": "Permission guide sheet",
-      "placeholders": {
-          "name": {
-              "type": "String"
-          }
+    "description": "Permission guide sheet",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
+    }
   },
   "permissionStepTurnOn": "Bật quyền, rồi quay lại Penny",
   "@permissionStepTurnOn": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionOpenSettings": "Mở Cài đặt",
   "@permissionOpenSettings": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
   },
   "permissionLater": "Để sau",
   "@permissionLater": {
-      "description": "Permission guide sheet"
+    "description": "Permission guide sheet"
+  },
+  "widgetLeftTitle": "Còn lại tháng này",
+  "@widgetLeftTitle": {
+    "description": "Home screen widget: title over what is left this month"
+  },
+  "widgetScan": "Quét QR",
+  "@widgetScan": {
+    "description": "Home screen widget: button that opens the QR scanner"
   }
 }

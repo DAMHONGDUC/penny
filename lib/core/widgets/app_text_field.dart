@@ -22,6 +22,9 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.textAlign = TextAlign.start,
     this.plain = false,
+    this.focusNode,
+    this.minLines,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -40,6 +43,13 @@ class AppTextField extends StatelessWidget {
   /// No fill and no border: the field sits inside a row or under a big amount.
   final bool plain;
 
+  /// Lets a larger area around the field (a label, a currency suffix) give it focus.
+  final FocusNode? focusNode;
+
+  /// Height in lines; a note box opens at three, the text wraps and scrolls inside it past [maxLines].
+  final int? minLines;
+  final int? maxLines;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
@@ -47,6 +57,9 @@ class AppTextField extends StatelessWidget {
 
     return TextField(
       controller: controller,
+      focusNode: focusNode,
+      minLines: minLines,
+      maxLines: maxLines,
       keyboardType: keyboardType,
       obscureText: obscureText,
       autofocus: autofocus,

@@ -436,15 +436,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.';
 
   @override
-  String get qrInvalidEmv => 'Đây không phải mã thanh toán';
-
-  @override
-  String get qrInvalidChecksum => 'Mã bị hỏng, thử quét lại';
-
-  @override
-  String get qrInvalidNetwork => 'Mã này không phải QR thanh toán';
-
-  @override
   String get qrOneTime =>
       'Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được';
 
@@ -531,6 +522,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remindDueDay => 'Đúng hạn';
+
+  @override
+  String get fixedBillNotify => 'Thông báo nhắc trả';
 
   @override
   String get fixedBillRemindAt => 'Giờ nhắc';
@@ -633,10 +627,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get budgetAlerts => 'CẢNH BÁO';
 
   @override
+  String get budgetNotify => 'Thông báo ngân sách ngày';
+
+  @override
   String get budgetAlert80 => 'Khi dùng 80%';
 
   @override
-  String get budgetAlertOver => 'Khi vượt ngân sách';
+  String get budgetAlertOver => 'Khi dùng 100%';
 
   @override
   String get budgetHideAmounts => 'Ẩn số tiền trên màn hình khoá';
@@ -667,7 +664,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get budgetNoticeOverHidden =>
-      'Vượt ngân sách hôm nay — mở Penny để xem';
+      'Đã chạm ngân sách hôm nay — mở Penny để xem';
 
   @override
   String budgetNotice80(String spent, String limit) {
@@ -677,6 +674,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String budgetNoticeOver(String spent, String over) {
     return 'Đã chi $spent, vượt $over';
+  }
+
+  @override
+  String budgetNoticeReached(String spent) {
+    return 'Đã chi $spent, chạm đủ ngân sách hôm nay';
   }
 
   @override
@@ -706,7 +708,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chartBars => 'Cột';
 
   @override
-  String get chartDaily => 'Theo ngày';
+  String get chartDaily => 'Ngày';
 
   @override
   String get chartTrend => '6 tháng';
@@ -1465,6 +1467,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirmPayeeNotInCode => 'Không có trong mã';
 
   @override
+  String get confirmPayeeUnknown => 'Không rõ người nhận';
+
+  @override
   String confirmUnknownBank(String bin) {
     return 'Mã ngân hàng $bin';
   }
@@ -1478,4 +1483,47 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsMockScanBody =>
       'Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.';
+
+  @override
+  String get permissionNotifications => 'Thông báo';
+
+  @override
+  String get permissionCamera => 'Camera';
+
+  @override
+  String get permissionPhotos => 'Ảnh';
+
+  @override
+  String permissionTitle(String name) {
+    return 'Bật quyền $name cho Penny';
+  }
+
+  @override
+  String get permissionNotificationsWhy =>
+      'Penny cần quyền thông báo để nhắc hạn trả hoá đơn cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
+
+  @override
+  String get permissionCameraWhy =>
+      'Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
+
+  @override
+  String get permissionPhotosWhy =>
+      'Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
+
+  @override
+  String get permissionStepOpen => 'Chạm \"Mở Cài đặt\" bên dưới';
+
+  @override
+  String permissionStepPick(String name) {
+    return 'Chọn mục $name';
+  }
+
+  @override
+  String get permissionStepTurnOn => 'Bật quyền, rồi quay lại Penny';
+
+  @override
+  String get permissionOpenSettings => 'Mở Cài đặt';
+
+  @override
+  String get permissionLater => 'Để sau';
 }

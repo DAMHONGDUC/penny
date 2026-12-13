@@ -893,24 +893,6 @@ abstract class AppLocalizations {
   /// **'Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.'**
   String get scanCameraDenied;
 
-  /// Not an EMV code
-  ///
-  /// In vi, this message translates to:
-  /// **'Đây không phải mã thanh toán'**
-  String get qrInvalidEmv;
-
-  /// Checksum failed
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã bị hỏng, thử quét lại'**
-  String get qrInvalidChecksum;
-
-  /// Not a payment QR the app can read
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã này không phải QR thanh toán'**
-  String get qrInvalidNetwork;
-
   /// One-time QR refused for a fixed bill
   ///
   /// In vi, this message translates to:
@@ -1078,6 +1060,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đúng hạn'**
   String get remindDueDay;
+
+  /// Master switch for one fixed bill's reminders
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo nhắc trả'**
+  String get fixedBillNotify;
 
   /// Reminder time row
   ///
@@ -1259,6 +1247,12 @@ abstract class AppLocalizations {
   /// **'CẢNH BÁO'**
   String get budgetAlerts;
 
+  /// Master switch for the daily budget notifications
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo ngân sách ngày'**
+  String get budgetNotify;
+
   /// Switch
   ///
   /// In vi, this message translates to:
@@ -1268,7 +1262,7 @@ abstract class AppLocalizations {
   /// Switch
   ///
   /// In vi, this message translates to:
-  /// **'Khi vượt ngân sách'**
+  /// **'Khi dùng 100%'**
   String get budgetAlertOver;
 
   /// Switch
@@ -1322,7 +1316,7 @@ abstract class AppLocalizations {
   /// Notification body, amounts hidden
   ///
   /// In vi, this message translates to:
-  /// **'Vượt ngân sách hôm nay — mở Penny để xem'**
+  /// **'Đã chạm ngân sách hôm nay — mở Penny để xem'**
   String get budgetNoticeOverHidden;
 
   /// Notification body with amounts
@@ -1336,6 +1330,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã chi {spent}, vượt {over}'**
   String budgetNoticeOver(String spent, String over);
+
+  /// Notification body with amounts, spending exactly at the limit
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi {spent}, chạm đủ ngân sách hôm nay'**
+  String budgetNoticeReached(String spent);
 
   /// Bill reminder before the due day
   ///
@@ -1376,7 +1376,7 @@ abstract class AppLocalizations {
   /// Chart picker
   ///
   /// In vi, this message translates to:
-  /// **'Theo ngày'**
+  /// **'Ngày'**
   String get chartDaily;
 
   /// Chart picker
@@ -2717,6 +2717,12 @@ abstract class AppLocalizations {
   /// **'Không có trong mã'**
   String get confirmPayeeNotInCode;
 
+  /// Payee name when the scanned code does not say who receives the money
+  ///
+  /// In vi, this message translates to:
+  /// **'Không rõ người nhận'**
+  String get confirmPayeeUnknown;
+
   /// Payee card value for a bank Penny cannot name
   ///
   /// In vi, this message translates to:
@@ -2740,6 +2746,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.'**
   String get settingsMockScanBody;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get permissionNotifications;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera'**
+  String get permissionCamera;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh'**
+  String get permissionPhotos;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật quyền {name} cho Penny'**
+  String permissionTitle(String name);
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần quyền thông báo để nhắc hạn trả hoá đơn cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionNotificationsWhy;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionCameraWhy;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionPhotosWhy;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm \"Mở Cài đặt\" bên dưới'**
+  String get permissionStepOpen;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn mục {name}'**
+  String permissionStepPick(String name);
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật quyền, rồi quay lại Penny'**
+  String get permissionStepTurnOn;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Cài đặt'**
+  String get permissionOpenSettings;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get permissionLater;
 }
 
 class _AppLocalizationsDelegate

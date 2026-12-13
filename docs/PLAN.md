@@ -30,8 +30,8 @@ Review of the "Penny – Sổ chi tiêu" spec (2026-12-09). The project folder i
 |---|---|---|---|
 | 7 | Local data encryption with AES wrapped by ECIES | The Firestore offline cache cannot take custom encryption; the app sandbox already has iOS Data Protection. | **Drop.** |
 | 8 | Scan screenshots on return to the app | Needs **full read** access to Photos (the opt-in "Penny" album in §2.6 asks for it separately); with "Limited Access" new screenshots are invisible; draws App Review questions. | Move to **v1.1** as an opt-in setting. MVP: Share Extension + manual confirm. |
-| 9 | VietQR tag 59 (merchant name) | Personal-account QRs often **lack** tag 59, or carry the account holder's name. | No tag 59 → user types the name once, saved in `merchants/{bin_account}`. Check CRC tag 63 to reject bad QRs. |
-| 10 | Bank deeplinks | Spec assumes no prefill is possible. | Week 1 spike: try VietQR's iOS deeplink list (`dl.vietqr.io/pay?app=...&ba=...&am=...`) — some apps may prefill account + amount. If not, keep save-QR-image + clipboard. |
+| 9 | Payee name (EMVCo tag 59) | Personal-account QRs often **lack** tag 59, or carry the account holder's name; non-EMVCo codes carry nothing. | No name → "Không rõ người nhận"; the user names a fixed bill once. Category memory is keyed `merchants/{bin_account}` for bank transfer codes, else `qr_<FNV-1a hash>` of the merchant account templates (or the raw text). No code is refused. |
+| 10 | Bank app links | No prefill is possible. | Open the picked wallet's app by its own URL scheme (`vietcombankmobile://`, `vietinbankipay://`, `momo://`, declared in `LSApplicationQueriesSchemes` and Android `<queries>`), never a web page in between; the amount goes to the clipboard. |
 | 11 | Wallets are v1.1, but the QR confirm screen already has "Choose wallet" | Contradiction. | MVP: seed 4 wallets (Cash, VCB, VietinBank, MoMo), **no balance**. v1.1 adds `balance`, updated with `FieldValue.increment` in the same batch as the transaction. |
 | 12 | Statistics | Firestore aggregation queries (`sum`) need network. | Load the month's transactions (`monthKey ==`) and compute on the client — a month is a few hundred docs. |
 | 13 | Per-user daily Gemini quota | Firebase AI Logic only has a **per-minute** per-user rate limit. | MVP: `firebase_ai` + App Check (limited-use tokens) + per-minute rate limit + GCP budget alert. Daily quota ships with the Pro tier (v1.1) via a Cloud Function. |
@@ -111,7 +111,7 @@ penny/
       categories/   templates, ensureMonth, category management
       wallets/      seeded wallets
       transactions/ CRUD, list, "Needs confirmation"
-      qr_pay/       scanner, VietQR parser, confirm screen, deeplinks
+      qr_pay/       scanner, payment QR reader (any code), confirm screen, bank app links
       receipt/      Share Extension intake, OCR, transaction matching
       bill_scan/    capture/compress, Gemini, review screen
       bills/        bill photo storage, thumbnails, in-app viewer, "Penny" album (§2.6)
@@ -291,7 +291,7 @@ Bills paid to the same QR every month — rent, electricity, water, internet, sc
 **Editing** (screen 19) opens from: the "Sửa" button beside the confirm screen's fixed bill switch when paying a fixed bill, a long press on a row in the scan screen's list, and Settings → Hoá đơn cố định. Turning the confirm screen's switch off asks before deleting the fixed bill; the switch is hidden for a dynamic one-time QR.
 
 ```text
-"+ Thêm" ──▶ Thêm hoá đơn cố định ──(1) QR: Quét / Từ ảnh ──▶ parse VietQR (static only)
+"+ Thêm" ──▶ Thêm hoá đơn cố định ──(1) QR: Quét / Từ ảnh ──▶ read the payment QR (static only)
                                    ├─(2) name, category, wallet, amount mode
                                    ├─(3) deadline + reminders
                                    └─(4) "Lưu" ──▶ saved_qrs ──▶ ReminderScheduler
@@ -320,13 +320,13 @@ Home "Quét QR" ──▶ QR scan ──(5) tap a fixed bill ──▶ QR confir
 
 A dynamic QR that already carries an amount (tag 54) and a one-time reference (tag 62) is for one payment: the switch is hidden for it, since paying it twice would fail or pay the wrong order.
 
-**Changing the QR image.** The edit screen shows the QR itself (rendered from the stored payload with `qr_flutter`, tap → full screen at max brightness so it can be scanned from another phone) with two actions: **Quét lại** (camera) and **Từ ảnh** (system picker + ML Kit decode). The new code must parse as a valid VietQR, static (no one-time amount/reference). Then:
+**Changing the QR image.** The edit screen shows the QR itself (rendered from the stored payload with `qr_flutter`, tap → full screen at max brightness so it can be scanned from another phone) with two actions: **Quét lại** (camera) and **Từ ảnh** (system picker + ML Kit decode). Any code is accepted except a one-time one (amount + reference). Then:
 
 | New QR vs old | What happens |
 |---|---|
-| Same bank BIN + account | Replaced silently; name, amount, deadline and reminders kept |
-| Different account (landlord changed bank) | Confirm sheet showing old → new account and name before saving, since money will go elsewhere |
-| Not a VietQR / dynamic one-time QR | Refused with the reason; the old QR stays |
+| Same payee (same merchant key) | Replaced silently; name, amount, deadline and reminders kept |
+| Different payee (landlord changed bank) | Confirm sheet showing old → new account number (else payee name) before saving, since money will go elsewhere |
+| Dynamic one-time QR | Refused with the reason; the old QR stays |
 
 Past transactions keep the account they were paid to; only later payments use the new QR.
 
@@ -353,7 +353,7 @@ notification tap ──(4) "Trả ngay" → QR confirm, prefilled · "Đã trả
 5. Text follows the §2.4 "hide amounts" setting: "Tiền nhà đến hạn ngày mai" without the amount by default.
 6. Permission is asked the first time a deadline is set, the same prompt as the budget (§2.4). Cloud mode with several devices: each device schedules its own; marking paid syncs, so the others drop theirs on next start (FCM push in v1.1).
 
-**Data.** Cloud `users/{uid}/saved_qrs/{id}`; local, a `saved_qrs` table in drift. Included in the `.penny` backup and the migration; **not** in CSV/PDF export (an account number has no place in a spending report). The payload holds a bank account number, not a secret, but the list sits behind the app lock like everything else.
+**Data.** Cloud `users/{uid}/saved_qrs/{id}`; local, a `saved_qrs` table in drift. Included in the `.penny` backup and the migration; **not** in CSV/PDF export (an account number has no place in a spending report). The payload may hold a bank account number, not a secret, but the list sits behind the app lock like everything else. Schema v5 keeps only the payload and `payee_name` (was `account_name`); bank and account are read from the payload when it is a bank transfer code.
 
 ## 3. Firestore – changes from the spec
 
@@ -373,7 +373,7 @@ users/{uid}
     billPhoto   ← NEW: {storagePath, sha256, source: camera|share|library, inAlbum} (§2.6)
     ...other fields as in spec
   receipts/{bankKey_txId}       ← NEW: transactionId, amount, occurredAt, source
-  saved_qrs/{id}                ← NEW: name, icon, payload, bankBin, accountNo, accountName, amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
+  saved_qrs/{id}                ← NEW: name, icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
   settings/budget               ← NEW: dailyAmount, excludedCategoryIds, alertAt80, alertOver, hideAmounts (§2.4)
 ```
 
@@ -412,7 +412,7 @@ Each phase ends with a build real users can install, so feedback arrives before 
 | Phase | Weeks | Ships | Users can |
 |---|---|---|---|
 | **1 · Core ledger** | 1–5 | TestFlight (closed) | Lock the app, choose cloud or phone-only, record spending by hand, manage categories, see the month as a donut, back up |
-| **2 · Pay by QR** | 6–9 | TestFlight (open) | Scan a VietQR and open the bank app, keep fixed bills with deadlines and reminders, confirm receipts, set a daily budget with alerts |
+| **2 · Pay by QR** | 6–9 | TestFlight (open) | Scan any payment QR and open the bank app, keep fixed bills with deadlines and reminders, confirm receipts, set a daily budget with alerts |
 | **3 · Smart & release** | 10–12 | App Store 1.0 | Scan bills with AI, view bill photos and the "Penny" album, use all 4 charts, export CSV / PDF, move between cloud and phone-only |
 
 Face ID stays in **week 3**: every data rule depends on its claims, so building it later means rewriting the rules and the sign-in flow. If a phase runs late, its last week's extras move to the next phase; the phase's build still ships.
@@ -423,7 +423,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 
 | Area | Built | Waiting |
 |---|---|---|
-| Phase 2 · QR | VietQR parse/encode with CRC, confirm screen (payee card: bank, full account number, holder or "not in the code"; an amount from the code says so; the picked category keeps its icon and colour; the wallet sheet applies on tap and is never remembered), a Mock QR scan switch in Settings for debug builds (no camera, a sample code lands on the confirm screen), merchant category memory, a paid mark (verified icon) on paid expense rows, pending → Paid / Not this one, one-time codes refused, QR image saved to Photos (add-only, Swift channel) | Bank deeplink prefill checked on real bank apps |
+| Phase 2 · QR | Payment QR reader that refuses nothing (EMVCo fields from any network; bank and account from a NAPAS bank transfer code), confirm screen (payee card: the payee, or "unknown payee"; a bank transfer code adds bank, full account number, holder or "not in the code"; an amount from the code says so; the picked category keeps its icon and colour; the wallet sheet applies on tap and is never remembered), a Mock QR scan switch in Settings for debug builds (no camera, a sample code lands on the confirm screen), merchant category memory, a paid mark (verified icon) on paid expense rows, pending → Paid / Not this one, one-time codes refused, QR image saved to Photos (add-only, Swift channel) | Bank deeplink prefill checked on real bank apps |
 | Phase 2 · Fixed bills | Add/edit, amount modes, monthly/quarterly/yearly, due-day clamp, reminders (60-alert cap), mark paid, notification actions Trả ngay / Đã trả (both open the app; `ask` bills open the QR confirm) | Action labels on iOS follow a language change only after the next launch |
 | Phase 2 · Receipts | On-device OCR (Apple Vision channel, not ML Kit), parser for Vietcombank / Techcombank / MB text, matching (±15 min printed, else 24 h), `receipts` table dedupe (schema v3), "Khớp bằng biên lai" on Needs confirmation; Share Extension `PennyShare` (image or text → App Group `group.app.dd.penny` inbox, matched when Penny opens or resumes) | App Group enabled on the App ID for device builds, parsers checked on real receipts, Android |
 | Phase 2 · Budget | Daily amount, excluded categories, Home row, once-a-day alerts | — |
@@ -451,9 +451,9 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Wire the design kit (`system_design_core` + one generation) if used
 - [ ] Basic security rules + emulator tests
 - [ ] **Spikes on a real device** (record results in `docs/spikes.md`):
-  - VCB / VietinBank / MoMo URL schemes + whether VietQR deeplinks prefill
+  - VCB / VietinBank / MoMo URL schemes open the app on a real phone
   - What the 3 apps share for a receipt (image / text / PDF), and whether it includes a transaction code + time
-  - Photograph 10–20 real shop QRs: do they carry tags 54 / 59, does MoMo use VietQR
+  - Photograph 10–20 real shop QRs: do they carry tags 54 / 59, which networks they use
   - iOS Limited Photos access: can the app create and fill a "Penny" album (§2.6)?
   - Firebase AI Logic with no signed-in user: does App Check alone work, and what does the per-user rate limit need (§2.3)
 
@@ -504,7 +504,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 
 #### Week 6 – QR scanning
 
-- [ ] VietQR parser (EMVCo TLV, tags 38/54/59/63 CRC) + unit tests with real QRs from the spike
+- [ ] Payment QR reader (EMVCo TLV, any merchant account template, tags 54/59/62) + unit tests with real QRs from the spike
 - [ ] Confirm screen: amount, category suggestion from `merchants/{bin_account}`, wallet, merchant name when tag 59 is missing
 - [ ] Save as `pending` → save QR image (`gal`, add-only permission) + copy amount → open the bank app
 - [ ] On resume → bottom sheet "Paid X đ to Shop Y?"

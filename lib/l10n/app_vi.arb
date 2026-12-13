@@ -567,18 +567,6 @@
   "@scanCameraDenied": {
     "description": "Camera permission denied"
   },
-  "qrInvalidEmv": "Đây không phải mã thanh toán",
-  "@qrInvalidEmv": {
-    "description": "Not an EMV code"
-  },
-  "qrInvalidChecksum": "Mã bị hỏng, thử quét lại",
-  "@qrInvalidChecksum": {
-    "description": "Checksum failed"
-  },
-  "qrInvalidNetwork": "Mã này không phải QR thanh toán",
-  "@qrInvalidNetwork": {
-    "description": "Not a payment QR the app can read"
-  },
   "qrOneTime": "Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được",
   "@qrOneTime": {
     "description": "One-time QR refused for a fixed bill"
@@ -695,6 +683,10 @@
   "remindDueDay": "Đúng hạn",
   "@remindDueDay": {
     "description": "Reminder chip"
+  },
+  "fixedBillNotify": "Thông báo nhắc trả",
+  "@fixedBillNotify": {
+    "description": "Master switch for one fixed bill's reminders"
   },
   "fixedBillRemindAt": "Giờ nhắc",
   "@fixedBillRemindAt": {
@@ -842,11 +834,15 @@
   "@budgetAlerts": {
     "description": "Section header"
   },
+  "budgetNotify": "Thông báo ngân sách ngày",
+  "@budgetNotify": {
+    "description": "Master switch for the daily budget notifications"
+  },
   "budgetAlert80": "Khi dùng 80%",
   "@budgetAlert80": {
     "description": "Switch"
   },
-  "budgetAlertOver": "Khi vượt ngân sách",
+  "budgetAlertOver": "Khi dùng 100%",
   "@budgetAlertOver": {
     "description": "Switch"
   },
@@ -890,7 +886,7 @@
   "@budgetNotice80Hidden": {
     "description": "Notification body, amounts hidden"
   },
-  "budgetNoticeOverHidden": "Vượt ngân sách hôm nay — mở Penny để xem",
+  "budgetNoticeOverHidden": "Đã chạm ngân sách hôm nay — mở Penny để xem",
   "@budgetNoticeOverHidden": {
     "description": "Notification body, amounts hidden"
   },
@@ -914,6 +910,15 @@
         "type": "String"
       },
       "over": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoticeReached": "Đã chi {spent}, chạm đủ ngân sách hôm nay",
+  "@budgetNoticeReached": {
+    "description": "Notification body with amounts, spending exactly at the limit",
+    "placeholders": {
+      "spent": {
         "type": "String"
       }
     }
@@ -965,7 +970,7 @@
   "@chartBars": {
     "description": "Chart picker"
   },
-  "chartDaily": "Theo ngày",
+  "chartDaily": "Ngày",
   "@chartDaily": {
     "description": "Chart picker"
   },
@@ -2013,6 +2018,10 @@
   "@confirmPayeeNotInCode": {
     "description": "Payee card value when the QR leaves the holder's name out"
   },
+  "confirmPayeeUnknown": "Không rõ người nhận",
+  "@confirmPayeeUnknown": {
+    "description": "Payee name when the scanned code does not say who receives the money"
+  },
   "confirmUnknownBank": "Mã ngân hàng {bin}",
   "@confirmUnknownBank": {
     "description": "Payee card value for a bank Penny cannot name",
@@ -2033,5 +2042,63 @@
   "settingsMockScanBody": "Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.",
   "@settingsMockScanBody": {
     "description": "Developer switch description"
+  },
+  "permissionNotifications": "Thông báo",
+  "@permissionNotifications": {
+      "description": "Permission guide sheet"
+  },
+  "permissionCamera": "Camera",
+  "@permissionCamera": {
+      "description": "Permission guide sheet"
+  },
+  "permissionPhotos": "Ảnh",
+  "@permissionPhotos": {
+      "description": "Permission guide sheet"
+  },
+  "permissionTitle": "Bật quyền {name} cho Penny",
+  "@permissionTitle": {
+      "description": "Permission guide sheet",
+      "placeholders": {
+          "name": {
+              "type": "String"
+          }
+      }
+  },
+  "permissionNotificationsWhy": "Penny cần quyền thông báo để nhắc hạn trả hoá đơn cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "@permissionNotificationsWhy": {
+      "description": "Permission guide sheet"
+  },
+  "permissionCameraWhy": "Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "@permissionCameraWhy": {
+      "description": "Permission guide sheet"
+  },
+  "permissionPhotosWhy": "Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "@permissionPhotosWhy": {
+      "description": "Permission guide sheet"
+  },
+  "permissionStepOpen": "Chạm \"Mở Cài đặt\" bên dưới",
+  "@permissionStepOpen": {
+      "description": "Permission guide sheet"
+  },
+  "permissionStepPick": "Chọn mục {name}",
+  "@permissionStepPick": {
+      "description": "Permission guide sheet",
+      "placeholders": {
+          "name": {
+              "type": "String"
+          }
+      }
+  },
+  "permissionStepTurnOn": "Bật quyền, rồi quay lại Penny",
+  "@permissionStepTurnOn": {
+      "description": "Permission guide sheet"
+  },
+  "permissionOpenSettings": "Mở Cài đặt",
+  "@permissionOpenSettings": {
+      "description": "Permission guide sheet"
+  },
+  "permissionLater": "Để sau",
+  "@permissionLater": {
+      "description": "Permission guide sheet"
   }
 }

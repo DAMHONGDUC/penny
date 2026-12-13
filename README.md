@@ -45,19 +45,31 @@ Logic tests sit next to their feature under `test/features/`; widget tests that 
 
 Phone-only mode keeps everything in an on-device SQLite database (drift). Backups are `.penny` files: AES-256-GCM, with the key derived from the user's password by Argon2id. Cloud sync needs the Firebase projects and is not wired yet.
 
-## Release (fastlane)
+## Commands (script-tools)
 
-Lanes live in `ios/fastlane/` and `android/fastlane/`; fastlane is pinned in the root `Gemfile`. Run them from the platform folder, e.g. `cd android && bundle exec fastlane build`. `FLUTTER` overrides the Flutter command (default `fvm flutter`).
+The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). The root `Makefile` gives them short names; `make` lists them. Settings are in `script-tools.properties`: Penny has one flavor, `prod`.
 
-| Lane | Does | Needs |
-|---|---|---|
-| `ios check`, `android check` | `analyze --fatal-infos` and all tests | — |
-| `ios build` | Signed `.ipa` in `build/ios/ipa/` | Distribution signing for team `WNG5UWNJ6H` in Xcode |
-| `ios beta` | Build with the next TestFlight number, upload | `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` (App Store Connect API key `.p8`) |
-| `android build` | `.aab` in `build/app/outputs/bundle/release/` | `android/key.properties` (copy `key.properties.example`); without it the bundle is debug-signed |
-| `android internal` | Build with the next internal version code, upload as a draft | `PLAY_JSON_KEY` (path to a Play service-account JSON) |
+| Command | Does |
+|---|---|
+| `make setup` / `make setup-deep` | Wipe build outputs, submodules onto their branch, `pub get`, l10n, build_runner (`-deep` also clears DerivedData) |
+| `make analyze` / `make test [TEST=<path>]` | `flutter analyze --fatal-infos` / the tests |
+| `make pull` / `make push` | Submodules and the project to their latest / pushed, never forced |
+| `make env-prod` | Copies the real config from `env_assets/` (gitignored) into place |
+| `make release-ios-prod [NOTE="..."]` | `env-prod`, then fastlane `beta`: builds the IPA, uploads to TestFlight |
+| `make release-android-prod` | `env-prod`, then the release APK and AAB into `Release/` |
+| `make icon` | Launcher icons from `assets/images/app_icon.png` |
 
-`build_number:42` on `build` sets the number by hand. Keys, `.p8` files and the service-account JSON stay out of git.
+`make env-prod` needs these files in `env_assets/` (none of them is committed):
+
+| File | Copied to |
+|---|---|
+| `prod.json` | `env/prod.json` |
+| `fastlane.env` | the fastlane env file in `ios/fastlane/`, read by every lane: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_FILEPATH`, `MATCH_GIT_URL`, `MATCH_PASSWORD` |
+| `prod-Info.plist` | `ios/Runner/Info.plist` |
+
+The iOS lanes are imported from script-tools (`ios/fastlane/Fastfile` only declares the team, the app and its share extension): `beta`, `upload`, `preflight`, `certificates`. Signing is fastlane match (`ios/fastlane/Matchfile`). Never archive from Xcode.
+
+The Android Play upload is still `android/fastlane`: `cd android && bundle exec fastlane internal`, with `PLAY_JSON_KEY` (path to a Play service-account JSON) and `android/key.properties`. fastlane is pinned in the root `Gemfile`.
 
 ## Sample data
 

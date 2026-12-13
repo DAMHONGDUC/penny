@@ -6,6 +6,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/money_utils.dart';
+import '../../../core/widgets/app_notify_badge.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/presentation/category_badge.dart';
@@ -39,7 +40,8 @@ class FixedBillTile extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
         child: Row(
           children: <Widget>[
-            CategoryBadge(iconKey: bill.iconKey),
+            // Only a bill with a due date has reminders to turn on or off.
+            if (bill.hasDeadline) AppNotifyBadge(on: bill.remindOn, child: CategoryBadge(iconKey: bill.iconKey)) else CategoryBadge(iconKey: bill.iconKey),
             SizedBox(width: AppSpacing.w12),
             Expanded(
               child: Column(
@@ -65,7 +67,7 @@ class FixedBillTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (amount != null) Text('${MoneyUtils.format(amount)}${l10n.currencySuffix}', style: AppTypography.amount(palette).copyWith(color: palette.fixedBill)),
+            if (amount != null) ...<Widget>[SizedBox(width: AppSpacing.w8), Text('${MoneyUtils.format(amount)}${l10n.currencySuffix}', style: AppTypography.amount(palette).copyWith(color: palette.fixedBill))],
             ?trailing,
           ],
         ),

@@ -43,11 +43,15 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: corners,
-        boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r24, offset: Offset(0, AppSpacing.h8))],
+        boxShadow: palette.cardShadow,
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(borderRadius: corners, onTap: onTap, child: child),
+      // Clipped, so a pressed row inside (its first or last) keeps the card's rounded corners.
+      child: ClipRRect(
+        borderRadius: corners,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(borderRadius: corners, onTap: onTap, child: child),
+        ),
       ),
     );
   }
@@ -123,7 +127,7 @@ class AmountText extends StatelessWidget {
   }
 }
 
-/// 40 round surface button with a soft shadow: back, close, search in the designs. The tap area is 44.
+/// 40 round surface button with the card's soft shadow: back, close, search in the designs. The tap area is 44.
 class AppRoundButton extends StatelessWidget {
   const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap});
 
@@ -148,6 +152,8 @@ class AppRoundButton extends StatelessWidget {
             child: context.look.glass
                 ? AppGlass(
                     borderRadius: BorderRadius.circular(AppSpacing.rowIcon / 2),
+                    shadow: GlassShadow.card,
+                    shine: false,
                     child: SizedBox.square(dimension: AppSpacing.rowIcon, child: Center(child: AppIcon(icon, size: AppIconSize.small))),
                   )
                 : Container(
@@ -156,7 +162,7 @@ class AppRoundButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: palette.surface,
                       shape: BoxShape.circle,
-                      boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
+                      boxShadow: palette.cardShadow,
                     ),
                     child: Center(child: AppIcon(icon, size: AppIconSize.small)),
                   ),
@@ -204,6 +210,8 @@ class AppPillButton extends StatelessWidget {
             child: context.look.glass
                 ? AppGlass(
                     borderRadius: BorderRadius.circular(AppSpacing.rPill),
+                    shadow: GlassShadow.card,
+                    shine: false,
                     child: SizedBox(height: AppSpacing.rowIcon, child: content),
                   )
                 : Container(
@@ -211,7 +219,7 @@ class AppPillButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: palette.surface,
                       borderRadius: BorderRadius.circular(AppSpacing.rPill),
-                      boxShadow: <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))],
+                      boxShadow: palette.cardShadow,
                     ),
                     child: content,
                   ),

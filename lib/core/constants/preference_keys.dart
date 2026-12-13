@@ -11,6 +11,9 @@ final class PreferenceKeys {
   static const String osBackup = 'os_backup';
   static const String billAlbum = 'bill_album';
 
+  /// Debug builds: every QR scan succeeds with a sample code (MockScan), to reach the confirm screen without a real code.
+  static const String mockScan = 'mock_scan';
+
   /// The Apple Pay shortcut has opened Penny at least once.
   static const String applePayReady = 'apple_pay_ready';
 

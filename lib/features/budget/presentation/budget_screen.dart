@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/notifications/providers.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -22,6 +21,8 @@ import '../../categories/providers.dart';
 import '../domain/budget.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
 
 /// Daily budget (PLAN.md §2.4): the amount, alerts, privacy, and categories left out. Each change saves at once.
 class BudgetScreen extends ConsumerStatefulWidget {
@@ -129,25 +130,39 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             AppCard(
               child: Column(
                 children: <Widget>[
+                  // One switch for all of the budget's notices; while it is off the options under it fade out and keep their values.
                   AppRow(
-                    label: l10n.budgetAlert80,
+                    label: l10n.budgetNotify,
                     emphasized: true,
-                    trailing: AppSwitch(value: settings.alertAt80, semanticLabel: l10n.budgetAlert80, onChanged: (bool v) => _save(settings.copyWith(alertAt80: v))),
+                    trailing: AppSwitch(value: settings.notify, semanticLabel: l10n.budgetNotify, onChanged: (bool on) => _setNotify(settings, on)),
                   ),
                   const AppDivider(),
-                  AppRow(
-                    label: l10n.budgetAlertOver,
-                    emphasized: true,
-                    trailing: AppSwitch(value: settings.alertOver, semanticLabel: l10n.budgetAlertOver, onChanged: (bool v) => _save(settings.copyWith(alertOver: v))),
-                  ),
-                  const AppDivider(),
-                  AppRow(
-                    label: l10n.budgetHideAmounts,
-                    emphasized: true,
-                    trailing: AppSwitch(
-                      value: settings.hideAmounts,
-                      semanticLabel: l10n.budgetHideAmounts,
-                      onChanged: (bool v) => _save(settings.copyWith(hideAmounts: v)),
+                  AppDimmed(
+                    enabled: settings.notify,
+                    child: Column(
+                      children: <Widget>[
+                        AppRow(
+                          label: l10n.budgetAlert80,
+                          emphasized: true,
+                          trailing: AppSwitch(value: settings.alertAt80, semanticLabel: l10n.budgetAlert80, onChanged: (bool v) => _save(settings.copyWith(alertAt80: v))),
+                        ),
+                        const AppDivider(),
+                        AppRow(
+                          label: l10n.budgetAlertOver,
+                          emphasized: true,
+                          trailing: AppSwitch(value: settings.alertOver, semanticLabel: l10n.budgetAlertOver, onChanged: (bool v) => _save(settings.copyWith(alertOver: v))),
+                        ),
+                        const AppDivider(),
+                        AppRow(
+                          label: l10n.budgetHideAmounts,
+                          emphasized: true,
+                          trailing: AppSwitch(
+                            value: settings.hideAmounts,
+                            semanticLabel: l10n.budgetHideAmounts,
+                            onChanged: (bool v) => _save(settings.copyWith(hideAmounts: v)),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const AppDivider(),
@@ -231,16 +246,18 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       ).show<void>(context);
 
   Future<void> _setAmount(BudgetSettings settings, int amount) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final bool wasOff = !settings.isOn;
 
     FocusManager.instance.primaryFocus?.unfocus();
     _custom.text = MoneyUtils.format(amount);
     await _save(settings.copyWith(dailyAmount: amount));
-    if (!wasOff) return;
-    final bool granted = await ref.read(notificationGatewayProvider).requestPermission();
+    if (wasOff && settings.notify && mounted) await PermissionGuard.ensure(context, ref, AppPermission.notifications);
+  }
 
-    if (!granted && mounted) AppNotice(message: l10n.budgetPermissionDenied, kind: AppNoticeKind.error).show(context);
+  /// The master switch; turning it on asks for permission. The options under it keep their values either way.
+  Future<void> _setNotify(BudgetSettings settings, bool on) async {
+    await _save(settings.copyWith(notify: on));
+    if (on && mounted) await PermissionGuard.ensure(context, ref, AppPermission.notifications);
   }
 
   Future<void> _toggleExcluded(BudgetSettings settings, String id) {
@@ -255,6 +272,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     await _save(
       BudgetSettings(
         excludedCategoryIds: settings.excludedCategoryIds,
+        notify: settings.notify,
         alertAt80: settings.alertAt80,
         alertOver: settings.alertOver,
         hideAmounts: settings.hideAmounts,

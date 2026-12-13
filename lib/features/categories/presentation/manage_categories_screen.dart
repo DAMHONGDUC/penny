@@ -86,6 +86,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 itemCount: categories.length,
                 onReorderItem: (int from, int to) => _reorder(categories, from, to),
+                // The lifted row keeps its card shape: the default lift is a square, elevated sheet.
+                proxyDecorator: (Widget child, int _, Animation<double> _) => Material(type: MaterialType.transparency, child: child),
                 itemBuilder: (BuildContext _, int index) => _CategoryRow(
                   key: ValueKey<String>(categories[index].id),
                   category: categories[index],

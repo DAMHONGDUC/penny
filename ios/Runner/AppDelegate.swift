@@ -1,3 +1,4 @@
+import AVFoundation
 import CryptoKit
 import Flutter
 import LocalAuthentication
@@ -33,6 +34,73 @@ import Vision
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennySecureEnclave") {
       SecureEnclaveChannel.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyPermissions") {
+      PermissionsChannel.register(with: registrar.messenger())
+    }
+  }
+}
+
+/// Where a permission stands ("granted", "undetermined", "denied"), the camera and photos dialogs, and Penny's page in Settings.
+/// Notifications are asked through flutter_local_notifications; only their status is read here.
+enum PermissionsChannel {
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/permissions", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      let kind = call.arguments as? String ?? ""
+
+      switch call.method {
+      case "status":
+        status(kind) { state in DispatchQueue.main.async { result(state) } }
+      case "request":
+        request(kind) { granted in DispatchQueue.main.async { result(granted) } }
+      case "openSettings":
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+          UIApplication.shared.open(url)
+        }
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  static func status(_ kind: String, done: @escaping (String) -> Void) {
+    switch kind {
+    case "notifications":
+      UNUserNotificationCenter.current().getNotificationSettings { settings in
+        switch settings.authorizationStatus {
+        case .notDetermined: done("undetermined")
+        case .denied: done("denied")
+        default: done("granted")
+        }
+      }
+    case "camera":
+      switch AVCaptureDevice.authorizationStatus(for: .video) {
+      case .notDetermined: done("undetermined")
+      case .authorized: done("granted")
+      default: done("denied")
+      }
+    case "photos":
+      switch PHPhotoLibrary.authorizationStatus(for: .addOnly) {
+      case .notDetermined: done("undetermined")
+      case .authorized, .limited: done("granted")
+      default: done("denied")
+      }
+    default:
+      done("granted")
+    }
+  }
+
+  static func request(_ kind: String, done: @escaping (Bool) -> Void) {
+    switch kind {
+    case "camera":
+      AVCaptureDevice.requestAccess(for: .video, completionHandler: done)
+    case "photos":
+      PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in done(status == .authorized || status == .limited) }
+    default:
+      done(false)
     }
   }
 }

@@ -124,7 +124,7 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// The centre of the bar: scan a VietQR, the quickest way to log a payment.
+/// The centre of the bar: scan any payment QR, the quickest way to log a payment.
 class _ScanButton extends StatelessWidget {
   const _ScanButton({required this.label});
 

@@ -605,6 +605,24 @@ abstract class AppLocalizations {
   /// **'Xoá toàn bộ dữ liệu trên máy'**
   String get settingsDeleteAll;
 
+  /// Screen reader label of the bell on a fixed bill or the daily budget row
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo đang bật'**
+  String get notifyOn;
+
+  /// Screen reader label of the struck bell on a fixed bill or the daily budget row
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo đang tắt'**
+  String get notifyOff;
+
+  /// Footer of Settings: the app version, build number and environment, e.g. 1.0.0 (5) · dev
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản {version}'**
+  String settingsVersion(String version);
+
   /// Confirm title
   ///
   /// In vi, this message translates to:
@@ -893,24 +911,6 @@ abstract class AppLocalizations {
   /// **'Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.'**
   String get scanCameraDenied;
 
-  /// Not an EMV code
-  ///
-  /// In vi, this message translates to:
-  /// **'Đây không phải mã thanh toán'**
-  String get qrInvalidEmv;
-
-  /// Checksum failed
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã bị hỏng, thử quét lại'**
-  String get qrInvalidChecksum;
-
-  /// Not a payment QR the app can read
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã này không phải QR thanh toán'**
-  String get qrInvalidNetwork;
-
   /// One-time QR refused for a fixed bill
   ///
   /// In vi, this message translates to:
@@ -1079,6 +1079,12 @@ abstract class AppLocalizations {
   /// **'Đúng hạn'**
   String get remindDueDay;
 
+  /// Master switch for one fixed bill's reminders
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo nhắc trả'**
+  String get fixedBillNotify;
+
   /// Reminder time row
   ///
   /// In vi, this message translates to:
@@ -1181,18 +1187,6 @@ abstract class AppLocalizations {
   /// **'Hoá đơn cố định'**
   String get confirmFixedSwitch;
 
-  /// Switch description
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu mã này để trả nhanh lần sau'**
-  String get confirmFixedSwitchBody;
-
-  /// Edit row on the confirm screen
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa tên, số tiền, hạn, nhắc nhở'**
-  String get confirmEditFixed;
-
   /// Switch off confirm
   ///
   /// In vi, this message translates to:
@@ -1271,6 +1265,12 @@ abstract class AppLocalizations {
   /// **'CẢNH BÁO'**
   String get budgetAlerts;
 
+  /// Master switch for the daily budget notifications
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo ngân sách ngày'**
+  String get budgetNotify;
+
   /// Switch
   ///
   /// In vi, this message translates to:
@@ -1280,7 +1280,7 @@ abstract class AppLocalizations {
   /// Switch
   ///
   /// In vi, this message translates to:
-  /// **'Khi vượt ngân sách'**
+  /// **'Khi dùng 100%'**
   String get budgetAlertOver;
 
   /// Switch
@@ -1334,7 +1334,7 @@ abstract class AppLocalizations {
   /// Notification body, amounts hidden
   ///
   /// In vi, this message translates to:
-  /// **'Vượt ngân sách hôm nay — mở Penny để xem'**
+  /// **'Đã chạm ngân sách hôm nay — mở Penny để xem'**
   String get budgetNoticeOverHidden;
 
   /// Notification body with amounts
@@ -1348,6 +1348,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã chi {spent}, vượt {over}'**
   String budgetNoticeOver(String spent, String over);
+
+  /// Notification body with amounts, spending exactly at the limit
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi {spent}, chạm đủ ngân sách hôm nay'**
+  String budgetNoticeReached(String spent);
 
   /// Bill reminder before the due day
   ///
@@ -1388,7 +1394,7 @@ abstract class AppLocalizations {
   /// Chart picker
   ///
   /// In vi, this message translates to:
-  /// **'Theo ngày'**
+  /// **'Ngày'**
   String get chartDaily;
 
   /// Chart picker
@@ -2249,12 +2255,6 @@ abstract class AppLocalizations {
   /// **'Bill cố định'**
   String get homeQuickFixedBills;
 
-  /// Home quick action: opens the daily budget screen to set how much may be spent per day
-  ///
-  /// In vi, this message translates to:
-  /// **'Hạn mức ngày'**
-  String get homeQuickDailyLimit;
-
   /// Month picker: arrow that shows the year before
   ///
   /// In vi, this message translates to:
@@ -2710,6 +2710,132 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cài đặt'**
   String get paymentSetUp;
+
+  /// Payee card row: the receiving bank
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng'**
+  String get confirmPayeeBank;
+
+  /// Payee card row: the receiving account number
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tài khoản'**
+  String get confirmPayeeAccount;
+
+  /// Payee card row: the name on the receiving account
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ tài khoản'**
+  String get confirmPayeeHolder;
+
+  /// Payee card value when the QR leaves the holder's name out
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có trong mã'**
+  String get confirmPayeeNotInCode;
+
+  /// Payee name when the scanned code does not say who receives the money
+  ///
+  /// In vi, this message translates to:
+  /// **'Không rõ người nhận'**
+  String get confirmPayeeUnknown;
+
+  /// Payee card value for a bank Penny cannot name
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã ngân hàng {bin}'**
+  String confirmUnknownBank(String bin);
+
+  /// Caption under an amount the QR code carries
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền có sẵn trong mã QR'**
+  String get confirmAmountFromCode;
+
+  /// Developer switch: every scan succeeds with a sample code
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR giả lập'**
+  String get settingsMockScan;
+
+  /// Developer switch description
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.'**
+  String get settingsMockScanBody;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get permissionNotifications;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Camera'**
+  String get permissionCamera;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh'**
+  String get permissionPhotos;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật quyền {name} cho Penny'**
+  String permissionTitle(String name);
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần quyền thông báo để nhắc hạn trả hoá đơn cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionNotificationsWhy;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionCameraWhy;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionPhotosWhy;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm \"Mở Cài đặt\" bên dưới'**
+  String get permissionStepOpen;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn mục {name}'**
+  String permissionStepPick(String name);
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật quyền, rồi quay lại Penny'**
+  String get permissionStepTurnOn;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Cài đặt'**
+  String get permissionOpenSettings;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get permissionLater;
 }
 
 class _AppLocalizationsDelegate

@@ -61,7 +61,7 @@ class AppButton extends StatelessWidget {
 
     return Opacity(
       opacity: enabled ? 1 : 0.4,
-      child: glass ? AppGlass(borderRadius: BorderRadius.circular(AppSpacing.rPill), tint: fill, child: button) : button,
+      child: glass ? AppGlass(borderRadius: BorderRadius.circular(AppSpacing.rPill), tint: fill, shine: false, child: button) : button,
     );
   }
 }

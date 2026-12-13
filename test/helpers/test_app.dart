@@ -11,16 +11,20 @@ import 'package:penny/core/bootstrap/core_providers.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/notifications/providers.dart';
+import 'package:penny/core/permissions/providers.dart';
 import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/widgets/app_presenters.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_notifications.dart';
+import 'fake_permissions.dart';
 import 'test_database.dart';
 
 /// The whole app on an in-memory database, past the storage choice, in Vietnamese unless [language] says otherwise.
 final class TestApp {
   TestApp._(this.db, this.notifications, this.preferences);
+
+  final FakePermissionGateway permissions = FakePermissionGateway();
 
   final AppDatabase db;
   final FakeNotificationGateway notifications;
@@ -48,6 +52,7 @@ final class TestApp {
           appStyleProvider.overrideWithValue(style),
           databaseProvider.overrideWithValue(app.db),
           notificationGatewayProvider.overrideWithValue(app.notifications),
+          permissionGatewayProvider.overrideWithValue(app.permissions),
         ],
         child: const PennyApp(),
       ),

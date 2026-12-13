@@ -199,44 +199,62 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
   }
 }
 
-class _WalletEditor extends StatefulWidget {
+/// A single choice, so a tap applies it and closes the sheet; there is nothing to save.
+class _WalletEditor extends StatelessWidget {
   const _WalletEditor({required this.wallets, required this.current});
 
   final List<Wallet> wallets;
   final String current;
 
   @override
-  State<_WalletEditor> createState() => _WalletEditorState();
-}
-
-class _WalletEditorState extends State<_WalletEditor> {
-  late String _selected = widget.current;
-
-  @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return _EditFrame(
-      title: l10n.editWalletTitle,
-      onSave: () => Navigator.of(context).pop(_selected),
-      child: AppCard(
-        child: Column(
-          children: <Widget>[
-            for (int i = 0; i < widget.wallets.length; i++) ...<Widget>[
-              if (i > 0) const AppDivider(),
-              Semantics(
-                selected: widget.wallets[i].id == _selected,
-                child: AppRow(
-                  label: widget.wallets[i].name,
-                  emphasized: true,
-                  onTap: () => setState(() => _selected = widget.wallets[i].id),
-                  trailing: widget.wallets[i].id == _selected ? AppIcon(AppIcons.check, color: palette.primary) : null,
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * _EditFrame.maxHeightFactor),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(l10n.editWalletTitle, style: AppTypography.title(palette)),
+          SizedBox(height: AppSpacing.h16),
+          Flexible(
+            child: SingleChildScrollView(
+              child: AppCard(
+                child: Column(
+                  children: <Widget>[
+                    for (final (int index, Wallet wallet) in wallets.indexed) ...<Widget>[
+                      if (index > 0) AppDivider(inset: AppSpacing.dividerIconInset),
+                      // Its icon before the name, the way Settings lists its links; the whole row is the tap target.
+                      Semantics(
+                        selected: wallet.id == current,
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).pop(wallet.id),
+                          child: Padding(
+                            padding: EdgeInsets.only(left: AppSpacing.w16),
+                            child: Row(
+                              children: <Widget>[
+                                AppIcon(AppIcons.forWallet(wallet.id), color: palette.primary),
+                                Expanded(
+                                  child: AppRow(
+                                    label: wallet.name,
+                                    emphasized: true,
+                                    trailing: wallet.id == current ? AppIcon(AppIcons.check, color: palette.primary) : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ],
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

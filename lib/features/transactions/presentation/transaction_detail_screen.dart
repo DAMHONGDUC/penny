@@ -28,6 +28,8 @@ import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
 import '../providers.dart';
 import 'widgets/transaction_edit_sheets.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
 
 /// One transaction: every field editable in its own sheet, the pending answer, the bill photo, delete.
 class TransactionDetailScreen extends ConsumerWidget {
@@ -167,10 +169,13 @@ class TransactionDetailScreen extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               _Value(record.isPending ? l10n.statusPending : l10n.statusPaid),
-                              // Not editable, so no chevron; its space is kept so the value lines up with the rows above.
                               SizedBox(width: AppSpacing.w4),
+                              // Not editable, so no chevron. A paid expense shows the verified mark of its list row after "Đã trả", in the chevron's place;
+                              // otherwise that space stays empty so the value lines up with the rows above.
                               ExcludeSemantics(
-                                child: Opacity(opacity: 0, child: AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted)),
+                                child: !record.isPending && !record.isIncome
+                                    ? AppIcon(AppIcons.paid, size: AppIconSize.small, color: palette.primary)
+                                    : Opacity(opacity: 0, child: AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted)),
                               ),
                             ],
                           ),
@@ -259,7 +264,8 @@ class TransactionDetailScreen extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ImageSource? source = await const AppSheet(child: _SourceSheet()).show<ImageSource>(context);
 
-    if (source == null) return;
+    if (source == null || !context.mounted) return;
+    if (source == ImageSource.camera && !await PermissionGuard.ensure(context, ref, AppPermission.camera)) return;
     try {
       final XFile? picked = await ImagePicker().pickImage(source: source);
 

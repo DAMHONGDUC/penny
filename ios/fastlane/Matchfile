@@ -1,0 +1,5 @@
+# App Store profiles for the app and its share extension; the repository and password come from
+# MATCH_GIT_URL and MATCH_PASSWORD in the fastlane env file.
+storage_mode("git")
+type("appstore")
+app_identifier(["app.dd.penny", "app.dd.penny.PennyShare"])

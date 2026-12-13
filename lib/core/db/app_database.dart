@@ -39,7 +39,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -70,6 +70,22 @@ class AppDatabase extends _$AppDatabase {
             await migrator.addColumn(monthCategories, monthCategories.tone);
             await migrator.addColumn(ledgerTransactions, ledgerTransactions.categoryTone);
           }
+          // v5: a fixed bill holds any payment code. Bank and account are read from its payload; the payee's name moves to payee_name.
+          // A database older than v2 just created saved_qrs in its v5 shape.
+          if (from >= 2 && from < 5) {
+            await migrator.alterTable(
+              TableMigration(
+                savedQrs,
+                columnTransformer: <GeneratedColumn<Object>, Expression<Object>>{savedQrs.payeeName: const CustomExpression<String>('account_name')},
+                // Added in v6; the rebuild makes the current shape, so it starts at its default here.
+                newColumns: <GeneratedColumn<Object>>[savedQrs.remindOn],
+              ),
+            );
+          }
+          // v6: a master switch for the budget's notices and for each fixed bill's reminders, kept apart from the options under it.
+          // From v2 to v4 the v5 rebuild above already gave saved_qrs its current shape, remind_on included.
+          if (from >= 2 && from < 6) await migrator.addColumn(budgetSettingsRows, budgetSettingsRows.notify);
+          if (from == 5) await migrator.addColumn(savedQrs, savedQrs.remindOn);
         },
       );
 

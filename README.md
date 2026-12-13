@@ -45,23 +45,40 @@ Logic tests sit next to their feature under `test/features/`; widget tests that 
 
 Phone-only mode keeps everything in an on-device SQLite database (drift). Backups are `.penny` files: AES-256-GCM, with the key derived from the user's password by Argon2id. Cloud sync needs the Firebase projects and is not wired yet.
 
-## Release (fastlane)
+## Commands (script-tools)
 
-Lanes live in `ios/fastlane/` and `android/fastlane/`; fastlane is pinned in the root `Gemfile`. Run them from the platform folder, e.g. `cd android && bundle exec fastlane build`. `FLUTTER` overrides the Flutter command (default `fvm flutter`).
+The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). The root `Makefile` gives them short names; `make` lists them. Settings are in `script-tools.properties`: Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
 
-| Lane | Does | Needs |
-|---|---|---|
-| `ios check`, `android check` | `analyze --fatal-infos` and all tests | — |
-| `ios build` | Signed `.ipa` in `build/ios/ipa/` | Distribution signing for team `WNG5UWNJ6H` in Xcode |
-| `ios beta` | Build with the next TestFlight number, upload | `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` (App Store Connect API key `.p8`) |
-| `android build` | `.aab` in `build/app/outputs/bundle/release/` | `android/key.properties` (copy `key.properties.example`); without it the bundle is debug-signed |
-| `android internal` | Build with the next internal version code, upload as a draft | `PLAY_JSON_KEY` (path to a Play service-account JSON) |
+| Command | Does |
+|---|---|
+| `make setup` / `make setup-deep` | Wipe build outputs, submodules onto their branch, `pub get`, l10n, build_runner (`-deep` also clears DerivedData) |
+| `make analyze` / `make test [TEST=<path>]` | `flutter analyze --fatal-infos` / the tests |
+| `make pull` / `make push` | Submodules and the project to their latest / pushed, never forced |
+| `make env-dev` / `make env-prod` | Copies the flavor's real config from `env_assets/` (gitignored) into place |
+| `make release-ios-dev` / `make release-ios-prod [NOTE="..."]` | `env-<flavor>`, then fastlane `beta`: builds the IPA, uploads to TestFlight |
+| `make release-android-<flavor>` | `env-<flavor>`, then the release APK and AAB into `Release/` |
+| `make icon` | Launcher icons from `assets/images/app_icon.png` |
 
-`build_number:42` on `build` sets the number by hand. Keys, `.p8` files and the service-account JSON stay out of git.
+`env_assets/` (none of it is committed) holds one folder per flavor and the shared files at the top:
+
+```text
+env_assets/
+  fastlane.env        shared: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILEPATH, MATCH_GIT_URL, MATCH_PASSWORD
+  dev/
+    env.json          dart-defines {"FLAVOR": "dev"}, read in place by make run-dev / release-ios-dev; shown in Settings
+    Info.plist        -> ios/Runner/Info.plist (a copy of the committed one)
+  prod/
+    env.json
+    Info.plist
+```
+
+The iOS lanes are imported from script-tools (`ios/fastlane/Fastfile` only declares the team, the app and its share extension): `beta`, `upload`, `preflight`, `certificates`. Signing is fastlane match (`ios/fastlane/Matchfile`). Never archive from Xcode.
+
+The Android Play upload is still `android/fastlane`: `cd android && bundle exec fastlane internal`, with `PLAY_JSON_KEY` (path to a Play service-account JSON) and `android/key.properties`. fastlane is pinned in the root `Gemfile`.
 
 ## Sample data
 
-Settings → Data → **Sample data** switches every screen to a second database, `penny_demo`, filled with three months of spending, two fixed bills, a daily budget and one pending QR payment (`lib/features/demo/data/demo_seeder.dart`). The user's own database is never touched; turning the switch off goes back to it. Home shows a banner while it is on.
+Debug builds only: Settings → Data → **Sample data** switches every screen to a second database, `penny_demo`, filled with three months of spending, two fixed bills, a daily budget and one pending QR payment (`lib/features/demo/data/demo_seeder.dart`). The user's own database is never touched; turning the switch off goes back to it. Home shows a banner while it is on. A release build hides the switch and always opens the real database, even if a debug run left it on.
 
 ## App icon
 

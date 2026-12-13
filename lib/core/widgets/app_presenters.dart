@@ -117,7 +117,7 @@ class AppSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
 
-    // A grabber over the content and a close button level with the sheet's title, on every sheet.
+    // The top bar of every sheet: a grabber over the content, and a close button at the right level with the sheet's title.
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
@@ -157,21 +157,19 @@ class AppSheet extends StatelessWidget {
 }
 
 extension AppSheetPresenter on AppSheet {
-  /// Liquid Glass: the sheet is a denser glass over the screen it rises from.
-  Future<T?> show<T>(BuildContext context) {
-    final bool glass = context.look.glass;
-    final BorderRadius top = BorderRadius.vertical(top: Radius.circular(AppSpacing.r32));
-
-    return showModalBottomSheet<T>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: glass ? Colors.transparent : context.palette.surface,
-      shape: glass ? null : RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.r24))),
-      sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.base)),
-      builder: (BuildContext sheet) => glass ? AppGlass(borderRadius: top, tint: sheet.palette.glassSheet, shadow: false, child: this) : this,
-    );
-  }
+  /// Every sheet the same in both looks: the full screen width, rounded top corners, solid in the card colour (no glass, no gradient).
+  Future<T?> show<T>(BuildContext context) => showModalBottomSheet<T>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        backgroundColor: context.palette.surface,
+        elevation: 0,
+        clipBehavior: Clip.antiAlias,
+        constraints: const BoxConstraints(maxWidth: double.infinity),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.r24))),
+        sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.base)),
+        builder: (BuildContext sheet) => this,
+      );
 }
 
 /// A tap on nothing closes the keyboard; wraps the whole app once.

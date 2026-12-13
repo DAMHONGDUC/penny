@@ -80,4 +80,10 @@ void main() {
     expect(BudgetAlertService.text(l10n, settings, 80, 420000), contains('420.000'));
     expect(BudgetAlertService.text(l10n, settings, 100, 560000), contains('60.000'));
   });
+
+  test('at exactly the limit the 100% alert says reached, not over', () {
+    const BudgetSettings settings = BudgetSettings(dailyAmount: 500000, hideAmounts: false);
+
+    expect(BudgetAlertService.text(l10n, settings, 100, 500000), l10n.budgetNoticeReached('500.000${l10n.currencySuffix}'));
+  });
 }

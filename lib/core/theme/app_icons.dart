@@ -15,9 +15,6 @@ final class AppIcons {
   static const IconData shield = Icons.shield_outlined;
   static const IconData radioOn = Icons.radio_button_checked_rounded;
   static const IconData radioOff = Icons.radio_button_unchecked_rounded;
-  static const IconData chartDonut = Icons.donut_large_rounded;
-  static const IconData chartBars = Icons.sort_rounded;
-  static const IconData chartTrend = Icons.trending_up_rounded;
   static const IconData expand = Icons.keyboard_arrow_down_rounded;
   static const IconData paymentMethods = Icons.account_balance_wallet_outlined;
   static const IconData zoom = Icons.open_in_full_rounded;
@@ -40,6 +37,8 @@ final class AppIcons {
   static const IconData download = Icons.download_rounded;
   static const IconData camera = Icons.photo_camera_outlined;
   static const IconData bell = Icons.notifications_none_rounded;
+  static const IconData bellOn = Icons.notifications_rounded;
+  static const IconData bellOff = Icons.notifications_off_rounded;
   static const IconData search = Icons.search_rounded;
   static const IconData export = Icons.ios_share_rounded;
   static const IconData receipt = Icons.receipt_long_outlined;
@@ -55,7 +54,10 @@ final class AppIcons {
   static const IconData visible = Icons.visibility_outlined;
   static const IconData calendar = Icons.event_outlined;
   static const IconData bank = Icons.account_balance_outlined;
+  static const IconData cash = Icons.payments_outlined;
+  static const IconData eWallet = Icons.account_balance_wallet_outlined;
   static const IconData pending = Icons.schedule_rounded;
+  static const IconData paid = Icons.verified_rounded;
   static const IconData categories = Icons.category_outlined;
   static const IconData restore = Icons.restart_alt_rounded;
   static const IconData up = Icons.arrow_upward_rounded;
@@ -93,6 +95,11 @@ final class AppIcons {
   static const List<String> pickable = <String>['travel', 'pets', 'kids', 'beauty', 'sport', 'phone', 'coffee', 'gifts'];
 
   static IconData forCategory(String key) => category[key] ?? category['other']!;
+
+  /// Each seeded wallet (DefaultWallets) by id: notes for cash, a bank for a bank account, a wallet for an e-wallet.
+  static const Map<String, IconData> wallet = <String, IconData>{'cash': cash, 'vcb': bank, 'vietinbank': bank, 'momo': eWallet};
+
+  static IconData forWallet(String id) => wallet[id] ?? eWallet;
 }
 
 /// Icon sizes; a widget never types a number for an icon.

@@ -8,9 +8,12 @@ import '../../../../core/widgets/app_primitives.dart';
 
 /// The value at the end of a form row and the chevron saying a tap opens its sheet; the look of Chi tiết.
 class RowValue extends StatelessWidget {
-  const RowValue(this.text, {super.key, this.placeholder = false});
+  const RowValue(this.text, {super.key, this.placeholder = false, this.icon});
 
   final String text;
+
+  /// Drawn before the text, such as the wallet's icon.
+  final IconData? icon;
 
   /// Nothing chosen yet: the text is a muted hint.
   final bool placeholder;
@@ -22,6 +25,7 @@ class RowValue extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (icon != null) ...<Widget>[AppIcon(icon!, size: AppIconSize.small, color: palette.primary), SizedBox(width: AppSpacing.w8)],
         ConstrainedBox(
           constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
           child: Text(

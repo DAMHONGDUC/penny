@@ -72,8 +72,9 @@ final class BudgetAlertService {
 
     if (settings.hideAmounts) return percent == BudgetMath.overPercent ? l10n.budgetNoticeOverHidden : l10n.budgetNotice80Hidden;
 
-    return percent == BudgetMath.overPercent
-        ? l10n.budgetNoticeOver(spentText, '${MoneyUtils.format(spent - limit)}${l10n.currencySuffix}')
-        : l10n.budgetNotice80(spentText, '${MoneyUtils.format(limit)}${l10n.currencySuffix}');
+    if (percent != BudgetMath.overPercent) return l10n.budgetNotice80(spentText, '${MoneyUtils.format(limit)}${l10n.currencySuffix}');
+
+    // The 100% alert fires on reaching the limit; "over" only when spending went past it.
+    return spent > limit ? l10n.budgetNoticeOver(spentText, '${MoneyUtils.format(spent - limit)}${l10n.currencySuffix}') : l10n.budgetNoticeReached(spentText);
   }
 }

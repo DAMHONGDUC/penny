@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_spacing.dart';
 import 'category_tone.dart';
 
 /// Every colour the app paints, one instance per brightness.
@@ -42,17 +43,18 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   static const Color qrPaper = Color(0xFFFFFFFF);
   static const Color qrInk = Color(0xFF000000);
 
+  // Cards (surface) sit on a page tinted one clear step darker, so a card reads as a card without its shadow.
   static const AppPalette light = AppPalette(
-    background: Color(0xFFFFFFFF),
+    background: Color(0xFFF1F2EE),
     surface: Color(0xFFFFFFFF),
     ink: Color(0xFF111418),
     muted: Color(0xFF646B76),
     faint: Color(0xFF8B919B),
     line: Color(0xFFEFEFEA),
     track: Color(0xFFE6E7E1),
-    segment: Color(0xFFECEDE8),
+    segment: Color(0xFFE4E5DF),
     segmentOn: Color(0xFFFFFFFF),
-    chip: Color(0xFFF2F2EE),
+    chip: Color(0xFFE9EAE5),
     primary: Color(0xFFC2410C),
     onPrimary: Color(0xFFFFFFFF),
     accentSoft: Color(0xFFFCEDE3),
@@ -77,14 +79,14 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   );
 
   static const AppPalette dark = AppPalette(
-    background: Color(0xFF0E1013),
-    surface: Color(0xFF181B20),
+    background: Color(0xFF0B0D10),
+    surface: Color(0xFF1C1F25),
     ink: Color(0xFFF2F3F0),
     muted: Color(0xFF9AA1AB),
     faint: Color(0xFF7F8690),
-    line: Color(0xFF262A30),
+    line: Color(0xFF2A2E35),
     track: Color(0xFF2A2E35),
-    segment: Color(0xFF1E2126),
+    segment: Color(0xFF24282E),
     segmentOn: Color(0xFF33383F),
     chip: Color(0xFF24282E),
     primary: Color(0xFFF2884B),
@@ -146,6 +148,12 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   Color amountColor({required bool income, bool fixedBill = false}) => income ? this.income : (fixedBill ? this.fixedBill : expense);
 
   Color get shadow => ink.withValues(alpha: 0.06);
+
+  /// The one soft shadow under cards and the round header buttons alike.
+  List<BoxShadow> get cardShadow => <BoxShadow>[BoxShadow(color: shadow, blurRadius: AppSpacing.r24, offset: Offset(0, AppSpacing.h8))];
+
+  /// The faint wash over a card, row or tile while it is pressed (AppTheme turns the ripple off).
+  Color get pressed => ink.withValues(alpha: 0.04);
 
   /// Deeper shadow under the floating bottom bar.
   Color get floatShadow => ink.withValues(alpha: 0.10);

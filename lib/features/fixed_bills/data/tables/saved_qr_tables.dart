@@ -1,17 +1,15 @@
 import 'package:drift/drift.dart';
 
-/// A fixed bill: a static VietQR saved once, with its deadline and reminder choices (PLAN.md §2.8).
+/// A fixed bill: a static payment code saved once, with its deadline and reminder choices (PLAN.md §2.8).
 @DataClassName('SavedQrRow')
 class SavedQrs extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get iconKey => text()();
 
-  /// The raw EMVCo payload, so the same code can be shown to a bank app again.
+  /// The raw code text, so the same code can be shown again; bank and account, if any, are read from it.
   TextColumn get payload => text()();
-  TextColumn get bankBin => text()();
-  TextColumn get accountNumber => text()();
-  TextColumn get accountName => text().withDefault(const Constant(''))();
+  TextColumn get payeeName => text().withDefault(const Constant(''))();
 
   /// `fixed`, `last` or `ask`.
   TextColumn get amountMode => text()();
@@ -23,6 +21,9 @@ class SavedQrs extends Table {
   TextColumn get repeat => text()();
   IntColumn get dueDay => integer().nullable()();
   DateTimeColumn get dueDate => dateTime().nullable()();
+
+  /// The master switch for this bill's reminders.
+  BoolColumn get remindOn => boolean().withDefault(const Constant(true))();
 
   /// Days before the due day, comma separated ("1,0").
   TextColumn get remindOffsets => text().withDefault(const Constant('1,0'))();

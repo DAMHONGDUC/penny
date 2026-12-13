@@ -28,7 +28,10 @@ final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: palette.background,
       fontFamily: AppTypography.fontFamily,
-      splashFactory: InkSparkle.splashFactory,
+      // A calm press on every card, row and tile: a faint wash, no ripple, no hover tint.
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: palette.pressed,
+      hoverColor: Colors.transparent,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),

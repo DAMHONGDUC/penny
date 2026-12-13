@@ -42,7 +42,6 @@ final class CloudSavedQrRepository implements SavedQrRepository {
   @override
   Future<void> save(SavedQr bill) async => CloudWrite.send(LogFlow.fixedBills, 'save', () => _store.savedQrs.doc(bill.id).set(SavedQrDoc.write(bill)), <String, Object?>{
         'id': bill.id,
-        'bank': bill.bankBin,
         'repeat': bill.repeat.name,
         'dueDay': bill.dueDay,
         'amountMode': bill.amountMode.name,

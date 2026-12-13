@@ -10,7 +10,6 @@ import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
-import '../../qr/domain/viet_qr.dart';
 import '../../transactions/data/repositories/local_transaction_repository.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 
@@ -104,8 +103,8 @@ final class DemoSeeder {
 
   static Future<void> _fixedBillsAndPending(AppDatabase db, LocalTransactionRepository transactions, DateTime today) async {
     final LocalSavedQrRepository bills = LocalSavedQrRepository(db);
-    final SavedQr rentBill = _bill('demo_rent', 'Tiền nhà', 'housing', '970436', '0011004455667', 'NGUYEN VAN CHU', AmountMode.fixed, rent, 5, today);
-    final SavedQr powerBill = _bill('demo_power', 'Tiền điện', 'bills', '970415', '1122334455', 'EVN HA NOI', AmountMode.last, 620000, 15, today);
+    final SavedQr rentBill = _bill('demo_rent', 'Tiền nhà', 'housing', 'vcb', _rentCode, 'NGUYEN VAN CHU', AmountMode.fixed, rent, 5, today);
+    final SavedQr powerBill = _bill('demo_power', 'Tiền điện', 'bills', 'vietinbank', _powerCode, 'EVN HA NOI', AmountMode.last, 620000, 15, today);
 
     await bills.save(rentBill.copyWith(lastPaidPeriod: MonthUtils.keyOf(today)));
     await bills.save(powerBill);
@@ -126,19 +125,21 @@ final class DemoSeeder {
     );
   }
 
-  static SavedQr _bill(String id, String name, String categoryId, String bin, String account, String accountName, AmountMode mode, int amount, int dueDay, DateTime now) =>
+  /// Static bank transfer codes: Vietcombank 0011004455667 and VietinBank 1122334455.
+  static const String _rentCode = '00020101021138570010A00000072701270006970436011300110044556670208QRIBFTTA53037045802VN5914NGUYEN VAN CHU63040680';
+  static const String _powerCode = '00020101021138540010A00000072701240006970415011011223344550208QRIBFTTA53037045802VN5910EVN HA NOI6304BED5';
+
+  static SavedQr _bill(String id, String name, String categoryId, String walletId, String payload, String payeeName, AmountMode mode, int amount, int dueDay, DateTime now) =>
       SavedQr(
         id: id,
         name: name,
         iconKey: categoryId,
-        payload: VietQrCodec.encode(bankBin: bin, accountNumber: account, accountName: accountName),
-        bankBin: bin,
-        accountNumber: account,
-        accountName: accountName,
+        payload: payload,
+        payeeName: payeeName,
         amountMode: mode,
         amount: amount,
         categoryId: categoryId,
-        walletId: bin == '970436' ? 'vcb' : 'vietinbank',
+        walletId: walletId,
         repeat: BillRepeat.monthly,
         dueDay: dueDay,
         createdAt: now,

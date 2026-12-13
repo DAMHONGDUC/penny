@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/bootstrap/core_providers.dart';
+import '../../../core/constants/app_env.dart';
 import '../../../core/firebase/firebase_boot.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
@@ -28,11 +31,14 @@ import '../../bills/providers.dart';
 import '../../account/domain/account_gateway.dart';
 import '../../account/presentation/account_sign_in_sheet.dart';
 import '../../demo/providers.dart';
+import '../../qr/providers.dart';
 import '../../lock/providers.dart';
 import '../../storage_mode/data/cloud_session.dart';
 import '../../storage_mode/domain/storage_mode.dart';
 import '../../storage_mode/providers.dart';
 import '../providers.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
 
 /// Settings (07): storage and backup, security, appearance, delete everything.
 class SettingsScreen extends ConsumerWidget {
@@ -87,12 +93,6 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 AppRow(
-                  label: l10n.settingsDemo,
-                  subtitle: l10n.settingsDemoBody,
-                  trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
-                ),
-                const AppDivider(),
-                AppRow(
                   label: l10n.settingsOsBackup,
                   subtitle: l10n.settingsOsBackupBody,
                   trailing: AppSwitch(value: ref.watch(osBackupProvider), semanticLabel: l10n.settingsOsBackup, onChanged: (bool on) => _setOsBackup(context, ref, on)),
@@ -104,9 +104,32 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: AppSwitch(
                     value: ref.watch(billAlbumProvider),
                     semanticLabel: l10n.settingsBillAlbum,
-                    onChanged: (bool on) => ref.read(billAlbumProvider.notifier).set(on),
+                    onChanged: (bool on) async {
+                      // The album needs Photos; refused before, the guide shows and the switch stays off.
+                      if (on && !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return;
+                      await ref.read(billAlbumProvider.notifier).set(on);
+                    },
                   ),
                 ),
+                // Developer aids: never shown in a release build.
+                if (!kReleaseMode) ...<Widget>[
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.settingsDemo,
+                    subtitle: l10n.settingsDemoBody,
+                    trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
+                  ),
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.settingsMockScan,
+                    subtitle: l10n.settingsMockScanBody,
+                    trailing: AppSwitch(
+                      value: ref.watch(mockScanProvider),
+                      semanticLabel: l10n.settingsMockScan,
+                      onChanged: (bool on) => ref.read(mockScanProvider.notifier).set(on),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -168,6 +191,16 @@ class SettingsScreen extends ConsumerWidget {
               child: TextButton(
                 onPressed: () => _deleteAll(context, ref),
                 child: Text(l10n.settingsDeleteAll, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+              ),
+            ),
+          // Says which build is on the phone when a bug is reported: version, build number, environment.
+          if (ref.watch(packageInfoProvider).value case final PackageInfo info)
+            Padding(
+              padding: EdgeInsets.only(top: AppSpacing.h12),
+              child: Text(
+                l10n.settingsVersion(appVersionLabel(info)),
+                textAlign: TextAlign.center,
+                style: AppTypography.caption(palette).copyWith(color: palette.muted),
               ),
             ),
         ],

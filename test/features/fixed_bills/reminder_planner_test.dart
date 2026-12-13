@@ -8,9 +8,7 @@ void main() {
         name: 'Tiền nhà',
         iconKey: 'housing',
         payload: '',
-        bankBin: '970436',
-        accountNumber: '1',
-        accountName: '',
+        payeeName: '',
         amountMode: AmountMode.fixed,
         categoryId: 'housing',
         walletId: 'vcb',
@@ -74,5 +72,9 @@ void main() {
 
     expect(alerts.length, ReminderPlanner.platformCap - ReminderPlanner.budgetReserve);
     expect(alerts.first.at.isBefore(alerts.last.at), isTrue);
+  });
+
+  test('the master switch off plans nothing, whatever days are picked', () {
+    expect(ReminderPlanner.plan(bill().copyWith(remindOn: false), DateTime(2026, 12, 1, 10)), isEmpty);
   });
 }

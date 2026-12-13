@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
@@ -9,70 +11,203 @@ import '../theme/app_typography.dart';
 import 'app_glass.dart';
 import 'app_primitives.dart';
 
-/// One option of an [AppSegmented].
+/// One option of an [AppSegmented]: a short label, no icon, so every segmented control reads the same.
 final class AppSegment<T> {
-  const AppSegment(this.value, this.label, {this.icon});
+  const AppSegment(this.value, this.label);
 
   final T value;
   final String label;
-  final IconData? icon;
 }
 
-/// Pill segmented control (Chi / Thu, theme mode).
-class AppSegmented<T> extends StatelessWidget {
-  const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.compact = false, this.stacked = false});
+/// The one segmented control (Chi / Thu, chart picker, theme mode): the same track, pill size, text and feedback everywhere.
+/// Tap a segment, or slide a finger along the track: the white thumb follows the finger, the segment under it is picked
+/// as it passes, and on release the thumb settles on that segment — like a switch.
+class AppSegmented<T> extends StatefulWidget {
+  const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.shrinkWrap = false});
 
   final List<AppSegment<T>> segments;
   final T selected;
   final ValueChanged<T> onChanged;
 
-  /// Small text, for a control that sits at the end of a row.
-  final bool compact;
+  /// As wide as its labels, for a control in a header or at the end of a row; otherwise the segments share the full width.
+  final bool shrinkWrap;
 
-  /// Icon above a small label in rounded tiles, for the chart picker (07).
-  final bool stacked;
+  @override
+  State<AppSegmented<T>> createState() => _AppSegmentedState<T>();
+}
+
+class _AppSegmentedState<T> extends State<AppSegmented<T>> {
+  /// The box the thumb and the labels share; every rect below is in its coordinates.
+  final GlobalKey _stackKey = GlobalKey();
+
+  /// One key per pill, to measure each one: shrink-wrapped pills are as wide as their labels.
+  List<GlobalKey> _keys = <GlobalKey>[];
+
+  /// Each pill's rect, measured after layout; null until the first frame, when the selected pill paints its own background.
+  List<Rect>? _rects;
+
+  /// Where the finger is along the track while it drags, else null and the thumb sits on the selected segment.
+  double? _dragX;
+
+  /// The last value this drag picked, so a finger resting on one segment fires it once.
+  T? _dragged;
+
+  List<GlobalKey> get _pillKeys {
+    if (_keys.length != widget.segments.length) {
+      _keys = List<GlobalKey>.generate(widget.segments.length, (_) => GlobalKey());
+      _rects = null;
+    }
+    return _keys;
+  }
+
+  /// Reads the pills' rects after layout, and rebuilds only when one moved (a label changed, the width changed).
+  void _measure() {
+    if (!mounted) return;
+    final RenderObject? stack = _stackKey.currentContext?.findRenderObject();
+    if (stack is! RenderBox || !stack.hasSize) return;
+    final List<Rect> rects = <Rect>[];
+    for (final GlobalKey key in _keys) {
+      final RenderObject? pill = key.currentContext?.findRenderObject();
+      if (pill is! RenderBox || !pill.hasSize) return;
+      rects.add(pill.localToGlobal(Offset.zero, ancestor: stack) & pill.size);
+    }
+    final List<Rect>? old = _rects;
+    if (old != null && old.length == rects.length && <int>[for (int i = 0; i < rects.length; i++) i].every((int i) => old[i] == rects[i])) return;
+    setState(() => _rects = rects);
+  }
+
+  void _dragTo(Offset global) {
+    final RenderObject? stack = _stackKey.currentContext?.findRenderObject();
+    final List<Rect>? rects = _rects;
+    if (stack is! RenderBox || rects == null || rects.isEmpty) return;
+    final double x = stack.globalToLocal(global).dx.clamp(rects.first.left, rects.last.right);
+    setState(() => _dragX = x);
+
+    final int index = rects.indexWhere((Rect rect) => x >= rect.left && x <= rect.right);
+    if (index < 0) return;
+    final T value = widget.segments[index].value;
+    if (value == (_dragged ?? widget.selected)) return;
+    _dragged = value;
+    AppMotion.selection();
+    widget.onChanged(value);
+  }
+
+  void _release() {
+    if (_dragX == null) return;
+    setState(() {
+      _dragX = null;
+      _dragged = null;
+    });
+  }
+
+  /// The thumb: on the selected pill at rest; while dragging, centred on the finger, its width eased between the two
+  /// pills the finger is between, and kept inside the track.
+  Rect _thumb(List<Rect> rects) {
+    final int selected = widget.segments.indexWhere((AppSegment<T> segment) => segment.value == widget.selected);
+    final Rect home = rects[selected < 0 ? 0 : selected];
+    final double? x = _dragX;
+    if (x == null) return home;
+
+    double width = rects.first.width;
+    for (int i = 0; i < rects.length; i++) {
+      if (x <= rects[i].center.dx) {
+        if (i == 0) {
+          width = rects[0].width;
+        } else {
+          final double t = (x - rects[i - 1].center.dx) / (rects[i].center.dx - rects[i - 1].center.dx);
+          width = lerpDouble(rects[i - 1].width, rects[i].width, t) ?? rects[i].width;
+        }
+        break;
+      }
+      width = rects[i].width;
+    }
+    final double left = (x - width / 2).clamp(rects.first.left, rects.last.right - width);
+    return Rect.fromLTWH(left, home.top, width, home.height);
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final BorderRadius radius = BorderRadius.circular(stacked ? AppSpacing.r16 : AppSpacing.rPill);
-    final Widget track = Padding(
+    final BorderRadius radius = BorderRadius.circular(AppSpacing.rPill);
+    final List<GlobalKey> keys = _pillKeys;
+    final List<Rect>? rects = _rects;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+
+    final Widget labels = Row(
+      mainAxisSize: widget.shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
+      children: <Widget>[
+        for (final (int index, AppSegment<T> segment) in widget.segments.indexed)
+          _SegmentPill<T>(
+            key: keys[index],
+            segment: segment,
+            selected: segment.value == widget.selected,
+            paintBackground: rects == null,
+            shrinkWrap: widget.shrinkWrap,
+            onTap: () => widget.onChanged(segment.value),
+          ),
+      ],
+    );
+
+    final Widget track = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragStart: (DragStartDetails details) {
+        _dragged = null;
+        _dragTo(details.globalPosition);
+      },
+      onHorizontalDragUpdate: (DragUpdateDetails details) => _dragTo(details.globalPosition),
+      onHorizontalDragEnd: (_) => _release(),
+      onHorizontalDragCancel: _release,
+      child: Padding(
         padding: EdgeInsets.all(AppSpacing.w4),
-        child: Row(
-          mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+        child: Stack(
+          key: _stackKey,
           children: <Widget>[
-            for (final AppSegment<T> segment in segments)
-              _SegmentPill<T>(
-                segment: segment,
-                selected: segment.value == selected,
-                compact: compact,
-                stacked: stacked,
-                onTap: () => onChanged(segment.value),
+            if (rects != null && rects.length == widget.segments.length)
+              Builder(
+                builder: (BuildContext context) {
+                  final Rect thumb = _thumb(rects);
+                  return AnimatedPositioned.fromRect(
+                    // Glued to the finger while it drags, a short settle once it lets go or a tap moves it.
+                    duration: _dragX == null ? AppMotion.of(context, AppMotion.fast) : Duration.zero,
+                    curve: AppMotion.enter,
+                    rect: thumb,
+                    child: DecoratedBox(decoration: BoxDecoration(color: palette.segmentOn, borderRadius: radius)),
+                  );
+                },
               ),
+            labels,
           ],
         ),
-      );
+      ),
+    );
 
-    if (context.look.glass) return AppGlass(borderRadius: radius, tint: palette.glassTrack, shadow: false, child: track);
+    if (context.look.glass) return AppGlass(borderRadius: radius, tint: palette.glassTrack, shadow: GlassShadow.none, child: track);
 
     return DecoratedBox(decoration: BoxDecoration(color: palette.segment, borderRadius: radius), child: track);
   }
 }
 
 class _SegmentPill<T> extends StatelessWidget {
-  const _SegmentPill({required this.segment, required this.selected, required this.compact, required this.stacked, required this.onTap});
+  const _SegmentPill({
+    super.key,
+    required this.segment,
+    required this.selected,
+    required this.paintBackground,
+    required this.shrinkWrap,
+    required this.onTap,
+  });
 
   final AppSegment<T> segment;
   final bool selected;
-  final bool compact;
-  final bool stacked;
+
+  /// Only before the thumb is measured: the selected pill paints the thumb's colour itself for that first frame.
+  final bool paintBackground;
+  final bool shrinkWrap;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final TextStyle base = compact || stacked ? AppTypography.captionStrong(palette) : AppTypography.bodyStrong(palette);
-    final Color foreground = selected ? palette.ink : palette.muted;
     final Widget pill = Semantics(
       selected: selected,
       button: true,
@@ -82,39 +217,28 @@ class _SegmentPill<T> extends StatelessWidget {
           AppMotion.selection();
           onTap();
         },
-        child: AnimatedContainer(
-          duration: AppMotion.of(context, AppMotion.fast),
-          curve: AppMotion.enter,
-          height: stacked ? AppSpacing.h56 : (compact ? AppSpacing.h32 : AppSpacing.touchTarget - AppSpacing.h8),
-          padding: EdgeInsets.symmetric(horizontal: stacked ? AppSpacing.w4 : (compact && segment.icon != null ? AppSpacing.w8 : AppSpacing.w12)),
+        child: Container(
+          height: AppSpacing.segmentHeight,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? palette.segmentOn : Colors.transparent,
-            borderRadius: BorderRadius.circular(stacked ? AppSpacing.r12 : AppSpacing.rPill),
-            boxShadow: selected && stacked ? <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))] : null,
+            color: selected && paintBackground ? palette.segmentOn : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppSpacing.rPill),
           ),
-          child: stacked
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    if (segment.icon != null) AppIcon(segment.icon!, size: AppIconSize.small, color: foreground),
-                    SizedBox(height: AppSpacing.h4),
-                    Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: base.copyWith(color: foreground)),
-                  ],
-                )
-              : Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (segment.icon != null) AppIcon(segment.icon!, size: AppIconSize.small, color: foreground),
-              if (segment.icon != null) SizedBox(width: AppSpacing.w4),
-              Flexible(child: Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: base.copyWith(color: foreground))),
-            ],
+          // A label longer than its share shrinks a little rather than being cut off.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: AnimatedDefaultTextStyle(
+              duration: AppMotion.of(context, AppMotion.fast),
+              style: AppTypography.bodyStrong(palette).copyWith(color: selected ? palette.ink : palette.muted),
+              child: Text(segment.label, maxLines: 1),
+            ),
           ),
         ),
       ),
     );
 
-    return compact ? pill : Expanded(child: pill);
+    return shrinkWrap ? pill : Expanded(child: pill);
   }
 }
 
@@ -193,6 +317,24 @@ class AppSwitch extends StatelessWidget {
       child: Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: palette.primary, inactiveTrackColor: palette.track),
     );
   }
+}
+
+/// Options that only count while a switch above them is on: faded and not tappable while off, their values kept.
+class AppDimmed extends StatelessWidget {
+  const AppDimmed({super.key, required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        ignoring: !enabled,
+        child: AnimatedOpacity(
+          opacity: enabled ? 1 : AppPalette.disabledOpacity,
+          duration: AppMotion.of(context, AppMotion.fast),
+          child: child,
+        ),
+      );
 }
 
 /// A pill that toggles on its own, for multi-select choices; the check icon marks it on.

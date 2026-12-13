@@ -53,3 +53,8 @@ lib/firebase_options*.dart
 *.p8
 *.mobileprovision
 play-service-account*.json
+
+# script-tools: real config per machine, never committed
+env_assets/
+**/fastlane/.env
+Release/

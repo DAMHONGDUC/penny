@@ -370,6 +370,23 @@
   "@settingsDeleteAll": {
     "description": "Destructive link"
   },
+  "notifyOn": "Thông báo đang bật",
+  "@notifyOn": {
+    "description": "Screen reader label of the bell on a fixed bill or the daily budget row"
+  },
+  "notifyOff": "Thông báo đang tắt",
+  "@notifyOff": {
+    "description": "Screen reader label of the struck bell on a fixed bill or the daily budget row"
+  },
+  "settingsVersion": "Phiên bản {version}",
+  "@settingsVersion": {
+    "description": "Footer of Settings: the app version, build number and environment, e.g. 1.0.0 (5) · dev",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAllTitle": "Xoá toàn bộ dữ liệu?",
   "@deleteAllTitle": {
     "description": "Confirm title"
@@ -567,18 +584,6 @@
   "@scanCameraDenied": {
     "description": "Camera permission denied"
   },
-  "qrInvalidEmv": "Đây không phải mã thanh toán",
-  "@qrInvalidEmv": {
-    "description": "Not an EMV code"
-  },
-  "qrInvalidChecksum": "Mã bị hỏng, thử quét lại",
-  "@qrInvalidChecksum": {
-    "description": "Checksum failed"
-  },
-  "qrInvalidNetwork": "Mã này không phải QR thanh toán",
-  "@qrInvalidNetwork": {
-    "description": "Not a payment QR the app can read"
-  },
   "qrOneTime": "Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được",
   "@qrOneTime": {
     "description": "One-time QR refused for a fixed bill"
@@ -696,6 +701,10 @@
   "@remindDueDay": {
     "description": "Reminder chip"
   },
+  "fixedBillNotify": "Thông báo nhắc trả",
+  "@fixedBillNotify": {
+    "description": "Master switch for one fixed bill's reminders"
+  },
   "fixedBillRemindAt": "Giờ nhắc",
   "@fixedBillRemindAt": {
     "description": "Reminder time row"
@@ -782,14 +791,6 @@
   "@confirmFixedSwitch": {
     "description": "Switch on the confirm screen"
   },
-  "confirmFixedSwitchBody": "Lưu mã này để trả nhanh lần sau",
-  "@confirmFixedSwitchBody": {
-    "description": "Switch description"
-  },
-  "confirmEditFixed": "Sửa tên, số tiền, hạn, nhắc nhở",
-  "@confirmEditFixed": {
-    "description": "Edit row on the confirm screen"
-  },
   "confirmRemoveFixedTitle": "Bỏ hoá đơn cố định này?",
   "@confirmRemoveFixedTitle": {
     "description": "Switch off confirm"
@@ -850,11 +851,15 @@
   "@budgetAlerts": {
     "description": "Section header"
   },
+  "budgetNotify": "Thông báo ngân sách ngày",
+  "@budgetNotify": {
+    "description": "Master switch for the daily budget notifications"
+  },
   "budgetAlert80": "Khi dùng 80%",
   "@budgetAlert80": {
     "description": "Switch"
   },
-  "budgetAlertOver": "Khi vượt ngân sách",
+  "budgetAlertOver": "Khi dùng 100%",
   "@budgetAlertOver": {
     "description": "Switch"
   },
@@ -898,7 +903,7 @@
   "@budgetNotice80Hidden": {
     "description": "Notification body, amounts hidden"
   },
-  "budgetNoticeOverHidden": "Vượt ngân sách hôm nay — mở Penny để xem",
+  "budgetNoticeOverHidden": "Đã chạm ngân sách hôm nay — mở Penny để xem",
   "@budgetNoticeOverHidden": {
     "description": "Notification body, amounts hidden"
   },
@@ -922,6 +927,15 @@
         "type": "String"
       },
       "over": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoticeReached": "Đã chi {spent}, chạm đủ ngân sách hôm nay",
+  "@budgetNoticeReached": {
+    "description": "Notification body with amounts, spending exactly at the limit",
+    "placeholders": {
+      "spent": {
         "type": "String"
       }
     }
@@ -973,7 +987,7 @@
   "@chartBars": {
     "description": "Chart picker"
   },
-  "chartDaily": "Theo ngày",
+  "chartDaily": "Ngày",
   "@chartDaily": {
     "description": "Chart picker"
   },
@@ -1653,10 +1667,6 @@
   "@homeQuickFixedBills": {
     "description": "Home quick action: opens the fixed bills list (rent, power, water); scanning lives in the bottom bar"
   },
-  "homeQuickDailyLimit": "Hạn mức ngày",
-  "@homeQuickDailyLimit": {
-    "description": "Home quick action: opens the daily budget screen to set how much may be spent per day"
-  },
   "homePreviousYear": "Năm trước",
   "@homePreviousYear": {
     "description": "Month picker: arrow that shows the year before"
@@ -2008,5 +2018,104 @@
   "paymentSetUp": "Cài đặt",
   "@paymentSetUp": {
     "description": "Button that opens the Apple Pay shortcut guide"
+  },
+  "confirmPayeeBank": "Ngân hàng",
+  "@confirmPayeeBank": {
+    "description": "Payee card row: the receiving bank"
+  },
+  "confirmPayeeAccount": "Số tài khoản",
+  "@confirmPayeeAccount": {
+    "description": "Payee card row: the receiving account number"
+  },
+  "confirmPayeeHolder": "Chủ tài khoản",
+  "@confirmPayeeHolder": {
+    "description": "Payee card row: the name on the receiving account"
+  },
+  "confirmPayeeNotInCode": "Không có trong mã",
+  "@confirmPayeeNotInCode": {
+    "description": "Payee card value when the QR leaves the holder's name out"
+  },
+  "confirmPayeeUnknown": "Không rõ người nhận",
+  "@confirmPayeeUnknown": {
+    "description": "Payee name when the scanned code does not say who receives the money"
+  },
+  "confirmUnknownBank": "Mã ngân hàng {bin}",
+  "@confirmUnknownBank": {
+    "description": "Payee card value for a bank Penny cannot name",
+    "placeholders": {
+      "bin": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmAmountFromCode": "Số tiền có sẵn trong mã QR",
+  "@confirmAmountFromCode": {
+    "description": "Caption under an amount the QR code carries"
+  },
+  "settingsMockScan": "Quét QR giả lập",
+  "@settingsMockScan": {
+    "description": "Developer switch: every scan succeeds with a sample code"
+  },
+  "settingsMockScanBody": "Mỗi lần quét đều thành công ngay với một mã mẫu, để vào màn xác nhận thanh toán. Chỉ có ở bản debug.",
+  "@settingsMockScanBody": {
+    "description": "Developer switch description"
+  },
+  "permissionNotifications": "Thông báo",
+  "@permissionNotifications": {
+      "description": "Permission guide sheet"
+  },
+  "permissionCamera": "Camera",
+  "@permissionCamera": {
+      "description": "Permission guide sheet"
+  },
+  "permissionPhotos": "Ảnh",
+  "@permissionPhotos": {
+      "description": "Permission guide sheet"
+  },
+  "permissionTitle": "Bật quyền {name} cho Penny",
+  "@permissionTitle": {
+      "description": "Permission guide sheet",
+      "placeholders": {
+          "name": {
+              "type": "String"
+          }
+      }
+  },
+  "permissionNotificationsWhy": "Penny cần quyền thông báo để nhắc hạn trả hoá đơn cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "@permissionNotificationsWhy": {
+      "description": "Permission guide sheet"
+  },
+  "permissionCameraWhy": "Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "@permissionCameraWhy": {
+      "description": "Permission guide sheet"
+  },
+  "permissionPhotosWhy": "Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "@permissionPhotosWhy": {
+      "description": "Permission guide sheet"
+  },
+  "permissionStepOpen": "Chạm \"Mở Cài đặt\" bên dưới",
+  "@permissionStepOpen": {
+      "description": "Permission guide sheet"
+  },
+  "permissionStepPick": "Chọn mục {name}",
+  "@permissionStepPick": {
+      "description": "Permission guide sheet",
+      "placeholders": {
+          "name": {
+              "type": "String"
+          }
+      }
+  },
+  "permissionStepTurnOn": "Bật quyền, rồi quay lại Penny",
+  "@permissionStepTurnOn": {
+      "description": "Permission guide sheet"
+  },
+  "permissionOpenSettings": "Mở Cài đặt",
+  "@permissionOpenSettings": {
+      "description": "Permission guide sheet"
+  },
+  "permissionLater": "Để sau",
+  "@permissionLater": {
+      "description": "Permission guide sheet"
   }
 }

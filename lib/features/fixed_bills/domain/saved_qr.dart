@@ -12,16 +12,14 @@ enum AmountMode {
 
 enum BillRepeat { monthly, quarterly, once, none }
 
-/// A fixed bill: a static VietQR with its deadline and reminders.
+/// A fixed bill: a payment code paid again and again, with its deadline and reminders.
 final class SavedQr {
   const SavedQr({
     required this.id,
     required this.name,
     required this.iconKey,
     required this.payload,
-    required this.bankBin,
-    required this.accountNumber,
-    required this.accountName,
+    required this.payeeName,
     required this.amountMode,
     required this.categoryId,
     required this.walletId,
@@ -30,6 +28,7 @@ final class SavedQr {
     this.amount,
     this.dueDay,
     this.dueDate,
+    this.remindOn = true,
     this.remindOffsets = defaultOffsets,
     this.remindMinutes = defaultRemindMinutes,
     this.remindOverdue = true,
@@ -47,9 +46,9 @@ final class SavedQr {
   final String name;
   final String iconKey;
   final String payload;
-  final String bankBin;
-  final String accountNumber;
-  final String accountName;
+
+  /// The payee as the code names it; empty when it does not. Bank and account, if any, are read from [payload].
+  final String payeeName;
   final AmountMode amountMode;
   final int? amount;
   final String categoryId;
@@ -61,6 +60,8 @@ final class SavedQr {
 
   /// For [BillRepeat.once]; for quarterly its month anchors the cycle.
   final DateTime? dueDate;
+  /// The master switch: off schedules no reminder, and keeps the days, time and overdue option for when it comes back on.
+  final bool remindOn;
   final List<int> remindOffsets;
   final int remindMinutes;
   final bool remindOverdue;
@@ -91,9 +92,7 @@ final class SavedQr {
     String? name,
     String? iconKey,
     String? payload,
-    String? bankBin,
-    String? accountNumber,
-    String? accountName,
+    String? payeeName,
     AmountMode? amountMode,
     int? amount,
     String? categoryId,
@@ -101,6 +100,7 @@ final class SavedQr {
     BillRepeat? repeat,
     int? dueDay,
     DateTime? dueDate,
+    bool? remindOn,
     List<int>? remindOffsets,
     int? remindMinutes,
     bool? remindOverdue,
@@ -112,9 +112,7 @@ final class SavedQr {
         name: name ?? this.name,
         iconKey: iconKey ?? this.iconKey,
         payload: payload ?? this.payload,
-        bankBin: bankBin ?? this.bankBin,
-        accountNumber: accountNumber ?? this.accountNumber,
-        accountName: accountName ?? this.accountName,
+        payeeName: payeeName ?? this.payeeName,
         amountMode: amountMode ?? this.amountMode,
         amount: amount ?? this.amount,
         categoryId: categoryId ?? this.categoryId,
@@ -122,6 +120,7 @@ final class SavedQr {
         repeat: repeat ?? this.repeat,
         dueDay: dueDay ?? this.dueDay,
         dueDate: dueDate ?? this.dueDate,
+        remindOn: remindOn ?? this.remindOn,
         remindOffsets: remindOffsets ?? this.remindOffsets,
         remindMinutes: remindMinutes ?? this.remindMinutes,
         remindOverdue: remindOverdue ?? this.remindOverdue,

@@ -30,6 +30,7 @@ final class CloudBudgetRepository implements BudgetRepository {
   Future<void> save(BudgetSettings settings) async => CloudWrite.send(LogFlow.budget, 'save', () => _store.budget.set(BudgetDoc.write(settings)), <String, Object?>{
         'daily': settings.dailyAmount,
         'excluded': settings.excludedCategoryIds.length,
+        'notify': settings.notify,
         'at80': settings.alertAt80,
         'over': settings.alertOver,
         'hide': settings.hideAmounts,

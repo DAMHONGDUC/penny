@@ -169,6 +169,7 @@ class GlassActionButton extends StatelessWidget {
         child: AppGlass(
           borderRadius: BorderRadius.circular(AppSpacing.navAddButton / 2),
           tint: palette.glassProminent,
+          shine: false,
           child: SizedBox.square(
             dimension: AppSpacing.navAddButton,
             child: Center(child: AppIcon(icon, color: palette.onPrimary)),

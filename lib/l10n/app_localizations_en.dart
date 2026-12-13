@@ -281,6 +281,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDeleteAll => 'Delete all data on this device';
 
   @override
+  String get notifyOn => 'Notifications on';
+
+  @override
+  String get notifyOff => 'Notifications off';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get deleteAllTitle => 'Delete all data?';
 
   @override
@@ -436,15 +447,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Penny needs the camera to scan. Turn it on in the phone\'s Settings.';
 
   @override
-  String get qrInvalidEmv => 'This is not a payment code';
-
-  @override
-  String get qrInvalidChecksum => 'The code is damaged, scan again';
-
-  @override
-  String get qrInvalidNetwork => 'This is not a payment QR code';
-
-  @override
   String get qrOneTime =>
       'This code is for one payment only, so it cannot be a fixed bill';
 
@@ -533,6 +535,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindDueDay => 'On the day';
 
   @override
+  String get fixedBillNotify => 'Payment reminders';
+
+  @override
   String get fixedBillRemindAt => 'Time';
 
   @override
@@ -590,12 +595,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmFixedSwitch => 'Fixed bill';
 
   @override
-  String get confirmFixedSwitchBody => 'Save this code to pay fast next time';
-
-  @override
-  String get confirmEditFixed => 'Edit name, amount, due date, reminders';
-
-  @override
   String get confirmRemoveFixedTitle => 'Remove this fixed bill?';
 
   @override
@@ -638,10 +637,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetAlerts => 'ALERTS';
 
   @override
+  String get budgetNotify => 'Daily budget notifications';
+
+  @override
   String get budgetAlert80 => 'At 80%';
 
   @override
-  String get budgetAlertOver => 'When over';
+  String get budgetAlertOver => 'At 100%';
 
   @override
   String get budgetHideAmounts => 'Hide amounts on the lock screen';
@@ -672,7 +674,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetNoticeOverHidden =>
-      'Over today\'s budget — open Penny for details';
+      'Today\'s budget is reached — open Penny for details';
 
   @override
   String budgetNotice80(String spent, String limit) {
@@ -682,6 +684,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String budgetNoticeOver(String spent, String over) {
     return 'Spent $spent, $over over';
+  }
+
+  @override
+  String budgetNoticeReached(String spent) {
+    return 'Spent $spent, today\'s budget is reached';
   }
 
   @override
@@ -711,7 +718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartBars => 'Bars';
 
   @override
-  String get chartDaily => 'By day';
+  String get chartDaily => 'Daily';
 
   @override
   String get chartTrend => 'Trend';
@@ -1199,9 +1206,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickFixedBills => 'Fixed bills';
 
   @override
-  String get homeQuickDailyLimit => 'Daily limit';
-
-  @override
   String get homePreviousYear => 'Previous year';
 
   @override
@@ -1465,4 +1469,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentSetUp => 'Set up';
+
+  @override
+  String get confirmPayeeBank => 'Bank';
+
+  @override
+  String get confirmPayeeAccount => 'Account number';
+
+  @override
+  String get confirmPayeeHolder => 'Account holder';
+
+  @override
+  String get confirmPayeeNotInCode => 'Not in the code';
+
+  @override
+  String get confirmPayeeUnknown => 'Unknown payee';
+
+  @override
+  String confirmUnknownBank(String bin) {
+    return 'Bank code $bin';
+  }
+
+  @override
+  String get confirmAmountFromCode => 'Amount set by the QR code';
+
+  @override
+  String get settingsMockScan => 'Mock QR scan';
+
+  @override
+  String get settingsMockScanBody =>
+      'Every scan succeeds at once with a sample code, to reach the payment confirm screen. Debug builds only.';
+
+  @override
+  String get permissionNotifications => 'Notifications';
+
+  @override
+  String get permissionCamera => 'Camera';
+
+  @override
+  String get permissionPhotos => 'Photos';
+
+  @override
+  String permissionTitle(String name) {
+    return 'Turn on $name for Penny';
+  }
+
+  @override
+  String get permissionNotificationsWhy =>
+      'Penny needs notifications to remind you of fixed bill due dates and to tell you when the daily budget is reached. You turned this off, so only Settings can turn it back on.';
+
+  @override
+  String get permissionCameraWhy =>
+      'Penny needs the camera to scan payment QR codes and photograph receipts. You turned this off, so only Settings can turn it back on.';
+
+  @override
+  String get permissionPhotosWhy =>
+      'Penny needs Photos to save QR codes and receipt pictures. You turned this off, so only Settings can turn it back on.';
+
+  @override
+  String get permissionStepOpen => 'Tap \"Open Settings\" below';
+
+  @override
+  String permissionStepPick(String name) {
+    return 'Choose $name';
+  }
+
+  @override
+  String get permissionStepTurnOn => 'Turn it on, then come back to Penny';
+
+  @override
+  String get permissionOpenSettings => 'Open Settings';
+
+  @override
+  String get permissionLater => 'Later';
 }

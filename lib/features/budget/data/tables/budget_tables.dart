@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 class BudgetSettingsRows extends Table {
   IntColumn get id => integer()();
   IntColumn get dailyAmount => integer().nullable()();
+  BoolColumn get notify => boolean().withDefault(const Constant(true))();
   BoolColumn get alertAt80 => boolean().withDefault(const Constant(true))();
   BoolColumn get alertOver => boolean().withDefault(const Constant(true))();
   BoolColumn get hideAmounts => boolean().withDefault(const Constant(true))();

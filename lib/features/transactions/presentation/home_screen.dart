@@ -20,7 +20,8 @@ import 'widgets/date_filter_chip.dart';
 import 'widgets/date_range_sheet.dart';
 import 'widgets/transaction_tile.dart';
 
-/// Overview (02): balance, today's budget, three ways to record, what waits for confirmation, the latest rows.
+/// Overview (02): balance, today's budget, three quick ways in, what waits for confirmation, the latest rows.
+/// Spacing: [AppSpacing.sectionGap] between sections, [AppSpacing.h12] between the cards of one section.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -72,34 +73,29 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
           SizedBox(height: AppSpacing.h16),
+          // The month at a glance: balance, then today's budget under it.
           BalanceCard(summary: summary, monthKey: monthKey),
-          SizedBox(height: AppSpacing.h16),
-          const BudgetHomeRow(),
-          SizedBox(height: AppSpacing.h16),
-          // Two by two, so every label stays whole.
-          Row(
-            children: <Widget>[
-              Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
-              SizedBox(width: AppSpacing.w12),
-              Expanded(
-                child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
-              ),
-            ],
-          ),
           SizedBox(height: AppSpacing.h12),
+          const BudgetHomeRow(),
+          SizedBox(height: AppSpacing.sectionGap),
+          // Quick access: three in one row; the daily budget already has its row above.
           Row(
             children: <Widget>[
               Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
               SizedBox(width: AppSpacing.w12),
               Expanded(
-                child: _QuickAction(icon: AppIcons.budget, label: l10n.homeQuickDailyLimit, onTap: () => context.push(AppRoutes.budget)),
+                child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
               ),
+              SizedBox(width: AppSpacing.w12),
+              Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
             ],
           ),
-          if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h8), _PendingBanner(count: pending)],
-          SizedBox(height: AppSpacing.h16),
+          if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h12), _PendingBanner(count: pending)],
+          // The header is a 44 tap area tall, with or without its button, so this gap plus its slack reads as one section gap.
+          SizedBox(height: AppSpacing.h8),
           Row(
             children: <Widget>[
+              SizedBox(height: AppSpacing.touchTarget),
               Expanded(child: Text(l10n.homeRecentTitle, style: AppTypography.bodyStrong(palette))),
               if (recent.isNotEmpty)
                 TextButton(
@@ -117,7 +113,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// One of the three tiles: Bill cố định, Hạn mức ngày, Nhập tay. Scanning lives in the bottom bar, the bill photo in the app bar.
+/// One of the three tiles: Bill cố định, Thanh toán, Nhập tay. Scanning lives in the bottom bar, the bill photo in the app bar, the budget in its row.
 class _QuickAction extends StatelessWidget {
   const _QuickAction({required this.icon, required this.label, required this.onTap});
 
@@ -137,15 +133,13 @@ class _QuickAction extends StatelessWidget {
         radius: AppSpacing.r20,
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h16),
-          // Icon beside the label: a half-width tile stays one line tall.
-          child: Row(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8, vertical: AppSpacing.h16),
+          // Icon over the label: a third of the row is too narrow to put them side by side.
+          child: Column(
             children: <Widget>[
               AppIcon(icon),
-              SizedBox(width: AppSpacing.w8),
-              Expanded(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
-              ),
+              SizedBox(height: AppSpacing.h8),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
             ],
           ),
         ),

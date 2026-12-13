@@ -53,6 +53,9 @@ final class AppSpacing {
   /// Minimum tap target on both platforms.
   static double get touchTarget => 44.r;
 
+  /// One pill of a segmented control; with the track's 4 on each side the control is 48 tall.
+  static double get segmentHeight => 40.r;
+
   /// Drawn height of a filter chip; its tap area is still [touchTarget].
   static double get chipHeight => 32.r;
 
@@ -92,14 +95,15 @@ final class AppSpacing {
   /// Gap between the safe area and anything pinned to the bottom: the nav bar, bottom actions, a sheet's buttons (owner's rule).
   static double get bottomEdge => h4;
 
-  /// Gap between pinned buttons and the keyboard while it is open; the safe area is gone then, so 4 would touch it.
+  /// Gap between a sheet's buttons and the keyboard while it is open; the safe area is gone then, so 4 would touch it.
+  /// A screen's bottom actions stay behind the keyboard instead (AppBottomActions).
   static double get keyboardGap => h16;
 
   /// [bottomEdge], or [keyboardGap] while the keyboard is up.
   static double bottomGap(BuildContext context) => MediaQuery.viewInsetsOf(context).bottom > 0 ? keyboardGap : bottomEdge;
 
   /// Floating bottom bar: height and side inset; it sits right on the safe area, no extra gap (owner's rule).
-  static double get navHeight => 56.h;
+  static double get navHeight => 50.h;
   static double get navInset => 20.w;
 
   /// Space a scroll view leaves at its end so the last row sits [h24] above the floating bar.

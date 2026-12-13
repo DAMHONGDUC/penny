@@ -30,7 +30,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Thống kê'));
     await TestApp.settle(tester);
-    for (final String chart in <String>['Tròn', 'Cột', 'Theo ngày', '6 tháng']) {
+    for (final String chart in <String>['Tròn', 'Cột', 'Ngày', '6 tháng']) {
       await tester.tap(find.text(chart));
       await TestApp.settle(tester);
       expect(find.text('Chưa có khoản chi nào trong tháng này'), findsOneWidget, reason: chart);
@@ -44,7 +44,7 @@ void main() {
     await addExpense(app, tester);
     await tester.tap(find.bySemanticsLabel('Thống kê'));
     await TestApp.settle(tester);
-    await tester.tap(find.text('Theo ngày'));
+    await tester.tap(find.text('Ngày'));
     await TestApp.settle(tester);
     expect(app.preferences.getString(PreferenceKeys.statsChart), 'daily');
     expect(find.bySemanticsLabel(RegExp('Chi theo ngày')), findsOneWidget);

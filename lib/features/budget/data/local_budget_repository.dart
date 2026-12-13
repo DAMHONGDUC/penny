@@ -37,6 +37,7 @@ final class LocalBudgetRepository implements BudgetRepository {
     final Map<String, Object?> logData = <String, Object?>{
       'daily': settings.dailyAmount,
       'excluded': settings.excludedCategoryIds.length,
+      'notify': settings.notify,
       'at80': settings.alertAt80,
       'over': settings.alertOver,
       'hide': settings.hideAmounts,
@@ -48,6 +49,7 @@ final class LocalBudgetRepository implements BudgetRepository {
               BudgetSettingsRowsCompanion.insert(
                 id: const Value<int>(settingsRowId),
                 dailyAmount: Value<int?>(settings.dailyAmount),
+                notify: Value<bool>(settings.notify),
                 alertAt80: Value<bool>(settings.alertAt80),
                 alertOver: Value<bool>(settings.alertOver),
                 hideAmounts: Value<bool>(settings.hideAmounts),
@@ -80,6 +82,7 @@ final class LocalBudgetRepository implements BudgetRepository {
 
   BudgetSettings _toDomain(BudgetSettingsRow? row, List<BudgetExcludedCategoryRow> excluded) => BudgetSettings(
         dailyAmount: row?.dailyAmount,
+        notify: row?.notify ?? true,
         alertAt80: row?.alertAt80 ?? true,
         alertOver: row?.alertOver ?? true,
         hideAmounts: row?.hideAmounts ?? true,

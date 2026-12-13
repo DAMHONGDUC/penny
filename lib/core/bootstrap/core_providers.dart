@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,9 +26,10 @@ final Provider<AppStyle> appStyleProvider = Provider<AppStyle>((Ref ref) {
 /// The sample-data switch in Settings; on, every screen reads the demo database instead.
 final NotifierProvider<DemoDataController, bool> demoDataProvider = NotifierProvider<DemoDataController, bool>(DemoDataController.new);
 
+/// Sample data is a debug-build aid: a release build always uses the real database, whatever was saved.
 final class DemoDataController extends Notifier<bool> {
   @override
-  bool build() => ref.read(preferencesProvider).getBool(PreferenceKeys.demoData) ?? false;
+  bool build() => !kReleaseMode && (ref.read(preferencesProvider).getBool(PreferenceKeys.demoData) ?? false);
 
   Future<void> set(bool on) async {
     try {

@@ -11,6 +11,8 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
+import '../../../core/permissions/permission_guard.dart';
+import '../../../core/permissions/providers.dart';
 
 /// Three welcome pages before the storage choice: logging, paying by QR, seeing where money goes. Shown once.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -76,6 +78,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _finish() async {
     await AppMotion.success();
+    // The system dialogs come once, right after the welcome pages, so each feature works the first time it is used.
+    await PermissionGuard.askAll(ref.read(permissionGatewayProvider));
     await ref.read(onboardedProvider.notifier).finish(atPage: _page);
   }
 }

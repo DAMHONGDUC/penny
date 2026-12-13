@@ -38,12 +38,29 @@ void main() {
     await TestApp.settle(tester);
     await tester.tap(find.text('300k'));
     await TestApp.settle(tester);
-    expect(find.text('Tắt ngân sách ngày'), findsOneWidget);
+    expect(find.text('Xoá ngân sách ngày'), findsOneWidget);
 
     app.container(tester).read(routerProvider).pop();
     await TestApp.settle(tester);
     expect(find.textContaining('Hôm nay'), findsOneWidget);
     expect(find.textContaining('còn 300.000 đ'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('daily budget: a typed amount saves without a Return key', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.tap(find.text('Đặt ngân sách ngày'));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('MỖI NGÀY TỐI ĐA'));
+    await tester.enterText(find.byType(EditableText), '250000');
+    await tester.pump(const Duration(seconds: 1));
+    await TestApp.settle(tester);
+    expect(find.text('Xoá ngân sách ngày'), findsOneWidget);
+
+    app.container(tester).read(routerProvider).pop();
+    await TestApp.settle(tester);
+    expect(find.textContaining('còn 250.000 đ'), findsOneWidget);
     await app.close(tester);
   });
 
@@ -121,7 +138,8 @@ void main() {
     expect(PaymentQrReader.read(saved.single.payload).accountNumber, '0123456789');
     expect(saved.single.payeeName, 'CHU NHA');
     expect(saved.single.name, 'CHU NHA');
-    expect(find.widgetWithText(TextButton, 'Sửa'), findsOneWidget);
+    // Editing the new bill is the app bar's action.
+    expect(find.bySemanticsLabel('Sửa'), findsOneWidget);
     await app.close(tester);
   });
 

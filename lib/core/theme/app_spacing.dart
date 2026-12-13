@@ -103,7 +103,7 @@ final class AppSpacing {
   static double bottomGap(BuildContext context) => MediaQuery.viewInsetsOf(context).bottom > 0 ? keyboardGap : bottomEdge;
 
   /// Floating bottom bar: height and side inset; it sits right on the safe area, no extra gap (owner's rule).
-  static double get navHeight => 56.h;
+  static double get navHeight => 50.h;
   static double get navInset => 20.w;
 
   /// Space a scroll view leaves at its end so the last row sits [h24] above the floating bar.

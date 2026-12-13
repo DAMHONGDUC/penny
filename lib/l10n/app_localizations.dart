@@ -131,53 +131,11 @@ abstract class AppLocalizations {
   /// **'đ'**
   String get currencySuffix;
 
-  /// First-launch storage question
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu của bạn lưu ở đâu?'**
-  String get storageTitle;
-
-  /// Under the storage question
-  ///
-  /// In vi, this message translates to:
-  /// **'Bạn có thể đổi lại sau trong Cài đặt.'**
-  String get storageSubtitle;
-
   /// Local-only option title
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ trên máy này'**
+  /// **'Dữ liệu trên máy'**
   String get storageLocalTitle;
-
-  /// Local-only option body
-  ///
-  /// In vi, this message translates to:
-  /// **'Không cần tài khoản. Dữ liệu không rời máy; nhớ sao lưu định kỳ.'**
-  String get storageLocalBody;
-
-  /// Cloud option title
-  ///
-  /// In vi, this message translates to:
-  /// **'Đồng bộ đám mây'**
-  String get storageCloudTitle;
-
-  /// Cloud option body
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng nhập Google hoặc Apple, dùng trên nhiều máy.'**
-  String get storageCloudBody;
-
-  /// Badge on the cloud option until it ships
-  ///
-  /// In vi, this message translates to:
-  /// **'Sắp có'**
-  String get storageCloudSoon;
-
-  /// Confirm the storage choice
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiếp tục'**
-  String get storageContinue;
 
   /// Sheet title after choosing cloud mode
   ///
@@ -226,24 +184,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa mở được. Thử lại.'**
   String get lockFailed;
-
-  /// Lock screen body when the cloud device key is gone (Face ID re-enrolled, reinstall, device removed)
-  ///
-  /// In vi, this message translates to:
-  /// **'Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.'**
-  String get lockKeyLost;
-
-  /// Lock screen button that opens Apple / Google sign-in
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng nhập lại'**
-  String get lockSignInAgain;
-
-  /// Shown when the user signed in again with another account
-  ///
-  /// In vi, this message translates to:
-  /// **'Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.'**
-  String get lockWrongAccount;
 
   /// Month title on Home
   ///
@@ -380,7 +320,7 @@ abstract class AppLocalizations {
   /// Row label
   ///
   /// In vi, this message translates to:
-  /// **'Ví'**
+  /// **'Nguồn tiền'**
   String get addWallet;
 
   /// Row label
@@ -548,7 +488,7 @@ abstract class AppLocalizations {
   /// Under the storage mode in Settings
   ///
   /// In vi, this message translates to:
-  /// **'Không đồng bộ lên cloud'**
+  /// **'Sao lưu thành file mã hoá, cất ở nơi bạn chọn'**
   String get settingsStorageBody;
 
   /// Backup button
@@ -647,83 +587,11 @@ abstract class AppLocalizations {
   /// **'Đã xoá toàn bộ dữ liệu'**
   String get deleteAllDone;
 
-  /// Storage card subtitle in cloud mode
-  ///
-  /// In vi, this message translates to:
-  /// **'Đồng bộ với tài khoản của bạn'**
-  String get settingsCloudBody;
-
-  /// Storage card button: copy device data into an account, then switch to cloud mode
-  ///
-  /// In vi, this message translates to:
-  /// **'Chuyển lên cloud'**
-  String get settingsMoveToCloud;
-
-  /// Confirm dialog title
-  ///
-  /// In vi, this message translates to:
-  /// **'Chuyển dữ liệu lên cloud?'**
-  String get moveToCloudTitle;
-
-  /// Confirm dialog body
-  ///
-  /// In vi, this message translates to:
-  /// **'Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.'**
-  String get moveToCloudBody;
-
-  /// Storage card button in cloud mode
-  ///
-  /// In vi, this message translates to:
-  /// **'Chuyển về máy'**
-  String get settingsMoveToDevice;
-
-  /// Confirm dialog title
-  ///
-  /// In vi, this message translates to:
-  /// **'Chuyển dữ liệu về máy?'**
-  String get moveToDeviceTitle;
-
-  /// Confirm dialog body
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.'**
-  String get moveToDeviceBody;
-
-  /// Notice after a move
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã chuyển xong dữ liệu'**
-  String get moveDone;
-
-  /// Notice when the unlock could not reach the server
-  ///
-  /// In vi, this message translates to:
-  /// **'Cần có mạng để chuyển dữ liệu. Thử lại sau.'**
-  String get moveNeedsNetwork;
-
   /// Settings section header in cloud mode
   ///
   /// In vi, this message translates to:
   /// **'TÀI KHOẢN'**
   String get settingsAccount;
-
-  /// Settings row
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng xuất'**
-  String get settingsSignOut;
-
-  /// Confirm dialog title
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng xuất?'**
-  String get signOutTitle;
-
-  /// Confirm dialog body
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.'**
-  String get signOutBody;
 
   /// Settings row
   ///
@@ -886,6 +754,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quét QR'**
   String get scanTitle;
+
+  /// Settings account card title when signed out.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu & đồng bộ'**
+  String get accountTitle;
+
+  /// Settings account card line when signed out.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để tự sao lưu, đồng bộ và dùng trên máy khác.'**
+  String get accountSignedOutBody;
+
+  /// Button that opens the Apple / Google sign-in sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get accountSignIn;
+
+  /// Settings account card title when signed in.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng nhập'**
+  String get accountSignedIn;
+
+  /// Button that signs out.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất'**
+  String get accountSignOut;
+
+  /// Sign-out confirmation title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất khỏi Penny?'**
+  String get accountSignOutTitle;
+
+  /// Sign-out confirmation body: local data is kept.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu vẫn nằm trên máy này và trong tài khoản.'**
+  String get accountSignOutBody;
+
+  /// Notice when sign-in is tapped before cloud sync is set up.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập sẽ dùng được khi Penny bật đồng bộ đám mây.'**
+  String get accountSoon;
+
+  /// Account card: sync with the cloud copy now
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ ngay'**
+  String get syncNow;
+
+  /// Account card: a sync is running
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đồng bộ…'**
+  String get syncRunning;
+
+  /// Account card: signed in, no sync finished yet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đồng bộ lần nào'**
+  String get syncNever;
+
+  /// Account card: the unlock ran out; Sync now asks for Face ID
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác nhận Face ID để đồng bộ tiếp'**
+  String get syncNeedsUnlock;
+
+  /// Account card: the last sync failed
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần đồng bộ trước chưa xong, Penny sẽ thử lại'**
+  String get syncFailed;
+
+  /// Notice after a sync the user started
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đồng bộ'**
+  String get syncDone;
+
+  /// Notice: sync could not reach the server
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần có mạng để đồng bộ'**
+  String get syncOffline;
+
+  /// Notice: the device key is gone, the user was signed out
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá trên máy này không còn dùng được. Hãy đăng nhập lại để đồng bộ.'**
+  String get syncSignInAgain;
+
+  /// Account card: how often the automatic sync runs
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự đồng bộ 6 tiếng một lần'**
+  String get syncAuto;
+
+  /// Account card: when this device last synced
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bộ lần cuối {time}'**
+  String syncLast(String time);
+
+  /// Hoá đơn mode when the camera cannot start (refused, or no camera).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được camera. Bật quyền camera trong Cài đặt của máy, hoặc chọn Từ ảnh.'**
+  String get scanReceiptNoCamera;
+
+  /// Camera screen switch: read a payment QR code.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã QR'**
+  String get scanModeQr;
+
+  /// Camera screen switch: photograph a bill.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn'**
+  String get scanModeReceipt;
+
+  /// Hint over the camera in bill photo mode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để cả tờ hoá đơn trong khung hình'**
+  String get scanReceiptHint;
+
+  /// Button that takes the bill photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp'**
+  String get scanReceiptShoot;
 
   /// Under the fixed scan frame
   ///
@@ -1199,6 +1205,12 @@ abstract class AppLocalizations {
   /// **'Đã chép số tiền, dán vào ứng dụng ngân hàng'**
   String get confirmAmountCopied;
 
+  /// Notice after the amount-filled QR is saved to Photos and the bank app opens.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu mã QR kèm số tiền vào Ảnh. Trong app ngân hàng chọn Quét QR → Ảnh để tự điền.'**
+  String get confirmQrInPhotos;
+
   /// Bank app launch failed
   ///
   /// In vi, this message translates to:
@@ -1298,7 +1310,7 @@ abstract class AppLocalizations {
   /// Destructive link
   ///
   /// In vi, this message translates to:
-  /// **'Tắt ngân sách ngày'**
+  /// **'Xoá ngân sách ngày'**
   String get budgetOff;
 
   /// Home row label
@@ -1448,7 +1460,7 @@ abstract class AppLocalizations {
   /// Filter chip
   ///
   /// In vi, this message translates to:
-  /// **'Mọi ví'**
+  /// **'Mọi nguồn tiền'**
   String get searchAllWallets;
 
   /// Filter chip
@@ -1562,7 +1574,7 @@ abstract class AppLocalizations {
   /// Row label
   ///
   /// In vi, this message translates to:
-  /// **'Ví'**
+  /// **'Nguồn tiền'**
   String get detailWallet;
 
   /// Row label
@@ -1718,7 +1730,7 @@ abstract class AppLocalizations {
   /// Column
   ///
   /// In vi, this message translates to:
-  /// **'Ví'**
+  /// **'Nguồn tiền'**
   String get exportColumnWallet;
 
   /// Column
@@ -2120,7 +2132,7 @@ abstract class AppLocalizations {
   /// Filter sheet section
   ///
   /// In vi, this message translates to:
-  /// **'Ví'**
+  /// **'Nguồn tiền'**
   String get filterWallets;
 
   /// Filter sheet: clear every option
@@ -2204,7 +2216,7 @@ abstract class AppLocalizations {
   /// Edit sheet title
   ///
   /// In vi, this message translates to:
-  /// **'Đổi ví'**
+  /// **'Đổi nguồn tiền'**
   String get editWalletTitle;
 
   /// Edit sheet title
@@ -2273,10 +2285,34 @@ abstract class AppLocalizations {
   /// **'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.'**
   String get applePayIntro;
 
+  /// Button that adds Penny's ready-made shortcut from iCloud.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm phím tắt'**
+  String get applePayAddShortcut;
+
+  /// Apple Pay quick setup step 1: add the shortcut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.'**
+  String get applePayQuick1;
+
+  /// Apple Pay quick setup step 2: create the Transaction automation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật tự chạy: tab Tự động hoá → + → Giao dịch → chọn thẻ → Chạy ngay → chọn phím tắt Ghi vào Penny.'**
+  String get applePayQuick2;
+
+  /// Button that opens the Shortcuts app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở app Phím tắt'**
+  String get applePayOpenShortcuts;
+
   /// Apple Pay guide: heading over the steps
   ///
   /// In vi, this message translates to:
-  /// **'Cách cài'**
+  /// **'Cài thủ công'**
   String get applePaySteps;
 
   /// Apple Pay guide step 1
@@ -2830,6 +2866,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Để sau'**
   String get permissionLater;
+
+  /// Home screen widget: title over what is left this month
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn lại tháng này'**
+  String get widgetLeftTitle;
+
+  /// Home screen widget: button that opens the QR scanner
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR'**
+  String get widgetScan;
 }
 
 class _AppLocalizationsDelegate

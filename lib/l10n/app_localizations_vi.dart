@@ -28,30 +28,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get currencySuffix => 'đ';
 
   @override
-  String get storageTitle => 'Dữ liệu của bạn lưu ở đâu?';
-
-  @override
-  String get storageSubtitle => 'Bạn có thể đổi lại sau trong Cài đặt.';
-
-  @override
-  String get storageLocalTitle => 'Chỉ trên máy này';
-
-  @override
-  String get storageLocalBody =>
-      'Không cần tài khoản. Dữ liệu không rời máy; nhớ sao lưu định kỳ.';
-
-  @override
-  String get storageCloudTitle => 'Đồng bộ đám mây';
-
-  @override
-  String get storageCloudBody =>
-      'Đăng nhập Google hoặc Apple, dùng trên nhiều máy.';
-
-  @override
-  String get storageCloudSoon => 'Sắp có';
-
-  @override
-  String get storageContinue => 'Tiếp tục';
+  String get storageLocalTitle => 'Dữ liệu trên máy';
 
   @override
   String get storageSignInTitle => 'Đăng nhập để đồng bộ';
@@ -77,17 +54,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get lockFailed => 'Chưa mở được. Thử lại.';
-
-  @override
-  String get lockKeyLost =>
-      'Khoá Face ID trên máy này không còn dùng được. Đăng nhập lại để tạo khoá mới.';
-
-  @override
-  String get lockSignInAgain => 'Đăng nhập lại';
-
-  @override
-  String get lockWrongAccount =>
-      'Hãy đăng nhập đúng tài khoản đang đồng bộ trên máy này.';
 
   @override
   String homeMonth(int month) {
@@ -158,7 +124,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addNewCategory => 'Thêm';
 
   @override
-  String get addWallet => 'Ví';
+  String get addWallet => 'Nguồn tiền';
 
   @override
   String get addDate => 'Ngày';
@@ -252,7 +218,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get settingsStorageBody => 'Không đồng bộ lên cloud';
+  String get settingsStorageBody =>
+      'Sao lưu thành file mã hoá, cất ở nơi bạn chọn';
 
   @override
   String get settingsBackup => 'Sao lưu';
@@ -306,46 +273,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deleteAllDone => 'Đã xoá toàn bộ dữ liệu';
 
   @override
-  String get settingsCloudBody => 'Đồng bộ với tài khoản của bạn';
-
-  @override
-  String get settingsMoveToCloud => 'Chuyển lên cloud';
-
-  @override
-  String get moveToCloudTitle => 'Chuyển dữ liệu lên cloud?';
-
-  @override
-  String get moveToCloudBody =>
-      'Bạn sẽ đăng nhập Apple hoặc Google, rồi dữ liệu trên máy được chép vào tài khoản. Bản trên máy vẫn giữ nguyên.';
-
-  @override
-  String get settingsMoveToDevice => 'Chuyển về máy';
-
-  @override
-  String get moveToDeviceTitle => 'Chuyển dữ liệu về máy?';
-
-  @override
-  String get moveToDeviceBody =>
-      'Dữ liệu trên cloud sẽ thay cho dữ liệu đang có trên máy, rồi bạn được đăng xuất. Bản trên cloud vẫn còn cho tới khi bạn xoá tài khoản.';
-
-  @override
-  String get moveDone => 'Đã chuyển xong dữ liệu';
-
-  @override
-  String get moveNeedsNetwork => 'Cần có mạng để chuyển dữ liệu. Thử lại sau.';
-
-  @override
   String get settingsAccount => 'TÀI KHOẢN';
-
-  @override
-  String get settingsSignOut => 'Đăng xuất';
-
-  @override
-  String get signOutTitle => 'Đăng xuất?';
-
-  @override
-  String get signOutBody =>
-      'Dữ liệu vẫn nằm trong tài khoản. Đăng nhập lại để xem tiếp.';
 
   @override
   String get settingsDeleteAccount => 'Xoá tài khoản';
@@ -432,6 +360,82 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scanTitle => 'Quét QR';
+
+  @override
+  String get accountTitle => 'Sao lưu & đồng bộ';
+
+  @override
+  String get accountSignedOutBody =>
+      'Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để tự sao lưu, đồng bộ và dùng trên máy khác.';
+
+  @override
+  String get accountSignIn => 'Đăng nhập';
+
+  @override
+  String get accountSignedIn => 'Đã đăng nhập';
+
+  @override
+  String get accountSignOut => 'Đăng xuất';
+
+  @override
+  String get accountSignOutTitle => 'Đăng xuất khỏi Penny?';
+
+  @override
+  String get accountSignOutBody =>
+      'Dữ liệu vẫn nằm trên máy này và trong tài khoản.';
+
+  @override
+  String get accountSoon =>
+      'Đăng nhập sẽ dùng được khi Penny bật đồng bộ đám mây.';
+
+  @override
+  String get syncNow => 'Đồng bộ ngay';
+
+  @override
+  String get syncRunning => 'Đang đồng bộ…';
+
+  @override
+  String get syncNever => 'Chưa đồng bộ lần nào';
+
+  @override
+  String get syncNeedsUnlock => 'Cần xác nhận Face ID để đồng bộ tiếp';
+
+  @override
+  String get syncFailed => 'Lần đồng bộ trước chưa xong, Penny sẽ thử lại';
+
+  @override
+  String get syncDone => 'Đã đồng bộ';
+
+  @override
+  String get syncOffline => 'Cần có mạng để đồng bộ';
+
+  @override
+  String get syncSignInAgain =>
+      'Khoá trên máy này không còn dùng được. Hãy đăng nhập lại để đồng bộ.';
+
+  @override
+  String get syncAuto => 'Tự đồng bộ 6 tiếng một lần';
+
+  @override
+  String syncLast(String time) {
+    return 'Đồng bộ lần cuối $time';
+  }
+
+  @override
+  String get scanReceiptNoCamera =>
+      'Không mở được camera. Bật quyền camera trong Cài đặt của máy, hoặc chọn Từ ảnh.';
+
+  @override
+  String get scanModeQr => 'Mã QR';
+
+  @override
+  String get scanModeReceipt => 'Hoá đơn';
+
+  @override
+  String get scanReceiptHint => 'Để cả tờ hoá đơn trong khung hình';
+
+  @override
+  String get scanReceiptShoot => 'Chụp';
 
   @override
   String get scanHint => 'Đưa mã QR thanh toán vào khung';
@@ -602,6 +606,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đã chép số tiền, dán vào ứng dụng ngân hàng';
 
   @override
+  String get confirmQrInPhotos =>
+      'Đã lưu mã QR kèm số tiền vào Ảnh. Trong app ngân hàng chọn Quét QR → Ảnh để tự điền.';
+
+  @override
   String get confirmBankMissing =>
       'Không mở được ứng dụng ngân hàng. Mở thủ công và quét lại mã.';
 
@@ -653,7 +661,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get budgetExcluded => 'KHÔNG TÍNH VÀO NGÂN SÁCH';
 
   @override
-  String get budgetOff => 'Tắt ngân sách ngày';
+  String get budgetOff => 'Xoá ngân sách ngày';
 
   @override
   String get budgetHomeToday => 'Hôm nay';
@@ -755,7 +763,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get searchHint => 'Ghi chú hoặc danh mục';
 
   @override
-  String get searchAllWallets => 'Mọi ví';
+  String get searchAllWallets => 'Mọi nguồn tiền';
 
   @override
   String get searchAllCategories => 'Mọi danh mục';
@@ -815,7 +823,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.';
 
   @override
-  String get detailWallet => 'Ví';
+  String get detailWallet => 'Nguồn tiền';
 
   @override
   String get detailCategory => 'Danh mục';
@@ -894,7 +902,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exportColumnAmount => 'Số tiền';
 
   @override
-  String get exportColumnWallet => 'Ví';
+  String get exportColumnWallet => 'Nguồn tiền';
 
   @override
   String get exportColumnNote => 'Ghi chú';
@@ -1124,7 +1132,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get filterCategories => 'Danh mục';
 
   @override
-  String get filterWallets => 'Ví';
+  String get filterWallets => 'Nguồn tiền';
 
   @override
   String get filterReset => 'Đặt lại';
@@ -1172,7 +1180,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editCategoryTitle => 'Đổi danh mục';
 
   @override
-  String get editWalletTitle => 'Đổi ví';
+  String get editWalletTitle => 'Đổi nguồn tiền';
 
   @override
   String get editWhenTitle => 'Đổi thời gian';
@@ -1211,7 +1219,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.';
 
   @override
-  String get applePaySteps => 'Cách cài';
+  String get applePayAddShortcut => 'Thêm phím tắt';
+
+  @override
+  String get applePayQuick1 =>
+      'Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.';
+
+  @override
+  String get applePayQuick2 =>
+      'Bật tự chạy: tab Tự động hoá → + → Giao dịch → chọn thẻ → Chạy ngay → chọn phím tắt Ghi vào Penny.';
+
+  @override
+  String get applePayOpenShortcuts => 'Mở app Phím tắt';
+
+  @override
+  String get applePaySteps => 'Cài thủ công';
 
   @override
   String get applePayStep1 => 'Mở app Phím tắt, chọn tab Tự động hoá, bấm +.';
@@ -1533,4 +1555,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get permissionLater => 'Để sau';
+
+  @override
+  String get widgetLeftTitle => 'Còn lại tháng này';
+
+  @override
+  String get widgetScan => 'Quét QR';
 }

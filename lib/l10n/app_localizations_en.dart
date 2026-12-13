@@ -28,30 +28,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencySuffix => '₫';
 
   @override
-  String get storageTitle => 'Where should your data live?';
-
-  @override
-  String get storageSubtitle => 'You can change this later in Settings.';
-
-  @override
-  String get storageLocalTitle => 'Only on this device';
-
-  @override
-  String get storageLocalBody =>
-      'No account needed. Data never leaves the phone; back up from time to time.';
-
-  @override
-  String get storageCloudTitle => 'Sync to the cloud';
-
-  @override
-  String get storageCloudBody =>
-      'Sign in with Google or Apple and use several devices.';
-
-  @override
-  String get storageCloudSoon => 'Coming soon';
-
-  @override
-  String get storageContinue => 'Continue';
+  String get storageLocalTitle => 'Data on this device';
 
   @override
   String get storageSignInTitle => 'Sign in to sync';
@@ -77,16 +54,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockFailed => 'Not unlocked. Try again.';
-
-  @override
-  String get lockKeyLost =>
-      'The Face ID key on this device no longer works. Sign in again to make a new one.';
-
-  @override
-  String get lockSignInAgain => 'Sign in again';
-
-  @override
-  String get lockWrongAccount => 'Sign in with the account this device syncs.';
 
   @override
   String homeMonth(int month) {
@@ -157,7 +124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNewCategory => 'Add';
 
   @override
-  String get addWallet => 'Wallet';
+  String get addWallet => 'Payment source';
 
   @override
   String get addDate => 'Date';
@@ -251,7 +218,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsStorageBody => 'Not synced to the cloud';
+  String get settingsStorageBody =>
+      'Back up to an encrypted file, kept where you choose';
 
   @override
   String get settingsBackup => 'Back up';
@@ -305,47 +273,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAllDone => 'All data deleted';
 
   @override
-  String get settingsCloudBody => 'Synced with your account';
-
-  @override
-  String get settingsMoveToCloud => 'Move to the cloud';
-
-  @override
-  String get moveToCloudTitle => 'Move your data to the cloud?';
-
-  @override
-  String get moveToCloudBody =>
-      'You sign in with Apple or Google, then the data on this device is copied into the account. The copy on this device stays as it is.';
-
-  @override
-  String get settingsMoveToDevice => 'Move to this device';
-
-  @override
-  String get moveToDeviceTitle => 'Move your data to this device?';
-
-  @override
-  String get moveToDeviceBody =>
-      'The cloud data replaces what is on this device, then you are signed out. The cloud copy stays until you delete the account.';
-
-  @override
-  String get moveDone => 'Your data has moved';
-
-  @override
-  String get moveNeedsNetwork =>
-      'Moving your data needs a connection. Try again later.';
-
-  @override
   String get settingsAccount => 'ACCOUNT';
-
-  @override
-  String get settingsSignOut => 'Sign out';
-
-  @override
-  String get signOutTitle => 'Sign out?';
-
-  @override
-  String get signOutBody =>
-      'Your data stays in the account. Sign in again to see it.';
 
   @override
   String get settingsDeleteAccount => 'Delete account';
@@ -432,6 +360,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanTitle => 'Scan QR';
+
+  @override
+  String get accountTitle => 'Backup & sync';
+
+  @override
+  String get accountSignedOutBody =>
+      'Your data always stays on this device. Sign in with Google or Apple to back it up, sync it and use it on another device.';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountSignedIn => 'Signed in';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutTitle => 'Sign out of Penny?';
+
+  @override
+  String get accountSignOutBody =>
+      'Your data stays on this device and in your account.';
+
+  @override
+  String get accountSoon => 'Sign-in will work once Penny turns on cloud sync.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String get syncNever => 'Not synced yet';
+
+  @override
+  String get syncNeedsUnlock => 'Confirm with Face ID to keep syncing';
+
+  @override
+  String get syncFailed => 'The last sync did not finish; Penny will try again';
+
+  @override
+  String get syncDone => 'Synced';
+
+  @override
+  String get syncOffline => 'Syncing needs a connection';
+
+  @override
+  String get syncSignInAgain =>
+      'The key on this device no longer works. Sign in again to sync.';
+
+  @override
+  String get syncAuto => 'Syncs by itself every 6 hours';
+
+  @override
+  String syncLast(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get scanReceiptNoCamera =>
+      'The camera did not open. Turn on camera access in Settings, or choose From photo.';
+
+  @override
+  String get scanModeQr => 'QR code';
+
+  @override
+  String get scanModeReceipt => 'Receipt';
+
+  @override
+  String get scanReceiptHint => 'Fit the whole receipt in the picture';
+
+  @override
+  String get scanReceiptShoot => 'Take photo';
 
   @override
   String get scanHint => 'Fit the payment QR code in the frame';
@@ -601,6 +604,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmAmountCopied => 'Amount copied, paste it in the bank app';
 
   @override
+  String get confirmQrInPhotos =>
+      'The QR code with the amount is in Photos. In your bank app, choose Scan QR → Photos to fill it in.';
+
+  @override
   String get confirmBankMissing =>
       'Could not open the bank app. Open it yourself and scan the code.';
 
@@ -652,7 +659,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetExcluded => 'LEFT OUT OF THE BUDGET';
 
   @override
-  String get budgetOff => 'Turn off daily budget';
+  String get budgetOff => 'Delete daily budget';
 
   @override
   String get budgetHomeToday => 'Today';
@@ -754,7 +761,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchHint => 'Note or category';
 
   @override
-  String get searchAllWallets => 'All wallets';
+  String get searchAllWallets => 'All payment sources';
 
   @override
   String get searchAllCategories => 'All categories';
@@ -813,7 +820,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailDeleteBody => 'Its bill photo is removed from Penny too.';
 
   @override
-  String get detailWallet => 'Wallet';
+  String get detailWallet => 'Payment source';
 
   @override
   String get detailCategory => 'Category';
@@ -892,7 +899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportColumnAmount => 'Amount';
 
   @override
-  String get exportColumnWallet => 'Wallet';
+  String get exportColumnWallet => 'Payment source';
 
   @override
   String get exportColumnNote => 'Note';
@@ -1128,7 +1135,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterCategories => 'Categories';
 
   @override
-  String get filterWallets => 'Wallets';
+  String get filterWallets => 'Payment sources';
 
   @override
   String get filterReset => 'Reset';
@@ -1176,7 +1183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editCategoryTitle => 'Change category';
 
   @override
-  String get editWalletTitle => 'Change wallet';
+  String get editWalletTitle => 'Change payment source';
 
   @override
   String get editWhenTitle => 'Change date and time';
@@ -1215,7 +1222,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in (still editable); you pick the category and save.';
 
   @override
-  String get applePaySteps => 'How to set it up';
+  String get applePayAddShortcut => 'Add shortcut';
+
+  @override
+  String get applePayQuick1 =>
+      'Tap Add shortcut, then Add in the Shortcuts app.';
+
+  @override
+  String get applePayQuick2 =>
+      'Turn on auto-run: Automation tab → + → Transaction → pick your card → Run Immediately → choose the Log to Penny shortcut.';
+
+  @override
+  String get applePayOpenShortcuts => 'Open Shortcuts';
+
+  @override
+  String get applePaySteps => 'Set up by hand';
 
   @override
   String get applePayStep1 =>
@@ -1538,4 +1559,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionLater => 'Later';
+
+  @override
+  String get widgetLeftTitle => 'Left this month';
+
+  @override
+  String get widgetScan => 'Scan QR';
 }

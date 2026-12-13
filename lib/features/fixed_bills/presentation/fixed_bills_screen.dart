@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_refresh.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
@@ -31,40 +33,45 @@ class FixedBillsScreen extends ConsumerWidget {
       backgroundColor: palette.background,
       appBar: AppHeaderBar(title: l10n.fixedBillsTitle, large: true),
       body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
-          children: <Widget>[
-            if (bills.hasValue && items.isEmpty)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.h32),
-                child: Column(
-                  children: <Widget>[
-                    AppIcon(AppIcons.qr, size: AppIconSize.large, color: palette.primary),
-                    SizedBox(height: AppSpacing.h12),
-                    Text(l10n.fixedBillsEmpty, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-                  ],
-                ),
-              ),
-            if (items.isNotEmpty)
-              AppCard(
-                child: Column(
-                  children: <Widget>[
-                    for (final (int index, SavedQr bill) in items.indexed) ...<Widget>[
-                      if (index > 0) AppDivider(inset: AppSpacing.dividerBadgeInset),
-                      FixedBillTile(
-                        bill: bill,
-                        onTap: () => context.push('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=${bill.id}'),
-                        trailing: IconButton(
-                          tooltip: l10n.commonEdit,
-                          onPressed: () => context.push('${AppRoutes.fixedBill}?${AppRoutes.idParam}=${bill.id}'),
-                          icon: AppIcon(AppIcons.edit, color: palette.muted),
-                        ),
-                      ),
+        child: AppRefresh(
+          screen: 'fixed bills',
+          providers: <ProviderOrFamily>[savedQrsProvider],
+          child: ListView(
+            physics: AppRefresh.physics,
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
+            children: <Widget>[
+              if (bills.hasValue && items.isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.h32),
+                  child: Column(
+                    children: <Widget>[
+                      AppIcon(AppIcons.qr, size: AppIconSize.large, color: palette.primary),
+                      SizedBox(height: AppSpacing.h12),
+                      Text(l10n.fixedBillsEmpty, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-          ],
+              if (items.isNotEmpty)
+                AppCard(
+                  child: Column(
+                    children: <Widget>[
+                      for (final (int index, SavedQr bill) in items.indexed) ...<Widget>[
+                        if (index > 0) AppDivider(inset: AppSpacing.dividerBadgeInset),
+                        FixedBillTile(
+                          bill: bill,
+                          onTap: () => context.push('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=${bill.id}'),
+                          trailing: IconButton(
+                            tooltip: l10n.commonEdit,
+                            onPressed: () => context.push('${AppRoutes.fixedBill}?${AppRoutes.idParam}=${bill.id}'),
+                            icon: AppIcon(AppIcons.edit, color: palette.muted),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: AppBottomActions(

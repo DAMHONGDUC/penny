@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../payment_methods/presentation/wallet_mark.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/platform/photo_library.dart';
 import '../../../core/router/app_routes.dart';
@@ -17,6 +18,7 @@ import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/widgets/app_wheel_picker_sheet.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -414,13 +416,19 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
 
   Future<void> _pickDate() async {
     final DateTime now = DateTime.now();
-    final DateTime? picked = await showDatePicker(context: context, initialDate: _dueDate ?? now, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 5));
+    final DateTime? picked = await AppWheelPickerSheet.date(
+      context,
+      title: AppLocalizations.of(context).fixedBillDueDate,
+      initial: _dueDate ?? now,
+      first: DateTime(now.year - 1),
+      last: DateTime(now.year + 5),
+    );
 
     if (picked != null && mounted) setState(() => _dueDate = picked);
   }
 
   Future<void> _pickTime() async {
-    final TimeOfDay? picked = await showTimePicker(context: context, initialTime: _time);
+    final TimeOfDay? picked = await AppWheelPickerSheet.time(context, title: AppLocalizations.of(context).fixedBillRemindAt, initial: _time);
 
     if (picked != null && mounted) setState(() => _remindMinutes = picked.hour * Duration.minutesPerHour + picked.minute);
   }
@@ -533,9 +541,6 @@ class _CardSegment extends StatelessWidget {
 class _QrCard extends StatelessWidget {
   const _QrCard({required this.qr, required this.onScan, required this.onSave});
 
-  /// Digits of the account shown; the rest is masked.
-  static const int visibleDigits = 4;
-
   final PaymentQr? qr;
   final VoidCallback onScan;
   final VoidCallback onSave;
@@ -546,9 +551,9 @@ class _QrCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final PaymentQr? code = qr;
     final String? bin = code?.bankBin;
-    final String? number = code?.accountNumber;
     final String? bank = bin == null ? null : (BankDirectory.byBin(bin)?.name ?? bin);
-    final String? account = number == null ? null : (number.length <= visibleDigits ? number : '••• ${number.substring(number.length - visibleDigits)}');
+    // In full: the owner checks it against the payee before paying, and it sits behind the app lock like the rest.
+    final String? account = code?.accountNumber;
 
     return AppCard(
       radius: AppSpacing.r20,
@@ -585,7 +590,13 @@ class _QrCard extends StatelessWidget {
                     style: AppTypography.bodyStrong(palette),
                   ),
                   if (bank != null && account != null)
-                    Text('$bank · $account', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                    Row(
+                      children: <Widget>[
+                        WalletMark.bank(bin: bin!, size: AppSpacing.walletMarkSmall),
+                        SizedBox(width: AppSpacing.w8),
+                        Flexible(child: Text('$bank · $account', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular))),
+                      ],
+                    ),
                   SizedBox(height: AppSpacing.h8),
                   // Both buttons span the column, so they are one size whatever their labels.
                   SizedBox(

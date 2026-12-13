@@ -8,6 +8,7 @@ sd_ios_app(
   targets: [
     { name: "Runner", bundle_id: "app.dd.penny", entitlements: "Runner/Runner.entitlements" },
     { name: "PennyShare", bundle_id: "app.dd.penny.PennyShare", entitlements: "PennyShare/PennyShare.entitlements" },
+    { name: "PennyWidget", bundle_id: "app.dd.penny.PennyWidget", entitlements: "PennyWidget/PennyWidget.entitlements" },
   ],
   flavors: %w[dev prod],
 )

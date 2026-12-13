@@ -9,7 +9,6 @@ import '../storage_mode/providers.dart';
 import 'data/cloud_merchant_repository.dart';
 import 'data/local_merchant_repository.dart';
 import 'domain/merchant_repository.dart';
-import 'domain/viet_qr.dart';
 
 final Provider<MerchantRepository> merchantRepositoryProvider = Provider<MerchantRepository>((Ref ref) {
   final UserStore? store = ref.watch(cloudStoreProvider);
@@ -49,11 +48,7 @@ final class MockScanController extends Notifier<bool> {
 
 /// The sample code a mock scan returns: a named payee with an amount, and no one-time reference, so it can become a fixed bill.
 abstract final class MockScan {
-  static final String payload = VietQrCodec.encode(
-    bankBin: '970436',
-    accountNumber: '1023456789',
-    accountName: 'NGUYEN VAN AN',
-    amount: 150000,
-    purpose: 'Thanh toan don hang',
-  );
+  /// A bank transfer to NGUYEN VAN AN (Vietcombank 1023456789), 150.000 đ, "Thanh toan don hang".
+  static const String payload =
+      '00020101021238540010A00000072701240006970436011010234567890208QRIBFTTA530370454061500005802VN5913NGUYEN VAN AN62230819Thanh toan don hang6304C052';
 }

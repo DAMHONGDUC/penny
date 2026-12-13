@@ -34,14 +34,14 @@ import '../../transactions/presentation/widgets/wallet_picker.dart';
 import '../../transactions/providers.dart';
 import '../domain/bank_directory.dart';
 import '../domain/merchant_repository.dart';
-import '../domain/viet_qr.dart';
+import '../domain/payment_qr.dart';
 import '../providers.dart';
 
 /// Confirm payment (04): payee, amount, category, wallet, the fixed bill switch, then save as pending and open the bank app.
 class QrConfirmScreen extends ConsumerStatefulWidget {
   const QrConfirmScreen({super.key, required this.qr, this.bill});
 
-  final VietQr qr;
+  final PaymentQr qr;
 
   /// Set when paying a saved fixed bill.
   final SavedQr? bill;
@@ -59,7 +59,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   bool _showErrors = false;
   bool _saving = false;
 
-  VietQr get _qr => widget.qr;
+  PaymentQr get _qr => widget.qr;
 
   /// A code that carries its own amount is paid as is.
   bool get _amountLocked => _qr.amount != null;
@@ -110,7 +110,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     final BankApp? payBank = BankDirectory.byWallet(walletId);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
     final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
-    final String payee = _bill?.name ?? _qr.accountName ?? BankDirectory.byBin(_qr.bankBin)?.name ?? _qr.bankBin;
+    final String payee = _bill?.name ?? _qr.payeeName ?? BankDirectory.byBin(_qr.bankBin)?.name ?? l10n.confirmPayeeUnknown;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -289,9 +289,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
           name: payee,
           iconKey: 'bills',
           payload: _qr.payload,
-          bankBin: _qr.bankBin,
-          accountNumber: _qr.accountNumber,
-          accountName: _qr.accountName ?? '',
+          payeeName: _qr.payeeName ?? '',
           amountMode: AmountMode.last,
           amount: MoneyUtils.parse(_amount.text),
           categoryId: _categoryId ?? 'bills',
@@ -365,7 +363,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
             l10n: l10n,
           );
 
-      await ref.read(merchantRepositoryProvider).remember(_qr.merchantKey, categoryId: category.id, displayName: _qr.accountName ?? '');
+      await ref.read(merchantRepositoryProvider).remember(_qr.merchantKey, categoryId: category.id, displayName: _qr.payeeName ?? '');
       ref.read(pendingPromptProvider.notifier).ask(id);
       await Clipboard.setData(ClipboardData(text: '$amount'));
       final bool opened = await _openBank(walletId);
@@ -399,19 +397,20 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   }
 }
 
-/// Who receives the money, in full so the user can check it before paying: bank, account number, holder.
+/// Who receives the money, so the user can check it before paying; a bank transfer code also shows bank, account number and holder.
 class _Payee extends StatelessWidget {
   const _Payee({required this.name, required this.qr});
 
   final String name;
-  final VietQr qr;
+  final PaymentQr qr;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String bank = BankDirectory.byBin(qr.bankBin)?.name ?? l10n.confirmUnknownBank(qr.bankBin);
-    final String? holder = qr.accountName;
+    final String? bin = qr.bankBin;
+    final String? account = qr.accountNumber;
+    final String? holder = qr.payeeName;
 
     // The one card on the screen in the brand tint: who gets the money is what the user must check first.
     return AppCard(
@@ -444,18 +443,17 @@ class _Payee extends StatelessWidget {
                     ),
                   ),
                 ),
-                AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.income),
-                SizedBox(width: AppSpacing.w4),
-                Text('VietQR', style: AppTypography.captionStrong(palette).copyWith(color: palette.income)),
               ],
             ),
           ),
-          const AppDivider(),
-          AppRow(label: l10n.confirmPayeeBank, trailing: _PayeeValue(bank)),
-          const AppDivider(),
-          AppRow(label: l10n.confirmPayeeAccount, trailing: _PayeeValue(qr.accountNumber, tabular: true)),
-          const AppDivider(),
-          AppRow(label: l10n.confirmPayeeHolder, trailing: _PayeeValue(holder ?? l10n.confirmPayeeNotInCode, muted: holder == null)),
+          if (bin != null && account != null) ...<Widget>[
+            const AppDivider(),
+            AppRow(label: l10n.confirmPayeeBank, trailing: _PayeeValue(BankDirectory.byBin(bin)?.name ?? l10n.confirmUnknownBank(bin))),
+            const AppDivider(),
+            AppRow(label: l10n.confirmPayeeAccount, trailing: _PayeeValue(account, tabular: true)),
+            const AppDivider(),
+            AppRow(label: l10n.confirmPayeeHolder, trailing: _PayeeValue(holder ?? l10n.confirmPayeeNotInCode, muted: holder == null)),
+          ],
         ],
       ),
     );
@@ -522,30 +520,19 @@ class _CategoryValue extends StatelessWidget {
 class QrConfirmRoute extends ConsumerWidget {
   const QrConfirmRoute({super.key, this.qr, this.savedQrId});
 
-  final VietQr? qr;
+  final PaymentQr? qr;
   final String? savedQrId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = context.palette;
-    final VietQr? scanned = qr;
+    final PaymentQr? scanned = qr;
 
     if (scanned != null) return QrConfirmScreen(qr: scanned);
     final SavedQr? bill = (ref.watch(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr b) => b.id == savedQrId).firstOrNull;
-    final VietQr? saved = bill == null ? null : _parse(bill.payload);
 
-    if (bill == null || saved == null) return Scaffold(backgroundColor: palette.background);
+    if (bill == null) return Scaffold(backgroundColor: palette.background);
 
-    return QrConfirmScreen(qr: saved, bill: bill);
-  }
-
-  static VietQr? _parse(String payload) {
-    try {
-      return VietQrCodec.parse(payload);
-    } on VietQrInvalid catch (error) {
-      AppLogger.warning(LogFlow.qr, 'saved code unreadable', <String, Object?>{'problem': error.problem.name});
-
-      return null;
-    }
+    return QrConfirmScreen(qr: PaymentQrReader.read(bill.payload), bill: bill);
   }
 }

@@ -16,7 +16,7 @@ import '../../features/fixed_bills/presentation/fixed_bill_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
 import '../../features/lock/providers.dart';
-import '../../features/qr/domain/viet_qr.dart';
+import '../../features/qr/domain/payment_qr.dart';
 import '../../features/qr/presentation/pending_screen.dart';
 import '../../features/qr/presentation/qr_confirm_screen.dart';
 import '../../features/qr/presentation/scan_screen.dart';
@@ -96,7 +96,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
           fullscreenDialog: true,
-          child: QrConfirmRoute(qr: state.extra is VietQr ? state.extra! as VietQr : null, savedQrId: state.uri.queryParameters[AppRoutes.idParam]),
+          child: QrConfirmRoute(qr: state.extra is PaymentQr ? state.extra! as PaymentQr : null, savedQrId: state.uri.queryParameters[AppRoutes.idParam]),
         ),
       ),
       GoRoute(

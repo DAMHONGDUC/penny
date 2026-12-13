@@ -21,11 +21,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../../fixed_bills/presentation/fixed_bill_tile.dart';
 import '../../fixed_bills/providers.dart';
-import '../domain/viet_qr.dart';
+import '../domain/payment_qr.dart';
 import '../providers.dart';
-import 'qr_messages.dart';
 import 'scan_frame.dart';
 import 'scan_overlay.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
 
 /// Scan (04 entry): the camera, "From photo", and the fixed bills one tap away.
 /// In pick mode it returns the payload to the caller instead of opening the confirm screen.
@@ -48,12 +49,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   /// One code at a time: the camera keeps reporting the same code while it is in view.
   bool _handling = false;
-  String? _lastRefused;
 
   @override
   void initState() {
     super.initState();
-    if (_mocking) WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mock());
+    if (_mocking) {
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mock());
+    } else {
+      // The scanner asks for the camera itself; once it was refused, show how to turn it back on.
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) => PermissionGuard.guideIfDenied(context, ref, AppPermission.camera));
+    }
   }
 
   Future<void> _mock() async {
@@ -176,7 +181,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   void _onDetect(BarcodeCapture capture) {
     final String? raw = capture.barcodes.map((Barcode code) => code.rawValue).nonNulls.firstOrNull;
 
-    if (raw == null || _handling || raw == _lastRefused) return;
+    if (raw == null || raw.trim().isEmpty || _handling) return;
     _handle(raw);
   }
 
@@ -191,7 +196,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       final String? raw = capture?.barcodes.map((Barcode code) => code.rawValue).nonNulls.firstOrNull;
 
       AppLogger.info(LogFlow.qr, 'photo analysed', <String, Object?>{'found': raw != null});
-      if (raw == null) {
+      if (raw == null || raw.trim().isEmpty) {
         await AppMotion.failure();
         if (mounted) AppNotice(message: l10n.scanNoCode, kind: AppNoticeKind.error).show(context);
 
@@ -204,14 +209,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     }
   }
 
+  /// Any code is a payment: nothing is refused, what the code does not say the user fills in.
   Future<void> _handle(String raw) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
     _handling = true;
     try {
-      final VietQr qr = VietQrCodec.parse(raw);
+      final PaymentQr qr = PaymentQrReader.read(raw);
 
-      AppLogger.info(LogFlow.qr, 'scanned', <String, Object?>{'bank': qr.bankBin, 'dynamic': qr.isDynamic, 'oneTime': qr.isOneTime, 'pick': widget.pick});
+      AppLogger.info(LogFlow.qr, 'scanned', <String, Object?>{
+        'bankTransfer': qr.isBankTransfer,
+        'named': qr.payeeName != null,
+        'amount': qr.amount != null,
+        'dynamic': qr.isDynamic,
+        'oneTime': qr.isOneTime,
+        'pick': widget.pick,
+      });
       await AppMotion.success();
       if (!mounted) return;
       if (widget.pick) {
@@ -220,11 +231,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         return;
       }
       context.pushReplacement(AppRoutes.qrConfirm, extra: qr);
-    } on VietQrInvalid catch (error) {
-      AppLogger.warning(LogFlow.qr, 'refused', <String, Object?>{'problem': error.problem.name});
-      _lastRefused = raw;
-      await AppMotion.failure();
-      if (mounted) AppNotice(message: QrMessages.of(l10n, error.problem), kind: AppNoticeKind.error).show(context);
     } finally {
       _handling = false;
     }

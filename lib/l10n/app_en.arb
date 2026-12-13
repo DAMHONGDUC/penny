@@ -201,7 +201,6 @@
   "budgetHideAmounts": "Hide amounts on the lock screen",
   "budgetExcluded": "LEFT OUT OF THE BUDGET",
   "budgetOff": "Turn off daily budget",
-  "budgetPermissionDenied": "Notifications are off. Penny still shows the state on Overview.",
   "budgetHomeToday": "Today",
   "budgetHomeValue": "{spent} / {limit}",
   "budgetHomeSet": "Set a daily budget",

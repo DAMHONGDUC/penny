@@ -875,10 +875,6 @@
   "@budgetOff": {
     "description": "Destructive link"
   },
-  "budgetPermissionDenied": "Chưa có quyền thông báo. Penny vẫn hiện trạng thái trên Tổng quan.",
-  "@budgetPermissionDenied": {
-    "description": "Permission denied"
-  },
   "budgetHomeToday": "Hôm nay",
   "@budgetHomeToday": {
     "description": "Home row label"

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +14,10 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/app_presenters.dart';
 import 'features/lock/providers.dart';
 import 'features/settings/providers.dart';
+import 'features/sync/domain/sync_state.dart';
+import 'features/sync/providers.dart';
 import 'features/fixed_bills/presentation/reminder_sync.dart';
+import 'features/home_widget/home_widget_updater.dart';
 import 'l10n/app_localizations.dart';
 
 class PennyApp extends ConsumerStatefulWidget {
@@ -45,7 +50,10 @@ class _PennyAppState extends ConsumerState<PennyApp> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onHide: () => ref.read(lockProvider.notifier).appPaused(),
-      onShow: () => ref.read(lockProvider.notifier).appResumed(),
+      onShow: () {
+        ref.read(lockProvider.notifier).appResumed();
+        unawaited(ref.read(syncProvider.notifier).syncIfDue());
+      },
     );
   }
 
@@ -61,6 +69,9 @@ class _PennyAppState extends ConsumerState<PennyApp> {
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final AppLanguage? language = ref.watch(languageProvider);
     final AppStyle style = ref.watch(appStyleProvider);
+
+    // Kept alive for the app's lifetime, so the 6-hour sync runs without the account card on screen.
+    ref.listen<SyncState>(syncProvider, (SyncState? _, SyncState _) {});
 
     return ScreenUtilInit(
       designSize: PennyApp.designSize,
@@ -82,7 +93,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: router,
-        builder: (BuildContext _, Widget? child) => ReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink())),
+        builder: (BuildContext _, Widget? child) => ReminderSync(child: HomeWidgetUpdater(child: KeyboardDismiss(child: child ?? const SizedBox.shrink()))),
       ),
     );
   }

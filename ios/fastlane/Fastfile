@@ -1,6 +1,6 @@
 # Penny's iOS lanes come from script-tools: beta (build + TestFlight), upload, preflight, certificates.
-# From the root: make release-ios-prod. From ios/: bundle exec fastlane <lane> flavor:prod.
-# Credentials are read from the fastlane env file that make env-prod installs from env_assets/ (never committed).
+# From the root: make release-ios-dev | make release-ios-prod. From ios/: bundle exec fastlane <lane> flavor:dev|prod.
+# Credentials are read from the fastlane env file that make env-<flavor> installs from env_assets/ (never committed).
 import "../../packages/script-tools/flutter/fastlane/Fastfile"
 
 sd_ios_app(
@@ -9,5 +9,5 @@ sd_ios_app(
     { name: "Runner", bundle_id: "app.dd.penny", entitlements: "Runner/Runner.entitlements" },
     { name: "PennyShare", bundle_id: "app.dd.penny.PennyShare", entitlements: "PennyShare/PennyShare.entitlements" },
   ],
-  flavors: %w[prod],
+  flavors: %w[dev prod],
 )

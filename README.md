@@ -47,25 +47,30 @@ Phone-only mode keeps everything in an on-device SQLite database (drift). Backup
 
 ## Commands (script-tools)
 
-The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). The root `Makefile` gives them short names; `make` lists them. Settings are in `script-tools.properties`: Penny has one flavor, `prod`.
+The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). The root `Makefile` gives them short names; `make` lists them. Settings are in `script-tools.properties`: Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
 
 | Command | Does |
 |---|---|
 | `make setup` / `make setup-deep` | Wipe build outputs, submodules onto their branch, `pub get`, l10n, build_runner (`-deep` also clears DerivedData) |
 | `make analyze` / `make test [TEST=<path>]` | `flutter analyze --fatal-infos` / the tests |
 | `make pull` / `make push` | Submodules and the project to their latest / pushed, never forced |
-| `make env-prod` | Copies the real config from `env_assets/` (gitignored) into place |
-| `make release-ios-prod [NOTE="..."]` | `env-prod`, then fastlane `beta`: builds the IPA, uploads to TestFlight |
-| `make release-android-prod` | `env-prod`, then the release APK and AAB into `Release/` |
+| `make env-dev` / `make env-prod` | Copies the flavor's real config from `env_assets/` (gitignored) into place |
+| `make release-ios-dev` / `make release-ios-prod [NOTE="..."]` | `env-<flavor>`, then fastlane `beta`: builds the IPA, uploads to TestFlight |
+| `make release-android-<flavor>` | `env-<flavor>`, then the release APK and AAB into `Release/` |
 | `make icon` | Launcher icons from `assets/images/app_icon.png` |
 
-`make env-prod` needs these files in `env_assets/` (none of them is committed):
+`env_assets/` (none of it is committed) holds one folder per flavor and the shared files at the top:
 
-| File | Copied to |
-|---|---|
-| `prod.json` | `env/prod.json` |
-| `fastlane.env` | the fastlane env file in `ios/fastlane/`, read by every lane: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_FILEPATH`, `MATCH_GIT_URL`, `MATCH_PASSWORD` |
-| `prod-Info.plist` | `ios/Runner/Info.plist` |
+```text
+env_assets/
+  fastlane.env        shared: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILEPATH, MATCH_GIT_URL, MATCH_PASSWORD
+  dev/
+    env.json          -> env/dev.json (dart-defines; {} while Penny has none)
+    Info.plist        -> ios/Runner/Info.plist (a copy of the committed one)
+  prod/
+    env.json
+    Info.plist
+```
 
 The iOS lanes are imported from script-tools (`ios/fastlane/Fastfile` only declares the team, the app and its share extension): `beta`, `upload`, `preflight`, `certificates`. Signing is fastlane match (`ios/fastlane/Matchfile`). Never archive from Xcode.
 

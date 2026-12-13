@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_refresh.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -47,11 +49,16 @@ class PendingScreen extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h24),
-                itemCount: items.length,
-                separatorBuilder: (BuildContext _, int _) => SizedBox(height: AppSpacing.h12),
-                itemBuilder: (BuildContext _, int index) => PendingCard(record: items[index]),
+              child: AppRefresh(
+                screen: 'pending',
+                providers: <ProviderOrFamily>[pendingTransactionsProvider],
+                child: ListView.separated(
+                  physics: AppRefresh.physics,
+                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h24),
+                  itemCount: items.length,
+                  separatorBuilder: (BuildContext _, int _) => SizedBox(height: AppSpacing.h12),
+                  itemBuilder: (BuildContext _, int index) => PendingCard(record: items[index]),
+                ),
               ),
             ),
             AppBottomActions(

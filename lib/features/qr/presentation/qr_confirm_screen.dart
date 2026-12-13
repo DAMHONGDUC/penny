@@ -1,9 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../payment_methods/presentation/wallet_mark.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
+import '../../../core/platform/photo_library.dart';
+import '../../fixed_bills/presentation/qr_picture.dart';
+import '../domain/vietqr_builder.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
@@ -114,7 +122,11 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppHeaderBar(title: l10n.confirmTitle),
+      appBar: AppHeaderBar(
+        title: l10n.confirmTitle,
+        // Once the code is a fixed bill, editing that bill is a screen-level action, in the bar.
+        actions: <Widget>[if (_bill != null) AppRoundButton(icon: AppIcons.edit, label: l10n.commonEdit, onTap: () => unawaited(_editFixed()))],
+      ),
       body: SafeArea(
         child: Column(
           children: <Widget>[
@@ -213,23 +225,13 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                           ),
                         ),
                         const AppDivider(),
-                        // The switch, and Sửa beside it once the bill exists. A one-time code only says why it cannot be one.
+                        // The switch; Sửa sits in the app bar once the bill exists. A one-time code only says why it cannot be one.
                         AppRow(
                           label: l10n.confirmFixedSwitch,
                           subtitle: _qr.isOneTime ? l10n.qrOneTime : null,
                           trailing: _qr.isOneTime
                               ? null
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    if (_bill != null)
-                                      TextButton(
-                                        onPressed: _editFixed,
-                                        child: Text(l10n.commonEdit, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
-                                      ),
-                                    AppSwitch(value: _bill != null, semanticLabel: l10n.confirmFixedSwitch, onChanged: (bool on) => _setFixed(on, payee, walletId)),
-                                  ],
-                                ),
+                              : AppSwitch(value: _bill != null, semanticLabel: l10n.confirmFixedSwitch, onChanged: (bool on) => _setFixed(on, payee, walletId)),
                         ),
                       ],
                     ),
@@ -366,16 +368,40 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
       await ref.read(merchantRepositoryProvider).remember(_qr.merchantKey, categoryId: category.id, displayName: _qr.payeeName ?? '');
       ref.read(pendingPromptProvider.notifier).ask(id);
       await Clipboard.setData(ClipboardData(text: '$amount'));
+      final bool inPhotos = await _qrToPhotos(amount);
       final bool opened = await _openBank(walletId);
 
       if (!mounted) return;
-      AppNotice(message: opened ? l10n.confirmAmountCopied : l10n.confirmBankMissing, kind: opened ? AppNoticeKind.success : AppNoticeKind.error).show(context);
+      final String message = !opened ? l10n.confirmBankMissing : (inPhotos ? l10n.confirmQrInPhotos : l10n.confirmAmountCopied);
+
+      AppNotice(message: message, kind: opened ? AppNoticeKind.success : AppNoticeKind.error).show(context);
       context.go(AppRoutes.home);
     } catch (error) {
       // Logged with its stack where it failed.
       if (!mounted) return;
       setState(() => _saving = false);
       AppNotice(message: l10n.addSaveFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  /// No bank app takes a transfer through a public link (Zalo's autofill is a private partner deal), but every one reads
+  /// a VietQR from Photos. So the code, with the amount the user settled on, goes to Recents first; in the bank app
+  /// Quét QR → Ảnh fills in bank, account, holder and amount. Add-only Photos access, asked here the first time.
+  Future<bool> _qrToPhotos(int amount) async {
+    final String? payload = VietQrBuilder.forPayment(_qr, amount);
+
+    if (payload == null || !mounted || !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return false;
+    try {
+      final PhotoSaveResult result = await PhotoLibrary.save(await QrPicture.png(payload), album: false);
+      final bool saved = result != PhotoSaveResult.denied;
+
+      AppLogger.info(LogFlow.qr, 'qr to photos for the bank app', <String, Object?>{'saved': saved, 'rebuilt': payload != _qr.payload});
+
+      return saved;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.qr, 'qr to photos failed', error, stackTrace);
+
+      return false;
     }
   }
 
@@ -448,7 +474,17 @@ class _Payee extends StatelessWidget {
           ),
           if (bin != null && account != null) ...<Widget>[
             const AppDivider(),
-            AppRow(label: l10n.confirmPayeeBank, trailing: _PayeeValue(BankDirectory.byBin(bin)?.name ?? l10n.confirmUnknownBank(bin))),
+            AppRow(
+              label: l10n.confirmPayeeBank,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  WalletMark.bank(bin: bin),
+                  SizedBox(width: AppSpacing.w8),
+                  _PayeeValue(BankDirectory.byBin(bin)?.name ?? l10n.confirmUnknownBank(bin)),
+                ],
+              ),
+            ),
             const AppDivider(),
             AppRow(label: l10n.confirmPayeeAccount, trailing: _PayeeValue(account, tabular: true)),
             const AppDivider(),

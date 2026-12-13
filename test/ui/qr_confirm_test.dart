@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:penny/features/payment_methods/presentation/wallet_mark.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/theme/app_icons.dart';
@@ -63,15 +64,15 @@ void main() {
     // The last one: the payee card above also names the bank.
     await tester.tap(find.text('Vietcombank').last);
     await TestApp.settle(tester);
-    expect(find.text('Đổi ví'), findsOneWidget);
+    expect(find.text('Đổi nguồn tiền'), findsOneWidget);
     expect(find.text('Lưu'), findsNothing);
-    // Each wallet wears its kind: notes for cash, a bank, an e-wallet.
+    // Cash keeps its notes icon; each bank and e-wallet wears its own brand mark.
     expect(find.byIcon(AppIcons.cash), findsOneWidget);
-    expect(find.byIcon(AppIcons.eWallet), findsOneWidget);
+    expect(find.byType(WalletMark), findsWidgets);
 
     await tester.tap(find.text('MoMo'));
     await TestApp.settle(tester);
-    expect(find.text('Đổi ví'), findsNothing);
+    expect(find.text('Đổi nguồn tiền'), findsNothing);
     expect(find.text('Lưu & mở MoMo'), findsOneWidget);
     await app.close(tester);
   });

@@ -68,9 +68,7 @@ void main() {
       name: 'Điện',
       iconKey: 'bolt',
       payload: '000201',
-      bankBin: '970436',
-      accountNumber: '0123',
-      accountName: 'EVN',
+      payeeName: 'EVN',
       amountMode: 'last',
       amount: 620000,
       categoryId: 'bills',
@@ -78,6 +76,7 @@ void main() {
       repeat: 'monthly',
       dueDay: 15,
       dueDate: null,
+      remindOn: false,
       remindOffsets: '3,1,0',
       remindMinutes: 480,
       remindOverdue: false,
@@ -91,7 +90,7 @@ void main() {
   });
 
   test('budget settings and excluded categories share one document', () {
-    const BudgetSettingsRow row = BudgetSettingsRow(id: 1, dailyAmount: 300000, alertAt80: false, alertOver: true, hideAmounts: false);
+    const BudgetSettingsRow row = BudgetSettingsRow(id: 1, dailyAmount: 300000, notify: false, alertAt80: false, alertOver: true, hideAmounts: false);
     const List<BudgetExcludedCategoryRow> excluded = <BudgetExcludedCategoryRow>[
       BudgetExcludedCategoryRow(categoryId: 'rent'),
       BudgetExcludedCategoryRow(categoryId: 'bills'),

@@ -1,7 +1,7 @@
 name: penny
 description: "Penny – a personal expense ledger for iOS and Android."
 publish_to: 'none'
-version: 1.0.0+8
+version: 1.0.0+9
 
 environment:
   sdk: ^3.14.2

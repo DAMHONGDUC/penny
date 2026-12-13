@@ -39,10 +39,20 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>vietcombankmobile</string>
+		<string>vietinbankipay</string>
+		<string>momo</string>
+		<string>bidv.smartbanking.partner</string>
+		<string>tcb</string>
+		<string>mbbank</string>
+		<string>acbone</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Penny dùng camera để quét mã VietQR và chụp ảnh hoá đơn.</string>
+	<string>Penny dùng camera để quét mã QR thanh toán và chụp ảnh hoá đơn.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Penny dùng Face ID để mở khoá sổ chi tiêu của bạn.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

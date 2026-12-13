@@ -6,10 +6,11 @@ import 'package:penny/core/theme/app_icons.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import 'package:penny/features/fixed_bills/domain/saved_qr.dart';
-import 'package:penny/features/qr/domain/viet_qr.dart';
+import 'package:penny/features/qr/domain/payment_qr.dart';
 import 'package:penny/features/transactions/data/repositories/local_transaction_repository.dart';
 import 'package:penny/features/transactions/domain/entities/transaction_record.dart';
 
+import '../helpers/qr_codes.dart';
 import '../helpers/test_app.dart';
 
 void main() {
@@ -96,7 +97,7 @@ void main() {
 
   testWidgets('a one-time code cannot become a fixed bill', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
-    final VietQr qr = VietQrCodec.parse(VietQrCodec.encode(bankBin: '970436', accountNumber: '0123456789', amount: 150000, reference: 'HD1'));
+    final PaymentQr qr = PaymentQrReader.read(QrCodes.bankTransfer(bankBin: '970436', accountNumber: '0123456789', amount: 150000, reference: 'HD1'));
 
     await app.open(tester, AppRoutes.qrConfirm, extra: qr);
     expect(find.text('Xác nhận thanh toán'), findsOneWidget);
@@ -108,7 +109,7 @@ void main() {
 
   testWidgets('the fixed bill switch on a static code saves the bill', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
-    final VietQr qr = VietQrCodec.parse(VietQrCodec.encode(bankBin: '970436', accountNumber: '0123456789', accountName: 'CHU NHA'));
+    final PaymentQr qr = PaymentQrReader.read(QrCodes.bankTransfer(bankBin: '970436', accountNumber: '0123456789', payeeName: 'CHU NHA'));
 
     await app.open(tester, AppRoutes.qrConfirm, extra: qr);
     await TestApp.scrollTo(tester, find.byType(Switch));
@@ -117,7 +118,8 @@ void main() {
 
     final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
 
-    expect(saved.single.accountNumber, '0123456789');
+    expect(PaymentQrReader.read(saved.single.payload).accountNumber, '0123456789');
+    expect(saved.single.payeeName, 'CHU NHA');
     expect(saved.single.name, 'CHU NHA');
     expect(find.widgetWithText(TextButton, 'Sửa'), findsOneWidget);
     await app.close(tester);

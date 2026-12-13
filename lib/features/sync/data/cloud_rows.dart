@@ -1,5 +1,5 @@
 import '../../../core/db/app_database.dart';
-import '../../../core/firebase/cloud_seed.dart';
+import '../../transactions/data/cloud/wallet_doc.dart';
 import '../../../core/firebase/cloud_write.dart';
 import '../../budget/data/cloud/budget_doc.dart';
 import '../../budget/domain/budget.dart';
@@ -7,8 +7,8 @@ import '../../categories/data/cloud/category_doc.dart';
 import '../../fixed_bills/data/cloud/saved_qr_doc.dart';
 import '../../fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
-import '../../qr/data/cloud_merchant_repository.dart';
-import '../../receipt/data/cloud_receipt_repository.dart';
+import '../../qr/data/cloud/merchant_doc.dart';
+import '../../receipt/data/cloud/receipt_doc.dart';
 import '../../transactions/data/cloud/transaction_doc.dart';
 
 /// Drift rows ⇄ Firestore documents for moving data between the device and the cloud.
@@ -116,10 +116,10 @@ abstract final class CloudRows {
         billThumbPath: data[TransactionDoc.billThumbPath] as String?,
       );
 
-  static Map<String, Object?> wallet(WalletRow row) => <String, Object?>{CloudSeed.walletName: row.name, CloudSeed.walletOrder: row.sortOrder};
+  static Map<String, Object?> wallet(WalletRow row) => <String, Object?>{WalletDoc.name: row.name, WalletDoc.sortOrder: row.sortOrder};
 
   static WalletRow walletRow(String id, Map<String, Object?> data) =>
-      WalletRow(id: id, name: data[CloudSeed.walletName] as String? ?? id, sortOrder: (data[CloudSeed.walletOrder] as num?)?.toInt() ?? 0);
+      WalletRow(id: id, name: data[WalletDoc.name] as String? ?? id, sortOrder: (data[WalletDoc.sortOrder] as num?)?.toInt() ?? 0);
 
   static Map<String, Object?> savedQr(SavedQrRow row) => <String, Object?>{
         SavedQrDoc.name: row.name,
@@ -211,33 +211,33 @@ abstract final class CloudRows {
       BudgetDoc.readThresholds(data).map((int threshold) => BudgetAlertRow(dayKey: dayKey, threshold: threshold)).toList();
 
   static Map<String, Object?> merchant(MerchantCategoryRow row) => <String, Object?>{
-        CloudMerchantRepository.name: row.displayName,
-        CloudMerchantRepository.lastCategoryId: row.categoryId,
-        CloudMerchantRepository.updatedAt: CloudTime.write(row.updatedAt),
+        MerchantDoc.name: row.displayName,
+        MerchantDoc.lastCategoryId: row.categoryId,
+        MerchantDoc.updatedAt: CloudTime.write(row.updatedAt),
       };
 
   static MerchantCategoryRow merchantRow(String key, Map<String, Object?> data) => MerchantCategoryRow(
         merchantKey: key,
-        categoryId: data[CloudMerchantRepository.lastCategoryId] as String? ?? '',
-        displayName: data[CloudMerchantRepository.name] as String? ?? '',
-        updatedAt: CloudTime.readOr(data[CloudMerchantRepository.updatedAt], _epoch),
+        categoryId: data[MerchantDoc.lastCategoryId] as String? ?? '',
+        displayName: data[MerchantDoc.name] as String? ?? '',
+        updatedAt: CloudTime.readOr(data[MerchantDoc.updatedAt], _epoch),
       );
 
   static Map<String, Object?> receipt(ReceiptRow row) => <String, Object?>{
-        CloudReceiptRepository.transactionId: row.transactionId,
-        CloudReceiptRepository.amount: row.amount,
-        CloudReceiptRepository.occurredAt: CloudTime.write(row.occurredAt),
-        CloudReceiptRepository.source: row.source,
-        CloudReceiptRepository.createdAt: CloudTime.write(row.createdAt),
+        ReceiptDoc.transactionId: row.transactionId,
+        ReceiptDoc.amount: row.amount,
+        ReceiptDoc.occurredAt: CloudTime.write(row.occurredAt),
+        ReceiptDoc.source: row.source,
+        ReceiptDoc.createdAt: CloudTime.write(row.createdAt),
       };
 
   static ReceiptRow receiptRow(String key, Map<String, Object?> data) => ReceiptRow(
         id: key,
-        transactionId: data[CloudReceiptRepository.transactionId] as String? ?? '',
-        amount: (data[CloudReceiptRepository.amount] as num?)?.toInt() ?? 0,
-        occurredAt: CloudTime.read(data[CloudReceiptRepository.occurredAt]),
-        source: data[CloudReceiptRepository.source] as String? ?? '',
-        createdAt: CloudTime.readOr(data[CloudReceiptRepository.createdAt], _epoch),
+        transactionId: data[ReceiptDoc.transactionId] as String? ?? '',
+        amount: (data[ReceiptDoc.amount] as num?)?.toInt() ?? 0,
+        occurredAt: CloudTime.read(data[ReceiptDoc.occurredAt]),
+        source: data[ReceiptDoc.source] as String? ?? '',
+        createdAt: CloudTime.readOr(data[ReceiptDoc.createdAt], _epoch),
       );
 
   static List<int> _offsets(String text) =>

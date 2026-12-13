@@ -10,11 +10,12 @@ import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/local_budget_repository.dart';
 import 'cloud_rows.dart';
 
-/// Moves every record between the on-device database and the signed-in user's Firestore paths.
+/// Copies every record between the on-device database and the signed-in user's Firestore paths: the
+/// sync's upload, download and merge.
 /// Unlike everyday writes these are awaited: the mode only changes once the copy has landed.
 /// Bill photos follow after the records, file by file; a photo that fails never stops the move.
-final class DataMigration {
-  const DataMigration(this._db, this._store, {this.photos, this.cloud});
+final class DataCopier {
+  const DataCopier(this._db, this._store, {this.photos, this.cloud});
 
   /// A commit that has not reached the server by then is treated as offline.
   static const Duration commitTimeout = Duration(seconds: 60);
@@ -24,9 +25,11 @@ final class DataMigration {
   final BillPhotoStore? photos;
   final BillCloud? cloud;
 
-  /// Device → cloud. Ids are kept, so the same record moved twice is one document; the user
-  /// document is marked seeded, so the default seed never overwrites the moved categories.
-  Future<int> toCloud() async {
+  /// Device → cloud. Ids are kept, so the same record sent twice is one document.
+  ///
+  /// With [prune] (a sync upload) the cloud copy becomes exactly the device data: documents the
+  /// device no longer has, because they were deleted here, are deleted there too.
+  Future<int> toCloud({bool prune = false}) async {
     try {
       final List<TransactionRow> transactions = await _db.select(_db.ledgerTransactions).get();
       final List<MonthCategoryRow> monthCategories = await _db.select(_db.monthCategories).get();
@@ -54,7 +57,6 @@ final class DataMigration {
         for (final ReceiptRow row in await _db.select(_db.receipts).get())
           (WriteBatch batch) => batch.set(_store.receipts.doc(row.id), CloudRows.receipt(row)),
         (WriteBatch batch) => batch.set(_store.budget, CloudRows.budget(budget, excluded)),
-        (WriteBatch batch) => batch.set(_store.user, <String, Object?>{UserStore.seededAtField: CloudTime.write(DateTime.now())}, SetOptions(merge: true)),
       ];
 
       for (int start = 0; start < writes.length; start += CloudWrite.batchLimit) {
@@ -65,25 +67,34 @@ final class DataMigration {
         }
         await batch.commit().timeout(commitTimeout);
       }
+      final int pruned = prune ? await _prune(transactions, monthCategories) : 0;
       final int uploaded = await photos?.upload(_photoPaths(transactions), to: cloud) ?? 0;
 
-      AppLogger.info(LogFlow.storageMode, 'moved to cloud', <String, Object?>{
+      AppLogger.info(LogFlow.sync, 'moved to cloud', <String, Object?>{
         'uid': _store.uid,
         'docs': writes.length,
+        'pruned': pruned,
         'transactions': transactions.length,
         'photos': uploaded,
       });
 
       return transactions.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.storageMode, 'move to cloud failed', error, stackTrace, <String, Object?>{'uid': _store.uid});
+      AppLogger.error(LogFlow.sync, 'move to cloud failed', error, stackTrace, <String, Object?>{'uid': _store.uid});
       rethrow;
     }
   }
 
   /// Cloud → device: read from the server (never a stale cache), then replace the device data.
-  Future<int> toDevice() async {
+  Future<int> toDevice() => _intoDevice(replace: true);
+
+  /// Cloud → device without losing anything here: cloud records the device lacks are added, and
+  /// where both have the same record the device's copy stays. The sync then uploads the union.
+  Future<int> mergeIntoDevice() => _intoDevice(replace: false);
+
+  Future<int> _intoDevice({required bool replace}) async {
     const GetOptions server = GetOptions(source: Source.server);
+    final InsertMode keep = replace ? InsertMode.insert : InsertMode.insertOrIgnore;
 
     try {
       final List<QueryDocumentSnapshot<Map<String, Object?>>> months = (await _store.months.get(server)).docs;
@@ -104,18 +115,19 @@ final class DataMigration {
       ];
 
       await _db.transaction(() async {
-        await _db.wipe(reseed: templates.isEmpty);
+        if (replace) await _db.wipe(reseed: templates.isEmpty);
         await _db.batch((Batch batch) {
-          batch.insertAll(_db.categoryTemplates, templates, mode: InsertMode.insertOrReplace);
-          batch.insertAll(_db.months, months.map((QueryDocumentSnapshot<Map<String, Object?>> doc) => CloudRows.monthRow(doc.id, doc.data())));
-          batch.insertAll(_db.monthCategories, monthCategories);
-          batch.insertAll(_db.ledgerTransactions, transactions);
-          batch.insertAll(_db.wallets, wallets, mode: InsertMode.insertOrReplace);
-          batch.insertAll(_db.savedQrs, savedQrs);
-          batch.insertAll(_db.budgetAlerts, alerts);
-          batch.insertAll(_db.merchantCategories, merchants);
-          batch.insertAll(_db.receipts, receipts);
-          if (budget != null) {
+          batch.insertAll(_db.categoryTemplates, templates, mode: replace ? InsertMode.insertOrReplace : keep);
+          batch.insertAll(_db.months, months.map((QueryDocumentSnapshot<Map<String, Object?>> doc) => CloudRows.monthRow(doc.id, doc.data())), mode: keep);
+          batch.insertAll(_db.monthCategories, monthCategories, mode: keep);
+          batch.insertAll(_db.ledgerTransactions, transactions, mode: keep);
+          batch.insertAll(_db.wallets, wallets, mode: replace ? InsertMode.insertOrReplace : keep);
+          batch.insertAll(_db.savedQrs, savedQrs, mode: keep);
+          batch.insertAll(_db.budgetAlerts, alerts, mode: keep);
+          batch.insertAll(_db.merchantCategories, merchants, mode: keep);
+          batch.insertAll(_db.receipts, receipts, mode: keep);
+          // A merge keeps this device's budget settings; a download takes the cloud's.
+          if (budget != null && replace) {
             batch.insert(_db.budgetSettingsRows, CloudRows.budgetRow(LocalBudgetRepository.settingsRowId, budget));
             batch.insertAll(_db.budgetExcludedCategories, CloudRows.excludedRows(budget));
           }
@@ -124,7 +136,7 @@ final class DataMigration {
       final BillCloud? remote = cloud;
       final int downloaded = remote == null ? 0 : await photos?.downloadMissing(_photoPaths(transactions), from: remote) ?? 0;
 
-      AppLogger.info(LogFlow.storageMode, 'moved to device', <String, Object?>{
+      AppLogger.info(LogFlow.sync, replace ? 'moved to device' : 'merged into device', <String, Object?>{
         'uid': _store.uid,
         'transactions': transactions.length,
         'months': months.length,
@@ -133,9 +145,48 @@ final class DataMigration {
 
       return transactions.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.storageMode, 'move to device failed', error, stackTrace, <String, Object?>{'uid': _store.uid});
+      AppLogger.error(LogFlow.sync, replace ? 'move to device failed' : 'merge into device failed', error, stackTrace, <String, Object?>{'uid': _store.uid});
       rethrow;
     }
+  }
+
+  /// Deletes cloud documents whose record is no longer on the device; returns how many.
+  Future<int> _prune(List<TransactionRow> transactions, List<MonthCategoryRow> monthCategories) async {
+    const GetOptions server = GetOptions(source: Source.server);
+    final Map<CollectionReference<Map<String, Object?>>, Set<String>> kept = <CollectionReference<Map<String, Object?>>, Set<String>>{
+      _store.transactions: <String>{for (final TransactionRow row in transactions) row.id},
+      _store.categoryTemplates: <String>{for (final CategoryTemplateRow row in await _db.select(_db.categoryTemplates).get()) row.id},
+      _store.months: <String>{for (final MonthRow row in await _db.select(_db.months).get()) row.monthKey},
+      _store.wallets: <String>{for (final WalletRow row in await _db.select(_db.wallets).get()) row.id},
+      _store.savedQrs: <String>{for (final SavedQrRow row in await _db.select(_db.savedQrs).get()) row.id},
+      _store.merchants: <String>{for (final MerchantCategoryRow row in await _db.select(_db.merchantCategories).get()) row.merchantKey},
+      _store.receipts: <String>{for (final ReceiptRow row in await _db.select(_db.receipts).get()) row.id},
+      _store.budgetAlerts: CloudRows.alertsByDay(await _db.select(_db.budgetAlerts).get()).keys.toSet(),
+    };
+    final List<DocumentReference<Map<String, Object?>>> gone = <DocumentReference<Map<String, Object?>>>[
+      for (final MapEntry<CollectionReference<Map<String, Object?>>, Set<String>> entry in kept.entries)
+        for (final QueryDocumentSnapshot<Map<String, Object?>> doc in (await entry.key.get(server)).docs)
+          if (!entry.value.contains(doc.id)) doc.reference,
+    ];
+
+    // Categories of a month: per month, against the device's own list for it.
+    for (final QueryDocumentSnapshot<Map<String, Object?>> month in (await _store.months.get(server)).docs) {
+      final Set<String> here = <String>{for (final MonthCategoryRow row in monthCategories) if (row.monthKey == month.id) row.id};
+
+      for (final QueryDocumentSnapshot<Map<String, Object?>> doc in (await _store.monthCategories(month.id).get(server)).docs) {
+        if (!here.contains(doc.id)) gone.add(doc.reference);
+      }
+    }
+    for (int start = 0; start < gone.length; start += CloudWrite.batchLimit) {
+      final WriteBatch batch = _store.db.batch();
+
+      for (final DocumentReference<Map<String, Object?>> doc in gone.skip(start).take(CloudWrite.batchLimit)) {
+        batch.delete(doc);
+      }
+      await batch.commit().timeout(commitTimeout);
+    }
+
+    return gone.length;
   }
 
   static List<String?> _photoPaths(List<TransactionRow> rows) =>

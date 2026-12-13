@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/db/app_database.dart';
-import 'package:penny/features/storage_mode/data/cloud_rows.dart';
+import 'package:penny/features/sync/data/cloud_rows.dart';
 
 void main() {
   final DateTime at = DateTime(2026, 12, 9, 8, 12);

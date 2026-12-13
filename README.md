@@ -43,7 +43,7 @@ Logic tests sit next to their feature under `test/features/`; widget tests that 
 
 ## Data
 
-Phone-only mode keeps everything in an on-device SQLite database (drift). Backups are `.penny` files: AES-256-GCM, with the key derived from the user's password by Argon2id. Cloud sync needs the Firebase projects and is not wired yet.
+Offline first: the app always reads and writes an on-device SQLite database (drift). Signing in with Google or Apple is optional and adds a cloud copy that syncs every 6 hours and on **Sync now** (docs/PLAN.md §2.3); it needs the Firebase project files, which are not bundled yet. Backups are `.penny` files: AES-256-GCM, with the key derived from the user's password by Argon2id.
 
 ## Commands (script-tools)
 

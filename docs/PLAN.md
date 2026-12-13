@@ -87,14 +87,15 @@ App                      Cloud Functions                 Firestore
 
 | Situation | Handling |
 |---|---|
-| App opened online | Steps 1–8, on every launch / resume after 5 minutes |
-| App opened offline | Face ID signs a local nonce, verified with the on-device public key → UI opens, **cache read-only**; writes wait until online with a fresh token |
+| Sign-in | Steps 0–8 once, right after Google / Apple sign-in |
+| Sync with claims under 29 days old | No Face ID: the sync runs on the existing token |
+| Sync with older claims | Automatic sync skips and the card says Face ID is needed; **Sync now** runs steps 1–8, then syncs |
+| Device key gone (Face ID re-enrolled, reinstall) | The device signs out; the next sign-in registers a new key |
+| Offline | Nothing to do: the app reads and writes the device database; the sync waits for the network |
 | Sign out another device | Delete `devices/{deviceId}` → that device cannot get new challenges; its old token dies within 30 days (or `revokeRefreshTokens(uid)` to cut every device now) |
 | Development on the simulator | No Secure Enclave → `devUnlock` function **deployed to `penny-dev` only**, returns a token without a signature |
 
-**Why block writes offline:** Firestore evaluates pending writes at sync time. If the token then lacks valid claims, the writes are **permanently rejected** and data is lost. A 30-day claim + read-only offline removes that risk.
-
-In local-only mode none of §2.1 runs: see §2.3.
+§2.1 only guards the cloud copy. The app lock is always `local_auth` (§2.3), signed in or not, and nothing is written to Firestore outside a sync, so no write can be refused later.
 
 ### 2.2 Folder layout
 
@@ -104,10 +105,10 @@ penny/
     app/            router (go_router), theme (tokens, motion.dart), bootstrap, flavor config
     core/           logger, errors, constants, firebase init, month_key, db/ (drift schema + migrations)
     features/
-      storage_mode/ first-launch choice, StorageMode provider, cloud ⇄ local migration
+      sync/         offline-first sync with the account's cloud copy, server unlock (§2.1)
       backup/       local mode: encrypted export / import
       auth/         Google + Apple, linking, account deletion
-      lock/         Face ID + server challenge, lock screen
+      lock/         `local_auth` app lock, lock screen
       categories/   templates, ensureMonth, category management
       wallets/      seeded wallets
       transactions/ CRUD, list, "Needs confirmation"
@@ -127,46 +128,48 @@ penny/
   docs/
 ```
 
-Each feature exposes only its public surface (repository interface + providers); no feature imports another feature's `data/`. Each repository has two implementations, `Cloud…Repository` (Firestore) and `Local…Repository` (drift); only the `storage_mode` provider chooses between them.
+Each feature exposes only its public surface (repository interface + providers); no feature imports another feature's `data/`. Every repository is a `Local…Repository` (drift); only `sync/` talks to Firestore.
 
-### 2.3 Local-only mode
+### 2.3 Offline first, optional sync
 
-The user picks a mode on the first screen: **Only on this device** (no account) or **Sync to the cloud** (Google / Apple sign-in, several devices). Data never leaves the device in local mode, except a bill photo sent to AI after the user agrees.
+**Decided:** the device database is the only source the app reads and writes. There is no first-launch storage choice; the welcome pages lead straight to Home. Signing in with Google or Apple (Settings → Sao lưu & đồng bộ) is optional and only adds a cloud copy that syncs **every 6 hours** and when the user taps **Đồng bộ ngay**.
 
-**Decided:** two repository implementations behind one interface, not a local-first database that syncs. A home-made sync engine (conflicts, deletes, two devices offline) is weeks of work and the main source of bugs in apps like this; Firestore already syncs cloud mode.
-
-| Area | Cloud mode | Local-only mode |
+| Area | Signed out | Signed in |
 |---|---|---|
-| Account | Google / Apple | None. Firebase Auth is never called |
-| Source of truth | Firestore (offline cache) | drift (SQLite) in the app's documents folder |
-| `ensureMonth()` | `WriteBatch` + fixed IDs (§1.1 #2) | One SQLite transaction, same fixed IDs |
-| Bill photos | Storage `users/{uid}/` | App documents folder |
-| Face ID / fingerprint | Server challenge + custom token (§2.1) | `local_auth` gate only, see below |
-| Receipt dedupe | `receipts/{bankKey_txId}` doc | `receipts` table, primary key `bankKey_txId` |
-| Statistics | Computed on the client (§1.2 #12) | Same code, SQL `GROUP BY` |
-| Bill scan (Gemini) | Allowed | Off until the user agrees, see below |
-| Backup | Firestore | Encrypted export file the user saves where they want |
-| OS backups (iCloud Backup, Android Auto Backup) | Not needed | **Excluded by default**; a setting turns them on |
-| Delete | Delete account (§1.1 #6) | Delete all data on this device |
+| Source of truth | drift (SQLite) in the app's documents folder | Same; Firestore holds a copy |
+| Bill photos | App documents folder | Same; the sync uploads missing ones to Storage `users/{uid}/bills/` and downloads ones this device lacks |
+| App lock | `local_auth`, see below | Same |
+| Backup | Encrypted `.penny` file | Same, plus the cloud copy |
+| Delete | Delete all data on this device | Delete account removes the cloud copy; the device data stays |
 
-**Biometric lock in local mode.** `local_auth` (Face ID / BiometricPrompt) gates the UI on launch and on resume after 5 minutes. The database key is **not** bound to biometrics: re-enrolling Face ID or a fingerprint invalidates such a key, and with no cloud copy that would destroy the user's data. The database file relies on the OS encryption (iOS Data Protection, Android file-based encryption), as in §1.2 #7.
+**How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write outside a sync.
 
-**Bill scan in local mode.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings. Firebase AI Logic still needs App Check; if its per-user rate limit needs a user, use Anonymous Auth for that call only — it writes nothing to Firestore. Verify this in the week 1 spike.
+| Cloud changed since last sync? | Device changed? | Action |
+|---|---|---|
+| Cloud empty | — | Upload |
+| No | No | Nothing |
+| No | Yes | Upload, deleting cloud documents the device no longer has |
+| Yes | No | Download, replacing the device data |
+| Yes | Yes | Merge: add the cloud records the device lacks, keep the device copy where both have one, then upload |
 
-**Backup and migration.**
+A merge never loses a record, but a record deleted on one device while the other also changed may come back. A first sign-in on a phone that already has records is a merge, so nothing on either side is lost. Signing out forgets the revision and the device key; the data stays on the device.
+
+**When it runs.** On launch, every 15 minutes while the app is open, and when it comes back to the front — each time only if 6 hours have passed. iOS gives no guaranteed background run, so a phone that is never opened does not sync. Sample data never syncs.
+
+**Biometric lock.** `local_auth` (Face ID / BiometricPrompt) gates the UI on launch and on resume after 5 minutes, when the user turns it on. The database key is **not** bound to biometrics: re-enrolling Face ID or a fingerprint invalidates such a key, and that would destroy the user's data. The database file relies on the OS encryption (iOS Data Protection, Android file-based encryption), as in §1.2 #7.
+
+**Bill scan.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings.
+
+**Backup and export.**
 
 | Action | How |
 |---|---|
 | Full backup | All tables + photos → one `.penny` file (zip), encrypted with AES-GCM using a key from the user's passphrase (Argon2id). Saved through the share sheet (Files, iCloud Drive, Google Drive — the user's choice, not ours) |
-| Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, wallet, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
+| Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, payment source, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
 | Import | Into an empty local database only; otherwise ask "Replace all data on this device?" |
 | Reminder | Banner on Home when the last export is older than 30 days |
-| Local → cloud | Sign in, then upload with the same IDs in batches of 400 (`set` is idempotent, so a retry after a failure is safe), then switch the mode and keep the local file until the first successful sync |
-| Cloud → local | Download every collection into drift, switch the mode, then offer to delete the cloud account (§1.1 #6) |
 
-Data export lives in Settings of local mode, as asked. The CSV / PDF code has no storage dependency, so cloud mode can show the same screen later at no extra cost.
-
-**Privacy.** In local mode turn off Analytics collection; keep Crashlytics only if it is opt-in, as it is a network call. App Privacy labels and the Play Data safety form describe the whole app, so they still list what cloud mode collects; the store description and the privacy policy say that local mode sends nothing.
+**Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees. Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores.
 
 ### 2.4 Daily budget and alerts
 
@@ -431,9 +434,9 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 | Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore, icon change; a colour picked apart from the icon (schema v4: `tone` on categories, `categoryTone` snapshot on transactions, cloud field `tone`; null follows the icon, restore defaults clears it) | — |
 | Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan |
 | Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
-| Cloud mode | `firebase_core`, `firebase_auth`, `cloud_firestore`; Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Apple / Google sign-in through `signInWithProvider` (no extra SDK), from the cloud card once Firebase is set up; a `Cloud…Repository` behind each of the 6 repository interfaces, chosen by `cloudStoreProvider` (cloud mode + signed in + sample data off); writes not awaited (logged when they land) so screens work offline; defaults seeded once per account; `firebase/firestore.rules` with the §2.1 claims and the transaction field checks; queries need no composite index; bill photos in Storage at `users/{uid}/bills/` (`firebase_storage`, `firebase/storage.rules` with the same claims, JPEG under 5 MB): uploaded after each save without waiting (a failed upload waits in a per-account queue and is sent again when the app opens, resumes or unlocks), fetched when a phone lacks the file, deleted with the transaction | Firebase config files and URL scheme, merging an account that already has data asks nothing: the device copy wins per id |
-| Account §2.3 | Settings → Tài khoản (cloud mode): sign out (mode reset, key forgotten, data stays in the cloud), delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user); storage card moves the data to the cloud (sign in, register, server unlock, awaited copy, then cloud mode) or back (server read replaces the device data, then phone-only and signed out); bill photos follow both moves file by file, and `deleteUserData` also removes them from Storage; a cloud session lost under the app locks and asks for sign-in | Real Firebase run of both moves and the deletion |
-| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`, `verifyLocal`); `CloudUnlockGate`: device registered at sign-in, server unlock → custom token, offline → on-device check and read-only writes, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); cloud mode always locks; a lost key or unknown device switches the lock screen to Apple / Google sign-in with the same account (another account is signed out and refused) | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
+| Sync §2.3 | Offline first: every repository is drift. Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Google / Apple sign-in through `signInWithProvider` from Settings → Sao lưu & đồng bộ; `SyncController` syncs on launch, every 15 minutes while open and on resume once 6 hours have passed, and on **Đồng bộ ngay**; `SyncPlan` picks upload / download / merge from `syncRev` and the dirty flag; `DataCopier` copies, merges and prunes (batches of 400) | Firebase project files not bundled yet, so sync is off in every build |
+| Account §2.3 | Settings → Sao lưu & đồng bộ: sign in, sync status, sync now, sign out (key and sync state forgotten, data stays on the device and in the cloud); Settings → Tài khoản: delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user; the device data stays) | — |
+| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`); `CloudUnlockGate` (in `sync/`): device registered at sign-in, server unlock → custom token only when the claims are missing or older than 29 days, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); a lost key signs the device out | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
 | Payment methods | Home quick access → Hình thức thanh toán: Apple Pay, payment QR / transfer, card / paper receipt, cash, each with how to record it, a tag (ready to use / needs setup) and its button; Apple Pay needs the Shortcuts automation (`penny://app/add?amount=&note=`) and turns ready the first time that link opens Penny (the guide's test run does not count) | Apple Pay automation checked on a real iPhone |
 | Look | Two looks picked from the OS (`AppLook`): Liquid Glass on iOS 26 and later (`AppGlass`: blur with a colour boost, tint, a rim lit top-left; the iOS 26 tab bar `GlassTabBar` with icon-only tabs, a sliding lens, drag to switch and the scan button in its middle; round and pill buttons, filled buttons, segmented controls, notices and sheets), the classic look on older iOS and Android; content cards stay solid | Android device check |
 | Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |

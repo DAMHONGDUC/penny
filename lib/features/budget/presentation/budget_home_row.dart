@@ -9,6 +9,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/money_utils.dart';
+import '../../../core/widgets/app_notify_badge.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
@@ -32,7 +33,10 @@ class BudgetHomeRow extends ConsumerWidget {
               Expanded(child: Text(l10n.budgetHomeSet, style: AppTypography.bodyStrong(palette))),
             ]
           : <Widget>[
-              _Ring(fraction: today.fraction, color: today.isOver ? palette.danger : palette.primary),
+              AppNotifyBadge(
+                on: ref.watch(budgetSettingsProvider).value?.notify ?? true,
+                child: _Ring(fraction: today.fraction, color: today.isOver ? palette.danger : palette.primary),
+              ),
               SizedBox(width: AppSpacing.w12),
               Expanded(
                 child: Column(

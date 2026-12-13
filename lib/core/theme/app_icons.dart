@@ -37,6 +37,8 @@ final class AppIcons {
   static const IconData download = Icons.download_rounded;
   static const IconData camera = Icons.photo_camera_outlined;
   static const IconData bell = Icons.notifications_none_rounded;
+  static const IconData bellOn = Icons.notifications_rounded;
+  static const IconData bellOff = Icons.notifications_off_rounded;
   static const IconData search = Icons.search_rounded;
   static const IconData export = Icons.ios_share_rounded;
   static const IconData receipt = Icons.receipt_long_outlined;

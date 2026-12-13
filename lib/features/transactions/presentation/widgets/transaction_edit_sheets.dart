@@ -1,16 +1,15 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker, CupertinoDatePickerMode, DatePickerDateOrder;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../payment_methods/presentation/wallet_mark.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/amount_input_formatter.dart';
 import '../../../../core/utils/money_utils.dart';
 import '../../../../core/utils/month_utils.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
@@ -18,6 +17,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_primitives.dart';
+import '../../../../core/widgets/app_amount_input.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../categories/domain/entities/category.dart';
@@ -102,7 +102,6 @@ class _AmountEditorState extends State<_AmountEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = MoneyUtils.parse(_amount.text) ?? 0;
 
@@ -111,28 +110,7 @@ class _AmountEditorState extends State<_AmountEditor> {
       onSave: amount == 0 ? null : () => Navigator.of(context).pop(amount),
       child: Column(
         children: <Widget>[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: <Widget>[
-              IntrinsicWidth(
-                child: AppTextField(
-                  controller: _amount,
-                  autofocus: true,
-                  plain: true,
-                  textAlign: TextAlign.center,
-                  hint: '0',
-                  keyboardType: TextInputType.number,
-                  inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                  style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
-                  onChanged: (String _) => setState(() {}),
-                ),
-              ),
-              SizedBox(width: AppSpacing.w4),
-              Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
-            ],
-          ),
+          AppAmountInput(controller: _amount, autofocus: true, onChanged: (String _) => setState(() {})),
           if (amount == 0) ...<Widget>[SizedBox(height: AppSpacing.h4), AppErrorLine(text: l10n.addAmountMissing)],
         ],
       ),
@@ -235,7 +213,7 @@ class _WalletEditor extends StatelessWidget {
                             padding: EdgeInsets.only(left: AppSpacing.w16),
                             child: Row(
                               children: <Widget>[
-                                AppIcon(AppIcons.forWallet(wallet.id), color: palette.primary),
+                                WalletMark(walletId: wallet.id),
                                 Expanded(
                                   child: AppRow(
                                     label: wallet.name,
@@ -363,6 +341,10 @@ class _NoteEditorState extends State<_NoteEditor> {
         controller: _note,
         autofocus: true,
         hint: l10n.addNoteHint,
+        // Three lines tall, so a longer note is read whole while typing; Return still saves.
+        minLines: 3,
+        maxLines: 3,
+        keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.done,
         onSubmitted: (String text) => Navigator.of(context).pop(text.trim()),
       ),

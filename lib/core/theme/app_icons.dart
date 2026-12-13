@@ -15,9 +15,6 @@ final class AppIcons {
   static const IconData shield = Icons.shield_outlined;
   static const IconData radioOn = Icons.radio_button_checked_rounded;
   static const IconData radioOff = Icons.radio_button_unchecked_rounded;
-  static const IconData chartDonut = Icons.donut_large_rounded;
-  static const IconData chartBars = Icons.sort_rounded;
-  static const IconData chartTrend = Icons.trending_up_rounded;
   static const IconData expand = Icons.keyboard_arrow_down_rounded;
   static const IconData paymentMethods = Icons.account_balance_wallet_outlined;
   static const IconData zoom = Icons.open_in_full_rounded;

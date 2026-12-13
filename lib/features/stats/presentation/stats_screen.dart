@@ -58,14 +58,13 @@ class StatsScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.h4),
           _Change(percent: ref.watch(statsChangeProvider), basis: _basis(span)),
           SizedBox(height: AppSpacing.h16),
-          // Four equal tiles fill the row, so long labels shorten instead of overflowing.
+          // Four equal segments fill the row, so long labels shorten instead of overflowing.
           AppSegmented<StatsChart>(
-            stacked: true,
             segments: <AppSegment<StatsChart>>[
-              AppSegment<StatsChart>(StatsChart.donut, l10n.chartDonut, icon: AppIcons.chartDonut),
-              AppSegment<StatsChart>(StatsChart.bars, l10n.chartBars, icon: AppIcons.chartBars),
-              AppSegment<StatsChart>(StatsChart.daily, l10n.chartDaily, icon: AppIcons.stats),
-              AppSegment<StatsChart>(StatsChart.trend, l10n.chartTrend, icon: AppIcons.chartTrend),
+              AppSegment<StatsChart>(StatsChart.donut, l10n.chartDonut),
+              AppSegment<StatsChart>(StatsChart.bars, l10n.chartBars),
+              AppSegment<StatsChart>(StatsChart.daily, l10n.chartDaily),
+              AppSegment<StatsChart>(StatsChart.trend, l10n.chartTrend),
             ],
             selected: chart,
             onChanged: (StatsChart value) => ref.read(statsChartProvider.notifier).select(value),

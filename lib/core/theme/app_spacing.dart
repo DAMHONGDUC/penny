@@ -53,6 +53,9 @@ final class AppSpacing {
   /// Minimum tap target on both platforms.
   static double get touchTarget => 44.r;
 
+  /// One pill of a segmented control; with the track's 4 on each side the control is 48 tall.
+  static double get segmentHeight => 40.r;
+
   /// Drawn height of a filter chip; its tap area is still [touchTarget].
   static double get chipHeight => 32.r;
 

@@ -35,6 +35,8 @@ import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_edit_sheets.dart';
 import 'widgets/wallet_picker.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
 
 /// Add transaction (03): Chi / Thu, amount, a category from the month's grid, wallet, date, note.
 class AddTransactionScreen extends ConsumerStatefulWidget {
@@ -119,7 +121,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   Expanded(
                     child: Center(
                       child: AppSegmented<CategoryKind>(
-                        compact: true,
+                        shrinkWrap: true,
                         segments: <AppSegment<CategoryKind>>[
                           AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
                           AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
@@ -239,6 +241,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   /// True once a photo is kept.
   Future<bool> _takePhoto() async {
+    if (!await PermissionGuard.ensure(context, ref, AppPermission.camera)) return false;
     try {
       final XFile? picked = await ImagePicker().pickImage(source: ImageSource.camera);
 

@@ -35,6 +35,8 @@ import '../../storage_mode/data/cloud_session.dart';
 import '../../storage_mode/domain/storage_mode.dart';
 import '../../storage_mode/providers.dart';
 import '../providers.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
 
 /// Settings (07): storage and backup, security, appearance, delete everything.
 class SettingsScreen extends ConsumerWidget {
@@ -100,7 +102,11 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: AppSwitch(
                     value: ref.watch(billAlbumProvider),
                     semanticLabel: l10n.settingsBillAlbum,
-                    onChanged: (bool on) => ref.read(billAlbumProvider.notifier).set(on),
+                    onChanged: (bool on) async {
+                      // The album needs Photos; refused before, the guide shows and the switch stays off.
+                      if (on && !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return;
+                      await ref.read(billAlbumProvider.notifier).set(on);
+                    },
                   ),
                 ),
                 // Developer aids: never shown in a release build.

@@ -14,6 +14,7 @@ import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
+import 'wallet_mark.dart';
 
 /// Every way to pay and the quickest way to get each one into Penny. Apple Pay asks for its
 /// shortcut until the shortcut has opened Penny once; after that it no longer asks.
@@ -38,6 +39,7 @@ class PaymentMethodsScreen extends ConsumerWidget {
             SizedBox(height: AppSpacing.h16),
             _MethodCard(
               icon: AppIcons.applePay,
+              mark: WalletMark(walletId: WalletMark.applePay, size: AppSpacing.rowIcon),
               title: l10n.paymentApplePayTitle,
               body: applePayReady ? l10n.paymentApplePayReady : l10n.paymentApplePayBody,
               ready: applePayReady,
@@ -55,7 +57,7 @@ class PaymentMethodsScreen extends ConsumerWidget {
               icon: AppIcons.camera,
               title: l10n.paymentCardTitle,
               body: l10n.paymentCardBody,
-              action: _Action(l10n.homeQuickBill, () => unawaited(context.push('${AppRoutes.add}?${AppRoutes.photoParam}=${AppRoutes.cameraPhoto}'))),
+              action: _Action(l10n.homeQuickBill, () => unawaited(context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'))),
             ),
             SizedBox(height: AppSpacing.h12),
             _MethodCard(
@@ -81,9 +83,12 @@ final class _Action {
 
 /// A method: icon, name and status, how to record it, and the button that does it.
 class _MethodCard extends StatelessWidget {
-  const _MethodCard({required this.icon, required this.title, required this.body, this.ready = true, this.action});
+  const _MethodCard({required this.icon, required this.title, required this.body, this.ready = true, this.action, this.mark});
 
   final IconData icon;
+
+  /// A brand's own mark in place of the icon circle (Apple Pay).
+  final Widget? mark;
   final String title;
   final String body;
   /// Works now, or needs setup first; the tag says which.
@@ -104,12 +109,13 @@ class _MethodCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Container(
-                  width: AppSpacing.rowIcon,
-                  height: AppSpacing.rowIcon,
-                  decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
-                  child: Center(child: AppIcon(icon, size: AppIconSize.small, color: palette.primary)),
-                ),
+                mark ??
+                    Container(
+                      width: AppSpacing.rowIcon,
+                      height: AppSpacing.rowIcon,
+                      decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
+                      child: Center(child: AppIcon(icon, size: AppIconSize.small, color: palette.primary)),
+                    ),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(child: Text(title, style: AppTypography.bodyStrong(palette))),
                 _Badge(label: ready ? l10n.paymentReady : l10n.paymentNeedsSetup, done: ready),

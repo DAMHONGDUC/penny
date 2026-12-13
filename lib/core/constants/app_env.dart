@@ -5,6 +5,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 abstract final class AppEnv {
   /// `dev` or `prod`; empty in a run started without the flavor's config (flutter run from the IDE).
   static const String flavor = String.fromEnvironment('FLAVOR');
+
+  /// The iCloud link of Penny's ready-made "Ghi vào Penny" shortcut (`APPLE_PAY_SHORTCUT_URL` in env.json): one tap
+  /// adds it to Shortcuts. Empty until it is published; the Apple Pay screen then falls back to the manual steps.
+  static const String applePayShortcutUrl = String.fromEnvironment('APPLE_PAY_SHORTCUT_URL');
 }
 
 /// The installed app's version and build number, read once from the bundle.

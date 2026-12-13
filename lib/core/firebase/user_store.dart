@@ -5,7 +5,6 @@ final class UserStore {
   UserStore(this._db, this.uid);
 
   static const String users = 'users';
-  static const String seededAtField = 'seededAt';
 
   final FirebaseFirestore _db;
   final String uid;

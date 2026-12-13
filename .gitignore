@@ -55,8 +55,6 @@ lib/firebase_options*.dart
 play-service-account*.json
 
 # script-tools: real config per machine, never committed
-env/*.json
-!env/*.example.json
 env_assets/
 **/fastlane/.env
 Release/

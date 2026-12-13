@@ -65,7 +65,7 @@ The shared scripts live in the `packages/script-tools` submodule (clone with `gi
 env_assets/
   fastlane.env        shared: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILEPATH, MATCH_GIT_URL, MATCH_PASSWORD
   dev/
-    env.json          -> env/dev.json (dart-defines; {} while Penny has none)
+    env.json          dart-defines {"FLAVOR": "dev"}, read in place by make run-dev / release-ios-dev; shown in Settings
     Info.plist        -> ios/Runner/Info.plist (a copy of the committed one)
   prod/
     env.json

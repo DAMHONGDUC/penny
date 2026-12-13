@@ -370,6 +370,23 @@
   "@settingsDeleteAll": {
     "description": "Destructive link"
   },
+  "notifyOn": "Thông báo đang bật",
+  "@notifyOn": {
+    "description": "Screen reader label of the bell on a fixed bill or the daily budget row"
+  },
+  "notifyOff": "Thông báo đang tắt",
+  "@notifyOff": {
+    "description": "Screen reader label of the struck bell on a fixed bill or the daily budget row"
+  },
+  "settingsVersion": "Phiên bản {version}",
+  "@settingsVersion": {
+    "description": "Footer of Settings: the app version, build number and environment, e.g. 1.0.0 (5) · dev",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAllTitle": "Xoá toàn bộ dữ liệu?",
   "@deleteAllTitle": {
     "description": "Confirm title"

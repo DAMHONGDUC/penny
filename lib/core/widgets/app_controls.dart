@@ -9,70 +9,57 @@ import '../theme/app_typography.dart';
 import 'app_glass.dart';
 import 'app_primitives.dart';
 
-/// One option of an [AppSegmented].
+/// One option of an [AppSegmented]: a short label, no icon, so every segmented control reads the same.
 final class AppSegment<T> {
-  const AppSegment(this.value, this.label, {this.icon});
+  const AppSegment(this.value, this.label);
 
   final T value;
   final String label;
-  final IconData? icon;
 }
 
-/// Pill segmented control (Chi / Thu, theme mode).
+/// The one segmented control (Chi / Thu, chart picker, theme mode): the same track, pill size, text and feedback everywhere.
 class AppSegmented<T> extends StatelessWidget {
-  const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.compact = false, this.stacked = false});
+  const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.shrinkWrap = false});
 
   final List<AppSegment<T>> segments;
   final T selected;
   final ValueChanged<T> onChanged;
 
-  /// Small text, for a control that sits at the end of a row.
-  final bool compact;
-
-  /// Icon above a small label in rounded tiles, for the chart picker (07).
-  final bool stacked;
+  /// As wide as its labels, for a control in a header or at the end of a row; otherwise the segments share the full width.
+  final bool shrinkWrap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final BorderRadius radius = BorderRadius.circular(stacked ? AppSpacing.r16 : AppSpacing.rPill);
+    final BorderRadius radius = BorderRadius.circular(AppSpacing.rPill);
     final Widget track = Padding(
-        padding: EdgeInsets.all(AppSpacing.w4),
-        child: Row(
-          mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
-          children: <Widget>[
-            for (final AppSegment<T> segment in segments)
-              _SegmentPill<T>(
-                segment: segment,
-                selected: segment.value == selected,
-                compact: compact,
-                stacked: stacked,
-                onTap: () => onChanged(segment.value),
-              ),
-          ],
-        ),
-      );
+      padding: EdgeInsets.all(AppSpacing.w4),
+      child: Row(
+        mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
+        children: <Widget>[
+          for (final AppSegment<T> segment in segments)
+            _SegmentPill<T>(segment: segment, selected: segment.value == selected, shrinkWrap: shrinkWrap, onTap: () => onChanged(segment.value)),
+        ],
+      ),
+    );
 
-    if (context.look.glass) return AppGlass(borderRadius: radius, tint: palette.glassTrack, shadow: false, child: track);
+    if (context.look.glass) return AppGlass(borderRadius: radius, tint: palette.glassTrack, shadow: GlassShadow.none, child: track);
 
     return DecoratedBox(decoration: BoxDecoration(color: palette.segment, borderRadius: radius), child: track);
   }
 }
 
 class _SegmentPill<T> extends StatelessWidget {
-  const _SegmentPill({required this.segment, required this.selected, required this.compact, required this.stacked, required this.onTap});
+  const _SegmentPill({required this.segment, required this.selected, required this.shrinkWrap, required this.onTap});
 
   final AppSegment<T> segment;
   final bool selected;
-  final bool compact;
-  final bool stacked;
+  final bool shrinkWrap;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final TextStyle base = compact || stacked ? AppTypography.captionStrong(palette) : AppTypography.bodyStrong(palette);
-    final Color foreground = selected ? palette.ink : palette.muted;
     final Widget pill = Semantics(
       selected: selected,
       button: true,
@@ -85,36 +72,20 @@ class _SegmentPill<T> extends StatelessWidget {
         child: AnimatedContainer(
           duration: AppMotion.of(context, AppMotion.fast),
           curve: AppMotion.enter,
-          height: stacked ? AppSpacing.h56 : (compact ? AppSpacing.h32 : AppSpacing.touchTarget - AppSpacing.h8),
-          padding: EdgeInsets.symmetric(horizontal: stacked ? AppSpacing.w4 : (compact && segment.icon != null ? AppSpacing.w8 : AppSpacing.w12)),
-          decoration: BoxDecoration(
-            color: selected ? palette.segmentOn : Colors.transparent,
-            borderRadius: BorderRadius.circular(stacked ? AppSpacing.r12 : AppSpacing.rPill),
-            boxShadow: selected && stacked ? <BoxShadow>[BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2))] : null,
-          ),
-          child: stacked
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    if (segment.icon != null) AppIcon(segment.icon!, size: AppIconSize.small, color: foreground),
-                    SizedBox(height: AppSpacing.h4),
-                    Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: base.copyWith(color: foreground)),
-                  ],
-                )
-              : Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (segment.icon != null) AppIcon(segment.icon!, size: AppIconSize.small, color: foreground),
-              if (segment.icon != null) SizedBox(width: AppSpacing.w4),
-              Flexible(child: Text(segment.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: base.copyWith(color: foreground))),
-            ],
+          height: AppSpacing.segmentHeight,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: selected ? palette.segmentOn : Colors.transparent, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+          // A label longer than its share shrinks a little rather than being cut off.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(segment.label, maxLines: 1, style: AppTypography.bodyStrong(palette).copyWith(color: selected ? palette.ink : palette.muted)),
           ),
         ),
       ),
     );
 
-    return compact ? pill : Expanded(child: pill);
+    return shrinkWrap ? pill : Expanded(child: pill);
   }
 }
 
@@ -193,6 +164,24 @@ class AppSwitch extends StatelessWidget {
       child: Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: palette.primary, inactiveTrackColor: palette.track),
     );
   }
+}
+
+/// Options that only count while a switch above them is on: faded and not tappable while off, their values kept.
+class AppDimmed extends StatelessWidget {
+  const AppDimmed({super.key, required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        ignoring: !enabled,
+        child: AnimatedOpacity(
+          opacity: enabled ? 1 : AppPalette.disabledOpacity,
+          duration: AppMotion.of(context, AppMotion.fast),
+          child: child,
+        ),
+      );
 }
 
 /// A pill that toggles on its own, for multi-select choices; the check icon marks it on.

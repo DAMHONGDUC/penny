@@ -282,6 +282,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsDeleteAll => 'Xoá toàn bộ dữ liệu trên máy';
 
   @override
+  String get notifyOn => 'Thông báo đang bật';
+
+  @override
+  String get notifyOff => 'Thông báo đang tắt';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Phiên bản $version';
+  }
+
+  @override
   String get deleteAllTitle => 'Xoá toàn bộ dữ liệu?';
 
   @override

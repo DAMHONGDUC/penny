@@ -281,6 +281,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDeleteAll => 'Delete all data on this device';
 
   @override
+  String get notifyOn => 'Notifications on';
+
+  @override
+  String get notifyOff => 'Notifications off';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get deleteAllTitle => 'Delete all data?';
 
   @override

@@ -605,6 +605,24 @@ abstract class AppLocalizations {
   /// **'Xoá toàn bộ dữ liệu trên máy'**
   String get settingsDeleteAll;
 
+  /// Screen reader label of the bell on a fixed bill or the daily budget row
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo đang bật'**
+  String get notifyOn;
+
+  /// Screen reader label of the struck bell on a fixed bill or the daily budget row
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo đang tắt'**
+  String get notifyOff;
+
+  /// Footer of Settings: the app version, build number and environment, e.g. 1.0.0 (5) · dev
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản {version}'**
+  String settingsVersion(String version);
+
   /// Confirm title
   ///
   /// In vi, this message translates to:

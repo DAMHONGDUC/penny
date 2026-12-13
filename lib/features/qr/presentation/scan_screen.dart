@@ -24,16 +24,24 @@ import '../../fixed_bills/providers.dart';
 import '../domain/payment_qr.dart';
 import '../providers.dart';
 import 'scan_frame.dart';
+import 'receipt_camera.dart';
 import 'scan_overlay.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
 
-/// Scan (04 entry): the camera, "From photo", and the fixed bills one tap away.
-/// In pick mode it returns the payload to the caller instead of opening the confirm screen.
+/// What the camera screen is doing: reading a payment QR, or photographing a bill.
+enum ScanMode { qr, receipt }
+
+/// The camera screen (the bottom bar's centre button): a switch on top picks QR or Hoá đơn, one camera for both.
+/// QR reads a payment code (camera or "From photo", fixed bills one tap away); Hoá đơn takes the bill photo and opens
+/// the add form with it. In pick mode it only reads a QR and returns it to the caller.
 class ScanScreen extends ConsumerStatefulWidget {
-  const ScanScreen({super.key, this.pick = false});
+  const ScanScreen({super.key, this.pick = false, this.receipt = false});
 
   final bool pick;
+
+  /// Opens on Hoá đơn ("Chụp hoá đơn" on Home) instead of QR.
+  final bool receipt;
 
   @override
   ConsumerState<ScanScreen> createState() => _ScanScreenState();
@@ -50,15 +58,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   /// One code at a time: the camera keeps reporting the same code while it is in view.
   bool _handling = false;
 
+  late ScanMode _mode = widget.receipt && !widget.pick ? ScanMode.receipt : ScanMode.qr;
+  final GlobalKey<ReceiptCameraState> _receiptCamera = GlobalKey<ReceiptCameraState>();
+  bool _shooting = false;
+
   @override
   void initState() {
     super.initState();
-    if (_mocking) {
+    if (_mocking && _mode == ScanMode.qr) {
       WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mock());
     } else {
       // The scanner asks for the camera itself; once it was refused, show how to turn it back on.
       WidgetsBinding.instance.addPostFrameCallback((Duration _) => PermissionGuard.guideIfDenied(context, ref, AppPermission.camera));
     }
+  }
+
+  /// One camera at a time: leaving QR releases the scanner before the photo camera starts, and back again.
+  void _switch(ScanMode mode) {
+    if (mode == _mode) return;
+    AppLogger.info(LogFlow.qr, 'camera mode', <String, Object?>{'mode': mode.name});
+    if (mode == ScanMode.receipt) {
+      _controller?.dispose();
+      _controller = null;
+    }
+    setState(() => _mode = mode);
   }
 
   Future<void> _mock() async {
@@ -83,6 +106,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     final double topBar = safe.top + AppSpacing.touchTarget + AppSpacing.h8 * 2;
     final double bottomBar = safe.bottom + AppSpacing.bottomEdge + AppSpacing.buttonHeight + AppSpacing.h8;
+    final bool receipt = _mode == ScanMode.receipt;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -103,7 +127,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             return Stack(
               children: <Widget>[
                 Positioned.fill(
-                  child: _mocking
+                  child: receipt
+                      ? ReceiptCamera(key: _receiptCamera)
+                      : _mocking
                       ? ColoredBox(color: dark.background)
                       : MobileScanner(
                           controller: _camera,
@@ -112,12 +138,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error),
                         ),
                 ),
-                Positioned.fill(child: ScanOverlay(frame: frame)),
+                if (!receipt) Positioned.fill(child: ScanOverlay(frame: frame)),
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: frame.bottom + AppSpacing.h16,
-                  child: Center(child: _HintPill(text: l10n.scanHint)),
+                  top: receipt ? bounds.bottom : frame.bottom + AppSpacing.h16,
+                  child: Center(child: _HintPill(text: receipt ? l10n.scanReceiptHint : l10n.scanHint)),
                 ),
                 Positioned(
                   left: 0,
@@ -132,7 +158,21 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           onPressed: () => context.pop(),
                           icon: AppIcon(AppIcons.close, size: AppIconSize.large, color: dark.ink),
                         ),
-                        Expanded(child: Text(l10n.scanTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(dark))),
+                        Expanded(
+                          child: widget.pick
+                              ? Text(l10n.scanTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(dark))
+                              : Center(
+                                  child: AppSegmented<ScanMode>(
+                                    shrinkWrap: true,
+                                    segments: <AppSegment<ScanMode>>[
+                                      AppSegment<ScanMode>(ScanMode.qr, l10n.scanModeQr),
+                                      AppSegment<ScanMode>(ScanMode.receipt, l10n.scanModeReceipt),
+                                    ],
+                                    selected: _mode,
+                                    onChanged: _switch,
+                                  ),
+                                ),
+                        ),
                         SizedBox.square(dimension: AppSpacing.touchTarget),
                       ],
                     ),
@@ -143,11 +183,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   right: 0,
                   bottom: 0,
                   child: AppBottomActions(
-                    actions: <Widget>[
-                      if (bills.isNotEmpty)
-                        AppButton(label: l10n.homeQuickFixedBills, variant: AppButtonVariant.secondary, icon: AppIcons.fixedBill, onPressed: () => _showBills(bills)),
-                      AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _fromPhoto),
-                    ],
+                    actions: receipt
+                        ? <Widget>[
+                            AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _receiptFromPhoto),
+                            AppButton(label: l10n.scanReceiptShoot, icon: AppIcons.camera, onPressed: _shooting ? null : _shoot),
+                          ]
+                        : <Widget>[
+                            if (bills.isNotEmpty)
+                              AppButton(label: l10n.homeQuickFixedBills, variant: AppButtonVariant.secondary, icon: AppIcons.fixedBill, onPressed: () => _showBills(bills)),
+                            AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _fromPhoto),
+                          ],
                   ),
                 ),
               ],
@@ -176,6 +221,41 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
     if (id == null || !mounted) return;
     context.pushReplacement('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=$id');
+  }
+
+  /// Hoá đơn: the shot opens the add form with the photo attached; the user then picks the amount and category.
+  Future<void> _shoot() async {
+    setState(() => _shooting = true);
+    final Uint8List? photo = await _receiptCamera.currentState?.capture();
+
+    if (!mounted) return;
+    setState(() => _shooting = false);
+    if (photo == null) {
+      await AppMotion.failure();
+      if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+
+      return;
+    }
+    await _openAdd(photo);
+  }
+
+  /// Hoá đơn from the library: a bill photo taken earlier.
+  Future<void> _receiptFromPhoto() async {
+    try {
+      final XFile? image = await ImagePicker().pickImage(source: ImageSource.gallery);
+
+      if (image == null || !mounted) return;
+      await _openAdd(await image.readAsBytes());
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.bills, 'bill photo not picked', error, stackTrace);
+      if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<void> _openAdd(Uint8List photo) async {
+    AppLogger.info(LogFlow.bills, 'bill photo taken', <String, Object?>{'bytes': photo.length});
+    await AppMotion.success();
+    if (mounted) context.pushReplacement(AppRoutes.add, extra: photo);
   }
 
   void _onDetect(BarcodeCapture capture) {

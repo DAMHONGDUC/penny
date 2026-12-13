@@ -1,0 +1,64 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:penny/core/constants/preference_keys.dart';
+import 'package:penny/core/router/app_routes.dart';
+import 'package:penny/core/widgets/app_controls.dart';
+import 'package:penny/features/qr/presentation/scan_screen.dart';
+
+import '../helpers/test_app.dart';
+
+void main() {
+  ScanMode mode(WidgetTester tester) => tester.widget<AppSegmented<ScanMode>>(find.byType(AppSegmented<ScanMode>)).selected;
+
+  // Mock scan keeps the QR scanner (a platform camera) off in tests; it only auto-scans when the screen opens on QR.
+  const Map<String, Object> noCamera = <String, Object>{PreferenceKeys.mockScan: true};
+
+  testWidgets('the camera screen switches between Hoá đơn and QR, each with its own buttons', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera);
+    await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
+
+    expect(mode(tester), ScanMode.receipt);
+    expect(find.text('Chụp'), findsOneWidget);
+    expect(find.text('Để cả tờ hoá đơn trong khung hình'), findsOneWidget);
+
+    await tester.tap(find.text('Mã QR'));
+    await TestApp.settle(tester);
+    expect(mode(tester), ScanMode.qr);
+    expect(find.text('Chụp'), findsNothing);
+
+    await tester.tap(find.text('Hoá đơn'));
+    await TestApp.settle(tester);
+    expect(find.text('Chụp'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('"Chụp hoá đơn" on Home opens the camera screen on Hoá đơn', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera);
+    await app.open(tester, AppRoutes.home);
+    await tester.tap(find.text('Chụp hoá đơn'));
+    await TestApp.settle(tester);
+
+    expect(mode(tester), ScanMode.receipt);
+    await app.close(tester);
+  });
+
+  testWidgets('picking a QR for a fixed bill shows no switch', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera);
+    await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.pickMode}');
+
+    expect(find.byType(AppSegmented<ScanMode>), findsNothing);
+    await TestApp.settle(tester);
+    await app.close(tester);
+  });
+
+  testWidgets('Settings has a sign-in button that says when sign-in is not set up yet', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+    await app.open(tester, AppRoutes.settings);
+
+    expect(find.text('Sao lưu & đồng bộ'), findsOneWidget);
+    await tester.tap(find.text('Đăng nhập'));
+    await tester.pump();
+    expect(find.text('Đăng nhập sẽ dùng được khi Penny bật đồng bộ đám mây.'), findsOneWidget);
+    await TestApp.settle(tester);
+    await app.close(tester);
+  });
+}

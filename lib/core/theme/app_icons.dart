@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 final class AppIcons {
   static const IconData back = Icons.chevron_left_rounded;
   static const IconData chevron = Icons.chevron_right_rounded;
+  static const IconData chevronUp = Icons.expand_less_rounded;
+  static const IconData chevronDown = Icons.expand_more_rounded;
   static const IconData close = Icons.close_rounded;
   static const IconData add = Icons.add_rounded;
   static const IconData home = Icons.home_outlined;
@@ -54,6 +56,7 @@ final class AppIcons {
   static const IconData visible = Icons.visibility_outlined;
   static const IconData calendar = Icons.event_outlined;
   static const IconData bank = Icons.account_balance_outlined;
+  static const IconData account = Icons.person_outline_rounded;
   static const IconData cash = Icons.payments_outlined;
   static const IconData eWallet = Icons.account_balance_wallet_outlined;
   static const IconData pending = Icons.schedule_rounded;

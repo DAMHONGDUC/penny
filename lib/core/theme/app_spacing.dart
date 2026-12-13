@@ -117,6 +117,15 @@ final class AppSpacing {
   /// Round icon or avatar at the start of a list row.
   static double get rowIcon => 40.r;
 
+  /// The Chi / Thu switch on the add screen: two wide halves, easy to hit with a thumb.
+  static double get kindSwitch => 240.w;
+
+  /// A payment method's brand tile beside its name (WalletMark).
+  static double get walletMark => 24.r;
+
+  /// The same mark beside small text: a caption, a filter chip.
+  static double get walletMarkSmall => 18.r;
+
   /// Divider weight: one device pixel on a 2x screen, lighter than any content line.
   static const double hairline = 0.5;
 

@@ -44,6 +44,8 @@ class AppCard extends StatelessWidget {
         color: color ?? palette.surface,
         borderRadius: corners,
         boxShadow: palette.cardShadow,
+        // A white card on the white light page needs an edge besides its shadow.
+        border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
       ),
       // Clipped, so a pressed row inside (its first or last) keeps the card's rounded corners.
       child: ClipRRect(

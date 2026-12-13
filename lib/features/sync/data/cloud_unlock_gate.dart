@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -14,25 +13,25 @@ import '../../../core/firebase/user_store.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/platform/secure_enclave.dart';
 import '../../../core/utils/id_utils.dart';
-import '../../account/domain/account_gateway.dart';
-import '../domain/biometric_gate.dart';
-import '../domain/server_unlock.dart';
+import '../domain/cloud_unlock_outcome.dart';
 
-/// Cloud-mode unlock (PLAN.md §2.1): Face ID signs a server nonce with the Secure Enclave key and the
-/// server answers with a custom token whose claims open the Firestore rules. Offline, the signature is
-/// checked on the device and the session turns read-only until the next server unlock.
-final class CloudUnlockGate implements BiometricGate, ServerUnlock {
+/// The server unlock the sync needs (PLAN.md §2.1): Face ID signs a server nonce with the Secure Enclave
+/// key and the server answers with a custom token whose claims open the Firestore rules for 30 days.
+/// The sync asks for it only when those claims are missing or about to run out.
+final class CloudUnlockGate {
   CloudUnlockGate({required this._auth, required this._functions, required this._firestore, required this._preferences});
 
   static const String issueChallenge = 'issueChallenge';
   static const String verifySignature = 'verifySignature';
   static const String devUnlock = 'devUnlock';
-  static const int localNonceBytes = 32;
+
+  /// The rules accept claims for 30 days; a day less leaves room for a slow clock.
+  static const Duration claimsLifetime = Duration(days: 29);
 
   /// `verifySignature`'s message when the signature does not match the registered key.
   static const String signatureRefused = 'signature';
 
-  /// Network failures that fall back to the offline unlock.
+  /// Network failures: the unlock waits for the next sync.
   static const Set<String> offlineCodes = <String>{'unavailable', 'deadline-exceeded'};
 
   final FirebaseAuth _auth;
@@ -58,41 +57,49 @@ final class CloudUnlockGate implements BiometricGate, ServerUnlock {
         'createdAt': CloudTime.write(DateTime.now()),
       });
       await _preferences.setString(PreferenceKeys.cloudDeviceId, id);
-      AppLogger.info(LogFlow.lock, 'device registered', <String, Object?>{'uid': uid, 'device': id, 'key': publicKey != null});
+      AppLogger.info(LogFlow.sync, 'device registered', <String, Object?>{'uid': uid, 'device': id, 'key': publicKey != null});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, 'device register failed', error, stackTrace, <String, Object?>{'uid': uid, 'device': id});
+      AppLogger.error(LogFlow.sync, 'device register failed', error, stackTrace, <String, Object?>{'uid': uid, 'device': id});
       rethrow;
     }
   }
 
-  /// Leaving cloud mode on this device: the key goes and writes open again for the device database.
+  /// Signing out on this device: the key goes with the account.
   Future<void> forget() async {
     final String? id = deviceId;
 
     try {
       if (await SecureEnclave.isAvailable()) await SecureEnclave.deleteKey();
       await _preferences.remove(PreferenceKeys.cloudDeviceId);
-      CloudWrite.readOnly = false;
-      AppLogger.info(LogFlow.lock, 'device forgotten', <String, Object?>{'device': id});
+      AppLogger.info(LogFlow.sync, 'device forgotten', <String, Object?>{'device': id});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, 'device forget failed', error, stackTrace, <String, Object?>{'device': id});
+      AppLogger.error(LogFlow.sync, 'device forget failed', error, stackTrace, <String, Object?>{'device': id});
       rethrow;
     }
   }
 
-  @override
-  Future<bool> isAvailable() async => _auth.currentUser != null && deviceId != null;
+  /// Whether this session still carries unlock claims the rules accept; false offline too.
+  Future<bool> claimsFresh() async {
+    final User? user = _auth.currentUser;
 
-  @override
-  Future<bool> confirm(String reason) async => (await unlock(reason)).opened;
+    if (user == null || deviceId == null) return false;
+    try {
+      final Object? unlockedAt = (await user.getIdTokenResult()).claims?['unlockedAt'];
 
-  @override
+      return unlockedAt is num && DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(unlockedAt.toInt() * 1000)) < claimsLifetime;
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.sync, 'claims check failed', error, stackTrace, <String, Object?>{'device': deviceId});
+
+      return false;
+    }
+  }
+
   Future<CloudUnlockOutcome> unlock(String reason) async {
     final String? id = deviceId;
     final String? uid = _auth.currentUser?.uid;
 
     if (id == null || uid == null) {
-      AppLogger.warning(LogFlow.lock, 'cloud unlock: no device or account', <String, Object?>{'device': id, 'uid': uid});
+      AppLogger.warning(LogFlow.sync, 'cloud unlock: no device or account', <String, Object?>{'device': id, 'uid': uid});
 
       return CloudUnlockOutcome.needsSignIn;
     }
@@ -100,50 +107,24 @@ final class CloudUnlockGate implements BiometricGate, ServerUnlock {
       final String token = await SecureEnclave.isAvailable() ? await _serverToken(id, reason) : await _devToken(id);
 
       await _auth.signInWithCustomToken(token);
-      CloudWrite.readOnly = false;
-      AppLogger.info(LogFlow.lock, 'cloud unlock', <String, Object?>{'uid': uid, 'device': id});
+      AppLogger.info(LogFlow.sync, 'cloud unlock', <String, Object?>{'uid': uid, 'device': id});
 
       return CloudUnlockOutcome.unlocked;
     } on SecureEnclaveException catch (error) {
-      AppLogger.warning(LogFlow.lock, 'cloud unlock: key refused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
+      AppLogger.warning(LogFlow.sync, 'cloud unlock: key refused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
 
       return outcomeForKey(error.failure);
     } on FirebaseFunctionsException catch (error, stackTrace) {
       if (offlineCodes.contains(error.code)) {
-        AppLogger.info(LogFlow.lock, 'cloud unlock offline', <String, Object?>{'code': error.code});
+        AppLogger.info(LogFlow.sync, 'cloud unlock offline', <String, Object?>{'code': error.code});
 
-        return _offline(reason);
+        return CloudUnlockOutcome.offline;
       }
-      AppLogger.error(LogFlow.lock, 'cloud unlock refused', error, stackTrace, <String, Object?>{'code': error.code, 'device': id});
+      AppLogger.error(LogFlow.sync, 'cloud unlock refused', error, stackTrace, <String, Object?>{'code': error.code, 'device': id});
 
       return outcomeForServer(error.code, error.message);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, 'cloud unlock failed', error, stackTrace, <String, Object?>{'device': id});
-
-      return CloudUnlockOutcome.failed;
-    }
-  }
-
-  @override
-  Future<CloudUnlockOutcome> signInAgain(AccountGateway accounts, AccountProvider provider, String reason) async {
-    final String? previous = _auth.currentUser?.uid;
-
-    try {
-      final String? uid = await accounts.signIn(provider);
-
-      if (uid == null) return CloudUnlockOutcome.cancelled;
-      if (previous != null && uid != previous) {
-        // The data on this device belongs to the other account; never mix the two.
-        await accounts.signOut();
-        AppLogger.warning(LogFlow.lock, 'sign in again: other account', <String, Object?>{'previous': previous, 'uid': uid});
-
-        return CloudUnlockOutcome.wrongAccount;
-      }
-      await register();
-
-      return await unlock(reason);
-    } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, 'sign in again failed', error, stackTrace, <String, Object?>{'provider': provider.name});
+      AppLogger.error(LogFlow.sync, 'cloud unlock failed', error, stackTrace, <String, Object?>{'device': id});
 
       return CloudUnlockOutcome.failed;
     }
@@ -184,22 +165,4 @@ final class CloudUnlockGate implements BiometricGate, ServerUnlock {
     return Map<String, Object?>.from(result.data! as Map<Object?, Object?>);
   }
 
-  /// Face ID signs a local nonce and the device checks it with its own public key; writes stay off.
-  Future<CloudUnlockOutcome> _offline(String reason) async {
-    final Random random = Random.secure();
-    final Uint8List nonce = Uint8List.fromList(List<int>.generate(localNonceBytes, (int _) => random.nextInt(256)));
-
-    try {
-      final bool valid = await SecureEnclave.verifyLocal(nonce, await SecureEnclave.sign(nonce, reason: reason));
-
-      if (valid) CloudWrite.readOnly = true;
-      AppLogger.info(LogFlow.lock, 'offline unlock', <String, Object?>{'valid': valid});
-
-      return valid ? CloudUnlockOutcome.unlockedOffline : CloudUnlockOutcome.failed;
-    } on SecureEnclaveException catch (error) {
-      AppLogger.warning(LogFlow.lock, 'offline unlock refused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
-
-      return outcomeForKey(error.failure);
-    }
-  }
 }

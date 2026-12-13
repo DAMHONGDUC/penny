@@ -656,10 +656,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get budgetOff => 'Tắt ngân sách ngày';
 
   @override
-  String get budgetPermissionDenied =>
-      'Chưa có quyền thông báo. Penny vẫn hiện trạng thái trên Tổng quan.';
-
-  @override
   String get budgetHomeToday => 'Hôm nay';
 
   @override

@@ -1301,12 +1301,6 @@ abstract class AppLocalizations {
   /// **'Tắt ngân sách ngày'**
   String get budgetOff;
 
-  /// Permission denied
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có quyền thông báo. Penny vẫn hiện trạng thái trên Tổng quan.'**
-  String get budgetPermissionDenied;
-
   /// Home row label
   ///
   /// In vi, this message translates to:

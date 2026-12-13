@@ -655,10 +655,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetOff => 'Turn off daily budget';
 
   @override
-  String get budgetPermissionDenied =>
-      'Notifications are off. Penny still shows the state on Overview.';
-
-  @override
   String get budgetHomeToday => 'Today';
 
   @override

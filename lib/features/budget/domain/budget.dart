@@ -6,6 +6,7 @@ final class BudgetSettings {
   const BudgetSettings({
     this.dailyAmount,
     this.excludedCategoryIds = const <String>{},
+    this.notify = true,
     this.alertAt80 = true,
     this.alertOver = true,
     this.hideAmounts = true,
@@ -15,6 +16,9 @@ final class BudgetSettings {
 
   /// Left out by the user, on top of categories marked "not in the daily budget".
   final Set<String> excludedCategoryIds;
+
+  /// The master switch: off sends no budget notice, and keeps [alertAt80] / [alertOver] as they were for when it comes back on.
+  final bool notify;
   final bool alertAt80;
   final bool alertOver;
 
@@ -23,9 +27,11 @@ final class BudgetSettings {
 
   bool get isOn => (dailyAmount ?? 0) > 0;
 
-  BudgetSettings copyWith({int? dailyAmount, Set<String>? excludedCategoryIds, bool? alertAt80, bool? alertOver, bool? hideAmounts}) => BudgetSettings(
+  BudgetSettings copyWith({int? dailyAmount, Set<String>? excludedCategoryIds, bool? notify, bool? alertAt80, bool? alertOver, bool? hideAmounts}) =>
+      BudgetSettings(
         dailyAmount: dailyAmount ?? this.dailyAmount,
         excludedCategoryIds: excludedCategoryIds ?? this.excludedCategoryIds,
+        notify: notify ?? this.notify,
         alertAt80: alertAt80 ?? this.alertAt80,
         alertOver: alertOver ?? this.alertOver,
         hideAmounts: hideAmounts ?? this.hideAmounts,
@@ -59,7 +65,7 @@ final class BudgetMath {
   }) {
     final int limit = settings.dailyAmount ?? 0;
 
-    if (limit <= 0 || !_sameDay(saved.occurredAt, now) || !counts(saved, outOfBudget: outOfBudget)) return const <int>[];
+    if (!settings.notify || limit <= 0 || !_sameDay(saved.occurredAt, now) || !counts(saved, outOfBudget: outOfBudget)) return const <int>[];
     final int after = spentOn(now, today, outOfBudget: outOfBudget);
     final int before = after - saved.amount;
 

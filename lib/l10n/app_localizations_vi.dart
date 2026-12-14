@@ -19,6 +19,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonClose => 'Đóng';
 
   @override
+  String get infoButtonLabel => 'Xem giải thích';
+
+  @override
   String get commonBack => 'Quay lại';
 
   @override
@@ -119,6 +122,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addAmountMissing => 'Nhập số tiền';
+
+  @override
+  String amountMax(String max) {
+    return 'Tối đa $maxđ';
+  }
 
   @override
   String get addCategoryMissing => 'Chọn một danh mục';
@@ -587,9 +595,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirmTo => 'Chuyển đến';
 
   @override
-  String confirmPayButton(String bank) {
-    return 'Lưu & mở $bank';
-  }
+  String get confirmPayButton => 'Trả ngay';
 
   @override
   String get confirmPayNoBank => 'Lưu & mở ngân hàng';
@@ -773,7 +779,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chạm để sửa. Bấm Sửa hoặc giữ một danh mục để ẩn và đổi thứ tự. Thay đổi áp dụng từ tháng này.';
 
   @override
-  String get categoriesRestore => 'Khôi phục mặc định';
+  String get categoriesRestore => 'Khôi phục';
 
   @override
   String get categoriesRestoreBody =>
@@ -795,7 +801,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailBill => 'HOÁ ĐƠN';
 
   @override
-  String get detailAddPhoto => 'Thêm ảnh hoá đơn';
+  String get detailAddPhoto => 'Thêm ảnh';
 
   @override
   String get detailCamera => 'Chụp ảnh';
@@ -804,10 +810,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailLibrary => 'Chọn từ thư viện';
 
   @override
-  String get detailReplace => 'Thay ảnh';
+  String get detailReplace => 'Đổi ảnh';
 
   @override
-  String get detailRemovePhoto => 'Xoá ảnh';
+  String get detailRemovePhoto => 'Bỏ ảnh';
 
   @override
   String get detailDeleteTitle => 'Xoá giao dịch?';
@@ -977,12 +983,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get budgetDailyMax => 'MỖI NGÀY TỐI ĐA';
 
   @override
-  String budgetChipThousand(int n) {
+  String amountShortThousand(int n) {
     return '${n}k';
   }
 
   @override
-  String budgetChipMillion(int n) {
+  String amountShortMillion(int n) {
     return '$n tr';
   }
 
@@ -1185,7 +1191,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.';
 
   @override
-  String get applePayAddShortcut => 'Thêm phím tắt';
+  String get applePayAddShortcut => 'Cài ngay';
 
   @override
   String get applePayQuick1 =>
@@ -1223,7 +1229,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get applePayLink => 'Link để dán';
 
   @override
-  String get applePayCopy => 'Sao chép link';
+  String get applePayCopy => 'Chép link';
 
   @override
   String get applePayCopied => 'Đã chép link';
@@ -1674,7 +1680,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Dư nợ = số đã cập nhật + chi bằng thẻ − các lần trả thẻ. Sửa con số ở trên để cập nhật số dư theo sao kê.';
 
   @override
-  String get walletUpdateOwed => 'Cập nhật số dư';
+  String get walletUpdateOwed => 'Cập nhật';
 
   @override
   String get walletOwedSaved => 'Đã cập nhật dư nợ';
@@ -1770,13 +1776,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get walletsEditHint =>
-      'Kéo để đổi thứ tự xuất hiện. Nguồn đầu tiên được chọn sẵn khi ghi giao dịch.';
+      'Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.';
 
   @override
   String get walletsDragHandle => 'Kéo để đổi thứ tự';
-
-  @override
-  String get walletsAccountsHeader => 'TIỀN MẶT & NGÂN HÀNG';
 
   @override
   String get walletsCreditHeader => 'TÍN DỤNG';
@@ -1920,4 +1923,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get detailTime => 'Giờ';
+
+  @override
+  String get walletsTabBank => 'Ngân hàng';
+
+  @override
+  String get walletsTabCredit => 'Tín dụng';
+
+  @override
+  String get walletsHiddenHeader => 'ĐANG ẨN';
+
+  @override
+  String get walletsHiddenHint =>
+      'Nguồn đang ẩn không hiện khi chọn nguồn, bấm biểu tượng mắt để hiện lại.';
+
+  @override
+  String get walletsNoneShown => 'Chưa có nguồn nào đang hiện.';
+
+  @override
+  String get walletsNoCardShown => 'Chưa có thẻ nào đang hiện.';
+
+  @override
+  String get walletShow => 'Hiện nguồn này';
+
+  @override
+  String get walletShownInPickers => 'Hiện';
+
+  @override
+  String get walletHiddenInPickers => 'Ẩn';
+
+  @override
+  String get walletDefault => 'Mặc định';
+
+  @override
+  String get walletsDefaultHint =>
+      'Bật Mặc định trong trang của một nguồn để nguồn đó được chọn sẵn khi ghi giao dịch.';
+
+  @override
+  String get walletsTabWallet => 'Ví';
+
+  @override
+  String get walletsWalletHeader => 'TIỀN MẶT & VÍ';
+
+  @override
+  String get walletsBankHeader => 'NGÂN HÀNG';
 }

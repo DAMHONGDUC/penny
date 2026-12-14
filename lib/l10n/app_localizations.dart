@@ -113,6 +113,12 @@ abstract class AppLocalizations {
   /// **'Đóng'**
   String get commonClose;
 
+  /// Tooltip and screen-reader label of the info icon beside a section title; it opens a sheet with that section's explanation
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem giải thích'**
+  String get infoButtonLabel;
+
   /// Back button label
   ///
   /// In vi, this message translates to:
@@ -310,6 +316,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhập số tiền'**
   String get addAmountMissing;
+
+  /// Under an amount title, outside its card: the most an amount can be
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa {max}đ'**
+  String amountMax(String max);
 
   /// Validation
   ///
@@ -1175,11 +1187,11 @@ abstract class AppLocalizations {
   /// **'Chuyển đến'**
   String get confirmTo;
 
-  /// Primary button
+  /// Primary button: saves the payment and opens the picked source's bank app; short, to fit beside Đã trả
   ///
   /// In vi, this message translates to:
-  /// **'Lưu & mở {bank}'**
-  String confirmPayButton(String bank);
+  /// **'Trả ngay'**
+  String get confirmPayButton;
 
   /// Primary button without a known bank
   ///
@@ -1484,7 +1496,7 @@ abstract class AppLocalizations {
   /// Restore button
   ///
   /// In vi, this message translates to:
-  /// **'Khôi phục mặc định'**
+  /// **'Khôi phục'**
   String get categoriesRestore;
 
   /// Restore confirm body
@@ -1526,7 +1538,7 @@ abstract class AppLocalizations {
   /// Add photo button
   ///
   /// In vi, this message translates to:
-  /// **'Thêm ảnh hoá đơn'**
+  /// **'Thêm ảnh'**
   String get detailAddPhoto;
 
   /// Camera option
@@ -1544,13 +1556,13 @@ abstract class AppLocalizations {
   /// Replace photo
   ///
   /// In vi, this message translates to:
-  /// **'Thay ảnh'**
+  /// **'Đổi ảnh'**
   String get detailReplace;
 
   /// Remove photo
   ///
   /// In vi, this message translates to:
-  /// **'Xoá ảnh'**
+  /// **'Bỏ ảnh'**
   String get detailRemovePhoto;
 
   /// Delete confirm title
@@ -1853,17 +1865,17 @@ abstract class AppLocalizations {
   /// **'MỖI NGÀY TỐI ĐA'**
   String get budgetDailyMax;
 
-  /// Short budget chip, thousands
+  /// A ready amount as a short chip (TransactionAmountCard suggestions), thousands
   ///
   /// In vi, this message translates to:
   /// **'{n}k'**
-  String budgetChipThousand(int n);
+  String amountShortThousand(int n);
 
-  /// Short budget chip, millions
+  /// A ready amount as a short chip (TransactionAmountCard suggestions), millions
   ///
   /// In vi, this message translates to:
   /// **'{n} tr'**
-  String budgetChipMillion(int n);
+  String amountShortMillion(int n);
 
   /// Budget screen row: categories not counted
   ///
@@ -2234,7 +2246,7 @@ abstract class AppLocalizations {
   /// Button that adds Penny's ready-made shortcut from iCloud.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm phím tắt'**
+  /// **'Cài ngay'**
   String get applePayAddShortcut;
 
   /// Apple Pay quick setup step 1: add the shortcut.
@@ -2300,7 +2312,7 @@ abstract class AppLocalizations {
   /// Apple Pay guide: copies the link
   ///
   /// In vi, this message translates to:
-  /// **'Sao chép link'**
+  /// **'Chép link'**
   String get applePayCopy;
 
   /// Notice after copying the Apple Pay link
@@ -3092,7 +3104,7 @@ abstract class AppLocalizations {
   /// Credit card: button saving the new debt
   ///
   /// In vi, this message translates to:
-  /// **'Cập nhật số dư'**
+  /// **'Cập nhật'**
   String get walletUpdateOwed;
 
   /// Notice after the debt is saved
@@ -3260,7 +3272,7 @@ abstract class AppLocalizations {
   /// Payment sources: hint in edit mode
   ///
   /// In vi, this message translates to:
-  /// **'Kéo để đổi thứ tự xuất hiện. Nguồn đầu tiên được chọn sẵn khi ghi giao dịch.'**
+  /// **'Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.'**
   String get walletsEditHint;
 
   /// Payment sources: label of a row's drag handle
@@ -3268,12 +3280,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Kéo để đổi thứ tự'**
   String get walletsDragHandle;
-
-  /// Payment sources: header over cash and the bank and e-wallet accounts
-  ///
-  /// In vi, this message translates to:
-  /// **'TIỀN MẶT & NGÂN HÀNG'**
-  String get walletsAccountsHeader;
 
   /// Payment sources: header over the credit lines
   ///
@@ -3532,6 +3538,90 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giờ'**
   String get detailTime;
+
+  /// Sources switch: cash, bank and e-wallet accounts
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng'**
+  String get walletsTabBank;
+
+  /// Sources switch: credit cards
+  ///
+  /// In vi, this message translates to:
+  /// **'Tín dụng'**
+  String get walletsTabCredit;
+
+  /// Sources screen: card of sources left out of the pickers
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐANG ẨN'**
+  String get walletsHiddenHeader;
+
+  /// Sources screen: note on hidden sources
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn đang ẩn không hiện khi chọn nguồn, bấm biểu tượng mắt để hiện lại.'**
+  String get walletsHiddenHint;
+
+  /// Sources list: empty bank tab
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có nguồn nào đang hiện.'**
+  String get walletsNoneShown;
+
+  /// Sources list: empty credit tab
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thẻ nào đang hiện.'**
+  String get walletsNoCardShown;
+
+  /// Sources screen: eye button on a hidden source
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện nguồn này'**
+  String get walletShow;
+
+  /// Source page: label of the switch that keeps it in the pickers, while on
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện'**
+  String get walletShownInPickers;
+
+  /// Source page: label of the same switch while off (the source is left out of the pickers)
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn'**
+  String get walletHiddenInPickers;
+
+  /// Source page: switch that makes it the source picked first when recording; also its tag on the Sources list
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định'**
+  String get walletDefault;
+
+  /// Sources screen: info sheet line on how to set the default source
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật Mặc định trong trang của một nguồn để nguồn đó được chọn sẵn khi ghi giao dịch.'**
+  String get walletsDefaultHint;
+
+  /// Sources switch: cash, e-wallets and added sources
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get walletsTabWallet;
+
+  /// Sources list: Ví tab card title
+  ///
+  /// In vi, this message translates to:
+  /// **'TIỀN MẶT & VÍ'**
+  String get walletsWalletHeader;
+
+  /// Sources list: bank tab card title
+  ///
+  /// In vi, this message translates to:
+  /// **'NGÂN HÀNG'**
+  String get walletsBankHeader;
 }
 
 class _AppLocalizationsDelegate

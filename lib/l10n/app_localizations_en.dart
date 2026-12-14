@@ -19,6 +19,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonClose => 'Close';
 
   @override
+  String get infoButtonLabel => 'Show explanation';
+
+  @override
   String get commonBack => 'Back';
 
   @override
@@ -119,6 +122,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addAmountMissing => 'Enter an amount';
+
+  @override
+  String amountMax(String max) {
+    return 'Up to $max₫';
+  }
 
   @override
   String get addCategoryMissing => 'Pick a category';
@@ -588,9 +596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmTo => 'Pay to';
 
   @override
-  String confirmPayButton(String bank) {
-    return 'Save & open $bank';
-  }
+  String get confirmPayButton => 'Pay now';
 
   @override
   String get confirmPayNoBank => 'Save & open bank';
@@ -773,7 +779,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap to edit. Tap Edit or hold a category to hide and reorder. Changes apply from this month.';
 
   @override
-  String get categoriesRestore => 'Restore defaults';
+  String get categoriesRestore => 'Restore';
 
   @override
   String get categoriesRestoreBody =>
@@ -795,7 +801,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailBill => 'BILL';
 
   @override
-  String get detailAddPhoto => 'Add bill photo';
+  String get detailAddPhoto => 'Add photo';
 
   @override
   String get detailCamera => 'Take photo';
@@ -804,10 +810,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailLibrary => 'Choose from library';
 
   @override
-  String get detailReplace => 'Replace photo';
+  String get detailReplace => 'Change';
 
   @override
-  String get detailRemovePhoto => 'Remove photo';
+  String get detailRemovePhoto => 'Remove';
 
   @override
   String get detailDeleteTitle => 'Delete transaction?';
@@ -982,12 +988,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetDailyMax => 'MOST PER DAY';
 
   @override
-  String budgetChipThousand(int n) {
+  String amountShortThousand(int n) {
     return '${n}k';
   }
 
   @override
-  String budgetChipMillion(int n) {
+  String amountShortMillion(int n) {
     return '${n}M';
   }
 
@@ -1190,7 +1196,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in (still editable); you pick the category and save.';
 
   @override
-  String get applePayAddShortcut => 'Add shortcut';
+  String get applePayAddShortcut => 'Install';
 
   @override
   String get applePayQuick1 =>
@@ -1680,7 +1686,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Owed = the balance last set + spending on the card − payments onto it. Change the figure above to match the statement.';
 
   @override
-  String get walletUpdateOwed => 'Update balance';
+  String get walletUpdateOwed => 'Update';
 
   @override
   String get walletOwedSaved => 'Balance updated';
@@ -1777,13 +1783,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletsEditHint =>
-      'Drag to change the order. The first source is picked by default when logging.';
+      'Drag to change the order. The default source is picked first when logging; with none set, the first source is.';
 
   @override
   String get walletsDragHandle => 'Drag to reorder';
-
-  @override
-  String get walletsAccountsHeader => 'CASH & BANKS';
 
   @override
   String get walletsCreditHeader => 'CREDIT';
@@ -1845,7 +1848,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedAmountAsk => 'Type this period\'s amount';
 
   @override
-  String get scanFixedExpenses => 'Fixed expenses';
+  String get scanFixedExpenses => 'Fixed bills';
 
   @override
   String get fixedAmountRow => 'Each period';
@@ -1928,4 +1931,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailTime => 'Time';
+
+  @override
+  String get walletsTabBank => 'Banks';
+
+  @override
+  String get walletsTabCredit => 'Credit';
+
+  @override
+  String get walletsHiddenHeader => 'HIDDEN';
+
+  @override
+  String get walletsHiddenHint =>
+      'Hidden sources are left out when picking one; tap the eye to show one again.';
+
+  @override
+  String get walletsNoneShown => 'No source is shown.';
+
+  @override
+  String get walletsNoCardShown => 'No card is shown.';
+
+  @override
+  String get walletShow => 'Show this source';
+
+  @override
+  String get walletShownInPickers => 'Show';
+
+  @override
+  String get walletHiddenInPickers => 'Hide';
+
+  @override
+  String get walletDefault => 'Default';
+
+  @override
+  String get walletsDefaultHint =>
+      'Turn on Default on a source\'s page to have it picked first when logging.';
+
+  @override
+  String get walletsTabWallet => 'Wallets';
+
+  @override
+  String get walletsWalletHeader => 'CASH & WALLETS';
+
+  @override
+  String get walletsBankHeader => 'BANKS';
 }

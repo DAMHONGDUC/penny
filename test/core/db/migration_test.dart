@@ -23,7 +23,7 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   // The app always migrates to its current version, so every older schema is checked against it.
-  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) {
+  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20]) {
     test('v$from upgrades to exactly the current schema', () async {
       final InitializedSchema schema = await verifier.schemaAt(from);
       final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
@@ -168,13 +168,13 @@ void main() {
       return rows.map((MonthCategoryRow r) => r.id).toList();
     }
 
-    expect(await order(thisMonth), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'other']);
+    expect(await order(thisMonth), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', 'other']);
     expect(await order(pastMonth), <String>['food', 'health', 'gifts', 'other']);
     final List<CategoryTemplateRow> templates = await (db.select(db.categoryTemplates)
           ..where(($CategoryTemplatesTable c) => c.kind.equals('expense'))
           ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)]))
         .get();
-    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'other']);
+    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', 'other']);
     await db.close();
   });
 
@@ -195,7 +195,7 @@ void main() {
           ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)]))
         .get();
 
-    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'my-trip', 'health', 'invest', 'sport']);
+    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'my-trip', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids']);
     await db.close();
   });
 

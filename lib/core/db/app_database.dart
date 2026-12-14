@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -130,8 +130,18 @@ class AppDatabase extends _$AppDatabase {
           // v20: Penny has no card payments any more.
           if (from < 20) {
             await dropCardPayments();
-            // The card and fee columns came with v8 and v17.
-            if (from >= 8) await migrator.alterTable(TableMigration(ledgerTransactions));
+            // The card and fee columns came with v8 and v17. The rebuild makes the current shape, so v21's platform_id starts empty.
+            if (from >= 8) {
+              await migrator.alterTable(TableMigration(ledgerTransactions, newColumns: <GeneratedColumn<Object>>[ledgerTransactions.platformId]));
+            }
+          }
+          // v21: a transaction names the app it was bought on; AI and four everyday categories join the expense ones.
+          // From v8 to v19 the v20 rebuild above already gave ledger_transactions its current shape, platform_id included.
+          if (from < 8 || from == 20) await migrator.addColumn(ledgerTransactions, ledgerTransactions.platformId);
+          if (from < 21) {
+            for (final String id in DefaultCategories.addedV21) {
+              await addDefaultCategory(id, DateTime.now());
+            }
           }
         },
       );

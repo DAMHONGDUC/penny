@@ -30,7 +30,7 @@ List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
   (l10n.fixedMarkSpent, _pairIcon),
   (l10n.fixedMarkReceived, _pairIcon),
   (l10n.applePayCopy, _pairIcon),
-  (l10n.applePayAddShortcut, _pairIcon),
+  (l10n.applePaySetup, _pairIcon),
   // Two to a row, text only.
   (l10n.applePayTry, _pair),
   (l10n.filterReset, _pair),

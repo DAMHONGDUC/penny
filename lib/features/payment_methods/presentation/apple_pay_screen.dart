@@ -22,8 +22,8 @@ import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_card_section.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Apple Pay to Penny setup: iOS lets no app create an automation, so "Add shortcut" installs the ready-made one,
-/// then "Turn on automation" says the step left. The hand-made URL route stays under "Manual setup".
+/// Apple Pay to Penny setup in one button: it installs the ready-made shortcut, or copies the link and opens Shortcuts.
+/// iOS lets no app create an automation itself, so the step left is shown; the hand-made route stays under "Manual setup".
 class ApplePayScreen extends StatefulWidget {
   const ApplePayScreen({super.key});
 
@@ -54,9 +54,7 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
       bottomNavigationBar: AppBottomActions(
         actions: <Widget>[
           AppButton(label: l10n.applePayTry, variant: AppButtonVariant.secondary, onPressed: () => _try(context)),
-          ready
-              ? AppButton(label: l10n.applePayAddShortcut, icon: AppIcons.add, onPressed: () => _open(Uri.parse(AppEnv.applePayShortcutUrl), 'shortcut'))
-              : AppButton(label: l10n.applePayCopy, icon: AppIcons.copy, onPressed: () => _copy(context, l10n)),
+          AppButton(label: l10n.applePaySetup, icon: AppIcons.settings, onPressed: () => _setUp(context, l10n)),
         ],
       ),
       body: ListView(
@@ -144,6 +142,21 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
       AppLogger.error(LogFlow.settings, 'apple pay open failed', error, stack, <String, Object?>{'what': what});
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     }
+  }
+
+  /// The one setup tap: the ready-made shortcut when it is published; otherwise the link is copied and Shortcuts opened.
+  Future<void> _setUp(BuildContext context, AppLocalizations l10n) async {
+    AppLogger.info(LogFlow.settings, 'apple pay set up', <String, Object?>{'readyMade': AppEnv.applePayShortcutUrl.isNotEmpty});
+    if (AppEnv.applePayShortcutUrl.isNotEmpty) return _open(Uri.parse(AppEnv.applePayShortcutUrl), 'shortcut');
+    setState(() => _manual = true);
+    try {
+      await Clipboard.setData(const ClipboardData(text: AppRoutes.applePayLink));
+    } catch (error, stack) {
+      AppLogger.error(LogFlow.settings, 'apple pay link copy failed', error, stack);
+    }
+    if (!context.mounted) return;
+    AppNotice(message: l10n.applePaySetupCopied, kind: AppNoticeKind.success).show(context);
+    await _open(ApplePayScreen.shortcutsApp, 'shortcuts app');
   }
 
   Future<void> _copy(BuildContext context, AppLocalizations l10n) async {

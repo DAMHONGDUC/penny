@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,7 +82,7 @@ class AppDatabase extends _$AppDatabase {
                 savedQrs,
                 columnTransformer: <GeneratedColumn<Object>, Expression<Object>>{savedQrs.payeeName: const CustomExpression<String>('account_name')},
                 // Added in v6; the rebuild makes the current shape, so it starts at its default here.
-                newColumns: <GeneratedColumn<Object>>[savedQrs.remindOn, savedQrs.kind, savedQrs.description],
+                newColumns: <GeneratedColumn<Object>>[savedQrs.remindOn, savedQrs.kind, savedQrs.description, savedQrs.sortOrder],
               ),
             );
           }
@@ -143,6 +143,8 @@ class AppDatabase extends _$AppDatabase {
               await addDefaultCategory(id, DateTime.now());
             }
           }
+          // v22: fixed items keep the order the user drags them into. Before v5 saved_qrs was created or rebuilt with it.
+          if (from >= 5 && from < 22) await migrator.addColumn(savedQrs, savedQrs.sortOrder);
         },
       );
 

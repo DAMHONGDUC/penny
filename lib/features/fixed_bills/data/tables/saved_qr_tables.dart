@@ -41,6 +41,9 @@ class SavedQrs extends Table {
   /// Period key (yyyy-MM of the due date) last marked paid.
   TextColumn get lastPaidPeriod => text().nullable()();
   IntColumn get useCount => integer().withDefault(const Constant(0))();
+
+  /// Place in its kind's list once the user has reordered it; added in v22. Null rows follow, most used first.
+  IntColumn get sortOrder => integer().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
   @override

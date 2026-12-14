@@ -32,17 +32,17 @@ final class MonthSummary {
 
   final int income;
   final int spent;
-  /// Everything kept out of spending to put aside: Tiết kiệm, Đầu tư and any other savings-role category.
+  /// Everything kept out of spending to put aside: Savings, Investing and any other savings-role category.
   final int savings;
 
-  /// The Đầu tư part of [savings].
+  /// The Investing part of [savings].
   final int invested;
   final int cardPayments;
 
-  /// [savings] without the Đầu tư part.
+  /// [savings] without the Investing part.
   int get saved => savings - invested;
 
-  /// Every outgoing đồng lowers what is left, saved or spent.
+  /// Every outgoing dong lowers what is left, saved or spent.
   int get remaining => income - spent - savings - cardPayments;
 
   /// Share of income already gone, 0–1, for the progress bar.

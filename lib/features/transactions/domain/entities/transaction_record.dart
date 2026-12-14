@@ -28,7 +28,7 @@ final class TransactionRecord {
   final String id;
   final CategoryKind kind;
 
-  /// Whole đồng, always positive; [kind] gives the sign.
+  /// Whole dong, always positive; [kind] gives the sign.
   final int amount;
   final String categoryId;
   final String categoryName;

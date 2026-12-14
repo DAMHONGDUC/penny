@@ -30,7 +30,7 @@ class LedgerTransactions extends Table {
   /// The fixed bill this paid, if any (v2).
   TextColumn get savedQrId => text().nullable()();
 
-  /// For a card payment ("Trả nợ thẻ"), the credit card it pays off; [walletId] is where the money came from (v8).
+  /// For a card payment (card payment), the credit card it pays off; [walletId] is where the money came from (v8).
   TextColumn get toWalletId => text().nullable()();
 
   /// Bill photo and its thumbnail, relative to the app documents folder (v2).
@@ -55,7 +55,7 @@ class Wallets extends Table {
   IntColumn get creditOwed => integer().nullable()();
   DateTimeColumn get creditOwedAt => dateTime().nullable()();
 
-  /// Left out of the pickers; it stays listed on Nguồn tiền and on what already uses it (v14).
+  /// Left out of the pickers; it stays listed on Sources and on what already uses it (v14).
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
 
   @override

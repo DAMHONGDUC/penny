@@ -64,9 +64,8 @@ void main() {
     await add(app, tester, note: 'Lương tháng', kind: CategoryKind.income, amount: 9000000);
     await app.open(tester, AppRoutes.transactions);
 
-    // One title for the day; the rows give the time alone, since the title names the day.
+    // One title for the day; the rows still give their date and time.
     expect(find.text('Hôm nay'), findsOneWidget);
-    expect(find.textContaining('Hôm nay ·'), findsNothing);
     final Iterable<AppDivider> dividers = tester.widgetList<AppDivider>(find.byType(AppDivider));
     expect(dividers.length, 1);
     expect(dividers.single.indent, greaterThan(0));

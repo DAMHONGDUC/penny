@@ -95,11 +95,20 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.categories);
-    expect(find.text('Đã ẩn'), findsNothing);
+    expect(find.text('ĐÃ ẨN'), findsNothing);
 
-    await tester.tap(find.byTooltip('Ẩn').first);
+    // Edit mode wiggles without end, so frames are pumped for a while rather than settled.
+    await tester.tap(find.text('Sửa'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.bySemanticsLabel('Ẩn').first);
+    for (int i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('ĐÃ ẨN'), findsOneWidget);
+
+    await tester.tap(find.text('Xong'));
     await TestApp.settle(tester);
-    expect(find.text('Đã ẩn'), findsOneWidget);
     await app.close(tester);
   });
 

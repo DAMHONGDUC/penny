@@ -31,6 +31,7 @@ final class AppSpacing {
   static double get r32 => 32.r;
   static double get rPill => 999.r;
 
+  static double get sp10 => 10.sp;
   static double get sp12 => 12.sp;
   static double get sp15 => 15.sp;
   static double get sp20 => 20.sp;
@@ -114,9 +115,6 @@ final class AppSpacing {
 
   /// Round icon or avatar at the start of a list row.
   static double get rowIcon => 40.r;
-
-  /// The Chi / Thu switch on the add screen: two wide halves, easy to hit with a thumb.
-  static double get kindSwitch => 240.w;
 
   /// A payment method's brand tile beside its name (WalletMark).
   static double get walletMark => 24.r;

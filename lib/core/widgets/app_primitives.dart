@@ -26,7 +26,7 @@ class AppIcon extends StatelessWidget {
 /// Surface + radius, flat: no shadow ever (owner's rule: nothing hovers), a hairline edge where the card matches the page.
 /// No padding and no margin: the content and the parent own those.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius});
+  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius, this.outline});
 
   final Widget child;
   final Color? color;
@@ -34,6 +34,9 @@ class AppCard extends StatelessWidget {
 
   /// Corner radius; cards are 24, single rows 20.
   final double? radius;
+
+  /// A stroke in this colour around the card, marking it out, such as an amount input in its amount's colour.
+  final Color? outline;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +48,10 @@ class AppCard extends StatelessWidget {
         color: color ?? palette.surface,
         borderRadius: corners,
         // A white card on the white light page needs an edge.
-        border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
+        border: switch (outline) {
+          final Color edge => Border.all(color: edge, width: AppSpacing.stroke),
+          null => palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
+        },
       ),
       // Clipped, so a pressed row inside (its first or last) keeps the card's rounded corners.
       child: ClipRRect(
@@ -136,7 +142,7 @@ class AmountText extends StatelessWidget {
 
 /// 40 round surface button, flat like a card: back, close, search in the designs. The tap area is 44.
 class AppRoundButton extends StatelessWidget {
-  const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap, this.badge = 0});
+  const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap, this.badge = 0, this.iconColor});
 
   final IconData icon;
   final String label;
@@ -144,6 +150,9 @@ class AppRoundButton extends StatelessWidget {
 
   /// A count worn on the button's top-right corner; 0 shows none, above 9 reads "9+".
   final int badge;
+
+  /// The icon's colour, such as red for Delete; null is the ink.
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +178,7 @@ class AppRoundButton extends StatelessWidget {
                     shine: false,
                     child: SizedBox.square(
                       dimension: AppSpacing.rowIcon,
-                      child: Center(child: AppIcon(icon, size: AppIconSize.small)),
+                      child: Center(child: AppIcon(icon, size: AppIconSize.small, color: iconColor)),
                     ),
                   )
                 : Container(
@@ -180,7 +189,7 @@ class AppRoundButton extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
                     ),
-                    child: Center(child: AppIcon(icon, size: AppIconSize.small)),
+                    child: Center(child: AppIcon(icon, size: AppIconSize.small, color: iconColor)),
                   ),
               ),
               if (badge > 0)

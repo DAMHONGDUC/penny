@@ -38,6 +38,12 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// A soft wash of a category's colour behind its icon in a list row.
   static const double washOpacity = 0.12;
 
+  /// The faint tint of an amount input's card in its amount's colour: enough to tell Chi from Thu, never read as colour.
+  static const double amountWashOpacity = 0.04;
+
+  /// The deeper tint of an amount card while its amount is typed, over its resting wash.
+  static const double amountFocusOpacity = 0.12;
+
   /// QR codes stay dark on white in both themes so every scanner reads them.
   static const Color qrPaper = Color(0xFFFFFFFF);
 
@@ -162,6 +168,9 @@ final class AppPalette extends ThemeExtension<AppPalette> {
 
   /// The colour of an amount; the sign and the fixed bill icon say the same without colour.
   Color amountColor({required bool income, bool fixedBill = false}) => income ? this.income : (fixedBill ? this.fixedBill : expense);
+
+  /// A card's surface faintly washed with [tone], such as an amount input's card in its amount's colour.
+  Color amountWash(Color tone) => Color.alphaBlend(tone.withValues(alpha: amountWashOpacity), surface);
 
   /// The warning yellow, such as the amount cap under an amount's title: the fixed-bill yellow, so the app keeps one yellow.
   Color get warning => fixedBill;

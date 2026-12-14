@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../savings/presentation/savings_home_row.dart';
+import '../../savings/domain/savings_goal.dart';
+import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/router/app_routes.dart';
@@ -15,6 +18,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../budget/presentation/budget_home_row.dart';
 import '../domain/entities/month_summary.dart';
 import '../domain/entities/transaction_record.dart';
+import '../../notifications/presentation/inbox_bell.dart';
 import '../providers.dart';
 import 'widgets/balance_card.dart';
 import '../../../core/utils/month_utils.dart';
@@ -60,8 +64,11 @@ class HomeScreen extends ConsumerWidget {
                       ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
                 ),
                 const Spacer(),
-                // Search lives on Transactions; Home keeps the one action worth a shortcut.
-                AppPillButton(
+                // The bell opens the Notifications screen and counts the unread ones.
+                const InboxBell(),
+                SizedBox(width: AppSpacing.w8),
+                // Search lives on Transactions; Home keeps the one action worth a shortcut, the camera alone (its label is for screen readers).
+                AppRoundButton(
                   icon: AppIcons.camera,
                   label: l10n.homeQuickBill,
                   onTap: () => context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'),
@@ -79,25 +86,42 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
             SizedBox(height: AppSpacing.h16),
+            // What waits for the user's answer comes first on Home.
+            if (pending > 0) ...<Widget>[_PendingBanner(count: pending), SizedBox(height: AppSpacing.h12)],
             // The month at a glance: balance, then today's budget under it.
             BalanceCard(summary: summary, monthKey: monthKey),
             SizedBox(height: AppSpacing.h12),
             const BudgetHomeRow(),
-            // The same gap above and below the budget row.
+            SizedBox(height: AppSpacing.h12),
+            // Savings and investing: two cards in one row, each as tall as the taller one.
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (final (int index, SavingsPot pot) in SavingsPot.values.indexed) ...<Widget>[
+                    if (index > 0) SizedBox(width: AppSpacing.w12),
+                    Expanded(child: SavingsHomeRow(pot: pot)),
+                  ],
+                ],
+              ),
+            ),
             SizedBox(height: AppSpacing.h12),
             // Quick access: three in one row; the daily budget already has its row above.
             Row(
               children: <Widget>[
-                Expanded(child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills))),
+                Expanded(
+                  child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills)),
+                ),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(
                   child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
                 ),
                 SizedBox(width: AppSpacing.w12),
-                Expanded(child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add))),
+                Expanded(
+                  child: _QuickAction(icon: AppIcons.manual, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add)),
+                ),
               ],
             ),
-            if (pending > 0) ...<Widget>[SizedBox(height: AppSpacing.h12), _PendingBanner(count: pending)],
             // The header is a 44 tap area tall, with or without its button, so this gap plus its slack reads as one section gap.
             SizedBox(height: AppSpacing.h8),
             Row(
@@ -111,13 +135,13 @@ class HomeScreen extends ConsumerWidget {
                   ),
               ],
             ),
-            if (records.hasValue && recent.isEmpty) const _EmptyMonth(),
+            if (records.hasValue && recent.isEmpty) AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody),
             for (final TransactionRecord record in recent)
               TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
           ],
         ),
       ),
-      );
+    );
   }
 }
 
@@ -147,7 +171,12 @@ class _QuickAction extends StatelessWidget {
             children: <Widget>[
               AppIcon(icon),
               SizedBox(height: AppSpacing.h8),
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.captionStrong(palette).copyWith(color: palette.ink),
+              ),
             ],
           ),
         ),
@@ -179,7 +208,12 @@ class _PendingBanner extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16),
             child: Row(
               children: <Widget>[
-                SizedBox.square(dimension: AppSpacing.w8, child: DecoratedBox(decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle))),
+                SizedBox.square(
+                  dimension: AppSpacing.w8,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
+                  ),
+                ),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(child: Text(l10n.homePendingCount(count), style: AppTypography.body(palette))),
                 AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.ink),
@@ -187,27 +221,6 @@ class _PendingBanner extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyMonth extends StatelessWidget {
-  const _EmptyMonth();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.h32),
-      child: Column(
-        children: <Widget>[
-          Text(l10n.homeEmptyTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette)),
-          SizedBox(height: AppSpacing.h4),
-          Text(l10n.homeEmptyBody, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-        ],
       ),
     );
   }

@@ -8,6 +8,8 @@ import '../../../../core/utils/money_utils.dart';
 import '../../../../core/utils/month_utils.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../privacy/presentation/salary_masked.dart';
+import '../../../privacy/providers.dart';
 import '../../domain/entities/month_summary.dart';
 import 'range_label.dart';
 
@@ -72,17 +74,26 @@ class BalanceCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                _Figure(label: l10n.homeIncome, value: _signed(summary.income, isIncome: true), color: palette.income),
+                // Income is mostly salary, so it hides with it; what is left stays, it is what the day is planned by.
+                SalaryMasked(
+                  salary: summary.income > 0,
+                  hidden: _Figure(label: l10n.homeIncome, value: '+${SalaryPrivacyController.dots}', color: palette.income),
+                  child: _Figure(label: l10n.homeIncome, value: _signed(summary.income, isIncome: true), color: palette.income),
+                ),
                 _Figure(label: l10n.homeSpent, value: _signed(summary.spent, isIncome: false), color: palette.expense),
               ],
             ),
             if (summary.savings > 0 || summary.cardPayments > 0) ...<Widget>[
               SizedBox(height: AppSpacing.h4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Savings and investing apart, and only what this month has; a long line wraps rather than clips.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AppSpacing.w16,
+                runSpacing: AppSpacing.h4,
                 children: <Widget>[
-                  _Figure(label: l10n.homeSaved, value: MoneyUtils.format(summary.savings), color: palette.muted),
-                  _Figure(label: l10n.homeCard, value: MoneyUtils.format(summary.cardPayments), color: palette.muted),
+                  if (summary.saved > 0) _Figure(label: l10n.homeSaved, value: MoneyUtils.format(summary.saved), color: palette.muted),
+                  if (summary.invested > 0) _Figure(label: l10n.homeInvested, value: MoneyUtils.format(summary.invested), color: palette.muted),
+                  if (summary.cardPayments > 0) _Figure(label: l10n.homeCard, value: MoneyUtils.format(summary.cardPayments), color: palette.muted),
                 ],
               ),
             ],

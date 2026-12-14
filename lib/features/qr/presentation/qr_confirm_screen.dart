@@ -219,6 +219,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                               plain: true,
                               textAlign: TextAlign.end,
                               hint: l10n.addNoteHint,
+                              capitalize: true,
                               textInputAction: TextInputAction.done,
                             ),
                           ),

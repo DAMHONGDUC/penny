@@ -34,6 +34,9 @@ class LedgerTransactions extends Table {
   TextColumn get billPhotoPath => text().nullable()();
   TextColumn get billThumbPath => text().nullable()();
 
+  /// The app it was bought on (Shopee, Grab...), by its id in TransactionPlatforms; null for none (v21).
+  TextColumn get platformId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }

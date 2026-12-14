@@ -125,8 +125,9 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
     if (identical(before, bill)) return;
     _filledFrom = bill;
-    if (!_nameFocus.hasFocus) _name.text = bill.name;
-    if (!_descriptionFocus.hasFocus) _description.text = bill.description;
+    // A draft's name and description live only in their fields until it is added, so a draft change leaves them be.
+    if (!_nameFocus.hasFocus && _draft == null) _name.text = bill.name;
+    if (!_descriptionFocus.hasFocus && _draft == null) _description.text = bill.description;
     if (before == null || before.amount != bill.amount) _perPeriod.text = bill.amount == null ? '' : MoneyUtils.format(bill.amount!);
     // This period's amount starts at the saved one; kept as typed while the saved one stays the same.
     if (before != null && before.amount == bill.amount && before.amountMode == bill.amountMode) return;

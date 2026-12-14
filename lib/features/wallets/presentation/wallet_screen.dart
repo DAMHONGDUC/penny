@@ -2,16 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/money_utils.dart';
-import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_amount_input.dart';
-import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card_section.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -22,14 +19,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
 import '../../transactions/data/default_wallets.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
-import '../../transactions/presentation/widgets/transaction_tile.dart';
 import '../../transactions/providers.dart';
 import '../domain/credit_card.dart';
 import '../domain/wallet_repository.dart';
 import '../providers.dart';
 
 /// One source. A credit card shows what is owed on it, lets the user set that figure in place ("Update balance"),
-/// lists its payments and pays it (Pay card opens a card payment transaction onto it). A source the user added can be deleted.
+/// A source the user added can be deleted.
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key, required this.id});
 
@@ -66,9 +62,6 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     }
     final bool isDefault = ref.watch(defaultWalletProvider) == wallet.id;
     final CreditCard? card = (ref.watch(creditCardsProvider).value ?? const <CreditCard>[]).where((CreditCard c) => c.wallet.id == wallet.id).firstOrNull;
-    final List<TransactionRecord> payments = wallet.isCredit
-        ? ref.watch(cardPaymentsProvider(wallet.id)).value ?? const <TransactionRecord>[]
-        : const <TransactionRecord>[];
     final bool custom = !DefaultWallets.isSeeded(wallet.id);
 
     // The field shows the debt now until the user starts typing a new one.
@@ -178,35 +171,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                       ],
                     ),
                   ),
-                  if (card != null) ...<Widget>[
-                    SizedBox(height: AppSpacing.sectionGap),
-                    AppCardSection(
-                      title: l10n.walletPayments,
-                      child: payments.isEmpty
-                          ? AppEmptyState(kind: AppEmptyKind.inline, title: l10n.walletNoPayments)
-                          : Column(
-                              children: <Widget>[
-                                for (final (int index, TransactionRecord record) in payments.indexed) ...<Widget>[
-                                  if (index > 0) const AppDivider(),
-                                  TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
-                                ],
-                              ],
-                            ),
-                    ),
-                  ],
                 ],
               ),
             ),
-            if (card != null)
-              AppBottomActions(
-                actions: <Widget>[
-                  AppButton(
-                    label: l10n.walletPayCard,
-                    icon: AppIcons.creditCard,
-                    onPressed: () => context.push('${AppRoutes.add}?${AppRoutes.toWalletParam}=${wallet.id}'),
-                  ),
-                ],
-              ),
           ],
         ),
       ),

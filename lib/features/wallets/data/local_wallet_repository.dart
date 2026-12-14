@@ -15,14 +15,12 @@ final class LocalWalletRepository implements WalletRepository {
 
   final AppDatabase _db;
 
-  /// A card's debt moves from when it was last set: paid transactions on it (spending, a refund back as income, or
-  /// paying another card with it), less paid card payments onto it. Never set counts from the start.
+  /// A card's debt moves from when it was last set: paid transactions on it, spending up and income (a refund) down.
+  /// Never set counts from the start.
   static const String _cardsSql = '''
 SELECT w.*,
   (SELECT COALESCE(SUM(CASE WHEN t.kind = 'income' THEN -t.amount ELSE t.amount END), 0) FROM ledger_transactions t
-     WHERE t.wallet_id = w.id AND t.status = 'paid' AND t.occurred_at >= COALESCE(w.credit_owed_at, 0)) AS spent,
-  (SELECT COALESCE(SUM(t.amount), 0) FROM ledger_transactions t
-     WHERE t.to_wallet_id = w.id AND t.status = 'paid' AND t.occurred_at >= COALESCE(w.credit_owed_at, 0)) AS paid_in
+     WHERE t.wallet_id = w.id AND t.status = 'paid' AND t.occurred_at >= COALESCE(w.credit_owed_at, 0)) AS spent
 FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
 
   @override
@@ -60,8 +58,8 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
     try {
       if (DefaultWallets.isSeeded(id)) return _blocked(WalletDeleteBlock.seeded, logData);
       final QueryRow uses = await _db.customSelect(
-        'SELECT (SELECT COUNT(*) FROM ledger_transactions WHERE wallet_id = ? OR to_wallet_id = ?) + (SELECT COUNT(*) FROM saved_qrs WHERE wallet_id = ?) AS uses',
-        variables: <Variable<Object>>[Variable<String>(id), Variable<String>(id), Variable<String>(id)],
+        'SELECT (SELECT COUNT(*) FROM ledger_transactions WHERE wallet_id = ?) + (SELECT COUNT(*) FROM saved_qrs WHERE wallet_id = ?) AS uses',
+        variables: <Variable<Object>>[Variable<String>(id), Variable<String>(id)],
       ).getSingle();
 
       if (uses.read<int>('uses') > 0) return _blocked(WalletDeleteBlock.inUse, logData);
@@ -94,6 +92,7 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
       rethrow;
     }
   }
+
 
   @override
   Future<void> setHidden(String id, {required bool hidden}) async {
@@ -134,7 +133,7 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
           for (final QueryRow row in rows)
             CreditCard(
               wallet: LocalTransactionRepository.walletOf(_db.wallets.map(row.data)),
-              owed: (row.read<int?>('credit_owed') ?? 0) + row.read<int>('spent') - row.read<int>('paid_in'),
+              owed: (row.read<int?>('credit_owed') ?? 0) + row.read<int>('spent'),
             ),
         ],
       );

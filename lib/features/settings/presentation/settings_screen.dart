@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../categories/domain/savings_kinds.dart';
+import '../../savings/domain/savings_goal.dart';
 import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/constants/app_env.dart';
 import '../../../core/router/app_routes.dart';
@@ -59,16 +61,14 @@ class SettingsScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.h16),
           AppSectionHeader(l10n.settingsAccount),
           SizedBox(height: AppSpacing.h8),
-          // One card: the account and its sync, then the device's own backup, then deleting the account.
+          // The account and its sync, then deleting the account.
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 const AccountPanel(),
-                const AppDivider.full(),
-                const _StoragePanel(),
                 if (signedIn) ...<Widget>[
-                  const AppDivider.full(),
+                  const AppDivider(),
                   AppRow(label: l10n.settingsDeleteAccount, onTap: () => _deleteAccount(context, ref)),
                 ],
               ],
@@ -81,30 +81,33 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 _LinkRow(icon: AppIcons.qr, label: l10n.fixedBillsTitle, route: AppRoutes.fixedBills),
-                AppDivider(inset: AppSpacing.dividerIconInset),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.budget, label: l10n.budgetTitle, route: AppRoutes.budget),
-                AppDivider(inset: AppSpacing.dividerIconInset),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.forCategory(SavingsKinds.savingsKey), label: l10n.savingsHome, route: AppRoutes.savingsOf(SavingsPot.savings.name)),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.forCategory(SavingsKinds.stockIcon), label: l10n.investHome, route: AppRoutes.savingsOf(SavingsPot.invest.name)),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.categories, label: l10n.categoriesTitle, route: AppRoutes.categories),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.paymentMethods, label: l10n.walletsTitle, route: AppRoutes.wallets),
               ],
             ),
           ),
           SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(l10n.settingsData),
           SizedBox(height: AppSpacing.h8),
+          // One card for the data: the device backup first, then the bills and export, then the two switches.
           AppCard(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                const _StoragePanel(),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
-                AppDivider(inset: AppSpacing.dividerIconInset),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
-              ],
-            ),
-          ),
-          // Switches get their own card: a column of icon rows never shares a card with rows that have none.
-          SizedBox(height: AppSpacing.h12),
-          AppCard(
-            child: Column(
-              children: <Widget>[
+                const AppDivider(),
                 AppRow(
                   label: l10n.settingsOsBackup,
                   subtitle: l10n.settingsOsBackupBody,
@@ -124,42 +127,22 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                 ),
-                // Developer aids: never shown in a release build.
-                if (!kReleaseMode) ...<Widget>[
-                  const AppDivider(),
-                  AppRow(
-                    label: l10n.settingsDemo,
-                    subtitle: l10n.settingsDemoBody,
-                    trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
-                  ),
-                  const AppDivider(),
-                  AppRow(
-                    label: l10n.settingsMockScan,
-                    subtitle: l10n.settingsMockScanBody,
-                    trailing: AppSwitch(
-                      value: ref.watch(mockScanProvider),
-                      semanticLabel: l10n.settingsMockScan,
-                      onChanged: (bool on) => ref.read(mockScanProvider.notifier).set(on),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
           SizedBox(height: AppSpacing.sectionGap),
-          AppSectionHeader(l10n.settingsSecurity),
+          // Face ID, appearance and language: how Penny opens and looks, in one card.
+          AppSectionHeader(l10n.settingsPreferences),
           SizedBox(height: AppSpacing.h8),
-          AppCard(
-            child: AppRow(
-              label: l10n.settingsBiometric,
-              emphasized: true,
-              trailing: AppSwitch(value: lockEnabled, semanticLabel: l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
-            ),
-          ),
-          SizedBox(height: AppSpacing.h12),
           AppCard(
             child: Column(
               children: <Widget>[
+                AppRow(
+                  label: l10n.settingsBiometric,
+                  emphasized: true,
+                  trailing: AppSwitch(value: lockEnabled, semanticLabel: l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
+                ),
+                const AppDivider(),
                 AppOptionRow<ThemeMode>(
                   label: l10n.settingsAppearance,
                   options: <AppOption<ThemeMode>>[
@@ -183,6 +166,33 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          // Developer aids: only in a debug build.
+          if (kDebugMode) ...<Widget>[
+            SizedBox(height: AppSpacing.sectionGap),
+            AppSectionHeader(l10n.settingsDeveloper),
+            SizedBox(height: AppSpacing.h8),
+            AppCard(
+              child: Column(
+                children: <Widget>[
+                  AppRow(
+                    label: l10n.settingsDemo,
+                    subtitle: l10n.settingsDemoBody,
+                    trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
+                  ),
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.settingsMockScan,
+                    subtitle: l10n.settingsMockScanBody,
+                    trailing: AppSwitch(
+                      value: ref.watch(mockScanProvider),
+                      semanticLabel: l10n.settingsMockScan,
+                      onChanged: (bool on) => ref.read(mockScanProvider.notifier).set(on),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           SizedBox(height: AppSpacing.h24),
           Center(
               child: TextButton(
@@ -392,7 +402,7 @@ class _StoragePanel extends ConsumerWidget {
               ],
             ),
             SizedBox(height: AppSpacing.h12),
-            const AppDivider.full(),
+            const AppDivider(),
             SizedBox(height: AppSpacing.h12),
             Text(l10n.settingsLastBackup, style: AppTypography.body(palette)),
               Text(

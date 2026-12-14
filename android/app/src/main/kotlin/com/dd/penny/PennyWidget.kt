@@ -73,6 +73,193 @@ class PennySnapshot(private val json: JSONObject) {
     }
 }
 
+/** Penny on the home screen in three sizes: the month and today; plus Scan, Add and the week; plus what is due and the latest rows. */
+class PennyWidget : AppWidgetProvider() {
+    companion object {
+        const val HOME = "penny://app/"
+        private const val SCAN = "penny://app/scan"
+        private const val ADD = "penny://app/add"
+
+        fun refreshAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, PennyWidget::class.java))
+            ids.forEach { update(context, manager, it) }
+        }
+
+        private fun update(context: Context, manager: AppWidgetManager, id: Int) {
+            val snapshot = PennyWidgetChannel.read(context)
+            val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                RemoteViews(
+                    mapOf(
+                        SizeF(110f, 110f) to small(context, snapshot),
+                        SizeF(250f, 110f) to medium(context, snapshot),
+                        SizeF(250f, 280f) to large(context, snapshot),
+                    ),
+                )
+            } else {
+                val options: Bundle = manager.getAppWidgetOptions(id)
+                val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+                when {
+                    width >= 250 && height >= 280 -> large(context, snapshot)
+                    width >= 250 -> medium(context, snapshot)
+                    else -> small(context, snapshot)
+                }
+            }
+            manager.updateAppWidget(id, views)
+        }
+
+        // Sizes
+
+        private fun small(context: Context, s: PennySnapshot) = RemoteViews(context.packageName, R.layout.penny_widget_small).apply {
+            month(context, s)
+            setImageViewBitmap(R.id.ring, PennyDraw.ring(context, s.number("monthUsed") ?: 0.0, s.flag("leftOver")))
+            setTextViewText(R.id.days_left, s.text("daysLeft"))
+            today(context, s)
+            setOnClickPendingIntent(R.id.root, link(context, HOME, 0))
+        }
+
+        private fun medium(context: Context, s: PennySnapshot) = RemoteViews(context.packageName, R.layout.penny_widget_medium).apply {
+            month(context, s)
+            caption(s)
+            val hasToday = s.text("today").isNotEmpty()
+            today(context, s)
+            setViewVisibility(R.id.totals, if (hasToday) View.GONE else View.VISIBLE)
+            totals(s)
+            actions(context, s)
+            week(context, s, widthDp = 120, heightDp = 40)
+            setOnClickPendingIntent(R.id.root, link(context, HOME, 0))
+        }
+
+        private fun large(context: Context, s: PennySnapshot) = RemoteViews(context.packageName, R.layout.penny_widget_large).apply {
+            month(context, s)
+            caption(s)
+            totals(s)
+            today(context, s)
+            actions(context, s)
+            week(context, s, widthDp = 320, heightDp = 36)
+            rows(context, s.text("dueTitle"), s.text("dueEmpty"), s.due.take(2), dueRows = true, R.id.due_title, R.id.due_empty, DUE_ROWS, 10)
+            rows(context, s.text("recentTitle"), s.text("recentEmpty"), s.recent.take(3), dueRows = false, R.id.recent_title, R.id.recent_empty, RECENT_ROWS, 20)
+            setOnClickPendingIntent(R.id.root, link(context, HOME, 0))
+        }
+
+        // Blocks
+
+        private fun RemoteViews.month(context: Context, s: PennySnapshot) {
+            setTextViewText(R.id.left_title, s.text("leftTitle"))
+            setTextViewText(R.id.left, s.text("left", "—"))
+            setTextColor(R.id.left, context.getColor(if (s.flag("leftOver")) R.color.penny_danger else R.color.penny_ink))
+            setTextViewText(R.id.per_day, s.text("perDay"))
+            setViewVisibility(R.id.per_day, if (s.text("perDay").isEmpty()) View.GONE else View.VISIBLE)
+        }
+
+        /** Days left and the per-day share on one line. */
+        private fun RemoteViews.caption(s: PennySnapshot) {
+            setTextViewText(R.id.per_day, listOf(s.text("daysLeft"), s.text("perDay")).filter { it.isNotEmpty() }.joinToString(" · "))
+            setViewVisibility(R.id.per_day, View.VISIBLE)
+        }
+
+        private fun RemoteViews.totals(s: PennySnapshot) {
+            setTextViewText(R.id.spent_title, s.text("spentTitle"))
+            setTextViewText(R.id.spent, s.text("spent"))
+            setTextViewText(R.id.income_title, s.text("incomeTitle"))
+            setTextViewText(R.id.income, s.text("income"))
+        }
+
+        private fun RemoteViews.today(context: Context, s: PennySnapshot) {
+            val today = s.text("today")
+            val over = s.flag("todayOver")
+            setViewVisibility(R.id.today_block, if (today.isEmpty()) View.GONE else View.VISIBLE)
+            setTextViewText(R.id.today_title, s.text("todayTitle"))
+            setTextViewText(R.id.today, today)
+            setTextColor(R.id.today, context.getColor(if (over) R.color.penny_danger else R.color.penny_muted))
+            val progress = s.number("todayProgress")
+            setViewVisibility(R.id.today_bar, if (progress == null) View.GONE else View.VISIBLE)
+            if (progress != null) setImageViewBitmap(R.id.today_bar, PennyDraw.bar(context, progress, over))
+        }
+
+        private fun RemoteViews.actions(context: Context, s: PennySnapshot) {
+            setOnClickPendingIntent(R.id.scan, link(context, SCAN, 1))
+            setOnClickPendingIntent(R.id.add, link(context, ADD, 2))
+            setContentDescription(R.id.scan, s.text("scan"))
+            setContentDescription(R.id.add, s.text("add"))
+        }
+
+        private fun RemoteViews.week(context: Context, s: PennySnapshot, widthDp: Int, heightDp: Int) {
+            val week = s.week
+            setViewVisibility(R.id.week_block, if (week.isEmpty()) View.GONE else View.VISIBLE)
+            if (week.isNotEmpty()) setImageViewBitmap(R.id.week, PennyDraw.week(context, week, widthDp, heightDp))
+            setTextViewText(R.id.week_title, s.text("weekTitle"))
+            setTextViewText(R.id.week_total, s.text("weekTotal"))
+        }
+
+        private class RowIds(val row: Int, val dot: Int, val title: Int, val detail: Int, val amount: Int)
+
+        private val DUE_ROWS = listOf(
+            RowIds(R.id.due0, R.id.due0_dot, R.id.due0_title, R.id.due0_detail, R.id.due0_amount),
+            RowIds(R.id.due1, R.id.due1_dot, R.id.due1_title, R.id.due1_detail, R.id.due1_amount),
+        )
+
+        private val RECENT_ROWS = listOf(
+            RowIds(R.id.recent0, R.id.recent0_dot, R.id.recent0_title, R.id.recent0_detail, R.id.recent0_amount),
+            RowIds(R.id.recent1, R.id.recent1_dot, R.id.recent1_title, R.id.recent1_detail, R.id.recent1_amount),
+            RowIds(R.id.recent2, R.id.recent2_dot, R.id.recent2_title, R.id.recent2_detail, R.id.recent2_amount),
+        )
+
+        /** A section's rows: a dot in the amount's colour, title, due date, amount; fixed items yellow, overdue red. */
+        private fun RemoteViews.rows(
+            context: Context,
+            title: String,
+            empty: String,
+            rows: List<PennySnapshot.Row>,
+            dueRows: Boolean,
+            titleId: Int,
+            emptyId: Int,
+            ids: List<RowIds>,
+            requestBase: Int,
+        ) {
+            setTextViewText(titleId, title)
+            setTextViewText(emptyId, empty)
+            setViewVisibility(emptyId, if (rows.isEmpty()) View.VISIBLE else View.GONE)
+            ids.forEachIndexed { index, id ->
+                val row = rows.getOrNull(index)
+                setViewVisibility(id.row, if (row == null) View.GONE else View.VISIBLE)
+                if (row == null) return@forEachIndexed
+                val amountColor = context.getColor(
+                    when {
+                        row.income -> R.color.penny_income
+                        dueRows || row.fixed -> R.color.penny_fixed
+                        else -> R.color.penny_expense
+                    },
+                )
+                val dotColor = if (dueRows && row.overdue) context.getColor(R.color.penny_danger) else amountColor
+                setInt(id.dot, "setColorFilter", dotColor)
+                setTextViewText(id.title, row.title)
+                setTextViewText(id.detail, row.detail)
+                setViewVisibility(id.detail, if (row.detail.isEmpty()) View.GONE else View.VISIBLE)
+                setTextColor(id.detail, context.getColor(if (row.overdue) R.color.penny_danger else R.color.penny_muted))
+                setTextViewText(id.amount, row.amount)
+                setTextColor(id.amount, amountColor)
+                setOnClickPendingIntent(id.row, link(context, row.url, requestBase + index))
+            }
+        }
+
+        /** Opens Penny on [url]; the router takes the path. */
+        private fun link(context: Context, url: String, request: Int): PendingIntent {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url), context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            return PendingIntent.getActivity(context, request, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+    }
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { update(context, manager, it) }
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        update(context, manager, id)
+    }
+}
 
 /** The ring, the today bar and the week bars, drawn as bitmaps: RemoteViews cannot size or tint views freely. */
 private object PennyDraw {

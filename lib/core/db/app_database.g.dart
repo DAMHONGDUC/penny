@@ -1605,6 +1605,17 @@ class $LedgerTransactionsTable extends LedgerTransactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _platformIdMeta = const VerificationMeta(
+    'platformId',
+  );
+  @override
+  late final GeneratedColumn<String> platformId = GeneratedColumn<String>(
+    'platform_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1626,6 +1637,7 @@ class $LedgerTransactionsTable extends LedgerTransactions
     savedQrId,
     billPhotoPath,
     billThumbPath,
+    platformId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1792,6 +1804,12 @@ class $LedgerTransactionsTable extends LedgerTransactions
         ),
       );
     }
+    if (data.containsKey('platform_id')) {
+      context.handle(
+        _platformIdMeta,
+        platformId.isAcceptableOrUnknown(data['platform_id']!, _platformIdMeta),
+      );
+    }
     return context;
   }
 
@@ -1877,6 +1895,10 @@ class $LedgerTransactionsTable extends LedgerTransactions
         DriftSqlType.string,
         data['${effectivePrefix}bill_thumb_path'],
       ),
+      platformId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}platform_id'],
+      ),
     );
   }
 
@@ -1918,6 +1940,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   /// Bill photo and its thumbnail, relative to the app documents folder (v2).
   final String? billPhotoPath;
   final String? billThumbPath;
+
+  /// The app it was bought on (Shopee, Grab...), by its id in TransactionPlatforms; null for none (v21).
+  final String? platformId;
   const TransactionRow({
     required this.id,
     required this.monthKey,
@@ -1938,6 +1963,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     this.savedQrId,
     this.billPhotoPath,
     this.billThumbPath,
+    this.platformId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1968,6 +1994,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     }
     if (!nullToAbsent || billThumbPath != null) {
       map['bill_thumb_path'] = Variable<String>(billThumbPath);
+    }
+    if (!nullToAbsent || platformId != null) {
+      map['platform_id'] = Variable<String>(platformId);
     }
     return map;
   }
@@ -2001,6 +2030,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       billThumbPath: billThumbPath == null && nullToAbsent
           ? const Value.absent()
           : Value(billThumbPath),
+      platformId: platformId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(platformId),
     );
   }
 
@@ -2029,6 +2061,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       savedQrId: serializer.fromJson<String?>(json['savedQrId']),
       billPhotoPath: serializer.fromJson<String?>(json['billPhotoPath']),
       billThumbPath: serializer.fromJson<String?>(json['billThumbPath']),
+      platformId: serializer.fromJson<String?>(json['platformId']),
     );
   }
   @override
@@ -2054,6 +2087,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'savedQrId': serializer.toJson<String?>(savedQrId),
       'billPhotoPath': serializer.toJson<String?>(billPhotoPath),
       'billThumbPath': serializer.toJson<String?>(billThumbPath),
+      'platformId': serializer.toJson<String?>(platformId),
     };
   }
 
@@ -2077,6 +2111,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     Value<String?> savedQrId = const Value.absent(),
     Value<String?> billPhotoPath = const Value.absent(),
     Value<String?> billThumbPath = const Value.absent(),
+    Value<String?> platformId = const Value.absent(),
   }) => TransactionRow(
     id: id ?? this.id,
     monthKey: monthKey ?? this.monthKey,
@@ -2101,6 +2136,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     billThumbPath: billThumbPath.present
         ? billThumbPath.value
         : this.billThumbPath,
+    platformId: platformId.present ? platformId.value : this.platformId,
   );
   TransactionRow copyWithCompanion(LedgerTransactionsCompanion data) {
     return TransactionRow(
@@ -2139,6 +2175,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       billThumbPath: data.billThumbPath.present
           ? data.billThumbPath.value
           : this.billThumbPath,
+      platformId: data.platformId.present
+          ? data.platformId.value
+          : this.platformId,
     );
   }
 
@@ -2163,7 +2202,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('status: $status, ')
           ..write('savedQrId: $savedQrId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
-          ..write('billThumbPath: $billThumbPath')
+          ..write('billThumbPath: $billThumbPath, ')
+          ..write('platformId: $platformId')
           ..write(')'))
         .toString();
   }
@@ -2189,6 +2229,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     savedQrId,
     billPhotoPath,
     billThumbPath,
+    platformId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2212,7 +2253,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.status == this.status &&
           other.savedQrId == this.savedQrId &&
           other.billPhotoPath == this.billPhotoPath &&
-          other.billThumbPath == this.billThumbPath);
+          other.billThumbPath == this.billThumbPath &&
+          other.platformId == this.platformId);
 }
 
 class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -2235,6 +2277,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<String?> savedQrId;
   final Value<String?> billPhotoPath;
   final Value<String?> billThumbPath;
+  final Value<String?> platformId;
   final Value<int> rowid;
   const LedgerTransactionsCompanion({
     this.id = const Value.absent(),
@@ -2256,6 +2299,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.savedQrId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
+    this.platformId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LedgerTransactionsCompanion.insert({
@@ -2278,6 +2322,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.savedQrId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
+    this.platformId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        monthKey = Value(monthKey),
@@ -2311,6 +2356,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<String>? savedQrId,
     Expression<String>? billPhotoPath,
     Expression<String>? billThumbPath,
+    Expression<String>? platformId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2333,6 +2379,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (savedQrId != null) 'saved_qr_id': savedQrId,
       if (billPhotoPath != null) 'bill_photo_path': billPhotoPath,
       if (billThumbPath != null) 'bill_thumb_path': billThumbPath,
+      if (platformId != null) 'platform_id': platformId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2357,6 +2404,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<String?>? savedQrId,
     Value<String?>? billPhotoPath,
     Value<String?>? billThumbPath,
+    Value<String?>? platformId,
     Value<int>? rowid,
   }) {
     return LedgerTransactionsCompanion(
@@ -2379,6 +2427,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       savedQrId: savedQrId ?? this.savedQrId,
       billPhotoPath: billPhotoPath ?? this.billPhotoPath,
       billThumbPath: billThumbPath ?? this.billThumbPath,
+      platformId: platformId ?? this.platformId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2443,6 +2492,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (billThumbPath.present) {
       map['bill_thumb_path'] = Variable<String>(billThumbPath.value);
     }
+    if (platformId.present) {
+      map['platform_id'] = Variable<String>(platformId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2471,6 +2523,7 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('savedQrId: $savedQrId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath, ')
+          ..write('platformId: $platformId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7045,6 +7098,7 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder =
       Value<String?> savedQrId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
+      Value<String?> platformId,
       Value<int> rowid,
     });
 typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
@@ -7068,6 +7122,7 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
       Value<String?> savedQrId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
+      Value<String?> platformId,
       Value<int> rowid,
     });
 
@@ -7172,6 +7227,11 @@ class $$LedgerTransactionsTableFilterComposer
 
   ColumnFilters<String> get billThumbPath => $composableBuilder(
     column: $table.billThumbPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get platformId => $composableBuilder(
+    column: $table.platformId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7279,6 +7339,11 @@ class $$LedgerTransactionsTableOrderingComposer
     column: $table.billThumbPath,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get platformId => $composableBuilder(
+    column: $table.platformId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LedgerTransactionsTableAnnotationComposer
@@ -7362,6 +7427,11 @@ class $$LedgerTransactionsTableAnnotationComposer
     column: $table.billThumbPath,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get platformId => $composableBuilder(
+    column: $table.platformId,
+    builder: (column) => column,
+  );
 }
 
 class $$LedgerTransactionsTableTableManager
@@ -7423,6 +7493,7 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> savedQrId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
+                Value<String?> platformId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerTransactionsCompanion(
                 id: id,
@@ -7444,6 +7515,7 @@ class $$LedgerTransactionsTableTableManager
                 savedQrId: savedQrId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
+                platformId: platformId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7467,6 +7539,7 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> savedQrId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
+                Value<String?> platformId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerTransactionsCompanion.insert(
                 id: id,
@@ -7488,6 +7561,7 @@ class $$LedgerTransactionsTableTableManager
                 savedQrId: savedQrId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
+                platformId: platformId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

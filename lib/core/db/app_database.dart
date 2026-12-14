@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 20;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -95,12 +95,12 @@ class AppDatabase extends _$AppDatabase {
             await travelReplacesHealth(DateTime.now());
             await addInvest(DateTime.now());
           }
-          // v8: sources the user adds, a credit card kind with its debt, and the card a card payment goes to.
+          // v8: sources the user adds and a credit card kind with its debt; the card a card payment went to, which v20
+          // takes away again, is not added.
           if (from < 8) {
             await migrator.addColumn(wallets, wallets.kind);
             await migrator.addColumn(wallets, wallets.creditOwed);
             await migrator.addColumn(wallets, wallets.creditOwedAt);
-            await migrator.addColumn(ledgerTransactions, ledgerTransactions.toWalletId);
           }
           // v9: no new columns; the v14 step adds the seeded credit lines, which need v14's hidden column.
           // v10: a fixed bill is income or expense (added by the v5 rebuild, or with saved_qrs before v2).
@@ -122,8 +122,38 @@ class AppDatabase extends _$AppDatabase {
             await migrator.addColumn(wallets, wallets.hidden);
             await addDefaultWallets(DateTime.now());
           }
+          // v15: no new columns. Penny ships fewer sources; a dropped one goes unless a transaction or fixed bill uses it.
+          if (from < 15) await dropRetiredWallets(cardColumn: from >= 8);
+          // v16 (card limit), v17 (card payment fee) and v18 (account balance) are taken away again by v19 and v20.
+          // v19: the card limit and account balance columns go.
+          if (from >= 16 && from < 19) await migrator.alterTable(TableMigration(wallets));
+          // v20: Penny has no card payments any more.
+          if (from < 20) {
+            await dropCardPayments();
+            // The card and fee columns came with v8 and v17.
+            if (from >= 8) await migrator.alterTable(TableMigration(ledgerTransactions));
+          }
         },
       );
+
+  /// Takes card payments out: what earlier versions put on a card for one goes, each payment stays as an expense in
+  /// Other (it already lowered what was left), and the category leaves every list.
+  Future<void> dropCardPayments() async {
+    await customStatement("DELETE FROM ledger_transactions WHERE kind = 'income' AND category_role = 'cardPayment'");
+    await customStatement('''
+UPDATE ledger_transactions SET
+  category_id = 'other',
+  category_name = COALESCE((SELECT name FROM category_templates WHERE id = 'other'), category_name),
+  category_icon = COALESCE((SELECT icon_key FROM category_templates WHERE id = 'other'), category_icon),
+  category_tone = NULL,
+  category_role = 'spending'
+WHERE category_role = 'cardPayment' ''');
+    await customStatement("UPDATE saved_qrs SET category_id = 'other' WHERE category_id = 'card_payment'");
+    await customStatement("DELETE FROM month_categories WHERE id = 'card_payment' OR role = 'cardPayment'");
+    await customStatement("DELETE FROM category_templates WHERE id = 'card_payment' OR role = 'cardPayment'");
+    await customStatement("DELETE FROM budget_excluded_categories WHERE category_id = 'card_payment'");
+  }
+
 
   /// Fixed ids, insert-or-ignore: safe to run on a database that already has them.
   Future<void> seedDefaults() async {
@@ -162,6 +192,21 @@ class AppDatabase extends _$AppDatabase {
         await into(wallets).insert(_seededWallet(wallet, next++, now), mode: InsertMode.insertOrIgnore);
       }
     });
+  }
+
+  /// Deletes each source [DefaultWallets.retired] names that nothing points at. One still in use stays as the user's own.
+  /// [cardColumn]: the transactions still carry the card a card payment went to (v8 to v19), which also keeps one.
+  Future<void> dropRetiredWallets({required bool cardColumn}) async {
+    final List<String> ids = DefaultWallets.retired.toList();
+    final String marks = List<String>.filled(ids.length, '?').join(', ');
+
+    await customStatement(
+      'DELETE FROM wallets WHERE id IN ($marks) '
+      'AND id NOT IN (SELECT wallet_id FROM ledger_transactions WHERE wallet_id IS NOT NULL) '
+      '${cardColumn ? 'AND id NOT IN (SELECT to_wallet_id FROM ledger_transactions WHERE to_wallet_id IS NOT NULL) ' : ''}'
+      'AND id NOT IN (SELECT wallet_id FROM saved_qrs WHERE wallet_id IS NOT NULL)',
+      ids,
+    );
   }
 
   /// A seeded credit line starts owing nothing, from [now].

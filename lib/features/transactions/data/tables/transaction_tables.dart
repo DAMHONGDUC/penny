@@ -30,9 +30,6 @@ class LedgerTransactions extends Table {
   /// The fixed bill this paid, if any (v2).
   TextColumn get savedQrId => text().nullable()();
 
-  /// For a card payment (card payment), the credit card it pays off; [walletId] is where the money came from (v8).
-  TextColumn get toWalletId => text().nullable()();
-
   /// Bill photo and its thumbnail, relative to the app documents folder (v2).
   TextColumn get billPhotoPath => text().nullable()();
   TextColumn get billThumbPath => text().nullable()();

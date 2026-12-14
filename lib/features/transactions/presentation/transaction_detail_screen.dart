@@ -28,6 +28,7 @@ import '../../qr/presentation/pending_section.dart';
 import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
 import '../providers.dart';
+import 'widgets/platform_picker.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
 import 'widgets/category_picker_card.dart';
@@ -110,6 +111,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                           leading: WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkRow),
                         ),
                       ),
+                      AppRow(label: l10n.detailPlatform, onTap: () => _editPlatform(context, ref, record), trailing: PlatformValue(platformId: record.platformId)),
                       // The date and the time each open their own sheet: the calendar for the day, the wheels for the time.
                       AppRow(
                         label: l10n.addDate,
@@ -246,6 +248,13 @@ class TransactionDetailScreen extends ConsumerWidget {
 
     if (walletId == null || walletId == record.walletId || !context.mounted) return;
     await _save(context, ref, record, record.toDraft().copyWith(walletId: walletId));
+  }
+
+  Future<void> _editPlatform(BuildContext context, WidgetRef ref, TransactionRecord record) async {
+    final ({String? id})? picked = await PlatformSheet.show(context, record.platformId);
+
+    if (picked == null || picked.id == record.platformId || !context.mounted) return;
+    await _save(context, ref, record, record.toDraft().copyWith(platform: picked));
   }
 
   Future<void> _editDate(BuildContext context, WidgetRef ref, TransactionRecord record) async {

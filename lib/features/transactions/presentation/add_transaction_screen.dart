@@ -34,6 +34,7 @@ import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
 import 'widgets/transaction_edit_sheets.dart';
+import 'widgets/platform_picker.dart';
 import 'widgets/wallet_picker.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
@@ -67,6 +68,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   CategoryKind _kind = CategoryKind.expense;
   Category? _category;
   String? _walletId;
+
+  /// The app it was bought on (Shopee, Grab...); null for none.
+  String? _platformId;
   DateTime _date = DateTime.now();
   bool _showErrors = false;
   bool _saving = false;
@@ -198,6 +202,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         label: l10n.addWallet,
                         trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
                       ),
+                      AppRow(label: l10n.detailPlatform, onTap: _pickPlatform, trailing: PlatformValue(platformId: _platformId)),
                       AppRow(
                         label: l10n.addDate,
                         onTap: _pickDate,
@@ -246,6 +251,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
       return false;
     }
+  }
+
+  Future<void> _pickPlatform() async {
+    final ({String? id})? picked = await PlatformSheet.show(context, _platformId);
+
+    if (picked != null && mounted) setState(() => _platformId = picked.id);
   }
 
   /// The same date and time wheels as the transaction detail screen.
@@ -302,6 +313,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               note: _note.trim(),
               title: _title.trim(),
               occurredAt: _date,
+              platformId: _platformId,
             ),
           );
       final TransactionRecord? saved = _photo == null ? null : await ref.read(transactionRepositoryProvider).get(id);

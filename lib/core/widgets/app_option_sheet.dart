@@ -10,11 +10,14 @@ import 'app_primitives.dart';
 
 /// One choice in an [AppOptionSheet].
 final class AppOption<T> {
-  const AppOption(this.value, this.label, {this.icon});
+  const AppOption(this.value, this.label, {this.icon, this.leading});
 
   final T value;
   final String label;
   final IconData? icon;
+
+  /// A widget before the label in place of [icon], such as a brand's mark.
+  final Widget? leading;
 }
 
 /// A titled list of choices with a check on the current one; pops the picked value.
@@ -52,7 +55,8 @@ class AppOptionSheet<T> extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: AppSpacing.rowHeight),
                 child: Row(
                   children: <Widget>[
-                    if (option.icon case final IconData icon) ...<Widget>[
+                    if (option.leading case final Widget mark) ...<Widget>[mark, SizedBox(width: AppSpacing.w12)]
+                    else if (option.icon case final IconData icon) ...<Widget>[
                       AppIcon(icon, color: option.value == selected ? palette.primary : palette.muted),
                       SizedBox(width: AppSpacing.w12),
                     ],

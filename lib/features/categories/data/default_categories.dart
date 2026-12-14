@@ -14,7 +14,7 @@ final class DefaultCategory {
   final bool inDailyBudget;
 }
 
-/// The default set from PLAN.md §3: 16 expense, 5 income. The first nine expense ones fill the grid; the rest sit behind Other.
+/// The default set from PLAN.md §3: 20 expense, 5 income. The first nine expense ones fill the grid; the rest sit behind Other.
 final class DefaultCategories {
   static const String travelId = 'travel';
   static const String healthId = 'health';
@@ -25,6 +25,10 @@ final class DefaultCategories {
 
   /// Stocks, gold, funds: kept out of spending like Savings, with a goal of its own.
   static const String investId = 'invest';
+
+  /// Joined in v21, each before Other: AI tools first, then everyday ones.
+  static const String aiId = 'ai';
+  static const List<String> addedV21 = <String>[aiId, 'coffee', 'beauty', 'pets', 'kids'];
 
   static final List<DefaultCategory> all = _build(SeedL10n.text);
 
@@ -41,6 +45,11 @@ final class DefaultCategories {
     DefaultCategory('gifts', l10n.seedCategoryGifts, 'gifts', CategoryKind.expense),
     DefaultCategory(healthId, l10n.seedCategoryHealth, 'health', CategoryKind.expense),
     DefaultCategory(sportId, l10n.seedCategorySport, 'sport', CategoryKind.expense),
+    DefaultCategory(aiId, l10n.seedCategoryAi, 'ai', CategoryKind.expense),
+    DefaultCategory('coffee', l10n.seedCategoryCoffee, 'coffee', CategoryKind.expense),
+    DefaultCategory('beauty', l10n.seedCategoryBeauty, 'beauty', CategoryKind.expense),
+    DefaultCategory('pets', l10n.seedCategoryPets, 'pets', CategoryKind.expense),
+    DefaultCategory('kids', l10n.seedCategoryKids, 'kids', CategoryKind.expense),
     DefaultCategory('savings', l10n.seedCategorySavings, 'savings', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
     DefaultCategory(investId, l10n.seedCategoryInvest, 'stock', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
     DefaultCategory(otherId, l10n.seedCategoryOther, 'other', CategoryKind.expense),

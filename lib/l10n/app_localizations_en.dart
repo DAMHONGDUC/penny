@@ -2213,4 +2213,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get applePaySetupCopied =>
       'Link copied. In Shortcuts: Automation → + → Transaction → Open URL → paste.';
+
+  @override
+  String get fixedUndoPaid => 'Undo';
+
+  @override
+  String get fixedUndonePaid => 'Undone: not paid this period';
+
+  @override
+  String get fixedUndoneReceived => 'Undone: not received this period';
 }

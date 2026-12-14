@@ -4096,6 +4096,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.'**
   String get applePaySetupCopied;
+
+  /// Button on a fixed item's detail that takes back the last period marked paid or received
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get fixedUndoPaid;
+
+  /// Notice after undoing a fixed expense's paid period
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tác, kỳ này chưa chi'**
+  String get fixedUndonePaid;
+
+  /// Notice after undoing a fixed income's received period
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tác, kỳ này chưa thu'**
+  String get fixedUndoneReceived;
 }
 
 class _AppLocalizationsDelegate

@@ -2204,4 +2204,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get applePaySetupCopied =>
       'Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.';
+
+  @override
+  String get fixedUndoPaid => 'Hoàn tác';
+
+  @override
+  String get fixedUndonePaid => 'Đã hoàn tác, kỳ này chưa chi';
+
+  @override
+  String get fixedUndoneReceived => 'Đã hoàn tác, kỳ này chưa thu';
 }

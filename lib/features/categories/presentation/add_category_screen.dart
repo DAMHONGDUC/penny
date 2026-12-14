@@ -16,6 +16,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_card_section.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/category_suggestions.dart';
@@ -62,7 +63,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
     final Set<String> taken = (ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), widget.kind))).value ?? const <Category>[])
         .map((Category c) => c.name.toLowerCase())
         .toSet();
-    final List<CategorySuggestion> suggestions = CategorySuggestions.of(widget.kind).where((CategorySuggestion s) => !taken.contains(s.name.toLowerCase())).toList();
+    final List<CategorySuggestion> suggestions = CategorySuggestions.of(l10n, widget.kind).where((CategorySuggestion s) => !taken.contains(s.name.toLowerCase())).toList();
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -102,7 +103,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                     ),
                     SizedBox(height: AppSpacing.h16),
                   ],
-                  AppSectionHeader(l10n.catNameLabel.toUpperCase()),
+                  AppSectionHeader(l10n.catNameLabel),
                   SizedBox(height: AppSpacing.h8),
                   AppTextField(
                     controller: _name,
@@ -178,7 +179,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                   ),
                   if (widget.kind == CategoryKind.expense) SizedBox(height: AppSpacing.h16),
                   if (widget.kind == CategoryKind.expense)
-                    AppCard(
+                    AppCardSection(title: l10n.budgetTitle,
                       child: AppRow(
                         label: l10n.catBudget,
                         subtitle: l10n.catBudgetBody,

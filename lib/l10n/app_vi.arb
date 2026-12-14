@@ -101,10 +101,6 @@
   "@homeInvested": {
     "description": "Investing line on the balance card"
   },
-  "homeCard": "Trả thẻ",
-  "@homeCard": {
-    "description": "Card payment line on the balance card"
-  },
   "homeRecent": "Giao dịch",
   "@homeRecent": {
     "description": "Header of the month list"
@@ -2085,18 +2081,6 @@
   "@widgetScan": {
     "description": "Home screen widget: button that opens the QR scanner"
   },
-  "salaryRevealReason": "Xác nhận để xem tiền lương",
-  "@salaryRevealReason": {
-    "description": "Face ID prompt reason before showing hidden salary amounts"
-  },
-  "salaryHiddenLabel": "Tiền lương đang ẩn, chạm để xem",
-  "@salaryHiddenLabel": {
-    "description": "Screen reader label of a hidden salary amount"
-  },
-  "salaryShownLabel": "Tiền lương đang hiện, chạm để ẩn",
-  "@salaryShownLabel": {
-    "description": "Screen reader label of a shown salary amount and its eye"
-  },
   "fixedBillNeedName": "Cần đặt tên",
   "@fixedBillNeedName": {
     "description": "Fixed bill form: error when the name is empty"
@@ -2298,18 +2282,6 @@
   "@walletOwedSaved": {
     "description": "Notice after the debt is saved"
   },
-  "walletPayCard": "Trả thẻ",
-  "@walletPayCard": {
-    "description": "Credit card: button opening a card payment"
-  },
-  "walletPayments": "Các lần trả thẻ",
-  "@walletPayments": {
-    "description": "Credit card: payments section header"
-  },
-  "walletNoPayments": "Chưa có lần trả thẻ nào",
-  "@walletNoPayments": {
-    "description": "Credit card: empty payments list"
-  },
   "walletSaved": "Đã thêm nguồn tiền",
   "@walletSaved": {
     "description": "Notice after a source is added"
@@ -2317,10 +2289,6 @@
   "walletInUse": "Nguồn này đã có giao dịch hoặc khoản thu chi cố định nên không xoá được",
   "@walletInUse": {
     "description": "Error when a source in use is deleted"
-  },
-  "addPayInto": "Trả vào thẻ",
-  "@addPayInto": {
-    "description": "Card payment: row naming the credit card paid off"
   },
   "confirmMarkPaid": "Đã trả",
   "@confirmMarkPaid": {
@@ -2539,10 +2507,6 @@
   "@notifMarkAll": {
     "description": "Marks every notification read"
   },
-  "notifYesterday": "Hôm qua",
-  "@notifYesterday": {
-    "description": "Day heading of the notifications list"
-  },
   "notifUnreadCount": "{count} chưa đọc",
   "@notifUnreadCount": {
     "description": "Spoken label of the bell badge",
@@ -2632,9 +2596,9 @@
   "@detailTime": {
     "description": "Transaction detail: the time-of-day row, under the date row"
   },
-  "walletsTabBank": "Ngân hàng",
-  "@walletsTabBank": {
-    "description": "Sources switch: cash, bank and e-wallet accounts"
+  "walletsTabAccounts": "Tài khoản",
+  "@walletsTabAccounts": {
+    "description": "Sources switch: cash, e-wallets, added sources and bank accounts"
   },
   "walletsTabCredit": "Tín dụng",
   "@walletsTabCredit": {
@@ -2676,17 +2640,9 @@
   "@walletsDefaultHint": {
     "description": "Sources screen: info sheet line on how to set the default source"
   },
-  "walletsTabWallet": "Ví",
-  "@walletsTabWallet": {
-    "description": "Sources switch: cash, e-wallets and added sources"
-  },
-  "walletsWalletHeader": "Tiền mặt & ví",
-  "@walletsWalletHeader": {
-    "description": "Sources list: Ví tab card title"
-  },
-  "walletsBankHeader": "Ngân hàng",
-  "@walletsBankHeader": {
-    "description": "Sources list: bank tab card title"
+  "walletsAccountsHeader": "Tiền mặt, ví & ngân hàng",
+  "@walletsAccountsHeader": {
+    "description": "Sources list: Tài khoản tab card title"
   },
   "cardDetails": "Thông tin",
   "@cardDetails": {"description": "Title of a card holding the main fields of an item"},
@@ -2820,7 +2776,6 @@
   "@seedCategorySavings": {"description": "A default category name, stored when the app seeds its data"},
   "seedCategoryInvest": "Đầu tư",
   "@seedCategoryInvest": {"description": "A default category name, stored when the app seeds its data"},
-  "seedCategoryCardPayment": "Trả nợ thẻ",
   "@seedCategoryCardPayment": {"description": "A default category name, stored when the app seeds its data"},
   "seedCategoryOther": "Khác",
   "@seedCategoryOther": {"description": "A default category name, stored when the app seeds its data"},

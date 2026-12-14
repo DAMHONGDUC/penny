@@ -10,46 +10,48 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/money_utils.dart';
 import '../../../../core/utils/month_utils.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_presenters.dart';
+import '../../../../core/widgets/app_switch_views.dart';
 import '../../../../core/widgets/app_primitives.dart';
-import '../../../../core/widgets/app_amount_input.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/enums/category_enums.dart';
 import '../../../categories/presentation/category_grid.dart';
 import '../../../categories/providers.dart';
 import '../../domain/entities/transaction_record.dart';
+import '../../../wallets/domain/wallet_group.dart';
 
 /// One sheet per editable field of a transaction; each returns the new value, or null when cancelled.
 abstract final class TransactionEditSheets {
-  static Future<int?> amount(BuildContext context, int current) =>
-      AppSheet(child: _AmountEditor(current: current)).show<int>(context);
-
   static Future<Category?> category(BuildContext context, TransactionRecord record) =>
-      AppSheet(child: _CategoryEditor(record: record)).show<Category>(context);
+      categoryFor(context, kind: record.kind, at: record.occurredAt, selectedId: record.categoryId);
 
-  static Future<String?> wallet(BuildContext context, List<Wallet> wallets, String current) =>
-      AppSheet(child: _WalletEditor(wallets: wallets, current: current)).show<String>(context);
+  /// The month's categories of one kind; the sheet's own switch moves to the other kind, and the pick carries its kind.
+  static Future<Category?> categoryFor(BuildContext context, {required CategoryKind kind, required DateTime at, String? selectedId}) => AppSheet(
+    child: _CategoryEditor(kind: kind, at: at, selectedId: selectedId),
+  ).show<Category>(context);
 
-  static Future<DateTime?> when(BuildContext context, DateTime current) =>
-      AppSheet(child: _WhenEditor(current: current)).show<DateTime>(context);
+  /// Its last row adds a source: the new one is returned as picked.
+  static Future<String?> wallet(BuildContext context, List<Wallet> wallets, String current) async {
+    final String? picked = await AppSheet(
+      child: _WalletEditor(wallets: wallets, current: current),
+    ).show<String>(context);
 
-  static Future<String?> note(BuildContext context, String current) =>
-      AppSheet(child: _NoteEditor(current: current)).show<String>(context);
+    if (picked != _WalletEditor.addNew || !context.mounted) return picked;
+
+    return context.push<String>(AppRoutes.addWallet);
+  }
+
+  static Future<DateTime?> when(BuildContext context, DateTime current) => AppSheet(child: _WhenEditor(current: current)).show<DateTime>(context);
 }
 
 /// Title, the editor, then Cancel and Save pinned under it.
 class _EditFrame extends StatelessWidget {
   const _EditFrame({required this.title, required this.child, required this.onSave});
-
-  /// Share of the screen the sheet may take before its body scrolls.
-  static const double maxHeightFactor = 0.85;
 
   final String title;
   final Widget child;
@@ -61,7 +63,7 @@ class _EditFrame extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * AppSheet.maxHeightFactor),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,62 +84,35 @@ class _EditFrame extends StatelessWidget {
   }
 }
 
-class _AmountEditor extends StatefulWidget {
-  const _AmountEditor({required this.current});
-
-  final int current;
-
-  @override
-  State<_AmountEditor> createState() => _AmountEditorState();
-}
-
-class _AmountEditorState extends State<_AmountEditor> {
-  late final TextEditingController _amount = TextEditingController(text: MoneyUtils.format(widget.current));
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final int amount = MoneyUtils.parse(_amount.text) ?? 0;
-
-    return _EditFrame(
-      title: l10n.editAmountTitle,
-      onSave: amount == 0 ? null : () => Navigator.of(context).pop(amount),
-      child: Column(
-        children: <Widget>[
-          AppAmountInput(controller: _amount, autofocus: true, onChanged: (String _) => setState(() {})),
-          if (amount == 0) ...<Widget>[SizedBox(height: AppSpacing.h4), AppErrorLine(text: l10n.addAmountMissing)],
-        ],
-      ),
-    );
-  }
-}
-
 /// Expense or income on top, that kind's categories below; switching kind moves the transaction too.
 class _CategoryEditor extends ConsumerStatefulWidget {
-  const _CategoryEditor({required this.record});
+  const _CategoryEditor({required this.kind, required this.at, this.selectedId});
 
-  final TransactionRecord record;
+  final CategoryKind kind;
+  final DateTime at;
+
+  /// The category in use, marked while its kind is shown.
+  final String? selectedId;
 
   @override
   ConsumerState<_CategoryEditor> createState() => _CategoryEditorState();
 }
 
 class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
-  late CategoryKind _kind = widget.record.kind;
+  late CategoryKind _kind = widget.kind;
   Category? _picked;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String monthKey = MonthUtils.keyOf(widget.record.occurredAt);
-    final List<Category> categories = ref.watch(monthCategoriesProvider((monthKey, _kind))).value ?? const <Category>[];
-    final String? selectedId = _picked?.id ?? (_kind == widget.record.kind ? widget.record.categoryId : null);
+    final String monthKey = MonthUtils.keyOf(widget.at);
+    // Both kinds are watched: the two grids share one height, the taller one's, so Chi / Thu never resizes the sheet.
+    final Map<CategoryKind, List<Category>> byKind = <CategoryKind, List<Category>>{
+      for (final CategoryKind kind in <CategoryKind>[CategoryKind.expense, CategoryKind.income])
+        kind: ref.watch(monthCategoriesProvider((monthKey, kind))).value ?? const <Category>[],
+    };
+    final List<Category> categories = byKind[_kind]!;
+    final String? selectedId = _picked?.id ?? (_kind == widget.kind ? widget.selectedId : null);
     final Category? chosen = _picked ?? categories.where((Category c) => c.id == selectedId).firstOrNull;
 
     return _EditFrame(
@@ -158,17 +133,23 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
             }),
           ),
           SizedBox(height: AppSpacing.h16),
-          CategoryGrid(
-            categories: categories,
-            selectedId: selectedId,
-            addLabel: l10n.addNewCategory,
-            onSelected: (Category category) => setState(() => _picked = category),
-            onAdd: () {
-              // The router is looked up before the sheet closes and its context goes away.
-              final GoRouter router = GoRouter.of(context);
+          AppSwitchViews<CategoryKind>(
+            selected: _kind,
+            views: <CategoryKind, Widget>{
+              for (final CategoryKind kind in byKind.keys)
+                kind: CategoryGrid(
+                  categories: byKind[kind]!,
+                  selectedId: kind == _kind ? selectedId : null,
+                  addLabel: l10n.addNewCategory,
+                  onSelected: (Category category) => setState(() => _picked = category),
+                  onAdd: () {
+                    // The router is looked up before the sheet closes and its context goes away.
+                    final GoRouter router = GoRouter.of(context);
 
-              Navigator.of(context).pop();
-              router.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}');
+                    Navigator.of(context).pop();
+                    router.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}');
+                  },
+                ),
             },
           ),
         ],
@@ -181,6 +162,9 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
 class _WalletEditor extends StatelessWidget {
   const _WalletEditor({required this.wallets, required this.current});
 
+  /// Popped by the "Thêm nguồn" button; never a wallet id.
+  static const String addNew = '+';
+
   final List<Wallet> wallets;
   final String current;
 
@@ -188,9 +172,15 @@ class _WalletEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<List<Wallet>> parts = WalletGroup.split(wallets);
+    // Two titled cards, as on Nguồn tiền: cash and the accounts, then the credit lines.
+    final List<(String, List<List<Wallet>>)> cards = <(String, List<List<Wallet>>)>[
+      (l10n.walletsAccountsHeader, parts.where((List<Wallet> p) => WalletGroup.of(p.first) != WalletGroup.credit).toList()),
+      (l10n.walletsCreditHeader, parts.where((List<Wallet> p) => WalletGroup.of(p.first) == WalletGroup.credit).toList()),
+    ].where(((String, List<List<Wallet>>) card) => card.$2.isNotEmpty).toList();
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * _EditFrame.maxHeightFactor),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * AppSheet.maxHeightFactor),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,38 +189,55 @@ class _WalletEditor extends StatelessWidget {
           SizedBox(height: AppSpacing.h16),
           Flexible(
             child: SingleChildScrollView(
-              child: AppCard(
-                child: Column(
-                  children: <Widget>[
-                    for (final (int index, Wallet wallet) in wallets.indexed) ...<Widget>[
-                      if (index > 0) AppDivider(inset: AppSpacing.dividerIconInset),
-                      // Its icon before the name, the way Settings lists its links; the whole row is the tap target.
-                      Semantics(
-                        selected: wallet.id == current,
-                        child: InkWell(
-                          onTap: () => Navigator.of(context).pop(wallet.id),
-                          child: Padding(
-                            padding: EdgeInsets.only(left: AppSpacing.w16),
-                            child: Row(
-                              children: <Widget>[
-                                WalletMark(walletId: wallet.id),
-                                Expanded(
-                                  child: AppRow(
-                                    label: wallet.name,
-                                    emphasized: true,
-                                    trailing: wallet.id == current ? AppIcon(AppIcons.check, color: palette.primary) : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (final (int index, (String title, List<List<Wallet>> cardParts)) in cards.indexed) ...<Widget>[
+                    if (index > 0) SizedBox(height: AppSpacing.sectionGap),
+                    AppSectionHeader(title),
+                    SizedBox(height: AppSpacing.h12),
+                    AppCard(
+                      child: Column(
+                        children: <Widget>[
+                          // Parts apart by a full-width line; rows within a part by an inset one.
+                          for (final (int partIndex, List<Wallet> part) in cardParts.indexed)
+                            for (final (int rowIndex, Wallet wallet) in part.indexed) ...<Widget>[
+                              if (rowIndex > 0) const AppDivider() else if (partIndex > 0) const AppDivider(),
+                              // Its icon before the name, the way Settings lists its links; the whole row is the tap target.
+                              Semantics(
+                                selected: wallet.id == current,
+                                child: InkWell(
+                                  onTap: () => Navigator.of(context).pop(wallet.id),
+                                  child: Padding(
+                                    padding: EdgeInsets.only(left: AppSpacing.w16),
+                                    child: Row(
+                                      children: <Widget>[
+                                        WalletMark(walletId: wallet.id, credit: wallet.isCredit),
+                                        Expanded(
+                                          child: AppRow(
+                                            label: wallet.name,
+                                            emphasized: true,
+                                            trailing: wallet.id == current ? AppIcon(AppIcons.check, color: palette.primary) : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ),
+                              ),
+                            ],
+                        ],
                       ),
-                    ],
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
+          ),
+          // Pinned under the list, the way the Nguồn tiền screen pins it.
+          AppBottomActions(
+            inset: false,
+            actions: <Widget>[AppButton(label: l10n.walletAdd, icon: AppIcons.add, onPressed: () => Navigator.of(context).pop(addNew))],
           ),
         ],
       ),
@@ -289,8 +296,7 @@ class _WhenEditorState extends State<_WhenEditor> {
                     maximumDate: latestDay,
                     mode: CupertinoDatePickerMode.date,
                     dateOrder: DatePickerDateOrder.dmy,
-                    onDateTimeChanged: (DateTime day) =>
-                        setState(() => _value = DateTime(day.year, day.month, day.day, _value.hour, _value.minute)),
+                    onDateTimeChanged: (DateTime day) => setState(() => _value = DateTime(day.year, day.month, day.day, _value.hour, _value.minute)),
                   ),
                 ),
                 Expanded(
@@ -299,54 +305,13 @@ class _WhenEditorState extends State<_WhenEditor> {
                     initialDateTime: widget.current,
                     mode: CupertinoDatePickerMode.time,
                     use24hFormat: true,
-                    onDateTimeChanged: (DateTime time) =>
-                        setState(() => _value = DateTime(_value.year, _value.month, _value.day, time.hour, time.minute)),
+                    onDateTimeChanged: (DateTime time) => setState(() => _value = DateTime(_value.year, _value.month, _value.day, time.hour, time.minute)),
                   ),
                 ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _NoteEditor extends StatefulWidget {
-  const _NoteEditor({required this.current});
-
-  final String current;
-
-  @override
-  State<_NoteEditor> createState() => _NoteEditorState();
-}
-
-class _NoteEditorState extends State<_NoteEditor> {
-  late final TextEditingController _note = TextEditingController(text: widget.current);
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    return _EditFrame(
-      title: l10n.editNoteTitle,
-      onSave: () => Navigator.of(context).pop(_note.text.trim()),
-      child: AppTextField(
-        controller: _note,
-        autofocus: true,
-        hint: l10n.addNoteHint,
-        // Three lines tall, so a longer note is read whole while typing; Return still saves.
-        minLines: 3,
-        maxLines: 3,
-        keyboardType: TextInputType.multiline,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (String text) => Navigator.of(context).pop(text.trim()),
       ),
     );
   }

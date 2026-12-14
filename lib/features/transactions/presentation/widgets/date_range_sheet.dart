@@ -8,6 +8,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_spans.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_calendar.dart';
+import '../../../../core/widgets/app_switch_views.dart';
 import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_primitives.dart';
@@ -20,7 +22,15 @@ enum DateRangeMode { days, month, year }
 
 /// Days on a calendar with presets, or a whole month, or a whole year: the first tap sets the start, the second the end; pops the range.
 class DateRangeSheet extends StatefulWidget {
-  const DateRangeSheet({super.key, required this.initial, required this.firstDate, required this.lastDate, required this.onClear, this.opensOn, this.modes = DateRangeMode.values});
+  const DateRangeSheet({
+    super.key,
+    required this.initial,
+    required this.firstDate,
+    required this.lastDate,
+    required this.onClear,
+    this.opensOn,
+    this.modes = DateRangeMode.values,
+  });
 
   /// Short spans offered as presets, in days including today.
   static const int week = 7;
@@ -124,88 +134,99 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
             selected: _mode,
             onChanged: (DateRangeMode mode) => setState(() => _mode = mode),
           ),
-        if (_mode == DateRangeMode.days) ...<Widget>[
-        SizedBox(height: AppSpacing.h12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            spacing: AppSpacing.w8,
-            children: <Widget>[
-            for (final (String, (DateTime, DateTime)) preset in <(String, (DateTime, DateTime))>[
-              (l10n.rangeLast7, (today.subtract(const Duration(days: DateRangeSheet.week - 1)), today)),
-              (l10n.rangeLast30, (today.subtract(const Duration(days: DateRangeSheet.month - 1)), today)),
-              (l10n.rangeThisMonth, (DateTime(today.year, today.month), today)),
-              (l10n.rangeLastMonth, (DateTime(today.year, today.month - 1), DateTime(today.year, today.month, 0))),
-            ])
-              AppChoiceChip(label: preset.$1, selected: _isPreset(preset.$2), onTap: () => _usePreset(preset.$2)),
-            ],
-          ),
-        ),
-        SizedBox(height: AppSpacing.h12),
-        Row(
-          children: <Widget>[
-            IconButton(
-              tooltip: l10n.rangePreviousMonth,
-              onPressed: canGoBack ? () => setState(() => _month = DateTime(_month.year, _month.month - 1)) : null,
-              icon: AppIcon(AppIcons.back, color: canGoBack ? palette.ink : palette.faint),
-            ),
-            Expanded(
-              child: Text('${l10n.homeMonth(_month.month)}, ${_month.year}', textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette)),
-            ),
-            IconButton(
-              tooltip: l10n.rangeNextMonth,
-              onPressed: canGoNext ? () => setState(() => _month = DateTime(_month.year, _month.month + 1)) : null,
-              icon: AppIcon(AppIcons.chevron, color: canGoNext ? palette.ink : palette.faint),
-            ),
-          ],
-        ),
-        SizedBox(height: AppSpacing.h4),
-        _MonthCalendar(month: _month, start: _start, end: _end, lastDate: today, onTap: _tap),
-        ],
-        if (_mode == DateRangeMode.month) ...<Widget>[
-          SizedBox(height: AppSpacing.h12),
-          Row(
-            children: <Widget>[
-              IconButton(
-                tooltip: l10n.homePreviousYear,
-                onPressed: _year > widget.firstDate.year ? () => setState(() => _year--) : null,
-                icon: AppIcon(AppIcons.back, color: _year > widget.firstDate.year ? palette.ink : palette.faint),
+        // Each mode's view is kept as tall as the tallest, so switching modes never resizes the sheet.
+        AppSwitchViews<DateRangeMode>(
+          selected: _mode,
+          views: <DateRangeMode, Widget>{
+            if (widget.modes.contains(DateRangeMode.days))
+              DateRangeMode.days: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(height: AppSpacing.h12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      spacing: AppSpacing.w8,
+                      children: <Widget>[
+                        for (final (String, (DateTime, DateTime)) preset in <(String, (DateTime, DateTime))>[
+                          (l10n.rangeLast7, (today.subtract(const Duration(days: DateRangeSheet.week - 1)), today)),
+                          (l10n.rangeLast30, (today.subtract(const Duration(days: DateRangeSheet.month - 1)), today)),
+                          (l10n.rangeThisMonth, (DateTime(today.year, today.month), today)),
+                          (l10n.rangeLastMonth, (DateTime(today.year, today.month - 1), DateTime(today.year, today.month, 0))),
+                        ])
+                          AppChoiceChip(label: preset.$1, selected: _isPreset(preset.$2), onTap: () => _usePreset(preset.$2)),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.h12),
+                  AppMonthHeader(
+                    month: _month,
+                    onPrevious: canGoBack ? () => setState(() => _month = DateTime(_month.year, _month.month - 1)) : null,
+                    onNext: canGoNext ? () => setState(() => _month = DateTime(_month.year, _month.month + 1)) : null,
+                  ),
+                  SizedBox(height: AppSpacing.h4),
+                  AppMonthCalendar(month: _month, start: _start, end: _end, lastDate: today, today: today, onTap: _tap),
+                ],
               ),
-              Expanded(child: Text('$_year', textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette))),
-              IconButton(
-                tooltip: l10n.homeNextYear,
-                onPressed: _year < today.year ? () => setState(() => _year++) : null,
-                icon: AppIcon(AppIcons.chevron, color: _year < today.year ? palette.ink : palette.faint),
+            if (widget.modes.contains(DateRangeMode.month))
+              DateRangeMode.month: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(height: AppSpacing.h12),
+                  Row(
+                    children: <Widget>[
+                      IconButton(
+                        tooltip: l10n.homePreviousYear,
+                        onPressed: _year > widget.firstDate.year ? () => setState(() => _year--) : null,
+                        icon: AppIcon(AppIcons.back, color: _year > widget.firstDate.year ? palette.ink : palette.faint),
+                      ),
+                      Expanded(
+                        child: Text('$_year', textAlign: TextAlign.center, style: AppTypography.bodyStrong(palette)),
+                      ),
+                      IconButton(
+                        tooltip: l10n.homeNextYear,
+                        onPressed: _year < today.year ? () => setState(() => _year++) : null,
+                        icon: AppIcon(AppIcons.chevron, color: _year < today.year ? palette.ink : palette.faint),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.h8),
+                  _CellGrid(
+                    children: <Widget>[
+                      for (int month = 1; month <= DateTime.monthsPerYear; month++)
+                        MonthCell(
+                          label: l10n.homeMonth(month),
+                          selected: _isPreset(DateSpans.month(_year, month, today)),
+                          enabled: !DateTime(_year, month).isAfter(today),
+                          onTap: () => _usePreset(DateSpans.month(_year, month, today)),
+                        ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.h8),
-          _CellGrid(
-            children: <Widget>[
-              for (int month = 1; month <= DateTime.monthsPerYear; month++)
-                MonthCell(
-                  label: l10n.homeMonth(month),
-                  selected: _isPreset(DateSpans.month(_year, month, today)),
-                  enabled: !DateTime(_year, month).isAfter(today),
-                  onTap: () => _usePreset(DateSpans.month(_year, month, today)),
-                ),
-            ],
-          ),
-        ],
-        if (_mode == DateRangeMode.year) ...<Widget>[
-          SizedBox(height: AppSpacing.h12),
-          _CellGrid(
-            children: <Widget>[
-              for (int year = today.year; year >= widget.firstDate.year; year--)
-                MonthCell(
-                  label: '$year',
-                  selected: _isPreset(DateSpans.year(year, today)),
-                  enabled: true,
-                  onTap: () => _usePreset(DateSpans.year(year, today)),
-                ),
-            ],
-          ),
-        ],
+            if (widget.modes.contains(DateRangeMode.year))
+              DateRangeMode.year: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(height: AppSpacing.h12),
+                  _CellGrid(
+                    children: <Widget>[
+                      for (int year = today.year; year >= widget.firstDate.year; year--)
+                        MonthCell(
+                          label: '$year',
+                          selected: _isPreset(DateSpans.year(year, today)),
+                          enabled: true,
+                          onTap: () => _usePreset(DateSpans.year(year, today)),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+          },
+        ),
         AppBottomActions(
           inset: false,
           actions: <Widget>[
@@ -233,11 +254,11 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
   bool _isPreset((DateTime, DateTime) span) => _start == span.$1 && (_end ?? _start) == span.$2;
 
   void _usePreset((DateTime, DateTime) span) => setState(() {
-        AppMotion.selection();
-        _start = span.$1;
-        _end = span.$1 == span.$2 ? null : span.$2;
-        _month = DateTime(span.$1.year, span.$1.month);
-      });
+    AppMotion.selection();
+    _start = span.$1;
+    _end = span.$1 == span.$2 ? null : span.$2;
+    _month = DateTime(span.$1.year, span.$1.month);
+  });
 
   String _summary(DateTime start, DateTime end) => '${TransactionFilterSheet.dayFormat.format(start)} – ${TransactionFilterSheet.dayFormat.format(end)}';
 

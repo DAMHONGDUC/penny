@@ -2,6 +2,10 @@
 final class PreferenceKeys {
   static const String themeMode = 'theme_mode';
   static const String biometricLock = 'biometric_lock';
+  static const String savingsTarget = 'savings_target';
+  static const String investTarget = 'invest_target';
+  static const String savingsRemindOn = 'savings_remind_on';
+  static const String savingsRemindMinutes = 'savings_remind_minutes';
   static const String language = 'language';
   static const String statsChart = 'stats_chart';
   static const String demoData = 'demo_data';

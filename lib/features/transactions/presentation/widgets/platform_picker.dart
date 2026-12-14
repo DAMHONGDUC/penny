@@ -2,14 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_option_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../payment_methods/presentation/wallet_mark.dart';
 import '../../domain/transaction_platform.dart';
 import 'row_value.dart';
 
-/// A platform's square tile: its letters on the brand's colour, the same shape and size as a source's mark.
+/// A platform's app icon on the same square tile as a bank's, so the two marks read as one set.
 class PlatformMark extends StatelessWidget {
   const PlatformMark({super.key, required this.platform, this.size});
 
@@ -21,23 +20,17 @@ class PlatformMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double side = size ?? AppSpacing.walletMark;
-    final Color color = Color(platform.color);
-    // Light brands (Be's yellow) take dark letters; the rest white.
-    final Color ink = color.computeLuminance() > 0.5 ? AppPalette.applePayBlack : AppPalette.onBrand;
+    final BorderRadius radius = BorderRadius.circular(side * WalletMark.cornerRatio);
 
+    // The name is always written beside it or read out by the row, so the tile is decoration.
     return ExcludeSemantics(
       child: Container(
         width: side,
         height: side,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(side * WalletMark.cornerRatio)),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Padding(
-            padding: EdgeInsets.all(side * 0.12),
-            child: Text(platform.mark, style: AppTypography.captionStrong(context.palette).copyWith(color: ink, height: 1)),
-          ),
-        ),
+        clipBehavior: Clip.antiAlias,
+        foregroundDecoration: BoxDecoration(borderRadius: radius, border: Border.all(color: context.palette.line, width: 0.5)),
+        decoration: BoxDecoration(color: AppPalette.qrPaper, borderRadius: radius),
+        child: Image.asset(platform.logoAsset, width: side, height: side, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
       ),
     );
   }

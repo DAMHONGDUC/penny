@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
@@ -51,5 +53,12 @@ void main() {
     expect(TransactionPlatforms.byId('shopee')?.name, 'Shopee');
     expect(TransactionPlatforms.byId('gone'), isNull);
     expect(TransactionPlatforms.byId(null), isNull);
+  });
+
+  test('Grab, Shopee, TikTok Shop and Xanh SM, each with its app icon on disk', () {
+    expect(TransactionPlatforms.all.map((TransactionPlatform p) => p.name), <String>['Grab', 'Shopee', 'TikTok Shop', 'Xanh SM']);
+    for (final TransactionPlatform platform in TransactionPlatforms.all) {
+      expect(File(platform.logoAsset).existsSync(), isTrue, reason: platform.logoAsset);
+    }
   });
 }

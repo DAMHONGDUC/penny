@@ -1175,9 +1175,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.';
 
   @override
-  String get applePayAddShortcut => 'Cài ngay';
-
-  @override
   String get applePayQuick1 =>
       'Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.';
 
@@ -2167,4 +2164,44 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get applePaySampleMerchant => 'Siêu thị';
+
+  @override
+  String get fixedTotalsTitle => 'Tổng mỗi kỳ';
+
+  @override
+  String get fixedTotalIncome => 'Thu cố định';
+
+  @override
+  String get fixedTotalExpense => 'Chi cố định';
+
+  @override
+  String get fixedTotalsNote => 'Không tính khoản hỏi mỗi lần';
+
+  @override
+  String get detailPlatform => 'Nền tảng';
+
+  @override
+  String get platformNone => 'Không có';
+
+  @override
+  String get seedCategoryAi => 'AI';
+
+  @override
+  String get seedCategoryCoffee => 'Cà phê';
+
+  @override
+  String get seedCategoryBeauty => 'Làm đẹp';
+
+  @override
+  String get seedCategoryPets => 'Thú cưng';
+
+  @override
+  String get seedCategoryKids => 'Con cái';
+
+  @override
+  String get applePaySetup => 'Cài tự động';
+
+  @override
+  String get applePaySetupCopied =>
+      'Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.';
 }

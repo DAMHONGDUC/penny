@@ -1181,9 +1181,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in (still editable); you pick the category and save.';
 
   @override
-  String get applePayAddShortcut => 'Install';
-
-  @override
   String get applePayQuick1 =>
       'Tap Add shortcut, then Add in the Shortcuts app.';
 
@@ -2176,4 +2173,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applePaySampleMerchant => 'Supermarket';
+
+  @override
+  String get fixedTotalsTitle => 'Each period';
+
+  @override
+  String get fixedTotalIncome => 'Fixed income';
+
+  @override
+  String get fixedTotalExpense => 'Fixed expenses';
+
+  @override
+  String get fixedTotalsNote => 'Items asked each time are left out';
+
+  @override
+  String get detailPlatform => 'Platform';
+
+  @override
+  String get platformNone => 'None';
+
+  @override
+  String get seedCategoryAi => 'AI';
+
+  @override
+  String get seedCategoryCoffee => 'Coffee';
+
+  @override
+  String get seedCategoryBeauty => 'Beauty';
+
+  @override
+  String get seedCategoryPets => 'Pets';
+
+  @override
+  String get seedCategoryKids => 'Kids';
+
+  @override
+  String get applePaySetup => 'Set it up';
+
+  @override
+  String get applePaySetupCopied =>
+      'Link copied. In Shortcuts: Automation → + → Transaction → Open URL → paste.';
 }

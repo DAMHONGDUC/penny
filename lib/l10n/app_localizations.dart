@@ -2213,12 +2213,6 @@ abstract class AppLocalizations {
   /// **'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.'**
   String get applePayIntro;
 
-  /// Button that adds Penny's ready-made shortcut from iCloud.
-  ///
-  /// In vi, this message translates to:
-  /// **'Cài ngay'**
-  String get applePayAddShortcut;
-
   /// Apple Pay quick setup step 1: add the shortcut.
   ///
   /// In vi, this message translates to:
@@ -4024,6 +4018,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Siêu thị'**
   String get applePaySampleMerchant;
+
+  /// Title of the card with the fixed income and expense totals
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng mỗi kỳ'**
+  String get fixedTotalsTitle;
+
+  /// Label of the total of every fixed income with a known amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu cố định'**
+  String get fixedTotalIncome;
+
+  /// Label of the total of every fixed expense with a known amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi cố định'**
+  String get fixedTotalExpense;
+
+  /// Caption under the fixed totals
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính khoản hỏi mỗi lần'**
+  String get fixedTotalsNote;
+
+  /// Row label: the app or platform a transaction was made on (Shopee, Grab...)
+  ///
+  /// In vi, this message translates to:
+  /// **'Nền tảng'**
+  String get detailPlatform;
+
+  /// The platform choice meaning no platform
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get platformNone;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'AI'**
+  String get seedCategoryAi;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Cà phê'**
+  String get seedCategoryCoffee;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm đẹp'**
+  String get seedCategoryBeauty;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Thú cưng'**
+  String get seedCategoryPets;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Con cái'**
+  String get seedCategoryKids;
+
+  /// The one button that sets up Apple Pay logging
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài tự động'**
+  String get applePaySetup;
+
+  /// Notice after the setup button copied the link and opened Shortcuts
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.'**
+  String get applePaySetupCopied;
 }
 
 class _AppLocalizationsDelegate

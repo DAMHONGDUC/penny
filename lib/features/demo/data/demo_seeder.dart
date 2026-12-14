@@ -61,7 +61,7 @@ final class DemoSeeder {
         };
         final int lastDay = back == 0 ? today.day : DateTime(month.year, month.month + 1, 0).day;
 
-        Future<void> add(String categoryId, int amount, DateTime at, {String note = '', String walletId = 'cash'}) async {
+        Future<void> add(String categoryId, int amount, DateTime at, {String title = '', String walletId = 'cash'}) async {
           final Category category = byId[categoryId]!;
 
           await transactions.add(
@@ -74,7 +74,8 @@ final class DemoSeeder {
               categoryRole: category.role,
               categoryTone: category.tone,
               walletId: walletId,
-              note: note,
+              note: '',
+              title: title,
               occurredAt: at,
             ),
           );
@@ -82,13 +83,13 @@ final class DemoSeeder {
         }
 
         if (lastDay >= salaryDay) await add('salary', salary, DateTime(month.year, month.month, salaryDay, 9), walletId: 'vcb');
-        await add('housing', rent, DateTime(month.year, month.month, 1, 20), note: 'Tiền nhà', walletId: 'vcb');
+        await add('housing', rent, DateTime(month.year, month.month, 1, 20), title: 'Tiền nhà', walletId: 'vcb');
         for (int day = 1; day <= lastDay; day++) {
           for (int i = 0; i < spendsPerDay; i++) {
             final DemoSample sample = samples[random.nextInt(samples.length)];
             final int amount = (sample.$4 + random.nextInt(sample.$5 - sample.$4)) ~/ roundTo * roundTo;
 
-            await add(sample.$1, amount, DateTime(month.year, month.month, day, 8 + random.nextInt(13), random.nextInt(60)), note: sample.$2, walletId: sample.$3);
+            await add(sample.$1, amount, DateTime(month.year, month.month, day, 8 + random.nextInt(13), random.nextInt(60)), title: sample.$2, walletId: sample.$3);
           }
         }
       }
@@ -117,7 +118,8 @@ final class DemoSeeder {
         categoryIcon: 'bills',
         categoryRole: CategoryRole.spending,
         walletId: 'vietinbank',
-        note: 'Tiền điện',
+        note: '',
+        title: 'Tiền điện',
         occurredAt: today,
         status: TransactionStatus.pending,
         savedQrId: powerBill.id,

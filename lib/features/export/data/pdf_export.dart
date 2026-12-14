@@ -53,7 +53,7 @@ final class PdfExport {
                   r.categoryName,
                   MoneyUtils.signed(r.amount, isIncome: r.isIncome),
                   labels.walletNames[r.walletId] ?? r.walletId,
-                  r.note,
+                  r.exportText,
                 ],
             ],
           ),

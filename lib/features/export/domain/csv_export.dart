@@ -6,7 +6,7 @@ import '../../transactions/domain/entities/transaction_record.dart';
 final class ExportLabels {
   const ExportLabels({required this.columns, required this.expense, required this.income, required this.walletNames});
 
-  /// Date, type, category, amount, wallet, note.
+  /// Date, type, category, amount, wallet, title and description.
   final List<String> columns;
   final String expense;
   final String income;
@@ -31,7 +31,7 @@ final class CsvExport {
           r.categoryName,
           '${r.isIncome ? r.amount : -r.amount}',
           labels.walletNames[r.walletId] ?? r.walletId,
-          r.note,
+          r.exportText,
         ],
     ];
 

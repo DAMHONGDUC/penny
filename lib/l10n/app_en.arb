@@ -353,7 +353,6 @@
   "homeNextYear": "Next year",
   "applePayTitle": "Log Apple Pay payments",
   "applePayIntro": "Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in (still editable); you pick the category and save.",
-  "applePayAddShortcut": "Install",
   "applePayQuick1": "Tap Add shortcut, then Add in the Shortcuts app.",
   "applePayQuick2": "Turn on auto-run: Automation tab → + → Transaction → pick your card → Run Immediately → choose the Log to Penny shortcut.",
   "applePayOpenShortcuts": "Open Shortcuts",
@@ -654,5 +653,18 @@
   "demoPharmacy": "Pharmacy",
   "demoRent": "Rent",
   "demoPower": "Electricity",
-  "applePaySampleMerchant": "Supermarket"
+  "applePaySampleMerchant": "Supermarket",
+  "fixedTotalsTitle": "Each period",
+  "fixedTotalIncome": "Fixed income",
+  "fixedTotalExpense": "Fixed expenses",
+  "fixedTotalsNote": "Items asked each time are left out",
+  "detailPlatform": "Platform",
+  "platformNone": "None",
+  "seedCategoryAi": "AI",
+  "seedCategoryCoffee": "Coffee",
+  "seedCategoryBeauty": "Beauty",
+  "seedCategoryPets": "Pets",
+  "seedCategoryKids": "Kids",
+  "applePaySetup": "Set it up",
+  "applePaySetupCopied": "Link copied. In Shortcuts: Automation → + → Transaction → Open URL → paste."
 }

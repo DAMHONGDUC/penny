@@ -1626,10 +1626,6 @@
   "@applePayIntro": {
     "description": "Apple Pay guide: what the shortcut does"
   },
-  "applePayAddShortcut": "Cài ngay",
-  "@applePayAddShortcut": {
-    "description": "Button that adds Penny's ready-made shortcut from iCloud."
-  },
   "applePayQuick1": "Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.",
   "@applePayQuick1": {
     "description": "Apple Pay quick setup step 1: add the shortcut."
@@ -2812,5 +2808,31 @@
   "demoPower": "Tiền điện",
   "@demoPower": {"description": "A sample transaction title in demo data"},
   "applePaySampleMerchant": "Siêu thị",
-  "@applePaySampleMerchant": {"description": "The merchant in the sample Apple Pay payment"}
+  "@applePaySampleMerchant": {"description": "The merchant in the sample Apple Pay payment"},
+  "fixedTotalsTitle": "Tổng mỗi kỳ",
+  "@fixedTotalsTitle": {"description": "Title of the card with the fixed income and expense totals"},
+  "fixedTotalIncome": "Thu cố định",
+  "@fixedTotalIncome": {"description": "Label of the total of every fixed income with a known amount"},
+  "fixedTotalExpense": "Chi cố định",
+  "@fixedTotalExpense": {"description": "Label of the total of every fixed expense with a known amount"},
+  "fixedTotalsNote": "Không tính khoản hỏi mỗi lần",
+  "@fixedTotalsNote": {"description": "Caption under the fixed totals"},
+  "detailPlatform": "Nền tảng",
+  "@detailPlatform": {"description": "Row label: the app or platform a transaction was made on (Shopee, Grab...)"},
+  "platformNone": "Không có",
+  "@platformNone": {"description": "The platform choice meaning no platform"},
+  "seedCategoryAi": "AI",
+  "@seedCategoryAi": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryCoffee": "Cà phê",
+  "@seedCategoryCoffee": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryBeauty": "Làm đẹp",
+  "@seedCategoryBeauty": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryPets": "Thú cưng",
+  "@seedCategoryPets": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryKids": "Con cái",
+  "@seedCategoryKids": {"description": "A default category name, stored when the app seeds its data"},
+  "applePaySetup": "Cài tự động",
+  "@applePaySetup": {"description": "The one button that sets up Apple Pay logging"},
+  "applePaySetupCopied": "Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.",
+  "@applePaySetupCopied": {"description": "Notice after the setup button copied the link and opened Shortcuts"}
 }

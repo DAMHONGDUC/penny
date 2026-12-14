@@ -14,6 +14,9 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_card_section.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/money_utils.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../domain/saved_qr.dart';
 import '../providers.dart';
@@ -38,6 +41,7 @@ class _FixedBillsScreenState extends ConsumerState<FixedBillsScreen> {
     final AsyncValue<List<SavedQr>> bills = ref.watch(savedQrsProvider);
     final List<SavedQr> items = (bills.value ?? const <SavedQr>[]).where((SavedQr bill) => bill.kind == _kind).toList();
     final bool income = _kind == CategoryKind.income;
+    final List<SavedQr> all = bills.value ?? const <SavedQr>[];
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -50,6 +54,8 @@ class _FixedBillsScreenState extends ConsumerState<FixedBillsScreen> {
             physics: AppRefresh.physics,
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
             children: <Widget>[
+              // Both totals stay on show whichever kind the switch lists.
+              if (all.isNotEmpty) ...<Widget>[FixedTotalsCard(bills: all), SizedBox(height: AppSpacing.sectionGap)],
               AppSegmented<CategoryKind>(
                 segments: <AppSegment<CategoryKind>>[
                   AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
@@ -83,6 +89,71 @@ class _FixedBillsScreenState extends ConsumerState<FixedBillsScreen> {
             variant: AppButtonVariant.secondary,
             icon: AppIcons.add,
             onPressed: () => context.push('${AppRoutes.fixedBill}?${AppRoutes.kindParam}=${_kind.name}'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Every fixed income and every fixed expense added up for one period; an item whose amount is asked each time has none to add.
+class FixedTotalsCard extends StatelessWidget {
+  const FixedTotalsCard({super.key, required this.bills});
+
+  final List<SavedQr> bills;
+
+  /// The known amount of each item of [kind], summed.
+  static int total(List<SavedQr> bills, CategoryKind kind) => bills
+      .where((SavedQr bill) => bill.kind == kind && bill.amountMode != AmountMode.ask)
+      .fold(0, (int sum, SavedQr bill) => sum + (bill.amount ?? 0));
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool skipsAsked = bills.any((SavedQr bill) => bill.amountMode == AmountMode.ask);
+
+    return AppCardSection(
+      title: l10n.fixedTotalsTitle,
+      caption: skipsAsked ? l10n.fixedTotalsNote : null,
+      child: IntrinsicHeight(
+        child: Row(
+          children: <Widget>[
+            Expanded(child: _Total(label: l10n.fixedTotalIncome, amount: total(bills, CategoryKind.income), income: true)),
+            SizedBox(width: AppSpacing.hairline, child: ColoredBox(color: context.palette.line)),
+            Expanded(child: _Total(label: l10n.fixedTotalExpense, amount: total(bills, CategoryKind.expense), income: false)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One total: its label, then the signed figure in the fixed colours (income green, expense yellow).
+class _Total extends StatelessWidget {
+  const _Total({required this.label, required this.amount, required this.income});
+
+  final String label;
+  final int amount;
+  final bool income;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: AppTypography.caption(palette)),
+          SizedBox(height: AppSpacing.h4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              amount == 0 ? MoneyUtils.format(0) : MoneyUtils.signed(amount, isIncome: income),
+              style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: income, fixedBill: true)),
+            ),
           ),
         ],
       ),

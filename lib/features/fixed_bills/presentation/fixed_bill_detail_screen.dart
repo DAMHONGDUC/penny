@@ -505,3 +505,268 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
   }
 }
 
+/// Card 2, under the amount: the item's name and, under it, its optional description, each typed in place behind a pencil; then where it stands this period.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.bill, required this.name, required this.nameFocus, required this.description, required this.descriptionFocus});
+
+  final SavedQr bill;
+  final TextEditingController name;
+  final FocusNode nameFocus;
+  final TextEditingController description;
+  final FocusNode descriptionFocus;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateTime now = DateTime.now();
+    final bool paid = ReminderPlanner.paidThisPeriod(bill, now);
+    final DateTime? due = ReminderPlanner.nextUnpaidDue(bill, now);
+    final bool overdue = !paid && due != null && due.isBefore(DateTime(now.year, now.month, now.day));
+    final String? status = FixedBillTile.status(l10n, bill, now);
+
+    return AppCardSection(
+      title: l10n.transactionTextHeader,
+      child: Column(
+        children: <Widget>[
+          // Each typed line: the whole line starts the edit and tints while typed.
+          AppEditHighlight(
+            focusNode: nameFocus,
+            controller: name,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h16, AppSpacing.w8, AppSpacing.h12),
+              child: Row(
+                children: <Widget>[
+                  CategoryBadge(iconKey: bill.iconKey),
+                  SizedBox(width: AppSpacing.w12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        AppTextField(
+                          controller: name,
+                          focusNode: nameFocus,
+                          plain: true,
+                          hint: l10n.fixedBillNameHint,
+                          maxLines: 2,
+                          minLines: 1,
+                          style: AppTypography.title(palette),
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (String _) => descriptionFocus.requestFocus(),
+                        ),
+                        SizedBox(height: AppSpacing.h2),
+                        Row(
+                          children: <Widget>[
+                            if (paid) ...<Widget>[AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.income), SizedBox(width: AppSpacing.w4)],
+                            if (overdue) ...<Widget>[AppIcon(AppIcons.warning, size: AppIconSize.small, color: palette.danger), SizedBox(width: AppSpacing.w4)],
+                            Flexible(
+                              child: Text(
+                                <String>[?status, if (bill.isIncome) l10n.addIncome else l10n.addExpense].join(' · '),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption(palette).copyWith(color: overdue ? palette.danger : null),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  _EditButton(label: l10n.fixedBillName, controller: name, focusNode: nameFocus),
+                ],
+              ),
+            ),
+          ),
+          const AppDivider(),
+          AppEditHighlight(
+            focusNode: descriptionFocus,
+            controller: description,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h4, AppSpacing.w8, AppSpacing.h4),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: AppTextField(
+                      controller: description,
+                      focusNode: descriptionFocus,
+                      plain: true,
+                      hint: l10n.fixedDescriptionHint,
+                      minLines: 1,
+                      maxLines: 4,
+                      keyboardType: TextInputType.multiline,
+                    ),
+                  ),
+                  _EditButton(label: l10n.fixedDescription, controller: description, focusNode: descriptionFocus),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The pencil beside a field typed in place: it says the field can be changed, and a tap puts the cursor at its end.
+class _EditButton extends StatelessWidget {
+  const _EditButton({required this.label, required this.controller, required this.focusNode});
+
+  final String label;
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: '${AppLocalizations.of(context).commonEdit} $label',
+    onPressed: () {
+      focusNode.requestFocus();
+      controller.selection = TextSelection.collapsed(offset: controller.text.length);
+    },
+    icon: AppIcon(AppIcons.edit, size: AppIconSize.small, color: context.palette.muted),
+  );
+}
+
+/// Card 1, first on the screen: this period's amount, titled above the card and typed in place behind a pencil inside it; a tap anywhere on the card puts the cursor in it.
+class _AmountCard extends StatelessWidget {
+  const _AmountCard({required this.bill, required this.controller, required this.focusNode, required this.onChanged});
+
+  final SavedQr bill;
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TextStyle figure = AppTypography.display(palette).copyWith(
+      fontFeatures: AppTypography.tabular,
+      color: palette.amountColor(income: bill.isIncome, fixedBill: true),
+    );
+
+    return AppCardSection(
+      title: l10n.detailAmount,
+      // The whole card starts the edit and tints while the amount is typed.
+      child: AppEditHighlight(
+        focusNode: focusNode,
+        controller: controller,
+        child: Stack(
+          children: <Widget>[
+            Padding(
+              // Room on the right for the pencil in the corner.
+              padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h16, AppSpacing.w24 + AppSpacing.w16, AppSpacing.h16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: <Widget>[
+                      Text(bill.isIncome ? '+' : '−', style: figure),
+                      // A long figure shrinks to the card instead of running past it.
+                      Flexible(
+                        child: IntrinsicWidth(
+                          child: AppTextField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            plain: true,
+                            hint: '0',
+                            keyboardType: TextInputType.number,
+                            inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
+                            style: figure,
+                            onChanged: (String _) => onChanged(),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.w4),
+                      Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // The pencil says the amount can be typed; the whole card does the same on a tap.
+            Positioned(top: AppSpacing.h16, right: AppSpacing.w16, child: const AppEditIcon()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A picked field row: its value at the end, and a chevron that turns when its editor is open below (a pencil is only for typed fields).
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value, required this.open, required this.onTap, this.leading, this.muted = false});
+
+  final String label;
+  final String value;
+  final bool open;
+  final VoidCallback onTap;
+  final Widget? leading;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: AppRow(
+        label: label,
+        onTap: onTap,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (leading case final Widget mark) ...<Widget>[mark, SizedBox(width: AppSpacing.w8)],
+            _Value(value, muted: muted, highlighted: open),
+            SizedBox(width: AppSpacing.w4),
+            AnimatedRotation(
+              turns: open ? 0.25 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An editor's choice (segments, chips) inset from the card's edge.
+class _Inset extends StatelessWidget {
+  const _Inset({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.all(AppSpacing.w12),
+    child: SizedBox(width: double.infinity, child: child),
+  );
+}
+
+/// A value at the end of its row; long text wraps instead of pushing the label out.
+class _Value extends StatelessWidget {
+  const _Value(this.text, {this.muted = false, this.highlighted = false});
+
+  final String text;
+  final bool muted;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
+      child: Text(
+        text,
+        textAlign: TextAlign.end,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.bodyStrong(palette).copyWith(color: highlighted ? palette.primary : (muted ? palette.muted : palette.ink)),
+      ),
+    );
+  }
+}

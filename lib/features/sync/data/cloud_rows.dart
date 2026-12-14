@@ -86,6 +86,7 @@ abstract final class CloudRows {
         TransactionDoc.categoryTone: row.categoryTone,
         TransactionDoc.walletId: row.walletId,
         TransactionDoc.note: row.note,
+        TransactionDoc.title: row.title,
         TransactionDoc.occurredAt: CloudTime.write(row.occurredAt),
         TransactionDoc.createdAt: CloudTime.write(row.createdAt),
         TransactionDoc.updatedAt: CloudTime.write(row.updatedAt),
@@ -93,6 +94,7 @@ abstract final class CloudRows {
         TransactionDoc.savedQrId: row.savedQrId,
         TransactionDoc.billPhotoPath: row.billPhotoPath,
         TransactionDoc.billThumbPath: row.billThumbPath,
+        TransactionDoc.toWalletId: row.toWalletId,
       };
 
   static TransactionRow transactionRow(String id, Map<String, Object?> data) => TransactionRow(
@@ -107,6 +109,7 @@ abstract final class CloudRows {
         categoryTone: (data[TransactionDoc.categoryTone] as num?)?.toInt(),
         walletId: data[TransactionDoc.walletId] as String? ?? '',
         note: data[TransactionDoc.note] as String? ?? '',
+        title: data[TransactionDoc.title] as String? ?? '',
         occurredAt: TransactionDoc.occurredOf(data),
         createdAt: TransactionDoc.createdOf(data),
         updatedAt: CloudTime.readOr(data[TransactionDoc.updatedAt], TransactionDoc.createdOf(data)),
@@ -114,15 +117,30 @@ abstract final class CloudRows {
         savedQrId: data[TransactionDoc.savedQrId] as String?,
         billPhotoPath: data[TransactionDoc.billPhotoPath] as String?,
         billThumbPath: data[TransactionDoc.billThumbPath] as String?,
+        toWalletId: data[TransactionDoc.toWalletId] as String?,
       );
 
-  static Map<String, Object?> wallet(WalletRow row) => <String, Object?>{WalletDoc.name: row.name, WalletDoc.sortOrder: row.sortOrder};
+  static Map<String, Object?> wallet(WalletRow row) => <String, Object?>{
+        WalletDoc.name: row.name,
+        WalletDoc.sortOrder: row.sortOrder,
+        WalletDoc.kind: row.kind,
+        WalletDoc.creditOwed: row.creditOwed,
+        WalletDoc.creditOwedAt: CloudTime.write(row.creditOwedAt),
+      };
 
-  static WalletRow walletRow(String id, Map<String, Object?> data) =>
-      WalletRow(id: id, name: data[WalletDoc.name] as String? ?? id, sortOrder: (data[WalletDoc.sortOrder] as num?)?.toInt() ?? 0);
+  static WalletRow walletRow(String id, Map<String, Object?> data) => WalletRow(
+        id: id,
+        name: data[WalletDoc.name] as String? ?? id,
+        sortOrder: (data[WalletDoc.sortOrder] as num?)?.toInt() ?? 0,
+        kind: data[WalletDoc.kind] as String? ?? 'standard',
+        creditOwed: (data[WalletDoc.creditOwed] as num?)?.toInt(),
+        creditOwedAt: CloudTime.read(data[WalletDoc.creditOwedAt]),
+      );
 
   static Map<String, Object?> savedQr(SavedQrRow row) => <String, Object?>{
+        SavedQrDoc.kind: row.kind,
         SavedQrDoc.name: row.name,
+        SavedQrDoc.description: row.description,
         SavedQrDoc.iconKey: row.iconKey,
         SavedQrDoc.payload: row.payload,
         SavedQrDoc.payeeName: row.payeeName,
@@ -148,7 +166,9 @@ abstract final class CloudRows {
 
     return SavedQrRow(
       id: id,
+      kind: bill.kind.name,
       name: bill.name,
+      description: bill.description,
       iconKey: bill.iconKey,
       payload: bill.payload,
       payeeName: bill.payeeName,

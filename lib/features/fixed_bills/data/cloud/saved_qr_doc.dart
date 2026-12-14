@@ -1,9 +1,12 @@
 import '../../../../core/firebase/cloud_write.dart';
+import '../../../categories/domain/enums/category_enums.dart';
 import '../../domain/saved_qr.dart';
 
 /// `saved_qrs/{id}` ⇄ [SavedQr] (PLAN.md §2.8); reminder offsets stay a list, not the local comma text.
 final class SavedQrDoc {
+  static const String kind = 'kind';
   static const String name = 'name';
+  static const String description = 'description';
   static const String iconKey = 'icon';
   static const String payload = 'payload';
   static const String payeeName = 'payeeName';
@@ -26,7 +29,9 @@ final class SavedQrDoc {
   static const String createdAt = 'createdAt';
 
   static Map<String, Object?> write(SavedQr bill) => <String, Object?>{
+        kind: bill.kind.name,
         name: bill.name,
+        description: bill.description,
         iconKey: bill.iconKey,
         payload: bill.payload,
         payeeName: bill.payeeName,
@@ -48,7 +53,10 @@ final class SavedQrDoc {
 
   static SavedQr read(String id, Map<String, Object?> data) => SavedQr(
         id: id,
+        // Documents written before v10 have none: they are expenses.
+        kind: CategoryKind.values.asNameMap()[data[kind]] ?? CategoryKind.expense,
         name: data[name] as String? ?? '',
+        description: data[description] as String? ?? '',
         iconKey: data[iconKey] as String? ?? '',
         payload: data[payload] as String? ?? '',
         payeeName: data[payeeName] as String? ?? data[legacyPayeeName] as String? ?? '',

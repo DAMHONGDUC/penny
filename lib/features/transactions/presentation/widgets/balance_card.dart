@@ -13,13 +13,13 @@ import '../../../privacy/providers.dart';
 import '../../domain/entities/month_summary.dart';
 import 'range_label.dart';
 
-/// "Còn lại tháng này" card (02), naming the month when another is on show: what is left big, the used bar, then in and out on one line.
+/// The left-this-month card (02), naming the month when another is on show: what is left big, the used bar, then in and out on one line.
 class BalanceCard extends StatelessWidget {
   const BalanceCard({super.key, required this.summary, required this.monthKey});
 
   final MonthSummary summary;
 
-  /// The month on show; only this month reads "tháng này".
+  /// The month on show; only this month reads as this month.
   final String monthKey;
 
   @override
@@ -27,7 +27,7 @@ class BalanceCard extends StatelessWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool negative = summary.remaining < 0;
-    final String label = monthKey == MonthUtils.currentKey() ? l10n.homeRemaining : l10n.homeRemainingIn(RangeLabel.month(l10n, monthKey).toUpperCase());
+    final String label = monthKey == MonthUtils.currentKey() ? l10n.homeRemaining : l10n.homeRemainingIn(RangeLabel.month(l10n, monthKey));
 
     return AppCard(
       child: Padding(

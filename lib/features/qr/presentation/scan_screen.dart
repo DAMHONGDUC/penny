@@ -32,15 +32,14 @@ import '../../../core/permissions/permission_guard.dart';
 /// What the camera screen is doing: reading a payment QR, or photographing a bill.
 enum ScanMode { qr, receipt }
 
-/// The camera screen (the bottom bar's centre button): a switch on top picks QR or Hoá đơn, one camera for both.
-/// QR reads a payment code (camera or "From photo", fixed bills one tap away); Hoá đơn takes the bill photo and opens
-/// the add form with it. In pick mode it only reads a QR and returns it to the caller.
+/// The camera screen (the bar's centre button): a switch picks QR (a payment code) or Bill (a photo for the add form).
+/// In pick mode it only reads a QR and returns it to the caller.
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({super.key, this.pick = false, this.receipt = false});
 
   final bool pick;
 
-  /// Opens on Hoá đơn ("Chụp hoá đơn" on Home) instead of QR.
+  /// Opens on Bill ("Snap a bill" on Home) instead of QR.
   final bool receipt;
 
   @override
@@ -210,7 +209,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AppSectionHeader(AppLocalizations.of(context).fixedBillsTitle.toUpperCase()),
+          AppSectionHeader(AppLocalizations.of(context).fixedBillsTitle),
           SizedBox(height: AppSpacing.h8),
           for (final (int index, SavedQr bill) in bills.indexed) ...<Widget>[
             if (index > 0) const AppDivider(),
@@ -224,7 +223,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     context.pushReplacement('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=$id');
   }
 
-  /// Hoá đơn: the shot opens the add form with the photo attached; the user then picks the amount and category.
+  /// Bill: the shot opens the add form with the photo attached; the user then picks the amount and category.
   Future<void> _shoot() async {
     setState(() => _shooting = true);
     final Uint8List? photo = await _receiptCamera.currentState?.capture();
@@ -240,7 +239,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     await _openAdd(photo);
   }
 
-  /// Hoá đơn from the library: a bill photo taken earlier.
+  /// Bill from the library: a bill photo taken earlier.
   Future<void> _receiptFromPhoto() async {
     try {
       final XFile? image = await ImagePicker().pickImage(source: ImageSource.gallery);

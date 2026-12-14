@@ -174,7 +174,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                   ),
                   if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
                   SizedBox(height: AppSpacing.h12),
-                  AppCard(
+                  AppCardSection(title: l10n.cardDetails,
                     child: Column(
                       children: <Widget>[
                         AppRow(
@@ -251,7 +251,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                           ),
                         ),
                         const AppDivider(),
-                        // The switch; Sửa sits in the app bar once the bill exists. A one-time code only says why it cannot be one.
+                        // The switch; Edit sits in the app bar once the bill exists. A one-time code only says why it cannot be one.
                         AppRow(
                           label: l10n.confirmFixedSwitch,
                           subtitle: _qr.isOneTime ? l10n.qrOneTime : null,
@@ -266,7 +266,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                 ],
               ),
             ),
-            // "Đã trả" records the payment as made, with no bank app; it is the main action when there is no bank to open.
+            // "Paid" records the payment as made, with no bank app; it is the main action when there is no bank to open.
             AppBottomActions(
               actions: <Widget>[
                 AppButton(
@@ -395,7 +395,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     }
   }
 
-  /// "Đã trả": saved as paid now, no bank app and no "did you pay?" afterwards. A fixed bill's period is closed with it.
+  /// "Paid": saved as paid now, no bank app and no "did you pay?" afterwards. A fixed bill's period is closed with it.
   Future<void> _markPaid(String walletId, List<Category> categories) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = MoneyUtils.parse(_amount.text) ?? 0;
@@ -446,9 +446,8 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     }
   }
 
-  /// No bank app takes a transfer through a public link (Zalo's autofill is a private partner deal), but every one reads
-  /// a VietQR from Photos. So the code, with the amount the user settled on, goes to Recents first; in the bank app
-  /// Quét QR → Ảnh fills in bank, account, holder and amount. Add-only Photos access, asked here the first time.
+  /// No bank app takes a transfer link, but every one reads a VietQR from Photos, so the code with its amount goes there.
+  /// In the bank app Scan QR → Photo fills in the rest. Add-only Photos access is asked here the first time.
   Future<bool> _qrToPhotos(int amount) async {
     final String? payload = VietQrBuilder.forPayment(_qr, amount);
 

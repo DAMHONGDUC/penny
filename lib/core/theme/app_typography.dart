@@ -48,6 +48,6 @@ final class AppTypography {
 
   static TextStyle captionStrong(AppPalette palette) => caption(palette).copyWith(fontWeight: semibold);
 
-  /// Section headers ("BẢO MẬT", "ÁP DỤNG").
-  static TextStyle overline(AppPalette palette) => caption(palette).copyWith(letterSpacing: 0.4);
+  /// Section and card titles, in sentence case ("Security"), never all caps.
+  static TextStyle overline(AppPalette palette) => captionStrong(palette);
 }

@@ -279,9 +279,15 @@ Not used: Lottie or other full-screen animations, confetti, parallax, looping sh
 ---
 
 
-### 2.8 Fixed bills (saved QR codes)
+### 2.8 Recurring income and expenses ("Thu chi cố định")
 
-Bills paid to the same QR every month — rent, electricity, water, internet, school fees — are a feature of their own: saved once, with a deadline and reminders, then paid from a list instead of scanned again.
+Bills paid to the same QR every month — rent, electricity, water, internet, school fees — are a feature of their own: saved once, with a deadline and reminders, then paid from a list instead of scanned again. Money that comes in on a schedule — a salary, rent received — is kept the same way, as a fixed income.
+
+**Kind.** Each item is an expense or an income (`kind`, schema v10; older rows and cloud documents read as `expense`). Its category is of the same kind. An income has no QR code, its source row reads "Nhận vào", its amount shows green (a fixed expense stays yellow), and its reminders carry no Trả ngay / Đã trả buttons. The scan screen lists only fixed expenses.
+
+**List** ("Thu chi cố định", the home quick action "Cố Định"): a Chi | Thu toggle on top shows one kind at a time; the add button adds that kind. Each row shows the name, its source, where it stands (paid, due, overdue) with its due date, and the amount. A tap opens the detail.
+
+**Detail** (`/fixed-bill-detail`): edited in place and saved at once, the reminders planned again. Cards: the name and an optional description (schema v13), each typed in place behind a pencil, with this period's status; this period's amount, behind a pencil too; the details — category, source, amount mode, repeat, due, reminders. The category is picked in the transaction screens' category sheet (picking the other kind moves the item to it); every other row opens its editor (chips, segments, day strip, wheel) right under it. No payee card: the code stays on the item for the scan screen's pay flow. One bottom action, "Đã chi" or "Đã thu", records the transaction now (title = name, description = description) and closes the next unpaid period (`payBillNow`); there is no bank app button. The delete link sits under the cards. Reminder taps open the detail. The full form (`/fixed-bill`) is only for adding one.
 
 **One way in: the "Thêm hoá đơn cố định" screen.** A QR becomes a fixed bill only on that screen; nothing is saved silently. Three doors open it:
 
@@ -292,6 +298,12 @@ Bills paid to the same QR every month — rent, electricity, water, internet, sc
 | "Hoá đơn cố định" switch on the QR confirm screen, turned on | QR, recipient and amount already filled; back to the confirm screen after "Lưu" |
 
 **Editing** (screen 19) opens from: the "Sửa" button beside the confirm screen's fixed bill switch when paying a fixed bill, a long press on a row in the scan screen's list, and Settings → Hoá đơn cố định. Turning the confirm screen's switch off asks before deleting the fixed bill; the switch is hidden for a dynamic one-time QR.
+
+**Paying** (the confirm screen for a fixed bill): the QR is optional; category and wallet are chips on the screen, never a sheet; the amount is this period's and always editable (a `fixed` bill keeps its own amount, a `last` bill remembers the new one). Two bottom actions: "Đã trả" records the payment as paid now and closes the bill's next unpaid period with no bank app, and "Lưu & mở {bank}" saves it pending and opens the bank app as before. With no bank behind the wallet, "Đã trả" is the only action.
+
+**Sources** (Settings → Nguồn tiền): eleven are seeded, in this first order: Tiền mặt (a stack-of-notes mark), Vietcombank, VietinBank, BIDV, Techcombank, MoMo, then the credit lines Vietcombank Credit, VietinBank Credit, BIDV Credit, Techcombank Credit and MoMo Ví Trả Sau, each with its bank's mark and a card badge, owing nothing (v9 adds the missing ones to an existing install, after its sources). Lists show them in three parts, split by a full-width line: cash, the accounts (with any ordinary source the user adds), the credit lines; a source moves only within its part. Holding a source and dragging it sets the order every source list and chip row follows.
+
+**Credit cards** (Settings → Nguồn tiền): the user adds sources; a credit card keeps its debt. Owed = `creditOwed` as last set + paid transactions on the card since `creditOwedAt` (income on it is a refund) − paid "Trả nợ thẻ" transactions whose `toWalletId` is the card. "Cập nhật số dư" sets the figure and restarts the count; "Trả thẻ" opens the add screen on the Trả nợ thẻ category with the card picked. A card payment stays out of spending (§3), so the purchases are not counted twice.
 
 ```text
 "+ Thêm" ──▶ Thêm hoá đơn cố định ──(1) QR: Quét / Từ ảnh ──▶ read the payment QR (static only)
@@ -358,6 +370,22 @@ notification tap ──(4) "Trả ngay" → QR confirm, prefilled · "Đã trả
 
 **Data.** Cloud `users/{uid}/saved_qrs/{id}`; local, a `saved_qrs` table in drift. Included in the `.penny` backup and the migration; **not** in CSV/PDF export (an account number has no place in a spending report). The payload may hold a bank account number, not a secret, but the list sits behind the app lock like everything else. Schema v5 keeps only the payload and `payee_name` (was `account_name`); bank and account are read from the payload when it is a bank transfer code. Schema v6 adds two notification master switches, each saved on its own: `remind_on` per fixed bill (off silences that bill's reminders and keeps its days, time and overdue option) and `notify` on the daily budget settings (off sends no 80% / 100% notice and keeps both options). Each shows on its row as a bell badge on the leading icon. Notifications, camera and photos are asked for after onboarding; a permission refused before opens a guide sheet with an Open Settings button.
 
+### 2.9 Notifications screen (inbox)
+
+```text
+budget / bill / savings services ──Notice──▶ InboxNotificationGateway ──▶ LocalNotificationGateway (OS)
+                                                     └──▶ inbox_entries (drift, v12)
+TransactionActions.add / confirmPending ──InboxNotes──▶ inbox_entries
+inbox_entries ──▶ Home bell (unread badge) ──▶ /notifications ──tap──▶ mark read + NoticeRouter
+```
+
+1. Every notice the app raises is kept in `inbox_entries` (schema v12), **on the device only**: not synced, not in the backup.
+2. A scheduled notice is stored when it is planned, with `fire_at` in the future, and is listed only once that time has passed. A replan or cancel drops the rows of that notice id that are not due yet; what already fired stays.
+3. Transactions raise no OS notice, but they are kept in the inbox too: spent, received, waiting for confirmation, confirmed. Each one names its amount.
+4. The OS text still follows "hide amounts" (§2.4, §2.8 point 5). The inbox always shows the amount: as the full budget text, or as a coloured amount on the row (out red, in green, fixed bill yellow).
+5. Unread rows are tinted and dotted. A tap marks the row read and opens its payload through `NoticeRouter`: `bill` opens the fixed bill, `budget` the budget, `savings` the savings goal, `tx:<id>` the transaction, `pending` the confirm list. "Mark all read" sits at the bottom while anything is unread.
+6. The Home bell shows the unread count ("9+" above 9). It refreshes when the app resumes, so a notice that fell due in the background is counted.
+
 ## 3. Firestore – changes from the spec
 
 ```text
@@ -367,16 +395,17 @@ users/{uid}
   category_templates/{catId}    as in spec; default set below
   months/{yyyy-MM}
     categories/{catId}          catId = template ID (fixed)
-  wallets/{walletId}            name, type, bankKey          (balance: v1.1)
+  wallets/{walletId}            name, sortOrder, kind (standard | credit), creditOwed, creditOwedAt   ← v8: the user adds sources; a credit card keeps its debt
   merchants/{bin_account}       name, lastCategoryId
   transactions/{id}
     amount (int, in đồng)
     occurredAt  ← NEW, monthKey derived from it
     createdAt, updatedAt, paidAt
     billPhoto   ← NEW: {storagePath, sha256, source: camera|share|library, inAlbum} (§2.6)
+    toWalletId  ← v8: for a Trả nợ thẻ payment, the credit card it pays off
     ...other fields as in spec
   receipts/{bankKey_txId}       ← NEW: transactionId, amount, occurredAt, source
-  saved_qrs/{id}                ← NEW: name, icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
+  saved_qrs/{id}                ← NEW: kind (v10; missing = expense), name, description (v13), icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
   settings/budget               ← NEW: dailyAmount, excludedCategoryIds, alertAt80, alertOver, hideAmounts (§2.4)
 ```
 
@@ -386,7 +415,7 @@ users/{uid}
 | Firestore rules | Own `users/{uid}` only; every path except `devices` requires the `deviceId` + `unlockedAt` ≤ 30 days claims (§2.1); `challenges/` denied to clients. Field checks: `amount` int > 0, `type` ∈ {expense, income}, `monthKey` matches `^\d{4}-\d{2}$` |
 | Storage rules | `users/{uid}/**` only, same claims as Firestore, `image/*`, < 2 MB |
 
-**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 13: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Sức khoẻ `health` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Tiết kiệm `savings` · Trả nợ thẻ `card_payment` · Khác `other`. Income, 4: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. Nhà cửa, Hoá đơn, Tiết kiệm and Trả nợ thẻ start excluded from the daily budget (§2.4).
+**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 16: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Du lịch `travel` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Sức khoẻ `health` · Thể thao `sport` · Tiết kiệm `savings` · Đầu tư `invest` (stocks, gold; kept out of spending like Tiết kiệm, with its own monthly goal) · Trả nợ thẻ `card_payment` · Khác `other`. Income, 5: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Freelancer `freelance` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. The add screen's grid shows the first nine and a "Khác" tile that opens the rest in a sheet, Sức khoẻ among them. Schema v7 moves an existing device the same way: Travel takes Health's slot from the current month on, earlier months keep their list. Schema v10 adds Thể thao and Freelancer the same way, each before its kind's Khác. Nhà cửa, Hoá đơn, Tiết kiệm and Trả nợ thẻ start excluded from the daily budget (§2.4).
 
 Two categories move money rather than spend it, so stats treat them apart:
 
@@ -463,10 +492,10 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 #### Week 2 – Storage mode, sign-in & account
 
 - [ ] First-launch screen: "Only on this device" / "Sync to the cloud"; `StorageMode` stored in shared preferences
-- [ ] Local mode: seed the same default categories + 4 wallets into drift (same fixed IDs)
+- [ ] Local mode: seed the same default categories + 11 wallets (6 accounts, 5 credit lines) into drift (same fixed IDs)
 - [ ] Sign in with Google + Apple (nonce)
 - [ ] Account linking in Settings, handle `account-exists-with-different-credential`
-- [ ] Seed on sign-up: the 13 + 4 default categories (§3) + 4 wallets (batch, fixed IDs)
+- [ ] Seed on sign-up: the 13 + 4 default categories (§3) + 11 wallets (batch, fixed IDs)
 - [x] Cloud Function `deleteUserData` + deletion flow (Apple re-auth → revoke → delete)
 - [x] Sign out
 

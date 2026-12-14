@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/utils/date_formats.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
 import '../../../core/logging/app_logger.dart';
-import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -25,7 +24,6 @@ import '../../bills/presentation/bill_image.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
-import '../../privacy/providers.dart';
 import '../../qr/presentation/pending_section.dart';
 import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
@@ -51,7 +49,6 @@ class TransactionDetailScreen extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TransactionRecord? record = ref.watch(transactionProvider(id)).value;
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final bool salaryMasked = record != null && SalaryPrivacyController.isSalary(record) && ref.watch(salaryPrivacyProvider).masked;
 
     // Watched here so the budget check after an edit has them ready; reading the future at save time never resolves.
     if (record != null) ref.watch(monthCategoriesProvider((MonthUtils.keyOf(record.occurredAt), CategoryKind.expense)));
@@ -77,19 +74,6 @@ class TransactionDetailScreen extends ConsumerWidget {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
                 children: <Widget>[
-                  if (salaryMasked)
-                    // A hidden salary is shown first; editing it would show it anyway.
-                    AppCardSection(
-                      title: l10n.detailAmount,
-                      onTap: () => ref.read(salaryPrivacyProvider.notifier).reveal(l10n.salaryRevealReason),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h24),
-                        child: Center(
-                          child: Text('+${SalaryPrivacyController.dots}', style: AppTypography.display(palette).copyWith(color: palette.income)),
-                        ),
-                      ),
-                    )
-                  else
                     TransactionAmountCard(
                       amount: record.amount,
                       title: record.isFixedBill
@@ -126,16 +110,6 @@ class TransactionDetailScreen extends ConsumerWidget {
                           leading: WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkRow),
                         ),
                       ),
-                      // A card payment names the card it paid off; open it from the card's page.
-                      if (record.toWalletId case final String cardId)
-                        AppRow(
-                          label: l10n.addPayInto,
-                          onTap: () => context.push('${AppRoutes.wallet}?${AppRoutes.idParam}=$cardId'),
-                          trailing: RowValue(
-                            wallets.where((Wallet w) => w.id == cardId).firstOrNull?.name ?? cardId,
-                            leading: WalletMark(walletId: cardId, credit: true, size: AppSpacing.walletMarkRow),
-                          ),
-                        ),
                       // The date and the time each open their own sheet: the calendar for the day, the wheels for the time.
                       AppRow(
                         label: l10n.addDate,

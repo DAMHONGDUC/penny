@@ -59,9 +59,6 @@ final class AppRoutes {
   /// Query parameter of [addCategory]: `expense` or `income`; of [addWallet]: `credit` opens it on a credit card.
   static const String kindParam = 'kind';
 
-  /// Query parameter of [add]: the credit card a card payment goes to.
-  static const String toWalletParam = 'toWallet';
-
   /// Gate screens; once past them the redirect sends the user home.
   static const Set<String> gates = <String>{welcome, lock};
 }

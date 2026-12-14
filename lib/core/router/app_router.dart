@@ -83,7 +83,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
             title: state.uri.queryParameters[AppRoutes.noteParam],
             fromShortcut: state.uri.queryParameters.containsKey(AppRoutes.amountParam) && !state.uri.queryParameters.containsKey(AppRoutes.sampleParam),
-            toWalletId: state.uri.queryParameters[AppRoutes.toWalletParam],
           ),
         ),
       ),

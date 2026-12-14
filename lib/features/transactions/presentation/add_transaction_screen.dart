@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/utils/date_formats.dart';
 import 'widgets/category_picker_card.dart';
 import '../domain/category_suggest.dart';
@@ -16,7 +17,6 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -31,7 +31,6 @@ import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
 import '../../payment_methods/providers.dart';
 import '../providers.dart';
-import '../../wallets/presentation/wallet_chips.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
 import 'widgets/transaction_edit_sheets.dart';
@@ -43,7 +42,7 @@ import '../../../core/widgets/app_amount_input.dart';
 /// Add transaction (03) in three cards: title and description, the amount with its Chi / Thu switch,
 /// then the category, source, date and photo rows.
 class AddTransactionScreen extends ConsumerStatefulWidget {
-  const AddTransactionScreen({super.key, this.photo, this.amount, this.title, this.fromShortcut = false, this.toWalletId});
+  const AddTransactionScreen({super.key, this.photo, this.amount, this.title, this.fromShortcut = false});
 
   /// The bill photo taken on the camera screen's bill mode; saved with the transaction.
   final Uint8List? photo;
@@ -56,9 +55,6 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
 
   /// Opened by the Apple Pay shortcut itself (not its test run): proof that it is set up.
   final bool fromShortcut;
-
-  /// Opened by a card's Pay card: a card payment onto this credit card, category picked.
-  final String? toWalletId;
 
   @override
   ConsumerState<AddTransactionScreen> createState() => _AddTransactionScreenState();
@@ -75,9 +71,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   bool _showErrors = false;
   bool _saving = false;
   late Uint8List? _photo = widget.photo;
-
-  /// The credit card a card payment goes to.
-  late String? _toWalletId = widget.toWalletId;
 
   /// Recent transactions, read once: they rank the category chips and suggest one for the title.
   List<TransactionRecord> _history = const <TransactionRecord>[];
@@ -140,15 +133,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String monthKey = MonthUtils.keyOf(_date);
-    final List<Category> categories = ref.watch(monthCategoriesProvider((monthKey, _kind))).value ?? const <Category>[];
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final String walletId = _walletId ?? WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider));
     final bool missingAmount = _amount == 0;
-    // From Pay card the card payment category is picked until the user picks another.
-    final Category? category =
-        _category ?? (widget.toWalletId == null ? null : categories.where((Category c) => c.role == CategoryRole.cardPayment).firstOrNull);
-    final bool cardPayment = category?.role == CategoryRole.cardPayment;
+    final Category? category = _category;
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -210,17 +198,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         label: l10n.addWallet,
                         trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
                       ),
-                      // A card payment says which card it pays off; that card's debt goes down by the amount.
-                      if (cardPayment) ...<Widget>[
-                        AppRow(
-                          label: l10n.addPayInto,
-                          trailing: Text(
-                            wallets.where((Wallet w) => w.id == _toWalletId).firstOrNull?.name ?? l10n.fixedBillPick,
-                            style: AppTypography.bodyStrong(palette).copyWith(color: _toWalletId == null ? palette.muted : palette.ink),
-                          ),
-                        ),
-                        WalletChips(creditOnly: true, selectedId: _toWalletId, onChanged: (String id) => setState(() => _toWalletId = id)),
-                      ],
                       AppRow(
                         label: l10n.addDate,
                         onTap: _pickDate,
@@ -325,14 +302,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               note: _note.trim(),
               title: _title.trim(),
               occurredAt: _date,
-              toWalletId: category.role == CategoryRole.cardPayment ? _toWalletId : null,
             ),
           );
       final TransactionRecord? saved = _photo == null ? null : await ref.read(transactionRepositoryProvider).get(id);
 
       if (saved != null) await ref.read(transactionActionsProvider).attachPhoto(saved, _photo!, toAlbum: ref.read(billAlbumProvider));
       await AppMotion.success();
-      if (mounted) context.pop();
+      // The new transaction's detail takes this screen's place, so back returns to where the add began.
+      if (mounted) context.pushReplacement('${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
     } catch (error) {
       // The repository logged it with the draft and its stack.
       if (!mounted) return;

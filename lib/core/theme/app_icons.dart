@@ -8,6 +8,7 @@ final class AppIcons {
   static const IconData chevronDown = Icons.expand_more_rounded;
   static const IconData close = Icons.close_rounded;
   static const IconData add = Icons.add_rounded;
+  static const IconData remove = Icons.remove_rounded;
   static const IconData home = Icons.home_outlined;
   static const IconData stats = Icons.bar_chart_rounded;
   static const IconData list = Icons.format_list_bulleted_rounded;
@@ -52,6 +53,8 @@ final class AppIcons {
   static const IconData edit = Icons.edit_outlined;
   static const IconData budget = Icons.speed_rounded;
   static const IconData drag = Icons.drag_handle_rounded;
+  static const IconData moveEarlier = Icons.arrow_back_rounded;
+  static const IconData moveLater = Icons.arrow_forward_rounded;
   static const IconData hidden = Icons.visibility_off_outlined;
   static const IconData visible = Icons.visibility_outlined;
   static const IconData calendar = Icons.event_outlined;
@@ -59,13 +62,16 @@ final class AppIcons {
   static const IconData account = Icons.person_outline_rounded;
   static const IconData cash = Icons.payments_outlined;
   static const IconData eWallet = Icons.account_balance_wallet_outlined;
-  static const IconData pending = Icons.schedule_rounded;
+  static const IconData creditCard = Icons.credit_card_outlined;
+  /// A clock in a half-dashed circle: waiting, not done yet.
+  static const IconData pending = Icons.history_toggle_off_rounded;
   static const IconData paid = Icons.verified_rounded;
   static const IconData categories = Icons.category_outlined;
   static const IconData restore = Icons.restart_alt_rounded;
   static const IconData up = Icons.arrow_upward_rounded;
   static const IconData down = Icons.arrow_downward_rounded;
   static const IconData flat = Icons.remove_rounded;
+  static const IconData shuffle = Icons.shuffle_rounded;
 
   /// Category icons by the key stored on each category; unknown keys fall back to [other].
   static const Map<String, IconData> category = <String, IconData>{
@@ -91,16 +97,76 @@ final class AppIcons {
     'sport': Icons.fitness_center_outlined,
     'phone': Icons.phone_iphone_outlined,
     'coffee': Icons.coffee_outlined,
-    'other': Icons.more_horiz_rounded,
+    'tag': Icons.label_outline_rounded,
+    'restaurant': Icons.restaurant_outlined,
+    'grocery': Icons.local_grocery_store_outlined,
+    'fuel': Icons.local_gas_station_outlined,
+    'parking': Icons.local_parking_outlined,
+    'taxi': Icons.local_taxi_outlined,
+    'bus': Icons.directions_bus_outlined,
+    'bike': Icons.two_wheeler_outlined,
+    'clothes': Icons.checkroom_outlined,
+    'cosmetics': Icons.face_retouching_natural_outlined,
+    'haircut': Icons.content_cut_outlined,
+    'medicine': Icons.medication_outlined,
+    'hospital': Icons.local_hospital_outlined,
+    'insurance': Icons.health_and_safety_outlined,
+    'internet': Icons.wifi_outlined,
+    'water': Icons.water_drop_outlined,
+    'electric': Icons.electrical_services_outlined,
+    'repair': Icons.build_outlined,
+    'furniture': Icons.chair_outlined,
+    'laundry': Icons.local_laundry_service_outlined,
+    'movie': Icons.movie_outlined,
+    'music': Icons.music_note_outlined,
+    'game': Icons.videogame_asset_outlined,
+    'book': Icons.auto_stories_outlined,
+    'course': Icons.school_outlined,
+    'charity': Icons.volunteer_activism_outlined,
+    'party': Icons.celebration_outlined,
+    'baby': Icons.baby_changing_station_outlined,
+    'subscription': Icons.subscriptions_outlined,
+    'cloud': Icons.cloud_outlined,
+    'tax': Icons.receipt_long_outlined,
+    'loan': Icons.account_balance_outlined,
+    'invest': Icons.trending_up_rounded,
+    'stock': Icons.candlestick_chart_outlined,
+    'crypto': Icons.currency_bitcoin_rounded,
+    'gold': Icons.diamond_outlined,
+    'interest': Icons.percent_rounded,
+    'freelance': Icons.laptop_mac_outlined,
+    'rent': Icons.key_outlined,
+    'refund': Icons.replay_rounded,
+    'allowance': Icons.family_restroom_outlined,
+    'garden': Icons.yard_outlined,
+    'camera': Icons.photo_camera_outlined,
+    'hotel': Icons.hotel_outlined,
+    'beer': Icons.sports_bar_outlined,
+    'tea': Icons.emoji_food_beverage_outlined,
+    'cake': Icons.cake_outlined,
+    'smoking': Icons.smoking_rooms_outlined,
+    'work': Icons.work_outline_rounded,
+    'flower': Icons.local_florist_outlined,
+    'other': Icons.widgets_rounded,
   };
 
-  /// Choices on the Add category screen, in display order.
-  static const List<String> pickable = <String>['travel', 'pets', 'kids', 'beauty', 'sport', 'phone', 'coffee', 'gifts'];
+  /// The icon a new category starts with: a plain tag, for when nothing below fits.
+  static const String defaultKey = 'tag';
+
+  /// Choices on the Add category screen, in display order: the default first.
+  static const List<String> pickable = <String>[
+    'tag', 'travel', 'pets', 'kids', 'beauty', 'sport', 'phone', 'coffee', 'gifts', 'food', 'transport', 'shopping', 'housing', 'bills',
+    'health', 'entertainment', 'dating', 'education', 'savings', 'card', 'salary', 'bonus', 'selling', 'restaurant', 'grocery', 'fuel',
+    'parking', 'taxi', 'bus', 'bike', 'clothes', 'cosmetics', 'haircut', 'medicine', 'hospital', 'insurance', 'internet', 'water',
+    'electric', 'repair', 'furniture', 'laundry', 'movie', 'music', 'game', 'book', 'course', 'charity', 'party', 'baby', 'subscription',
+    'cloud', 'tax', 'loan', 'invest', 'stock', 'crypto', 'gold', 'interest', 'freelance', 'rent', 'refund', 'allowance', 'garden',
+    'camera', 'hotel', 'beer', 'tea', 'cake', 'smoking', 'work', 'flower',
+  ];
 
   static IconData forCategory(String key) => category[key] ?? category['other']!;
 
   /// Each seeded wallet (DefaultWallets) by id: notes for cash, a bank for a bank account, a wallet for an e-wallet.
-  static const Map<String, IconData> wallet = <String, IconData>{'cash': cash, 'vcb': bank, 'vietinbank': bank, 'momo': eWallet};
+  static const Map<String, IconData> wallet = <String, IconData>{'cash': cash, 'vcb': bank, 'vietinbank': bank, 'bidv': bank, 'tcb': bank, 'momo': eWallet};
 
   static IconData forWallet(String id) => wallet[id] ?? eWallet;
 }

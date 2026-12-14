@@ -1,8 +1,6 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext, MediaQuery, MediaQueryData, View;
 
-import 'app_icons.dart';
-
 /// Every dimension in the app, scaled from the 390 × 844 design frame.
 /// `w*` horizontal, `h*` vertical, `r*` radius, `sp*` font.
 final class AppSpacing {
@@ -123,17 +121,14 @@ final class AppSpacing {
   /// A payment method's brand tile beside its name (WalletMark).
   static double get walletMark => 24.r;
 
+  /// A source's mark beside its value in an info row: a step under [walletMark], so it sits level with the row's text.
+  static double get walletMarkRow => 20.r;
+
   /// The same mark beside small text: a caption, a filter chip.
   static double get walletMarkSmall => 18.r;
 
   /// Divider weight: one device pixel on a 2x screen, lighter than any content line.
   static const double hairline = 0.5;
-
-  /// Divider insets, each the text start of the rows it separates: a plain row, a row led by an
-  /// icon (settings links), a row led by a category badge (fixed bills).
-  static double get dividerInset => w20;
-  static double get dividerIconInset => w16 + AppIconSize.medium.value + w20;
-  static double get dividerBadgeInset => w16 + categoryCircle + w12;
 
   /// Height of a date or time wheel in a sheet.
   static double get wheelPicker => 216.h;

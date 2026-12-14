@@ -19,5 +19,8 @@ final class AppMotion {
 
   static Future<void> success() => HapticFeedback.lightImpact();
 
+  /// A firm tap felt when a hold changes mode, such as entering edit mode by holding a tile.
+  static Future<void> hold() => HapticFeedback.mediumImpact();
+
   static Future<void> failure() => HapticFeedback.heavyImpact();
 }

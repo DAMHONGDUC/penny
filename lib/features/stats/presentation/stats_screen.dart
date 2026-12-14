@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -81,7 +82,7 @@ class StatsScreen extends ConsumerWidget {
                 padding: EdgeInsets.all(AppSpacing.w20),
                 // With nothing recorded, every chart shows the same empty state; the picker stays so the tab never looks broken.
                 child: empty
-                    ? _EmptyStats(text: l10n.statsEmpty)
+                    ? AppEmptyState(icon: AppIcons.stats, title: l10n.statsEmpty)
                     : _ChartSwitcher(
                         spanStart: span.$1,
                         child: KeyedSubtree(
@@ -397,32 +398,6 @@ class _LegendRow extends StatelessWidget {
           ],
         ),
       ),
-      ),
-    );
-  }
-}
-
-class _EmptyStats extends StatelessWidget {
-  const _EmptyStats({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.h32),
-      child: Column(
-        children: <Widget>[
-          AppIcon(AppIcons.stats, size: AppIconSize.large, color: palette.faint),
-          SizedBox(height: AppSpacing.h12),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: AppTypography.body(palette).copyWith(color: palette.muted),
-          ),
-        ],
       ),
     );
   }

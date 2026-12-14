@@ -13,16 +13,13 @@ import '../../domain/entities/transaction_record.dart';
 import '../../domain/transaction_platform.dart';
 import 'platform_picker.dart';
 
-/// One transaction (02): its title, its category · time, then its source's mark with the photo mark.
+/// One transaction (02): its title, its source's mark · category, then its date and time with the photo mark.
 /// The amount ends the row; + and − carry the meaning, not colour alone. A fixed bill wears its repeat mark on the row icon.
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.record, this.onTap, this.showDay = true});
+  const TransactionTile({super.key, required this.record, this.onTap});
 
   final TransactionRecord record;
   final VoidCallback? onTap;
-
-  /// False under a day header, which already names the day: the row shows the time alone.
-  final bool showDay;
 
   /// Where the row's text starts, past its icon: a divider between rows starts here.
   static double get textIndent => AppSpacing.rowIcon + AppSpacing.w12;
@@ -32,12 +29,8 @@ class TransactionTile extends StatelessWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TransactionPlatform? platform = TransactionPlatforms.byId(record.platformId);
-    // Today says so before the time; any other day gives its date.
-    final String when = !showDay
-        ? AppDateFormats.time.format(record.occurredAt)
-        : DateUtils.isSameDay(record.occurredAt, DateTime.now())
-            ? l10n.transactionTodayAt(AppDateFormats.time.format(record.occurredAt))
-            : AppDateFormats.dayTime.format(record.occurredAt);
+    // Always the date and the time, even under a day header.
+    final String when = AppDateFormats.dayTime.format(record.occurredAt);
 
     return InkWell(
       onTap: onTap,
@@ -68,20 +61,7 @@ class TransactionTile extends StatelessWidget {
                   children: <Widget>[
                     Text(record.displayTitle, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                     SizedBox(height: AppSpacing.h2),
-                    // The category, a dot, then the time, right under the title.
-                    Row(
-                      children: <Widget>[
-                        Flexible(
-                          child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                        ExcludeSemantics(child: Text(' · ', style: AppTypography.caption(palette))),
-                        Flexible(
-                          child: Text(when, style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: AppSpacing.h2),
-                    // Where the money came from, the app it was bought on, then the bill photo mark.
+                    // Where the money came from and the app it was bought on, a dot, then the category, as the date and time are parted.
                     Row(
                       children: <Widget>[
                         WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkSmall),
@@ -89,10 +69,18 @@ class TransactionTile extends StatelessWidget {
                           SizedBox(width: AppSpacing.w4),
                           Semantics(label: platform.name, child: PlatformMark(platform: platform, size: AppSpacing.walletMarkSmall)),
                         ],
-                        if (record.hasBill) ...<Widget>[
-                          SizedBox(width: AppSpacing.w4),
-                          _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
-                        ],
+                        ExcludeSemantics(child: Text(' · ', style: AppTypography.caption(palette))),
+                        Flexible(child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      ],
+                    ),
+                    SizedBox(height: AppSpacing.h2),
+                    // The date and time on a line of its own, with the bill photo mark before it, so every title starts the same way.
+                    Row(
+                      children: <Widget>[
+                        if (record.hasBill) _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
+                        Flexible(
+                          child: Text(when, style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
                       ],
                     ),
                   ],

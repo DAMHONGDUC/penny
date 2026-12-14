@@ -176,7 +176,6 @@ class _MonthList extends ConsumerWidget {
                 padding: gutter,
                 child: TransactionTile(
                   record: record,
-                  showDay: !byDay,
                   onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
                 ),
               ),

@@ -263,22 +263,34 @@ class _AppAmountFieldState extends State<AppAmountField> {
   }
 }
 
-/// The big amount entry: an optional overline label, the amount in display type, the currency suffix.
+/// The big amount entry: an optional overline label, the signed amount in display type, the currency suffix.
 /// The whole block, label and suffix included and full width, is one tap target that opens the keyboard on the amount:
 /// the number alone is a small target while it still reads 0.
 class AppAmountInput extends StatefulWidget {
-  const AppAmountInput({super.key, required this.controller, this.label, this.autofocus = false, this.onChanged, this.color, this.focusNode});
+  const AppAmountInput({
+    super.key,
+    required this.controller,
+    required this.kind,
+    this.label,
+    this.autofocus = false,
+    this.onChanged,
+    this.focusNode,
+    this.textAlign = TextAlign.center,
+    this.readOnly = false,
+  });
 
   final TextEditingController controller;
+  final AmountKind kind;
   final String? label;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
 
-  /// The figure's colour; null is the ink.
-  final Color? color;
-
   /// Given by a card that tints while the figure is typed; owned here otherwise.
   final FocusNode? focusNode;
+
+  /// Centred in its card, or at the start under a caption.
+  final TextAlign textAlign;
+  final bool readOnly;
 
   @override
   State<AppAmountInput> createState() => _AppAmountInputState();
@@ -296,15 +308,17 @@ class _AppAmountInputState extends State<AppAmountInput> {
   }
 
   void _focusAmount() {
+    if (widget.readOnly) return;
     _focus.requestFocus();
     // A tap beside the number puts the cursor at its end, where the next digit goes.
-    widget.controller.selection = TextSelection.collapsed(offset: widget.controller.text.length);
+    widget.controller.selection = TextSelection.collapsed(
+      offset: widget.controller.text.length,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final String? label = widget.label;
 
     return GestureDetector(
@@ -317,36 +331,34 @@ class _AppAmountInputState extends State<AppAmountInput> {
           children: <Widget>[
             if (label != null) ...<Widget>[
               // The label is part of the target; screen readers still reach the field itself.
-              ExcludeSemantics(
-                child: Text(label, textAlign: TextAlign.center, style: AppTypography.overline(palette)),
+              // The cap sits beside the label, on its line.
+              Row(
+                mainAxisAlignment: widget.textAlign == TextAlign.center ? MainAxisAlignment.center : MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: <Widget>[
+                  ExcludeSemantics(child: Text(label, style: AppTypography.overline(palette))),
+                  SizedBox(width: AppSpacing.w8),
+                  Flexible(
+                    child: Text(
+                      AppAmountField.maxCaption(context),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption(palette).copyWith(color: palette.warning),
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: AppSpacing.h8),
             ],
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: <Widget>[
-                // A figure wider than the room scrolls inside its field instead of pushing "đ" off the card.
-                Flexible(
-                  child: IntrinsicWidth(
-                    child: AppTextField(
-                      controller: widget.controller,
-                      focusNode: _focus,
-                      autofocus: widget.autofocus,
-                      plain: true,
-                      textAlign: TextAlign.center,
-                      hint: '0',
-                      keyboardType: TextInputType.number,
-                      inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                      style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular, color: widget.color),
-                      onChanged: widget.onChanged,
-                    ),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.w4),
-                Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: widget.color ?? palette.muted)),
-              ],
+            AppAmountField(
+              controller: widget.controller,
+              kind: widget.kind,
+              focusNode: _focus,
+              autofocus: widget.autofocus,
+              textAlign: widget.textAlign,
+              readOnly: widget.readOnly,
+              onChanged: widget.onChanged,
             ),
           ],
         ),
@@ -355,14 +367,25 @@ class _AppAmountInputState extends State<AppAmountInput> {
   }
 }
 
-/// A money row: the label on the left, the figure and "đ" at the end. A tap anywhere on the row opens the
-/// keyboard with the cursor after the last digit, so the small figure is never the only target.
+/// A money row: the label on the left, the signed figure and "đ" at the end.
+/// A tap anywhere on the row opens the keyboard with the cursor after the last digit, so the small figure is never
+/// the only target.
 class AppAmountRow extends StatefulWidget {
-  const AppAmountRow({super.key, required this.label, required this.controller, this.subtitle, this.emphasized = false, this.editable = false, this.onChanged});
+  const AppAmountRow({
+    super.key,
+    required this.label,
+    required this.controller,
+    required this.kind,
+    this.subtitle,
+    this.emphasized = false,
+    this.editable = false,
+    this.onChanged,
+  });
 
   final String label;
   final String? subtitle;
   final bool emphasized;
+  final AmountKind kind;
 
   /// A saved value changed in place (a detail screen): the pencil after the figure says so.
   final bool editable;
@@ -384,44 +407,34 @@ class _AppAmountRowState extends State<AppAmountRow> {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-
     // The whole row starts the edit and tints while the figure is typed.
     return AppEditHighlight(
       focusNode: _focus,
       controller: widget.controller,
       child: AppRow(
-        label: widget.label,
-        subtitle: widget.subtitle,
-        emphasized: widget.emphasized,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: <Widget>[
-            // As wide as the figure typed, so the label keeps one line.
-            ConstrainedBox(
-              constraints: BoxConstraints(minWidth: AppSpacing.w24, maxWidth: AppSpacing.valueMaxWidth),
-              child: IntrinsicWidth(
-                child: AppTextField(
+            label: widget.label,
+            subtitle: widget.subtitle,
+            emphasized: widget.emphasized,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: <Widget>[
+                AppAmountField(
                   controller: widget.controller,
-                  focusNode: _focus,
-                  plain: true,
+                  kind: widget.kind,
+                  size: AmountFieldSize.row,
                   textAlign: TextAlign.end,
-                  hint: '0',
-                  keyboardType: TextInputType.number,
-                  inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                  style: AppTypography.amount(palette),
+                  focusNode: _focus,
                   onChanged: widget.onChanged,
                 ),
-              ),
+                if (widget.editable) ...<Widget>[
+                  SizedBox(width: AppSpacing.w8),
+                  const AppEditIcon(),
+                ],
+              ],
             ),
-            SizedBox(width: AppSpacing.w4),
-            Text(AppLocalizations.of(context).currencySuffix, style: AppTypography.body(palette).copyWith(color: palette.muted)),
-            if (widget.editable) ...<Widget>[SizedBox(width: AppSpacing.w8), const AppEditIcon()],
-          ],
-        ),
-      ),
+          ),
     );
   }
 }

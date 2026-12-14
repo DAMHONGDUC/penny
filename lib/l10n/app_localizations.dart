@@ -224,8 +224,14 @@ abstract class AppLocalizations {
   /// Savings line on the balance card
   ///
   /// In vi, this message translates to:
-  /// **'Để dành'**
+  /// **'Tiết kiệm'**
   String get homeSaved;
+
+  /// Investing line on the balance card
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu tư'**
+  String get homeInvested;
 
   /// Card payment line on the balance card
   ///
@@ -338,7 +344,7 @@ abstract class AppLocalizations {
   /// Row label
   ///
   /// In vi, this message translates to:
-  /// **'Ghi chú'**
+  /// **'Mô tả'**
   String get addNote;
 
   /// Note field hint
@@ -503,11 +509,17 @@ abstract class AppLocalizations {
   /// **'Khôi phục'**
   String get settingsRestore;
 
-  /// Section header
+  /// Settings section header over Face ID, appearance and language
   ///
   /// In vi, this message translates to:
-  /// **'BẢO MẬT'**
-  String get settingsSecurity;
+  /// **'TUỲ CHỈNH'**
+  String get settingsPreferences;
+
+  /// Settings section header over the debug-only aids (demo data, mock scan)
+  ///
+  /// In vi, this message translates to:
+  /// **'DEVELOPER OPTIONS'**
+  String get settingsDeveloper;
 
   /// Switch label
   ///
@@ -557,7 +569,7 @@ abstract class AppLocalizations {
   /// **'Thông báo đang tắt'**
   String get notifyOff;
 
-  /// Footer of Settings: the app version, build number and environment, e.g. 1.0.0 (5) · dev
+  /// Footer of Settings: the app version, build number and environment, e.g. DEV - 1.0.0 (5)
   ///
   /// In vi, this message translates to:
   /// **'Phiên bản {version}'**
@@ -920,32 +932,26 @@ abstract class AppLocalizations {
   /// One-time QR refused for a fixed bill
   ///
   /// In vi, this message translates to:
-  /// **'Mã này chỉ dùng cho một lần thanh toán nên không lưu làm hoá đơn cố định được'**
+  /// **'Mã này chỉ dùng cho một lần thanh toán nên không lưu làm khoản chi cố định được'**
   String get qrOneTime;
 
   /// Fixed bills list and section title
   ///
   /// In vi, this message translates to:
-  /// **'Hoá đơn cố định'**
+  /// **'Thu chi cố định'**
   String get fixedBillsTitle;
 
   /// Empty fixed bills list
   ///
   /// In vi, this message translates to:
-  /// **'Lưu mã QR tiền nhà, điện, nước để trả nhanh mỗi tháng'**
+  /// **'Lưu tiền nhà, điện, nước để trả nhanh mỗi kỳ'**
   String get fixedBillsEmpty;
 
   /// Add fixed bill screen title and button
   ///
   /// In vi, this message translates to:
-  /// **'Thêm hoá đơn cố định'**
+  /// **'Thêm khoản chi cố định'**
   String get fixedBillAdd;
-
-  /// Edit screen title
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa hoá đơn cố định'**
-  String get fixedBillEditTitle;
 
   /// Section header
   ///
@@ -1109,22 +1115,16 @@ abstract class AppLocalizations {
   /// **'Tối đa 7 ngày'**
   String get fixedBillOverdueBody;
 
-  /// Save disabled reason
-  ///
-  /// In vi, this message translates to:
-  /// **'Cần mã QR và tên'**
-  String get fixedBillNeedQr;
-
   /// Delete confirm title
   ///
   /// In vi, this message translates to:
-  /// **'Xoá hoá đơn cố định?'**
+  /// **'Xoá khoản cố định này?'**
   String get fixedBillDeleteTitle;
 
   /// Delete confirm body
   ///
   /// In vi, this message translates to:
-  /// **'Các giao dịch đã trả vẫn giữ nguyên.'**
+  /// **'Các giao dịch đã ghi vẫn giữ nguyên.'**
   String get fixedBillDeleteBody;
 
   /// Account change confirm title
@@ -1160,7 +1160,7 @@ abstract class AppLocalizations {
   /// After save
   ///
   /// In vi, this message translates to:
-  /// **'Đã lưu hoá đơn cố định'**
+  /// **'Đã lưu khoản cố định'**
   String get fixedBillSaved;
 
   /// QR confirm screen title
@@ -1190,13 +1190,13 @@ abstract class AppLocalizations {
   /// Switch on the confirm screen
   ///
   /// In vi, this message translates to:
-  /// **'Hoá đơn cố định'**
+  /// **'Chi cố định'**
   String get confirmFixedSwitch;
 
   /// Switch off confirm
   ///
   /// In vi, this message translates to:
-  /// **'Bỏ hoá đơn cố định này?'**
+  /// **'Bỏ khoản chi cố định này?'**
   String get confirmRemoveFixedTitle;
 
   /// After opening the bank app
@@ -1319,17 +1319,11 @@ abstract class AppLocalizations {
   /// **'Hôm nay'**
   String get budgetHomeToday;
 
-  /// Home row value
+  /// Home savings or investing card with no target yet: invites to set one
   ///
   /// In vi, this message translates to:
-  /// **'{spent} / {limit}'**
-  String budgetHomeValue(String spent, String limit);
-
-  /// Home row when off
-  ///
-  /// In vi, this message translates to:
-  /// **'Đặt ngân sách ngày'**
-  String get budgetHomeSet;
+  /// **'Thiết lập mục tiêu'**
+  String get homeGoalSetUp;
 
   /// Notification body, amounts hidden
   ///
@@ -1484,7 +1478,7 @@ abstract class AppLocalizations {
   /// Manage categories hint
   ///
   /// In vi, this message translates to:
-  /// **'Giữ và kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.'**
+  /// **'Chạm để sửa. Bấm Sửa hoặc giữ một danh mục để ẩn và đổi thứ tự. Thay đổi áp dụng từ tháng này.'**
   String get categoriesHint;
 
   /// Restore button
@@ -1588,12 +1582,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thời gian'**
   String get detailWhen;
-
-  /// Row label
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi chú'**
-  String get detailNote;
 
   /// Row label
   ///
@@ -1811,18 +1799,6 @@ abstract class AppLocalizations {
   /// **'Chọn tháng'**
   String get homePickMonth;
 
-  /// Home budget row subtitle
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngân sách ngày · còn {amount}'**
-  String budgetHomeLeft(String amount);
-
-  /// Home budget row subtitle when over
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngân sách ngày · vượt {amount}'**
-  String budgetHomeOver(String amount);
-
   /// Transactions tab segment
   ///
   /// In vi, this message translates to:
@@ -1988,20 +1964,14 @@ abstract class AppLocalizations {
   /// Fixed bill add: save button
   ///
   /// In vi, this message translates to:
-  /// **'Lưu hoá đơn cố định'**
+  /// **'Lưu khoản cố định'**
   String get fixedBillSaveNew;
 
   /// Fixed bill edit: quiet delete link
   ///
   /// In vi, this message translates to:
-  /// **'Xoá QR này'**
+  /// **'Xoá khoản này'**
   String get fixedBillDeleteLink;
-
-  /// Detail: quiet delete link at the bottom
-  ///
-  /// In vi, this message translates to:
-  /// **'Xoá giao dịch'**
-  String get detailDeleteLink;
 
   /// Detail: label on the bill photo
   ///
@@ -2189,24 +2159,6 @@ abstract class AppLocalizations {
   /// **'Số tiền'**
   String get detailAmount;
 
-  /// Detail screen hint above the editable rows
-  ///
-  /// In vi, this message translates to:
-  /// **'Chạm vào từng dòng để sửa'**
-  String get detailEditHint;
-
-  /// Detail note row when the note is empty
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có'**
-  String get detailNoNote;
-
-  /// Edit sheet title
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa số tiền'**
-  String get editAmountTitle;
-
   /// Edit sheet title; the sheet also switches expense or income
   ///
   /// In vi, this message translates to:
@@ -2224,12 +2176,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đổi thời gian'**
   String get editWhenTitle;
-
-  /// Edit sheet title
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa ghi chú'**
-  String get editNoteTitle;
 
   /// Notice after a field of a transaction is edited
   ///
@@ -2258,7 +2204,7 @@ abstract class AppLocalizations {
   /// Home quick action: opens the fixed bills list (rent, power, water); scanning lives in the bottom bar
   ///
   /// In vi, this message translates to:
-  /// **'Bill cố định'**
+  /// **'Cố Định'**
   String get homeQuickFixedBills;
 
   /// Month picker: arrow that shows the year before
@@ -2552,7 +2498,7 @@ abstract class AppLocalizations {
   /// Onboarding page 3 body
   ///
   /// In vi, this message translates to:
-  /// **'Ngân sách ngày, bill cố định có nhắc hạn, và biểu đồ theo ngày, tháng, năm.'**
+  /// **'Ngân sách ngày, thu chi cố định có nhắc hạn, và biểu đồ theo ngày, tháng, năm.'**
   String get onboardingInsightBody;
 
   /// Onboarding page indicator, for screen readers
@@ -2822,7 +2768,7 @@ abstract class AppLocalizations {
   /// Permission guide sheet
   ///
   /// In vi, this message translates to:
-  /// **'Penny cần quyền thông báo để nhắc hạn trả hoá đơn cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  /// **'Penny cần quyền thông báo để nhắc hạn các khoản thu chi cố định và báo khi chạm ngân sách ngày. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
   String get permissionNotificationsWhy;
 
   /// Permission guide sheet
@@ -2878,6 +2824,720 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quét QR'**
   String get widgetScan;
+
+  /// Face ID prompt reason before showing hidden salary amounts
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận để xem tiền lương'**
+  String get salaryRevealReason;
+
+  /// Screen reader label of a hidden salary amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền lương đang ẩn, chạm để xem'**
+  String get salaryHiddenLabel;
+
+  /// Screen reader label of a shown salary amount and its eye
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền lương đang hiện, chạm để ẩn'**
+  String get salaryShownLabel;
+
+  /// Fixed bill form: error when the name is empty
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần đặt tên'**
+  String get fixedBillNeedName;
+
+  /// Fixed bill form: QR card caption when no code is set
+  ///
+  /// In vi, this message translates to:
+  /// **'Không bắt buộc. Có mã thì trả nhanh hơn.'**
+  String get fixedBillQrOptional;
+
+  /// Fixed bill form: removes the bill's QR code
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ mã QR'**
+  String get fixedBillRemoveQr;
+
+  /// Add category: header over ready-made categories
+  ///
+  /// In vi, this message translates to:
+  /// **'GỢI Ý'**
+  String get catSuggestions;
+
+  /// Add category: header over the icon grid
+  ///
+  /// In vi, this message translates to:
+  /// **'BIỂU TƯỢNG'**
+  String get catIconHeader;
+
+  /// Add category: picks a random colour
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngẫu nhiên'**
+  String get catToneRandom;
+
+  /// Savings goal: label of the target amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu mỗi tháng'**
+  String get savingsTargetLabel;
+
+  /// Savings goal: amount to record
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get savingsAmountLabel;
+
+  /// Savings goal: records a savings transaction
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi vào'**
+  String get savingsAdd;
+
+  /// Savings goal: notice after recording
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi khoản để dành'**
+  String get savingsAdded;
+
+  /// Savings goal: reminder switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc tiết kiệm'**
+  String get savingsRemind;
+
+  /// Savings goal: reminder time row
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ nhắc'**
+  String get savingsRemindAt;
+
+  /// Savings goal: status with no target
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mục tiêu mỗi tháng để theo dõi'**
+  String get savingsNoTarget;
+
+  /// Savings goal: status when met exactly
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đạt mục tiêu tháng này'**
+  String get savingsReached;
+
+  /// Home row label for the savings goal
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiết kiệm'**
+  String get savingsHome;
+
+  /// Savings reminder text; never shows the amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu tháng rồi, nhớ để dành cho mục tiêu tiết kiệm và đầu tư nhé'**
+  String get savingsNotice;
+
+  /// Savings goal: when the reminder runs
+  ///
+  /// In vi, this message translates to:
+  /// **'{days} ngày đầu tháng, cho tới khi đạt các mục tiêu'**
+  String savingsRemindBody(int days);
+
+  /// Savings goal: what is left
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {amount} nữa là đạt mục tiêu'**
+  String savingsLeft(String amount);
+
+  /// Savings goal: how far past the target
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt mục tiêu {amount}'**
+  String savingsOver(String amount);
+
+  /// Savings goal: title of the reminder card
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở'**
+  String get savingsRemindTitle;
+
+  /// Savings goal: empty list under the goal
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khoản tiết kiệm nào tháng này'**
+  String get savingsNone;
+
+  /// Savings goal: title of the goal card
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiết kiệm tháng {month}'**
+  String savingsGoalCard(int month);
+
+  /// Savings goal screen: title of the investing card
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu tư tháng {month}'**
+  String investGoalCard(int month);
+
+  /// Savings goal screen: empty investing list
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khoản đầu tư nào tháng này'**
+  String get investNone;
+
+  /// Home row label for the investing goal
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu tư'**
+  String get investHome;
+
+  /// Savings goal screen: records an investing transaction
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi vào'**
+  String get investAdd;
+
+  /// Savings goal screen: label over the wallet chips
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn tiền'**
+  String get savingsSourceLabel;
+
+  /// Settings link and screen title: every source of money
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn tiền'**
+  String get walletsTitle;
+
+  /// Sources screen: note under the list
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm thẻ tín dụng để theo dõi dư nợ: chi bằng thẻ làm tăng nợ, giao dịch Trả nợ thẻ làm giảm nợ.'**
+  String get walletsIntro;
+
+  /// Button and chip that add a money source
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nguồn'**
+  String get walletAdd;
+
+  /// Chip that adds a credit card
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm thẻ'**
+  String get walletAddCard;
+
+  /// Add source screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn tiền mới'**
+  String get walletAddTitle;
+
+  /// Add source: name row
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên'**
+  String get walletName;
+
+  /// Add source: name hint
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Ví Zalo'**
+  String get walletNameHint;
+
+  /// Add source: name hint for a credit card
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Visa Techcombank'**
+  String get walletNameHintCredit;
+
+  /// Add source: error when the name is empty
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt tên cho nguồn tiền'**
+  String get walletNeedName;
+
+  /// Source type segment: an ordinary source
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền / tài khoản'**
+  String get walletKindStandard;
+
+  /// Source type segment and label: a credit card
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ tín dụng'**
+  String get walletKindCredit;
+
+  /// Credit card: the debt row
+  ///
+  /// In vi, this message translates to:
+  /// **'Dư nợ'**
+  String get walletOwed;
+
+  /// Credit card: debt section header and add-source row
+  ///
+  /// In vi, this message translates to:
+  /// **'Dư nợ hiện tại'**
+  String get walletOwedNow;
+
+  /// Add source: hint under the debt row
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo sao kê hoặc app ngân hàng'**
+  String get walletOwedHint;
+
+  /// Credit card: how the debt is worked out
+  ///
+  /// In vi, this message translates to:
+  /// **'Dư nợ = số đã cập nhật + chi bằng thẻ − các lần trả thẻ. Sửa con số ở trên để cập nhật số dư theo sao kê.'**
+  String get walletOwedExplain;
+
+  /// Credit card: button saving the new debt
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật số dư'**
+  String get walletUpdateOwed;
+
+  /// Notice after the debt is saved
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật dư nợ'**
+  String get walletOwedSaved;
+
+  /// Credit card: button opening a card payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả thẻ'**
+  String get walletPayCard;
+
+  /// Credit card: payments section header
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lần trả thẻ'**
+  String get walletPayments;
+
+  /// Credit card: empty payments list
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lần trả thẻ nào'**
+  String get walletNoPayments;
+
+  /// Notice after a source is added
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm nguồn tiền'**
+  String get walletSaved;
+
+  /// Delete source dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nguồn tiền này?'**
+  String get walletDeleteTitle;
+
+  /// Delete source dialog body
+  ///
+  /// In vi, this message translates to:
+  /// **'Không hoàn tác được.'**
+  String get walletDeleteBody;
+
+  /// Error when a source in use is deleted
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn này đã có giao dịch hoặc khoản thu chi cố định nên không xoá được'**
+  String get walletInUse;
+
+  /// Card payment: row naming the credit card paid off
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả vào thẻ'**
+  String get addPayInto;
+
+  /// Pay screen: records the payment as made without opening a bank app
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả'**
+  String get confirmMarkPaid;
+
+  /// Notice after Đã trả on the pay screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi là đã trả'**
+  String get confirmMarkedPaid;
+
+  /// Pay screen: caption under a fixed bill's amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền kỳ này, sửa nếu tháng này khác'**
+  String get confirmBillAmountHint;
+
+  /// Savings screen: title of the card that records savings
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi khoản tiết kiệm'**
+  String get savingsAddCard;
+
+  /// Investing screen: title of the card that records an investment
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi khoản đầu tư'**
+  String get investAddCard;
+
+  /// Manage categories: rename action
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên'**
+  String get categoriesRename;
+
+  /// Manage categories: icon and colour action
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu tượng và màu'**
+  String get categoriesLook;
+
+  /// Manage categories: move one place earlier
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển lên trước'**
+  String get categoriesMoveEarlier;
+
+  /// Manage categories: move one place later
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển ra sau'**
+  String get categoriesMoveLater;
+
+  /// Home row value
+  ///
+  /// In vi, this message translates to:
+  /// **'{spent} / {limit}'**
+  String budgetHomeValue(String spent, String limit);
+
+  /// Home row when off
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt ngân sách ngày'**
+  String get budgetHomeSet;
+
+  /// Home budget row subtitle
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày · còn {amount}'**
+  String budgetHomeLeft(String amount);
+
+  /// Home budget row subtitle when over
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách ngày · vượt {amount}'**
+  String budgetHomeOver(String amount);
+
+  /// Manage categories: leaves edit mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get categoriesDone;
+
+  /// Manage categories: hint in edit mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để đổi thứ tự. Nút trừ ẩn danh mục, nút cộng hiện lại.'**
+  String get categoriesEditHint;
+
+  /// Manage categories: header over hidden categories
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐÃ ẨN'**
+  String get categoriesHiddenHeader;
+
+  /// Payment sources: how to reorder them
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.'**
+  String get walletsReorderHint;
+
+  /// Time line of a transaction row made today, e.g. Hôm nay 21:33
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay {time}'**
+  String transactionTodayAt(String time);
+
+  /// Payment sources: hint in edit mode
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để đổi thứ tự xuất hiện. Nguồn đầu tiên được chọn sẵn khi ghi giao dịch.'**
+  String get walletsEditHint;
+
+  /// Payment sources: label of a row's drag handle
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để đổi thứ tự'**
+  String get walletsDragHandle;
+
+  /// Payment sources: header over cash and the bank and e-wallet accounts
+  ///
+  /// In vi, this message translates to:
+  /// **'TIỀN MẶT & NGÂN HÀNG'**
+  String get walletsAccountsHeader;
+
+  /// Payment sources: header over the credit lines
+  ///
+  /// In vi, this message translates to:
+  /// **'TÍN DỤNG'**
+  String get walletsCreditHeader;
+
+  /// Recurring list, income tab: empty
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu lương, tiền cho thuê để ghi nhanh mỗi kỳ'**
+  String get fixedIncomeEmpty;
+
+  /// Recurring list, income tab: add button and form title
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm khoản thu cố định'**
+  String get fixedIncomeAdd;
+
+  /// Recurring form, income: deadline section header
+  ///
+  /// In vi, this message translates to:
+  /// **'HẠN THU'**
+  String get fixedIncomeDeadline;
+
+  /// Recurring form, income: master reminder switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo nhắc thu'**
+  String get fixedIncomeNotify;
+
+  /// Recurring income row and detail: this period is recorded
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thu kỳ này'**
+  String get fixedIncomeReceivedThisPeriod;
+
+  /// Recurring form, income: the source the money goes to
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận vào'**
+  String get fixedReceiveInto;
+
+  /// Recurring detail, expense: records this period as paid
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi'**
+  String get fixedMarkSpent;
+
+  /// Recurring detail, income: records this period as received
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thu'**
+  String get fixedMarkReceived;
+
+  /// Recurring detail: notice after Đã chi
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi khoản chi'**
+  String get fixedMarkedSpent;
+
+  /// Recurring detail: notice after Đã thu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi khoản thu'**
+  String get fixedMarkedReceived;
+
+  /// Recurring detail: repeat row
+  ///
+  /// In vi, this message translates to:
+  /// **'Lặp lại'**
+  String get fixedRepeat;
+
+  /// Recurring detail: due row
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn'**
+  String get fixedDue;
+
+  /// Recurring detail: monthly due day
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày {day} mỗi tháng'**
+  String fixedDueMonthly(int day);
+
+  /// Recurring detail: reminder row
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở'**
+  String get fixedRemind;
+
+  /// Recurring detail: reminders are off
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt'**
+  String get fixedRemindOff;
+
+  /// Recurring row and detail: past due, not recorded yet
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn {date}'**
+  String fixedOverdue(String date);
+
+  /// Recurring detail: amount card caption when it is asked each time
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số tiền kỳ này'**
+  String get fixedAmountAsk;
+
+  /// Scan screen: opens the list of fixed expenses to pay one
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi cố định'**
+  String get scanFixedExpenses;
+
+  /// Recurring detail: amount mode row
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền mỗi kỳ'**
+  String get fixedAmountRow;
+
+  /// Recurring detail: which days and time the reminders come
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc lúc'**
+  String get fixedRemindWhen;
+
+  /// Hint of a transaction title field
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiêu đề'**
+  String get transactionTitleHint;
+
+  /// Hint of a transaction description field
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả (không bắt buộc)'**
+  String get transactionDescHint;
+
+  /// Title of the notifications screen and label of its bell on Home
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get notifTitle;
+
+  /// Empty state of the notifications screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thông báo nào'**
+  String get notifEmpty;
+
+  /// Marks every notification read
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc hết'**
+  String get notifMarkAll;
+
+  /// Day heading of the notifications list
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get notifYesterday;
+
+  /// Spoken label of the bell badge
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} chưa đọc'**
+  String notifUnreadCount(int count);
+
+  /// Notification when an expense is recorded
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi: {name}'**
+  String notifSpent(String name);
+
+  /// Notification when an income is recorded
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhận: {name}'**
+  String notifReceived(String name);
+
+  /// Notification when a QR payment waits for the user's answer
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ bạn xác nhận: {name}'**
+  String notifPendingNew(String name);
+
+  /// Notification when a pending payment is confirmed
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận trả: {name}'**
+  String notifPendingDone(String name);
+
+  /// Recurring item: description field name
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả'**
+  String get fixedDescription;
+
+  /// Recurring item: placeholder of the optional description
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả (không bắt buộc)'**
+  String get fixedDescriptionHint;
+
+  /// Header above the title and description card
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiêu đề và mô tả'**
+  String get transactionTextHeader;
+
+  /// Header above the category, source and time card
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin'**
+  String get transactionInfoHeader;
+
+  /// Wallet screen: header above the card with the wallet's name and kind
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get walletCardHeader;
+
+  /// Savings screen: bottom action that opens the sheet to record into savings
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tiết kiệm'**
+  String get savingsAddAction;
+
+  /// Investing screen: bottom action that opens the sheet to record into investing
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm đầu tư'**
+  String get investAddAction;
+
+  /// Recurring bill row: status pill while this period is not paid yet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa trả'**
+  String get fixedBillUnpaid;
+
+  /// Recurring income row: status pill while this period is not received yet
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thu'**
+  String get fixedIncomeUnreceived;
+
+  /// Recurring item row: status pill once the due date has passed unpaid; the date is shown beside the source
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn'**
+  String get fixedOverdueStatus;
+
+  /// Transaction detail: the time-of-day row, under the date row
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get detailTime;
 }
 
 class _AppLocalizationsDelegate

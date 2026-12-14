@@ -76,7 +76,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSpent => 'Out';
 
   @override
-  String get homeSaved => 'Saved';
+  String get homeSaved => 'Savings';
+
+  @override
+  String get homeInvested => 'Investing';
 
   @override
   String get homeCard => 'Card bill';
@@ -133,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addToday => 'Today';
 
   @override
-  String get addNote => 'Note';
+  String get addNote => 'Description';
 
   @override
   String get addNoteHint => 'Optional';
@@ -228,7 +231,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRestore => 'Restore';
 
   @override
-  String get settingsSecurity => 'SECURITY';
+  String get settingsPreferences => 'PREFERENCES';
+
+  @override
+  String get settingsDeveloper => 'DEVELOPER OPTIONS';
 
   @override
   String get settingsBiometric => 'Face ID / fingerprint';
@@ -451,20 +457,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrOneTime =>
-      'This code is for one payment only, so it cannot be a fixed bill';
+      'This code is for one payment only, so it cannot be a fixed expense';
 
   @override
-  String get fixedBillsTitle => 'Fixed bills';
+  String get fixedBillsTitle => 'Recurring';
 
   @override
   String get fixedBillsEmpty =>
-      'Save the QR for rent, power or water to pay fast each month';
+      'Save rent, power or water to pay fast each period';
 
   @override
-  String get fixedBillAdd => 'Add fixed bill';
-
-  @override
-  String get fixedBillEditTitle => 'Edit fixed bill';
+  String get fixedBillAdd => 'Add fixed expense';
 
   @override
   String get fixedBillQr => 'QR CODE';
@@ -550,13 +553,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillOverdueBody => 'Up to 7 days';
 
   @override
-  String get fixedBillNeedQr => 'Needs a QR code and a name';
+  String get fixedBillDeleteTitle => 'Delete this recurring item?';
 
   @override
-  String get fixedBillDeleteTitle => 'Delete fixed bill?';
-
-  @override
-  String get fixedBillDeleteBody => 'Payments already made stay as they are.';
+  String get fixedBillDeleteBody =>
+      'Transactions already recorded stay as they are.';
 
   @override
   String get fixedBillAccountChangeTitle => 'Change the receiving account?';
@@ -578,7 +579,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fixedBillSaved => 'Fixed bill saved';
+  String get fixedBillSaved => 'Saved';
 
   @override
   String get confirmTitle => 'Confirm payment';
@@ -595,10 +596,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPayNoBank => 'Save & open bank';
 
   @override
-  String get confirmFixedSwitch => 'Fixed bill';
+  String get confirmFixedSwitch => 'Fixed expense';
 
   @override
-  String get confirmRemoveFixedTitle => 'Remove this fixed bill?';
+  String get confirmRemoveFixedTitle => 'Remove this fixed expense?';
 
   @override
   String get confirmAmountCopied => 'Amount copied, paste it in the bank app';
@@ -665,12 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetHomeToday => 'Today';
 
   @override
-  String budgetHomeValue(String spent, String limit) {
-    return '$spent / $limit';
-  }
-
-  @override
-  String get budgetHomeSet => 'Set a daily budget';
+  String get homeGoalSetUp => 'Set a goal';
 
   @override
   String get budgetNotice80Hidden => '80% of today\'s budget used';
@@ -774,7 +770,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesHint =>
-      'Hold and drag to reorder. Changes apply from this month.';
+      'Tap to edit. Tap Edit or hold a category to hide and reorder. Changes apply from this month.';
 
   @override
   String get categoriesRestore => 'Restore defaults';
@@ -827,9 +823,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailWhen => 'Time';
-
-  @override
-  String get detailNote => 'Note';
 
   @override
   String get detailStatus => 'Status';
@@ -950,16 +943,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePickMonth => 'Choose a month';
 
   @override
-  String budgetHomeLeft(String amount) {
-    return 'Daily budget · $amount left';
-  }
-
-  @override
-  String budgetHomeOver(String amount) {
-    return 'Daily budget · $amount over';
-  }
-
-  @override
   String get txList => 'List';
 
   @override
@@ -1061,13 +1044,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillPerPeriod => 'Each time';
 
   @override
-  String get fixedBillSaveNew => 'Save fixed bill';
+  String get fixedBillSaveNew => 'Save';
 
   @override
-  String get fixedBillDeleteLink => 'Delete this QR';
-
-  @override
-  String get detailDeleteLink => 'Delete transaction';
+  String get fixedBillDeleteLink => 'Delete this item';
 
   @override
   String get detailZoom => 'Enlarge';
@@ -1171,15 +1151,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailAmount => 'Amount';
 
   @override
-  String get detailEditHint => 'Tap a row to edit it';
-
-  @override
-  String get detailNoNote => 'None';
-
-  @override
-  String get editAmountTitle => 'Edit amount';
-
-  @override
   String get editCategoryTitle => 'Change category';
 
   @override
@@ -1187,9 +1158,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editWhenTitle => 'Change date and time';
-
-  @override
-  String get editNoteTitle => 'Edit note';
 
   @override
   String get editSaved => 'Changes saved';
@@ -1206,7 +1174,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeQuickFixedBills => 'Fixed bills';
+  String get homeQuickFixedBills => 'Recurring';
 
   @override
   String get homePreviousYear => 'Previous year';
@@ -1377,7 +1345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingInsightBody =>
-      'A daily budget, fixed bills with reminders, and charts by day, month or year.';
+      'A daily budget, recurring income and expenses with reminders, and charts by day, month or year.';
 
   @override
   String onboardingPage(int page, int total) {
@@ -1533,7 +1501,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionNotificationsWhy =>
-      'Penny needs notifications to remind you of fixed bill due dates and to tell you when the daily budget is reached. You turned this off, so only Settings can turn it back on.';
+      'Penny needs notifications to remind you of recurring income and expense due dates and to tell you when the daily budget is reached. You turned this off, so only Settings can turn it back on.';
 
   @override
   String get permissionCameraWhy =>
@@ -1565,4 +1533,402 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetScan => 'Scan QR';
+
+  @override
+  String get salaryRevealReason => 'Confirm to see your salary';
+
+  @override
+  String get salaryHiddenLabel => 'Salary hidden, tap to show';
+
+  @override
+  String get salaryShownLabel => 'Salary shown, tap to hide';
+
+  @override
+  String get fixedBillNeedName => 'It needs a name';
+
+  @override
+  String get fixedBillQrOptional => 'Optional. With a code, paying is quicker.';
+
+  @override
+  String get fixedBillRemoveQr => 'Remove QR code';
+
+  @override
+  String get catSuggestions => 'SUGGESTIONS';
+
+  @override
+  String get catIconHeader => 'ICON';
+
+  @override
+  String get catToneRandom => 'Random';
+
+  @override
+  String get savingsTargetLabel => 'Monthly target';
+
+  @override
+  String get savingsAmountLabel => 'Amount';
+
+  @override
+  String get savingsAdd => 'Record';
+
+  @override
+  String get savingsAdded => 'Savings recorded';
+
+  @override
+  String get savingsRemind => 'Savings reminder';
+
+  @override
+  String get savingsRemindAt => 'Remind at';
+
+  @override
+  String get savingsNoTarget => 'Enter a monthly target to track it';
+
+  @override
+  String get savingsReached => 'This month\'s target is met';
+
+  @override
+  String get savingsHome => 'Savings';
+
+  @override
+  String get savingsNotice =>
+      'A new month: remember to put money aside for your savings and investing goals';
+
+  @override
+  String savingsRemindBody(int days) {
+    return 'The first $days days of the month, until the targets are met';
+  }
+
+  @override
+  String savingsLeft(String amount) {
+    return '$amount to go';
+  }
+
+  @override
+  String savingsOver(String amount) {
+    return '$amount past the target';
+  }
+
+  @override
+  String get savingsRemindTitle => 'Reminder';
+
+  @override
+  String get savingsNone => 'Nothing saved this month yet';
+
+  @override
+  String savingsGoalCard(int month) {
+    return 'Savings in month $month';
+  }
+
+  @override
+  String investGoalCard(int month) {
+    return 'Investing in month $month';
+  }
+
+  @override
+  String get investNone => 'Nothing invested this month yet';
+
+  @override
+  String get investHome => 'Investing';
+
+  @override
+  String get investAdd => 'Record';
+
+  @override
+  String get savingsSourceLabel => 'Paid from';
+
+  @override
+  String get walletsTitle => 'Money sources';
+
+  @override
+  String get walletsIntro =>
+      'Add a credit card to follow what it owes: spending on it adds to the debt, a card payment takes it off.';
+
+  @override
+  String get walletAdd => 'Add source';
+
+  @override
+  String get walletAddCard => 'Add card';
+
+  @override
+  String get walletAddTitle => 'New money source';
+
+  @override
+  String get walletName => 'Name';
+
+  @override
+  String get walletNameHint => 'e.g. ZaloPay';
+
+  @override
+  String get walletNameHintCredit => 'e.g. Techcombank Visa';
+
+  @override
+  String get walletNeedName => 'Give the source a name';
+
+  @override
+  String get walletKindStandard => 'Cash / account';
+
+  @override
+  String get walletKindCredit => 'Credit card';
+
+  @override
+  String get walletOwed => 'Owed';
+
+  @override
+  String get walletOwedNow => 'Owed now';
+
+  @override
+  String get walletOwedHint => 'From the statement or bank app';
+
+  @override
+  String get walletOwedExplain =>
+      'Owed = the balance last set + spending on the card − payments onto it. Change the figure above to match the statement.';
+
+  @override
+  String get walletUpdateOwed => 'Update balance';
+
+  @override
+  String get walletOwedSaved => 'Balance updated';
+
+  @override
+  String get walletPayCard => 'Pay card';
+
+  @override
+  String get walletPayments => 'Card payments';
+
+  @override
+  String get walletNoPayments => 'No card payments yet';
+
+  @override
+  String get walletSaved => 'Source added';
+
+  @override
+  String get walletDeleteTitle => 'Delete this source?';
+
+  @override
+  String get walletDeleteBody => 'This can\'t be undone.';
+
+  @override
+  String get walletInUse =>
+      'This source has transactions or recurring items, so it can\'t be deleted';
+
+  @override
+  String get addPayInto => 'Pay into';
+
+  @override
+  String get confirmMarkPaid => 'Paid';
+
+  @override
+  String get confirmMarkedPaid => 'Recorded as paid';
+
+  @override
+  String get confirmBillAmountHint =>
+      'This period\'s amount; change it if this month differs';
+
+  @override
+  String get savingsAddCard => 'Record savings';
+
+  @override
+  String get investAddCard => 'Record an investment';
+
+  @override
+  String get categoriesRename => 'Rename';
+
+  @override
+  String get categoriesLook => 'Icon and colour';
+
+  @override
+  String get categoriesMoveEarlier => 'Move earlier';
+
+  @override
+  String get categoriesMoveLater => 'Move later';
+
+  @override
+  String budgetHomeValue(String spent, String limit) {
+    return '$spent / $limit';
+  }
+
+  @override
+  String get budgetHomeSet => 'Set a daily budget';
+
+  @override
+  String budgetHomeLeft(String amount) {
+    return 'Daily budget · $amount left';
+  }
+
+  @override
+  String budgetHomeOver(String amount) {
+    return 'Daily budget · $amount over';
+  }
+
+  @override
+  String get categoriesDone => 'Done';
+
+  @override
+  String get categoriesEditHint =>
+      'Drag to reorder. Minus hides a category, plus shows it again.';
+
+  @override
+  String get categoriesHiddenHeader => 'HIDDEN';
+
+  @override
+  String get walletsReorderHint =>
+      'Tap Edit or hold a source to change the order.';
+
+  @override
+  String transactionTodayAt(String time) {
+    return 'Today $time';
+  }
+
+  @override
+  String get walletsEditHint =>
+      'Drag to change the order. The first source is picked by default when logging.';
+
+  @override
+  String get walletsDragHandle => 'Drag to reorder';
+
+  @override
+  String get walletsAccountsHeader => 'CASH & BANKS';
+
+  @override
+  String get walletsCreditHeader => 'CREDIT';
+
+  @override
+  String get fixedIncomeEmpty =>
+      'Save a salary or rent you receive to record it fast each period';
+
+  @override
+  String get fixedIncomeAdd => 'Add fixed income';
+
+  @override
+  String get fixedIncomeDeadline => 'EXPECTED ON';
+
+  @override
+  String get fixedIncomeNotify => 'Income reminders';
+
+  @override
+  String get fixedIncomeReceivedThisPeriod => 'Received this period';
+
+  @override
+  String get fixedReceiveInto => 'Receive into';
+
+  @override
+  String get fixedMarkSpent => 'Spent';
+
+  @override
+  String get fixedMarkReceived => 'Received';
+
+  @override
+  String get fixedMarkedSpent => 'Expense recorded';
+
+  @override
+  String get fixedMarkedReceived => 'Income recorded';
+
+  @override
+  String get fixedRepeat => 'Repeats';
+
+  @override
+  String get fixedDue => 'Due';
+
+  @override
+  String fixedDueMonthly(int day) {
+    return 'Day $day each month';
+  }
+
+  @override
+  String get fixedRemind => 'Reminders';
+
+  @override
+  String get fixedRemindOff => 'Off';
+
+  @override
+  String fixedOverdue(String date) {
+    return 'Overdue since $date';
+  }
+
+  @override
+  String get fixedAmountAsk => 'Type this period\'s amount';
+
+  @override
+  String get scanFixedExpenses => 'Fixed expenses';
+
+  @override
+  String get fixedAmountRow => 'Each period';
+
+  @override
+  String get fixedRemindWhen => 'Remind';
+
+  @override
+  String get transactionTitleHint => 'Title';
+
+  @override
+  String get transactionDescHint => 'Description (optional)';
+
+  @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifEmpty => 'No notifications yet';
+
+  @override
+  String get notifMarkAll => 'Mark all read';
+
+  @override
+  String get notifYesterday => 'Yesterday';
+
+  @override
+  String notifUnreadCount(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String notifSpent(String name) {
+    return 'Spent: $name';
+  }
+
+  @override
+  String notifReceived(String name) {
+    return 'Received: $name';
+  }
+
+  @override
+  String notifPendingNew(String name) {
+    return 'Waiting for you to confirm: $name';
+  }
+
+  @override
+  String notifPendingDone(String name) {
+    return 'Confirmed paid: $name';
+  }
+
+  @override
+  String get fixedDescription => 'Description';
+
+  @override
+  String get fixedDescriptionHint => 'Description (optional)';
+
+  @override
+  String get transactionTextHeader => 'Title and description';
+
+  @override
+  String get transactionInfoHeader => 'Details';
+
+  @override
+  String get walletCardHeader => 'Wallet';
+
+  @override
+  String get savingsAddAction => 'Add savings';
+
+  @override
+  String get investAddAction => 'Add investment';
+
+  @override
+  String get fixedBillUnpaid => 'Not paid';
+
+  @override
+  String get fixedIncomeUnreceived => 'Not received';
+
+  @override
+  String get fixedOverdueStatus => 'Overdue';
+
+  @override
+  String get detailTime => 'Time';
 }

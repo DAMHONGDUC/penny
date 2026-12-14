@@ -1583,17 +1583,6 @@ class $LedgerTransactionsTable extends LedgerTransactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _toWalletIdMeta = const VerificationMeta(
-    'toWalletId',
-  );
-  @override
-  late final GeneratedColumn<String> toWalletId = GeneratedColumn<String>(
-    'to_wallet_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _billPhotoPathMeta = const VerificationMeta(
     'billPhotoPath',
   );
@@ -1635,7 +1624,6 @@ class $LedgerTransactionsTable extends LedgerTransactions
     updatedAt,
     status,
     savedQrId,
-    toWalletId,
     billPhotoPath,
     billThumbPath,
   ];
@@ -1786,15 +1774,6 @@ class $LedgerTransactionsTable extends LedgerTransactions
         savedQrId.isAcceptableOrUnknown(data['saved_qr_id']!, _savedQrIdMeta),
       );
     }
-    if (data.containsKey('to_wallet_id')) {
-      context.handle(
-        _toWalletIdMeta,
-        toWalletId.isAcceptableOrUnknown(
-          data['to_wallet_id']!,
-          _toWalletIdMeta,
-        ),
-      );
-    }
     if (data.containsKey('bill_photo_path')) {
       context.handle(
         _billPhotoPathMeta,
@@ -1890,10 +1869,6 @@ class $LedgerTransactionsTable extends LedgerTransactions
         DriftSqlType.string,
         data['${effectivePrefix}saved_qr_id'],
       ),
-      toWalletId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}to_wallet_id'],
-      ),
       billPhotoPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}bill_photo_path'],
@@ -1940,9 +1915,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   /// The fixed bill this paid, if any (v2).
   final String? savedQrId;
 
-  /// For a card payment ("Trả nợ thẻ"), the credit card it pays off; [walletId] is where the money came from (v8).
-  final String? toWalletId;
-
   /// Bill photo and its thumbnail, relative to the app documents folder (v2).
   final String? billPhotoPath;
   final String? billThumbPath;
@@ -1964,7 +1936,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.updatedAt,
     required this.status,
     this.savedQrId,
-    this.toWalletId,
     this.billPhotoPath,
     this.billThumbPath,
   });
@@ -1991,9 +1962,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || savedQrId != null) {
       map['saved_qr_id'] = Variable<String>(savedQrId);
-    }
-    if (!nullToAbsent || toWalletId != null) {
-      map['to_wallet_id'] = Variable<String>(toWalletId);
     }
     if (!nullToAbsent || billPhotoPath != null) {
       map['bill_photo_path'] = Variable<String>(billPhotoPath);
@@ -2027,9 +1995,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       savedQrId: savedQrId == null && nullToAbsent
           ? const Value.absent()
           : Value(savedQrId),
-      toWalletId: toWalletId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(toWalletId),
       billPhotoPath: billPhotoPath == null && nullToAbsent
           ? const Value.absent()
           : Value(billPhotoPath),
@@ -2062,7 +2027,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       status: serializer.fromJson<String>(json['status']),
       savedQrId: serializer.fromJson<String?>(json['savedQrId']),
-      toWalletId: serializer.fromJson<String?>(json['toWalletId']),
       billPhotoPath: serializer.fromJson<String?>(json['billPhotoPath']),
       billThumbPath: serializer.fromJson<String?>(json['billThumbPath']),
     );
@@ -2088,7 +2052,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'status': serializer.toJson<String>(status),
       'savedQrId': serializer.toJson<String?>(savedQrId),
-      'toWalletId': serializer.toJson<String?>(toWalletId),
       'billPhotoPath': serializer.toJson<String?>(billPhotoPath),
       'billThumbPath': serializer.toJson<String?>(billThumbPath),
     };
@@ -2112,7 +2075,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     DateTime? updatedAt,
     String? status,
     Value<String?> savedQrId = const Value.absent(),
-    Value<String?> toWalletId = const Value.absent(),
     Value<String?> billPhotoPath = const Value.absent(),
     Value<String?> billThumbPath = const Value.absent(),
   }) => TransactionRow(
@@ -2133,7 +2095,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     status: status ?? this.status,
     savedQrId: savedQrId.present ? savedQrId.value : this.savedQrId,
-    toWalletId: toWalletId.present ? toWalletId.value : this.toWalletId,
     billPhotoPath: billPhotoPath.present
         ? billPhotoPath.value
         : this.billPhotoPath,
@@ -2172,9 +2133,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       status: data.status.present ? data.status.value : this.status,
       savedQrId: data.savedQrId.present ? data.savedQrId.value : this.savedQrId,
-      toWalletId: data.toWalletId.present
-          ? data.toWalletId.value
-          : this.toWalletId,
       billPhotoPath: data.billPhotoPath.present
           ? data.billPhotoPath.value
           : this.billPhotoPath,
@@ -2204,7 +2162,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('status: $status, ')
           ..write('savedQrId: $savedQrId, ')
-          ..write('toWalletId: $toWalletId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath')
           ..write(')'))
@@ -2230,7 +2187,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     updatedAt,
     status,
     savedQrId,
-    toWalletId,
     billPhotoPath,
     billThumbPath,
   );
@@ -2255,7 +2211,6 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.updatedAt == this.updatedAt &&
           other.status == this.status &&
           other.savedQrId == this.savedQrId &&
-          other.toWalletId == this.toWalletId &&
           other.billPhotoPath == this.billPhotoPath &&
           other.billThumbPath == this.billThumbPath);
 }
@@ -2278,7 +2233,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<DateTime> updatedAt;
   final Value<String> status;
   final Value<String?> savedQrId;
-  final Value<String?> toWalletId;
   final Value<String?> billPhotoPath;
   final Value<String?> billThumbPath;
   final Value<int> rowid;
@@ -2300,7 +2254,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.updatedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.savedQrId = const Value.absent(),
-    this.toWalletId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2323,7 +2276,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     required DateTime updatedAt,
     this.status = const Value.absent(),
     this.savedQrId = const Value.absent(),
-    this.toWalletId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2357,7 +2309,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<DateTime>? updatedAt,
     Expression<String>? status,
     Expression<String>? savedQrId,
-    Expression<String>? toWalletId,
     Expression<String>? billPhotoPath,
     Expression<String>? billThumbPath,
     Expression<int>? rowid,
@@ -2380,7 +2331,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (status != null) 'status': status,
       if (savedQrId != null) 'saved_qr_id': savedQrId,
-      if (toWalletId != null) 'to_wallet_id': toWalletId,
       if (billPhotoPath != null) 'bill_photo_path': billPhotoPath,
       if (billThumbPath != null) 'bill_thumb_path': billThumbPath,
       if (rowid != null) 'rowid': rowid,
@@ -2405,7 +2355,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<DateTime>? updatedAt,
     Value<String>? status,
     Value<String?>? savedQrId,
-    Value<String?>? toWalletId,
     Value<String?>? billPhotoPath,
     Value<String?>? billThumbPath,
     Value<int>? rowid,
@@ -2428,7 +2377,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       status: status ?? this.status,
       savedQrId: savedQrId ?? this.savedQrId,
-      toWalletId: toWalletId ?? this.toWalletId,
       billPhotoPath: billPhotoPath ?? this.billPhotoPath,
       billThumbPath: billThumbPath ?? this.billThumbPath,
       rowid: rowid ?? this.rowid,
@@ -2489,9 +2437,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (savedQrId.present) {
       map['saved_qr_id'] = Variable<String>(savedQrId.value);
     }
-    if (toWalletId.present) {
-      map['to_wallet_id'] = Variable<String>(toWalletId.value);
-    }
     if (billPhotoPath.present) {
       map['bill_photo_path'] = Variable<String>(billPhotoPath.value);
     }
@@ -2524,7 +2469,6 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('status: $status, ')
           ..write('savedQrId: $savedQrId, ')
-          ..write('toWalletId: $toWalletId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath, ')
           ..write('rowid: $rowid')
@@ -2740,7 +2684,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
   final int? creditOwed;
   final DateTime? creditOwedAt;
 
-  /// Left out of the pickers; it stays listed on Nguồn tiền and on what already uses it (v14).
+  /// Left out of the pickers; it stays listed on Sources and on what already uses it (v14).
   final bool hidden;
   const WalletRow({
     required this.id,
@@ -7099,7 +7043,6 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder =
       required DateTime updatedAt,
       Value<String> status,
       Value<String?> savedQrId,
-      Value<String?> toWalletId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
       Value<int> rowid,
@@ -7123,7 +7066,6 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
       Value<DateTime> updatedAt,
       Value<String> status,
       Value<String?> savedQrId,
-      Value<String?> toWalletId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
       Value<int> rowid,
@@ -7220,11 +7162,6 @@ class $$LedgerTransactionsTableFilterComposer
 
   ColumnFilters<String> get savedQrId => $composableBuilder(
     column: $table.savedQrId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get toWalletId => $composableBuilder(
-    column: $table.toWalletId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7333,11 +7270,6 @@ class $$LedgerTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get toWalletId => $composableBuilder(
-    column: $table.toWalletId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get billPhotoPath => $composableBuilder(
     column: $table.billPhotoPath,
     builder: (column) => ColumnOrderings(column),
@@ -7421,11 +7353,6 @@ class $$LedgerTransactionsTableAnnotationComposer
   GeneratedColumn<String> get savedQrId =>
       $composableBuilder(column: $table.savedQrId, builder: (column) => column);
 
-  GeneratedColumn<String> get toWalletId => $composableBuilder(
-    column: $table.toWalletId,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get billPhotoPath => $composableBuilder(
     column: $table.billPhotoPath,
     builder: (column) => column,
@@ -7494,7 +7421,6 @@ class $$LedgerTransactionsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> savedQrId = const Value.absent(),
-                Value<String?> toWalletId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7516,7 +7442,6 @@ class $$LedgerTransactionsTableTableManager
                 updatedAt: updatedAt,
                 status: status,
                 savedQrId: savedQrId,
-                toWalletId: toWalletId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
                 rowid: rowid,
@@ -7540,7 +7465,6 @@ class $$LedgerTransactionsTableTableManager
                 required DateTime updatedAt,
                 Value<String> status = const Value.absent(),
                 Value<String?> savedQrId = const Value.absent(),
-                Value<String?> toWalletId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7562,7 +7486,6 @@ class $$LedgerTransactionsTableTableManager
                 updatedAt: updatedAt,
                 status: status,
                 savedQrId: savedQrId,
-                toWalletId: toWalletId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
                 rowid: rowid,

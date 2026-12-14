@@ -239,12 +239,6 @@ abstract class AppLocalizations {
   /// **'Đầu tư'**
   String get homeInvested;
 
-  /// Card payment line on the balance card
-  ///
-  /// In vi, this message translates to:
-  /// **'Trả thẻ'**
-  String get homeCard;
-
   /// Header of the month list
   ///
   /// In vi, this message translates to:
@@ -2807,24 +2801,6 @@ abstract class AppLocalizations {
   /// **'Quét QR'**
   String get widgetScan;
 
-  /// Face ID prompt reason before showing hidden salary amounts
-  ///
-  /// In vi, this message translates to:
-  /// **'Xác nhận để xem tiền lương'**
-  String get salaryRevealReason;
-
-  /// Screen reader label of a hidden salary amount
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiền lương đang ẩn, chạm để xem'**
-  String get salaryHiddenLabel;
-
-  /// Screen reader label of a shown salary amount and its eye
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiền lương đang hiện, chạm để ẩn'**
-  String get salaryShownLabel;
-
   /// Fixed bill form: error when the name is empty
   ///
   /// In vi, this message translates to:
@@ -3089,24 +3065,6 @@ abstract class AppLocalizations {
   /// **'Đã cập nhật dư nợ'**
   String get walletOwedSaved;
 
-  /// Credit card: button opening a card payment
-  ///
-  /// In vi, this message translates to:
-  /// **'Trả thẻ'**
-  String get walletPayCard;
-
-  /// Credit card: payments section header
-  ///
-  /// In vi, this message translates to:
-  /// **'Các lần trả thẻ'**
-  String get walletPayments;
-
-  /// Credit card: empty payments list
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có lần trả thẻ nào'**
-  String get walletNoPayments;
-
   /// Notice after a source is added
   ///
   /// In vi, this message translates to:
@@ -3118,12 +3076,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nguồn này đã có giao dịch hoặc khoản thu chi cố định nên không xoá được'**
   String get walletInUse;
-
-  /// Card payment: row naming the credit card paid off
-  ///
-  /// In vi, this message translates to:
-  /// **'Trả vào thẻ'**
-  String get addPayInto;
 
   /// Pay screen: records the payment as made without opening a bank app
   ///
@@ -3401,12 +3353,6 @@ abstract class AppLocalizations {
   /// **'Đọc hết'**
   String get notifMarkAll;
 
-  /// Day heading of the notifications list
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm qua'**
-  String get notifYesterday;
-
   /// Spoken label of the bell badge
   ///
   /// In vi, this message translates to:
@@ -3503,11 +3449,11 @@ abstract class AppLocalizations {
   /// **'Giờ'**
   String get detailTime;
 
-  /// Sources switch: cash, bank and e-wallet accounts
+  /// Sources switch: cash, e-wallets, added sources and bank accounts
   ///
   /// In vi, this message translates to:
-  /// **'Ngân hàng'**
-  String get walletsTabBank;
+  /// **'Tài khoản'**
+  String get walletsTabAccounts;
 
   /// Sources switch: credit cards
   ///
@@ -3569,23 +3515,11 @@ abstract class AppLocalizations {
   /// **'Bật Mặc định trong trang của một nguồn để nguồn đó được chọn sẵn khi ghi giao dịch.'**
   String get walletsDefaultHint;
 
-  /// Sources switch: cash, e-wallets and added sources
+  /// Sources list: Tài khoản tab card title
   ///
   /// In vi, this message translates to:
-  /// **'Ví'**
-  String get walletsTabWallet;
-
-  /// Sources list: Ví tab card title
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiền mặt & ví'**
-  String get walletsWalletHeader;
-
-  /// Sources list: bank tab card title
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngân hàng'**
-  String get walletsBankHeader;
+  /// **'Tiền mặt, ví & ngân hàng'**
+  String get walletsAccountsHeader;
 
   /// Title of a card holding the main fields of an item
   ///
@@ -3982,12 +3916,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đầu tư'**
   String get seedCategoryInvest;
-
-  /// A default category name, stored when the app seeds its data
-  ///
-  /// In vi, this message translates to:
-  /// **'Trả nợ thẻ'**
-  String get seedCategoryCardPayment;
 
   /// A default category name, stored when the app seeds its data
   ///

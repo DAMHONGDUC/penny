@@ -85,9 +85,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeInvested => 'Investing';
 
   @override
-  String get homeCard => 'Card bill';
-
-  @override
   String get homeRecent => 'Transactions';
 
   @override
@@ -1526,15 +1523,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetScan => 'Scan QR';
 
   @override
-  String get salaryRevealReason => 'Confirm to see your salary';
-
-  @override
-  String get salaryHiddenLabel => 'Salary hidden, tap to show';
-
-  @override
-  String get salaryShownLabel => 'Salary shown, tap to hide';
-
-  @override
   String get fixedBillNeedName => 'It needs a name';
 
   @override
@@ -1680,23 +1668,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletOwedSaved => 'Balance updated';
 
   @override
-  String get walletPayCard => 'Pay card';
-
-  @override
-  String get walletPayments => 'Card payments';
-
-  @override
-  String get walletNoPayments => 'No card payments yet';
-
-  @override
   String get walletSaved => 'Source added';
 
   @override
   String get walletInUse =>
       'This source has transactions or recurring items, so it can\'t be deleted';
-
-  @override
-  String get addPayInto => 'Pay into';
 
   @override
   String get confirmMarkPaid => 'Paid';
@@ -1854,9 +1830,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifMarkAll => 'Mark all read';
 
   @override
-  String get notifYesterday => 'Yesterday';
-
-  @override
   String notifUnreadCount(int count) {
     return '$count unread';
   }
@@ -1915,7 +1888,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailTime => 'Time';
 
   @override
-  String get walletsTabBank => 'Banks';
+  String get walletsTabAccounts => 'Accounts';
 
   @override
   String get walletsTabCredit => 'Credit';
@@ -1950,13 +1923,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn on Default on a source\'s page to have it picked first when logging.';
 
   @override
-  String get walletsTabWallet => 'Wallets';
-
-  @override
-  String get walletsWalletHeader => 'Cash & wallets';
-
-  @override
-  String get walletsBankHeader => 'Banks';
+  String get walletsAccountsHeader => 'Cash, wallets & banks';
 
   @override
   String get cardDetails => 'Details';
@@ -2155,9 +2122,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seedCategoryInvest => 'Investing';
-
-  @override
-  String get seedCategoryCardPayment => 'Card payment';
 
   @override
   String get seedCategoryOther => 'Other';

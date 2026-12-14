@@ -85,9 +85,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeInvested => 'Đầu tư';
 
   @override
-  String get homeCard => 'Trả thẻ';
-
-  @override
   String get homeRecent => 'Giao dịch';
 
   @override
@@ -1519,15 +1516,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get widgetScan => 'Quét QR';
 
   @override
-  String get salaryRevealReason => 'Xác nhận để xem tiền lương';
-
-  @override
-  String get salaryHiddenLabel => 'Tiền lương đang ẩn, chạm để xem';
-
-  @override
-  String get salaryShownLabel => 'Tiền lương đang hiện, chạm để ẩn';
-
-  @override
   String get fixedBillNeedName => 'Cần đặt tên';
 
   @override
@@ -1673,23 +1661,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get walletOwedSaved => 'Đã cập nhật dư nợ';
 
   @override
-  String get walletPayCard => 'Trả thẻ';
-
-  @override
-  String get walletPayments => 'Các lần trả thẻ';
-
-  @override
-  String get walletNoPayments => 'Chưa có lần trả thẻ nào';
-
-  @override
   String get walletSaved => 'Đã thêm nguồn tiền';
 
   @override
   String get walletInUse =>
       'Nguồn này đã có giao dịch hoặc khoản thu chi cố định nên không xoá được';
-
-  @override
-  String get addPayInto => 'Trả vào thẻ';
 
   @override
   String get confirmMarkPaid => 'Đã trả';
@@ -1845,9 +1821,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifMarkAll => 'Đọc hết';
 
   @override
-  String get notifYesterday => 'Hôm qua';
-
-  @override
   String notifUnreadCount(int count) {
     return '$count chưa đọc';
   }
@@ -1906,7 +1879,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailTime => 'Giờ';
 
   @override
-  String get walletsTabBank => 'Ngân hàng';
+  String get walletsTabAccounts => 'Tài khoản';
 
   @override
   String get walletsTabCredit => 'Tín dụng';
@@ -1941,13 +1914,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bật Mặc định trong trang của một nguồn để nguồn đó được chọn sẵn khi ghi giao dịch.';
 
   @override
-  String get walletsTabWallet => 'Ví';
-
-  @override
-  String get walletsWalletHeader => 'Tiền mặt & ví';
-
-  @override
-  String get walletsBankHeader => 'Ngân hàng';
+  String get walletsAccountsHeader => 'Tiền mặt, ví & ngân hàng';
 
   @override
   String get cardDetails => 'Thông tin';
@@ -2146,9 +2113,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get seedCategoryInvest => 'Đầu tư';
-
-  @override
-  String get seedCategoryCardPayment => 'Trả nợ thẻ';
 
   @override
   String get seedCategoryOther => 'Khác';

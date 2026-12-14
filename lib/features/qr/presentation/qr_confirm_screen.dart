@@ -25,7 +25,6 @@ import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
-import '../../../core/widgets/app_chip_strip.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_edit_highlight.dart';
@@ -36,6 +35,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
+import '../../transactions/presentation/widgets/category_picker_card.dart';
 import '../../categories/providers.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../../fixed_bills/providers.dart';
@@ -131,7 +131,6 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     final String walletId = WalletGroup.pickDefault(wallets, wallets.any((Wallet w) => w.id == _walletId) ? _walletId : ref.watch(defaultWalletProvider));
     final BankApp? payBank = BankDirectory.byWallet(walletId);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
-    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
     final String payee = _bill?.name ?? _qr.payeeName ?? BankDirectory.byBin(_qr.bankBin)?.name ?? l10n.confirmPayeeUnknown;
 
     return Scaffold(
@@ -148,9 +147,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
-                  _Payee(name: payee, qr: _qr),
-                  SizedBox(height: AppSpacing.h12),
-                  // The amount in a card of its own, its title and cap above it.
+                  // The amount first, in a card of its own with its title and cap above it; the payee under it.
                   // A tap anywhere on the card types the amount and tints it, unless the code fixed it.
                   AppCardSection(
                     title: l10n.detailAmount,
@@ -174,57 +171,26 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                   ),
                   if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
                   SizedBox(height: AppSpacing.h12),
-                  AppCardSection(title: l10n.cardDetails,
+                  _Payee(name: payee, qr: _qr),
+                  SizedBox(height: AppSpacing.h12),
+                  // The category in a card of its own; a pick replaces any suggestion. A QR payment is always money out.
+                  CategoryPickerCard(
+                    kind: CategoryKind.expense,
+                    at: DateTime.now(),
+                    selectedId: _categoryId,
+                    suggested: _suggested,
+                    switchKind: false,
+                    onSelected: (Category c) => setState(() {
+                      _categoryId = c.id;
+                      _suggested = false;
+                    }),
+                  ),
+                  if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
+                  SizedBox(height: AppSpacing.h12),
+                  AppCardSection(
+                    title: l10n.cardDetails,
                     child: Column(
                       children: <Widget>[
-                        AppRow(
-                          label: l10n.detailCategory,
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              if (_suggested && category != null) ...<Widget>[
-                                DecoratedBox(
-                                  decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8, vertical: AppSpacing.h2),
-                                    child: Text(l10n.confirmSuggested, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
-                                  ),
-                                ),
-                                SizedBox(width: AppSpacing.w8),
-                              ],
-                              if (category == null)
-                                Text(l10n.confirmPickCategory, style: AppTypography.bodyStrong(palette).copyWith(color: palette.muted))
-                              else
-                                _CategoryValue(category: category),
-                            ],
-                          ),
-                        ),
-                        // Picked in place, never in a sheet; a pick replaces any suggestion.
-                        ChipStrip(
-                          children: <Widget>[
-                            for (final Category c in categories)
-                              AppChoiceChip(
-                                label: c.name,
-                                leading: AppIcon(
-                                  AppIcons.forCategory(c.iconKey),
-                                  size: AppIconSize.small,
-                                  color: palette.categoryColor(c.iconKey, tone: c.tone),
-                                ),
-                                selected: c.id == _categoryId,
-                                onTap: () => setState(() {
-                                  _categoryId = c.id;
-                                  _suggested = false;
-                                }),
-                              ),
-                            AppChoiceChip(
-                              label: l10n.addNewCategory,
-                              leading: AppIcon(AppIcons.add, size: AppIconSize.small, color: palette.muted),
-                              selected: false,
-                              onTap: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${CategoryKind.expense.name}'),
-                            ),
-                          ],
-                        ),
-                        const AppDivider(),
                         AppRow(
                           label: l10n.confirmPayFrom,
                           trailing: Text(wallets.where((Wallet w) => w.id == walletId).firstOrNull?.name ?? '', style: AppTypography.bodyStrong(palette)),
@@ -262,7 +228,6 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                       ],
                     ),
                   ),
-                  if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                 ],
               ),
             ),
@@ -581,47 +546,6 @@ class _PayeeValue extends StatelessWidget {
         text,
         textAlign: TextAlign.end,
         style: AppTypography.bodyStrong(palette).copyWith(color: muted ? palette.muted : palette.ink, fontFeatures: tabular ? AppTypography.tabular : null),
-      ),
-    );
-  }
-}
-
-/// The picked category as the grid shows it: its icon in its colour, on a wash of that colour, then its name.
-class _CategoryValue extends StatelessWidget {
-  const _CategoryValue({required this.category});
-
-  final Category category;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final Color colour = palette.categoryColor(category.iconKey, tone: category.tone);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colour.withValues(alpha: AppPalette.washOpacity),
-          borderRadius: BorderRadius.circular(AppSpacing.rPill),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12, vertical: AppSpacing.h4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              AppIcon(AppIcons.forCategory(category.iconKey), size: AppIconSize.small, color: colour),
-              SizedBox(width: AppSpacing.w4),
-              Flexible(
-                child: Text(
-                  category.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodyStrong(palette).copyWith(color: palette.ink),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

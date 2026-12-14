@@ -6,6 +6,7 @@ import Photos
 import Security
 import UIKit
 import Vision
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -37,6 +38,9 @@ import Vision
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyPermissions") {
       PermissionsChannel.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyWidget") {
+      WidgetChannel.register(with: registrar.messenger())
     }
   }
 }
@@ -235,6 +239,25 @@ enum TextChannel {
           DispatchQueue.main.async { result(FlutterError(code: "text", message: error.localizedDescription, details: nil)) }
         }
       }
+    }
+  }
+}
+
+/// The home screen widget's numbers: Flutter sends them formatted, they go to the App Group, the widget reloads.
+enum WidgetChannel {
+  static let key = "widget"
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/widget", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "update", let values = call.arguments as? [String: Any] else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      UserDefaults(suiteName: InboxChannel.group)?.set(values, forKey: key)
+      if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
+      result(nil)
     }
   }
 }

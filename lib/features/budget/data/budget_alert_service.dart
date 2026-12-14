@@ -50,6 +50,8 @@ final class BudgetAlertService {
             id: percent == BudgetMath.overPercent ? NoticeIds.budgetOver : NoticeIds.budgetWarn,
             title: l10n.appName,
             body: text(l10n, settings, percent, spent),
+            // The OS text may hide the amounts for a locked screen; the Notifications screen always names them.
+            inboxBody: text(l10n, settings, percent, spent, showAmounts: true),
             payload: NoticePayload.budget,
           ),
         );
@@ -66,11 +68,11 @@ final class BudgetAlertService {
     }
   }
 
-  static String text(AppLocalizations l10n, BudgetSettings settings, int percent, int spent) {
+  static String text(AppLocalizations l10n, BudgetSettings settings, int percent, int spent, {bool showAmounts = false}) {
     final int limit = settings.dailyAmount ?? 0;
     final String spentText = '${MoneyUtils.format(spent)}${l10n.currencySuffix}';
 
-    if (settings.hideAmounts) return percent == BudgetMath.overPercent ? l10n.budgetNoticeOverHidden : l10n.budgetNotice80Hidden;
+    if (settings.hideAmounts && !showAmounts) return percent == BudgetMath.overPercent ? l10n.budgetNoticeOverHidden : l10n.budgetNotice80Hidden;
 
     if (percent != BudgetMath.overPercent) return l10n.budgetNotice80(spentText, '${MoneyUtils.format(limit)}${l10n.currencySuffix}');
 

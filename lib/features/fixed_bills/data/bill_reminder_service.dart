@@ -29,6 +29,10 @@ final class BillReminderService {
             body: text(l10n, byId[alert.savedQrId]!.name, alert),
             payload: <String>[NoticePayload.bill, alert.savedQrId, alert.period].join(NoticePayload.separator),
             at: alert.at,
+            income: byId[alert.savedQrId]!.isIncome,
+            // For the Notifications screen only: the OS text never carries it.
+            amount: byId[alert.savedQrId]!.amountMode == AmountMode.ask ? null : byId[alert.savedQrId]!.amount,
+            flow: byId[alert.savedQrId]!.isIncome ? NoticeFlow.income : NoticeFlow.fixedBill,
           ),
         );
       }

@@ -1,8 +1,11 @@
 /// Keys in shared preferences; device-level choices only, never user data.
 final class PreferenceKeys {
-  static const String storageMode = 'storage_mode';
   static const String themeMode = 'theme_mode';
   static const String biometricLock = 'biometric_lock';
+  static const String savingsTarget = 'savings_target';
+  static const String investTarget = 'invest_target';
+  static const String savingsRemindOn = 'savings_remind_on';
+  static const String savingsRemindMinutes = 'savings_remind_minutes';
   static const String language = 'language';
   static const String statsChart = 'stats_chart';
   static const String demoData = 'demo_data';
@@ -25,4 +28,9 @@ final class PreferenceKeys {
 
   /// Cloud mode: bill photos still to upload for one account (BillUploadQueue).
   static String billUploadQueue(String uid) => 'bill_upload_queue_$uid';
+
+  /// Sync: the cloud revision this device last saw, whether it changed anything since, and when it last synced.
+  static const String syncRev = 'sync_rev';
+  static const String syncDirty = 'sync_dirty';
+  static const String syncAt = 'sync_at';
 }

@@ -2,17 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import '../../core/bootstrap/core_providers.dart';
-import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/utils/month_utils.dart';
 import '../bills/data/bill_album.dart';
 import '../bills/data/bill_photo_store.dart';
 import '../bills/data/bill_upload_queue.dart';
-import '../bills/providers.dart';
 import '../budget/providers.dart';
 import '../fixed_bills/providers.dart';
-import '../storage_mode/providers.dart';
-import 'data/repositories/cloud_transaction_repository.dart';
+import '../notifications/providers.dart';
 import 'data/repositories/local_transaction_repository.dart';
 import 'data/transaction_actions.dart';
 import 'domain/entities/month_summary.dart';
@@ -21,11 +18,7 @@ import 'domain/repositories/transaction_repository.dart';
 import 'domain/transaction_list_filter.dart';
 
 final Provider<TransactionRepository> transactionRepositoryProvider =
-    Provider<TransactionRepository>((Ref ref) {
-  final UserStore? store = ref.watch(cloudStoreProvider);
-
-  return store == null ? LocalTransactionRepository(ref.watch(databaseProvider)) : CloudTransactionRepository(store);
-});
+    Provider<TransactionRepository>((Ref ref) => LocalTransactionRepository(ref.watch(databaseProvider)));
 
 final NotifierProvider<SelectedMonthController, String> selectedMonthProvider =
     NotifierProvider<SelectedMonthController, String>(SelectedMonthController.new);
@@ -95,7 +88,7 @@ final StreamProvider<List<TransactionRecord>> pendingTransactionsProvider =
 final StreamProvider<List<TransactionRecord>> billTransactionsProvider =
     StreamProvider<List<TransactionRecord>>((Ref ref) => ref.watch(transactionRepositoryProvider).watchWithBills());
 
-final Provider<BillPhotoStore> billPhotoStoreProvider = Provider<BillPhotoStore>((Ref ref) => BillPhotoStore(cloud: ref.watch(billCloudProvider), queue: BillUploadQueue(ref.watch(preferencesProvider))));
+final Provider<BillPhotoStore> billPhotoStoreProvider = Provider<BillPhotoStore>((Ref ref) => BillPhotoStore(queue: BillUploadQueue(ref.watch(preferencesProvider))));
 
 final Provider<TransactionActions> transactionActionsProvider = Provider<TransactionActions>(
   (Ref ref) => TransactionActions(
@@ -105,6 +98,7 @@ final Provider<TransactionActions> transactionActionsProvider = Provider<Transac
     ref.watch(billReminderServiceProvider),
     ref.watch(billPhotoStoreProvider),
     BillAlbum(ref.watch(preferencesProvider)),
+    inbox: ref.watch(inboxNotesProvider),
   ),
 );
 

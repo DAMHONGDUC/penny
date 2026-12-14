@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/app_refresh.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
@@ -31,8 +34,13 @@ class BillsScreen extends StatelessWidget {
       backgroundColor: palette.background,
       appBar: AppHeaderBar(title: l10n.billsTitle, large: true),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: <Widget>[SliverPadding(padding: EdgeInsets.all(AppSpacing.gutter), sliver: const BillsGrid())],
+        child: AppRefresh(
+          screen: 'bills',
+          providers: <ProviderOrFamily>[billTransactionsProvider],
+          child: CustomScrollView(
+            physics: AppRefresh.physics,
+            slivers: <Widget>[SliverPadding(padding: EdgeInsets.all(AppSpacing.gutter), sliver: const BillsGrid())],
+          ),
         ),
       ),
     );
@@ -73,16 +81,7 @@ class BillsGrid extends ConsumerWidget {
         ),
         if (bills.hasValue && items.isEmpty)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.h48),
-              child: Column(
-                children: <Widget>[
-                  AppIcon(AppIcons.receipt, size: AppIconSize.large, color: palette.primary),
-                  SizedBox(height: AppSpacing.h12),
-                  Text(l10n.billsEmpty, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-                ],
-              ),
-            ),
+            child: AppEmptyState(icon: AppIcons.receipt, title: l10n.billsEmpty),
           ),
         SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -110,7 +109,7 @@ class _BillCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String title = record.note.isEmpty ? record.categoryName : record.note;
+    final String title = record.displayTitle;
     final String amount = MoneyUtils.signed(record.amount, isIncome: record.isIncome);
 
     return Semantics(

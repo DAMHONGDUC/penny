@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../categories/domain/savings_kinds.dart';
+import '../../savings/domain/savings_goal.dart';
 import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/constants/app_env.dart';
-import '../../../core/firebase/firebase_boot.dart';
-import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -29,14 +29,13 @@ import '../../backup/presentation/backup_password_sheet.dart';
 import '../../backup/providers.dart';
 import '../../bills/providers.dart';
 import '../../account/domain/account_gateway.dart';
-import '../../account/presentation/account_sign_in_sheet.dart';
 import '../../demo/providers.dart';
 import '../../qr/providers.dart';
 import '../../lock/providers.dart';
-import '../../storage_mode/data/cloud_session.dart';
-import '../../storage_mode/domain/storage_mode.dart';
-import '../../storage_mode/providers.dart';
+import '../../account/providers.dart';
+import '../../sync/providers.dart';
 import '../providers.dart';
+import '../../account/presentation/account_panel.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
 
@@ -51,7 +50,7 @@ class SettingsScreen extends ConsumerWidget {
     final bool lockEnabled = ref.watch(lockProvider).enabled;
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final AppLanguage language = ref.watch(languageProvider) ?? AppLanguage.values.asNameMap()[Localizations.localeOf(context).languageCode] ?? AppLanguage.vi;
-    final bool cloud = ref.watch(cloudReadyProvider) && ref.watch(storageModeProvider) == StorageMode.cloud;
+    final bool signedIn = ref.watch(accountUidProvider).value != null;
 
     return SafeArea(
       bottom: false,
@@ -60,7 +59,21 @@ class SettingsScreen extends ConsumerWidget {
         children: <Widget>[
           Text(l10n.navSettings, style: AppTypography.title(palette)),
           SizedBox(height: AppSpacing.h16),
-          const _StorageCard(),
+          AppSectionHeader(l10n.settingsAccount),
+          SizedBox(height: AppSpacing.h8),
+          // The account and its sync, then deleting the account.
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const AccountPanel(),
+                if (signedIn) ...<Widget>[
+                  const AppDivider(),
+                  AppRow(label: l10n.settingsDeleteAccount, onTap: () => _deleteAccount(context, ref)),
+                ],
+              ],
+            ),
+          ),
           SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(l10n.settingsManage),
           SizedBox(height: AppSpacing.h8),
@@ -68,30 +81,33 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 _LinkRow(icon: AppIcons.qr, label: l10n.fixedBillsTitle, route: AppRoutes.fixedBills),
-                AppDivider(inset: AppSpacing.dividerIconInset),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.budget, label: l10n.budgetTitle, route: AppRoutes.budget),
-                AppDivider(inset: AppSpacing.dividerIconInset),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.forCategory(SavingsKinds.savingsKey), label: l10n.savingsHome, route: AppRoutes.savingsOf(SavingsPot.savings.name)),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.forCategory(SavingsKinds.stockIcon), label: l10n.investHome, route: AppRoutes.savingsOf(SavingsPot.invest.name)),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.categories, label: l10n.categoriesTitle, route: AppRoutes.categories),
+                const AppDivider(),
+                _LinkRow(icon: AppIcons.paymentMethods, label: l10n.walletsTitle, route: AppRoutes.wallets),
               ],
             ),
           ),
           SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(l10n.settingsData),
           SizedBox(height: AppSpacing.h8),
+          // One card for the data: the device backup first, then the bills and export, then the two switches.
           AppCard(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                const _StoragePanel(),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
-                AppDivider(inset: AppSpacing.dividerIconInset),
+                const AppDivider(),
                 _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
-              ],
-            ),
-          ),
-          // Switches get their own card: a column of icon rows never shares a card with rows that have none.
-          SizedBox(height: AppSpacing.h12),
-          AppCard(
-            child: Column(
-              children: <Widget>[
+                const AppDivider(),
                 AppRow(
                   label: l10n.settingsOsBackup,
                   subtitle: l10n.settingsOsBackupBody,
@@ -111,42 +127,22 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                 ),
-                // Developer aids: never shown in a release build.
-                if (!kReleaseMode) ...<Widget>[
-                  const AppDivider(),
-                  AppRow(
-                    label: l10n.settingsDemo,
-                    subtitle: l10n.settingsDemoBody,
-                    trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
-                  ),
-                  const AppDivider(),
-                  AppRow(
-                    label: l10n.settingsMockScan,
-                    subtitle: l10n.settingsMockScanBody,
-                    trailing: AppSwitch(
-                      value: ref.watch(mockScanProvider),
-                      semanticLabel: l10n.settingsMockScan,
-                      onChanged: (bool on) => ref.read(mockScanProvider.notifier).set(on),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
           SizedBox(height: AppSpacing.sectionGap),
-          AppSectionHeader(l10n.settingsSecurity),
+          // Face ID, appearance and language: how Penny opens and looks, in one card.
+          AppSectionHeader(l10n.settingsPreferences),
           SizedBox(height: AppSpacing.h8),
-          AppCard(
-            child: AppRow(
-              label: l10n.settingsBiometric,
-              emphasized: true,
-              trailing: AppSwitch(value: lockEnabled, semanticLabel: l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
-            ),
-          ),
-          SizedBox(height: AppSpacing.h12),
           AppCard(
             child: Column(
               children: <Widget>[
+                AppRow(
+                  label: l10n.settingsBiometric,
+                  emphasized: true,
+                  trailing: AppSwitch(value: lockEnabled, semanticLabel: l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
+                ),
+                const AppDivider(),
                 AppOptionRow<ThemeMode>(
                   label: l10n.settingsAppearance,
                   options: <AppOption<ThemeMode>>[
@@ -170,24 +166,35 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (cloud) ...<Widget>[
+          // Developer aids: only in a debug build.
+          if (kDebugMode) ...<Widget>[
             SizedBox(height: AppSpacing.sectionGap),
-            AppSectionHeader(l10n.settingsAccount),
+            AppSectionHeader(l10n.settingsDeveloper),
             SizedBox(height: AppSpacing.h8),
             AppCard(
               child: Column(
                 children: <Widget>[
-                  AppRow(label: l10n.settingsSignOut, onTap: () => _signOut(context, ref)),
+                  AppRow(
+                    label: l10n.settingsDemo,
+                    subtitle: l10n.settingsDemoBody,
+                    trailing: AppSwitch(value: ref.watch(demoDataProvider), semanticLabel: l10n.settingsDemo, onChanged: (bool on) => _setDemo(context, ref, on)),
+                  ),
                   const AppDivider(),
-                  AppRow(label: l10n.settingsDeleteAccount, onTap: () => _deleteAccount(context, ref)),
+                  AppRow(
+                    label: l10n.settingsMockScan,
+                    subtitle: l10n.settingsMockScanBody,
+                    trailing: AppSwitch(
+                      value: ref.watch(mockScanProvider),
+                      semanticLabel: l10n.settingsMockScan,
+                      onChanged: (bool on) => ref.read(mockScanProvider.notifier).set(on),
+                    ),
+                  ),
                 ],
               ),
             ),
           ],
           SizedBox(height: AppSpacing.h24),
-          // Cloud mode reads nothing from the device database, so wiping it there would only confuse.
-          if (!cloud)
-            Center(
+          Center(
               child: TextButton(
                 onPressed: () => _deleteAll(context, ref),
                 child: Text(l10n.settingsDeleteAll, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
@@ -289,69 +296,6 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
-  static Future<void> _moveToCloud(BuildContext context, WidgetRef ref) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool confirmed = await AppConfirmDialog(
-      title: l10n.moveToCloudTitle,
-      body: l10n.moveToCloudBody,
-      confirmLabel: l10n.storageContinue,
-      cancelLabel: l10n.commonCancel,
-    ).show(context);
-
-    if (!confirmed || !context.mounted) return;
-    final AccountProvider? provider = await const AppSheet(child: AccountSignInSheet()).show<AccountProvider>(context);
-
-    if (provider == null || !context.mounted) return;
-    final MoveOutcome outcome = await ref.read(cloudSessionProvider).moveToCloud(provider, l10n.lockReason);
-
-    if (context.mounted) _showMove(context, l10n, outcome);
-  }
-
-  static Future<void> _moveToDevice(BuildContext context, WidgetRef ref) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool confirmed = await AppConfirmDialog(
-      title: l10n.moveToDeviceTitle,
-      body: l10n.moveToDeviceBody,
-      confirmLabel: l10n.settingsMoveToDevice,
-      cancelLabel: l10n.commonCancel,
-    ).show(context);
-
-    if (!confirmed || !context.mounted) return;
-    final MoveOutcome outcome = await ref.read(cloudSessionProvider).moveToDevice();
-
-    if (context.mounted) _showMove(context, l10n, outcome);
-  }
-
-  static void _showMove(BuildContext context, AppLocalizations l10n, MoveOutcome outcome) {
-    final String? message = switch (outcome) {
-      MoveOutcome.moved => l10n.moveDone,
-      MoveOutcome.cancelled => null,
-      MoveOutcome.notUnlocked => l10n.moveNeedsNetwork,
-      MoveOutcome.failed => l10n.commonFailed,
-    };
-
-    if (outcome != MoveOutcome.moved) unawaited(AppMotion.failure());
-    if (message != null) AppNotice(message: message, kind: outcome == MoveOutcome.moved ? AppNoticeKind.success : AppNoticeKind.error).show(context);
-  }
-
-  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool confirmed = await AppConfirmDialog(
-      title: l10n.signOutTitle,
-      body: l10n.signOutBody,
-      confirmLabel: l10n.settingsSignOut,
-      cancelLabel: l10n.commonCancel,
-    ).show(context);
-
-    if (!confirmed || !context.mounted) return;
-    try {
-      await ref.read(cloudSessionProvider).signOut();
-    } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.account, 'settings sign out failed', error, stackTrace);
-      if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
-    }
-  }
-
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool confirmed = await AppConfirmDialog(
@@ -363,7 +307,7 @@ class SettingsScreen extends ConsumerWidget {
 
     if (!confirmed || !context.mounted) return;
     try {
-      final bool deleted = await ref.read(cloudSessionProvider).deleteAccount();
+      final bool deleted = await ref.read(syncProvider.notifier).deleteAccount();
 
       if (deleted && context.mounted) AppNotice(message: l10n.deleteAccountDone).show(context);
     } on AccountMismatch {
@@ -421,23 +365,18 @@ class _LinkRow extends StatelessWidget {
   }
 }
 
-/// Storage card (10): where the data lives; on the device, when it was last backed up, then back up /
-/// restore. Once Firebase is set up it also moves the data to the cloud or back.
-class _StorageCard extends ConsumerWidget {
-  const _StorageCard();
+/// Storage part of the account card (10): the data lives on the device; when it was last backed up, then back up / restore.
+/// Syncing with an account is the account card's.
+class _StoragePanel extends ConsumerWidget {
+  const _StoragePanel();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DateTime? last = ref.watch(lastBackupProvider);
-    final bool ready = ref.watch(cloudReadyProvider);
-    final bool cloud = ready && ref.watch(storageModeProvider) == StorageMode.cloud;
-    // Sample data lives in its own database; moving it would copy the samples.
-    final bool canMove = ready && !ref.watch(demoDataProvider);
 
-    return AppCard(
-      child: Padding(
+    return Padding(
         padding: EdgeInsets.all(AppSpacing.w16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,31 +387,24 @@ class _StorageCard extends ConsumerWidget {
                   width: AppSpacing.rowIcon,
                   height: AppSpacing.rowIcon,
                   decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
-                  child: Center(child: AppIcon(cloud ? AppIcons.cloud : AppIcons.phone, size: AppIconSize.small, color: palette.primary)),
+                  child: Center(child: AppIcon(AppIcons.phone, size: AppIconSize.small, color: palette.primary)),
                 ),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(cloud ? l10n.storageCloudTitle : l10n.storageLocalTitle, style: AppTypography.bodyStrong(palette)),
-                      Text(cloud ? l10n.settingsCloudBody : l10n.settingsStorageBody, style: AppTypography.caption(palette)),
+                      Text(l10n.storageLocalTitle, style: AppTypography.bodyStrong(palette)),
+                      Text(l10n.settingsStorageBody, style: AppTypography.caption(palette)),
                     ],
                   ),
                 ),
               ],
             ),
             SizedBox(height: AppSpacing.h12),
-            const AppDivider.full(),
+            const AppDivider(),
             SizedBox(height: AppSpacing.h12),
-            if (cloud)
-              AppButton(
-                label: l10n.settingsMoveToDevice,
-                variant: AppButtonVariant.secondary,
-                onPressed: canMove ? () => SettingsScreen._moveToDevice(context, ref) : null,
-              )
-            else ...<Widget>[
-              Text(l10n.settingsLastBackup, style: AppTypography.body(palette)),
+            Text(l10n.settingsLastBackup, style: AppTypography.body(palette)),
               Text(
                 last == null ? l10n.settingsLastBackupNever : l10n.settingsLastBackupAgo(DateTime.now().difference(last).inDays),
                 style: AppTypography.caption(palette),
@@ -485,14 +417,8 @@ class _StorageCard extends ConsumerWidget {
                   Expanded(child: AppButton(label: l10n.settingsRestore, variant: AppButtonVariant.secondary, onPressed: () => SettingsScreen._restore(context, ref))),
                 ],
               ),
-              if (canMove) ...<Widget>[
-                SizedBox(height: AppSpacing.h20),
-                AppButton(label: l10n.settingsMoveToCloud, icon: AppIcons.cloud, variant: AppButtonVariant.secondary, onPressed: () => SettingsScreen._moveToCloud(context, ref)),
-              ],
-            ],
           ],
         ),
-      ),
     );
   }
 }

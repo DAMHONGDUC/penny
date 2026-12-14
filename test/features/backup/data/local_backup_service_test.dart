@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:penny/features/categories/data/default_categories.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/features/backup/data/local_backup_service.dart';
 import 'package:penny/features/backup/data/penny_backup_codec.dart';
@@ -48,7 +49,7 @@ void main() {
     expect(restored, 1);
     expect(rows.single.note, 'Bún chả');
     expect(rows.single.occurredAt, DateTime(2026, 12, 9, 12, 30));
-    expect(await db.select(db.monthCategories).get(), hasLength(17));
+    expect(await db.select(db.monthCategories).get(), hasLength(DefaultCategories.all.length));
   });
 
   test('a v1 backup (no v2 tables, no status column) restores as paid', () async {

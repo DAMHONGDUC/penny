@@ -52,20 +52,24 @@ class _ReminderSyncState extends ConsumerState<ReminderSync> {
     await ref.read(billReminderServiceProvider).reschedule(l10n);
   }
 
-  /// "Đã trả" on a reminder (`bill:<id>:<period>`): records it here, or opens the QR confirm when the amount is asked each time.
+  /// "Đã trả" on a reminder (`bill:<id>:<period>`): records it here, or opens the detail when the amount is asked each time.
   Future<void> _paid(String payload) async {
     final List<String> parts = payload.split(NoticePayload.separator);
     final AppLocalizations? l10n = _l10n;
     final GoRouter router = ref.read(routerProvider);
 
     if (parts.length < 3 || l10n == null) return;
-    final String confirm = '${AppRoutes.qrConfirm}?${AppRoutes.idParam}=${parts[1]}';
+    final String confirm = '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=${parts[1]}';
 
     try {
       final String month = MonthUtils.keyOf(DateTime.now());
 
       await ref.read(categoryRepositoryProvider).ensureMonth(month);
-      final List<Category> categories = await ref.read(categoryRepositoryProvider).watchMonth(month, CategoryKind.expense).first;
+      // Either kind: the bill's own category decides what the transaction is.
+      final List<Category> categories = <Category>[
+        ...await ref.read(categoryRepositoryProvider).watchMonth(month, CategoryKind.expense).first,
+        ...await ref.read(categoryRepositoryProvider).watchMonth(month, CategoryKind.income).first,
+      ];
       final bool recorded = await ref.read(transactionActionsProvider).payBillFromNotice(parts[1], parts[2], categories: categories, l10n: l10n);
 
       if (recorded) {

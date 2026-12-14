@@ -15,6 +15,7 @@ final class TransactionDoc {
   static const String categoryTone = 'categoryTone';
   static const String walletId = 'walletId';
   static const String note = 'note';
+  static const String title = 'title';
   static const String occurredAt = 'occurredAt';
   static const String createdAt = 'createdAt';
   static const String updatedAt = 'updatedAt';
@@ -23,6 +24,7 @@ final class TransactionDoc {
   static const String savedQrId = 'savedQrId';
   static const String billPhotoPath = 'billPhotoPath';
   static const String billThumbPath = 'billThumbPath';
+  static const String toWalletId = 'toWalletId';
 
   static final DateTime _epoch = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -37,7 +39,9 @@ final class TransactionDoc {
         categoryRole: draft.categoryRole.name,
         categoryTone: draft.categoryTone,
         walletId: draft.walletId,
+        toWalletId: draft.toWalletId,
         note: draft.note,
+        title: draft.title,
         occurredAt: CloudTime.write(draft.occurredAt),
         updatedAt: CloudTime.write(now),
       };
@@ -61,12 +65,14 @@ final class TransactionDoc {
         categoryRole: CategoryRole.values.asNameMap()[data[categoryRole]] ?? CategoryRole.spending,
         walletId: data[walletId] as String? ?? '',
         note: data[note] as String? ?? '',
+        title: data[title] as String? ?? '',
         occurredAt: CloudTime.readOr(data[occurredAt], _epoch),
         status: TransactionStatus.values.asNameMap()[data[status]] ?? TransactionStatus.paid,
         savedQrId: data[savedQrId] as String?,
         categoryTone: (data[categoryTone] as num?)?.toInt(),
         billPhotoPath: data[billPhotoPath] as String?,
         billThumbPath: data[billThumbPath] as String?,
+        toWalletId: data[toWalletId] as String?,
       );
 
   static DateTime occurredOf(Map<String, Object?> data) => CloudTime.readOr(data[occurredAt], _epoch);

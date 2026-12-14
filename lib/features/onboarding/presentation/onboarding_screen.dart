@@ -78,8 +78,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _finish() async {
     await AppMotion.success();
-    // The system dialogs come once, right after the welcome pages, so each feature works the first time it is used.
-    await PermissionGuard.askAll(ref.read(permissionGatewayProvider));
+    // Only notifications here; every other permission is asked when its feature is first used.
+    await PermissionGuard.askAfterOnboarding(ref.read(permissionGatewayProvider));
     await ref.read(onboardedProvider.notifier).finish(atPage: _page);
   }
 }

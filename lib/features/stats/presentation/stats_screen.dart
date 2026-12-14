@@ -1,7 +1,10 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/app_refresh.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -42,62 +45,67 @@ class StatsScreen extends ConsumerWidget {
 
     return SafeArea(
       bottom: false,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance(context)),
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(child: Text(l10n.navStats, style: AppTypography.title(palette))),
-              DateFilterChip(range: picked, monthKey: monthKey, onChanged: ref.read(statsRangeProvider.notifier).set),
-            ],
-          ),
-          SizedBox(height: AppSpacing.h16),
-          Text(l10n.statsSpent, style: AppTypography.overline(palette)),
-          SizedBox(height: AppSpacing.h4),
-          AmountText(amount: breakdown.total, style: AppTypography.display(palette).copyWith(color: palette.expense)),
-          SizedBox(height: AppSpacing.h4),
-          _Change(percent: ref.watch(statsChangeProvider), basis: _basis(span)),
-          SizedBox(height: AppSpacing.h16),
-          // Four equal segments fill the row, so long labels shorten instead of overflowing.
-          AppSegmented<StatsChart>(
-            segments: <AppSegment<StatsChart>>[
-              AppSegment<StatsChart>(StatsChart.donut, l10n.chartDonut),
-              AppSegment<StatsChart>(StatsChart.bars, l10n.chartBars),
-              AppSegment<StatsChart>(StatsChart.daily, l10n.chartDaily),
-              AppSegment<StatsChart>(StatsChart.trend, l10n.chartTrend),
-            ],
-            selected: chart,
-            onChanged: (StatsChart value) => ref.read(statsChartProvider.notifier).select(value),
-          ),
-          SizedBox(height: AppSpacing.h16),
-          AppCard(
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.w20),
-              // With nothing recorded, every chart shows the same empty state; the picker stays so the tab never looks broken.
-              child: empty
-                  ? _EmptyStats(text: l10n.statsEmpty)
-                  : _ChartSwitcher(
-                      spanStart: span.$1,
-                      child: KeyedSubtree(
-                        key: ValueKey<(StatsChart, (DateTime, DateTime))>((chart, span)),
-                        child: switch (chart) {
-                          StatsChart.donut => _DonutCard(breakdown: breakdown),
-                          StatsChart.bars => GrowIn(builder: (double grow) => _Legend(breakdown: breakdown, barGrow: grow)),
-                          StatsChart.daily => _WithLegend(
-                              breakdown: breakdown,
-                              chart: GrowIn(
-                                builder: (double grow) => byMonth
-                                    ? TrendChart(months: StatsMath.perMonth(span.$1, span.$2, records), grow: grow)
-                                    : DailyChart(days: StatsMath.perDay(span.$1, span.$2, records), first: span.$1, grow: grow),
-                              ),
-                            ),
-                          StatsChart.trend => _WithLegend(breakdown: breakdown, chart: GrowIn(builder: (double grow) => TrendChart(months: trend, grow: grow))),
-                        },
-                      ),
-                    ),
+      child: AppRefresh(
+        screen: 'stats',
+        providers: <ProviderOrFamily>[spanBreakdownProvider, trendProvider, statsRecordsProvider],
+        child: ListView(
+          physics: AppRefresh.physics,
+          padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance(context)),
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(child: Text(l10n.navStats, style: AppTypography.title(palette))),
+                DateFilterChip(range: picked, monthKey: monthKey, onChanged: ref.read(statsRangeProvider.notifier).set),
+              ],
             ),
-          ),
-        ],
+            SizedBox(height: AppSpacing.h16),
+            Text(l10n.statsSpent, style: AppTypography.overline(palette)),
+            SizedBox(height: AppSpacing.h4),
+            AmountText(amount: breakdown.total, style: AppTypography.display(palette).copyWith(color: palette.expense)),
+            SizedBox(height: AppSpacing.h4),
+            _Change(percent: ref.watch(statsChangeProvider), basis: _basis(span)),
+            SizedBox(height: AppSpacing.h16),
+            // Four equal segments fill the row, so long labels shorten instead of overflowing.
+            AppSegmented<StatsChart>(
+              segments: <AppSegment<StatsChart>>[
+                AppSegment<StatsChart>(StatsChart.donut, l10n.chartDonut),
+                AppSegment<StatsChart>(StatsChart.bars, l10n.chartBars),
+                AppSegment<StatsChart>(StatsChart.daily, l10n.chartDaily),
+                AppSegment<StatsChart>(StatsChart.trend, l10n.chartTrend),
+              ],
+              selected: chart,
+              onChanged: (StatsChart value) => ref.read(statsChartProvider.notifier).select(value),
+            ),
+            SizedBox(height: AppSpacing.h16),
+            AppCard(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.w20),
+                // With nothing recorded, every chart shows the same empty state; the picker stays so the tab never looks broken.
+                child: empty
+                    ? AppEmptyState(icon: AppIcons.stats, title: l10n.statsEmpty)
+                    : _ChartSwitcher(
+                        spanStart: span.$1,
+                        child: KeyedSubtree(
+                          key: ValueKey<(StatsChart, (DateTime, DateTime))>((chart, span)),
+                          child: switch (chart) {
+                            StatsChart.donut => _DonutCard(breakdown: breakdown),
+                            StatsChart.bars => GrowIn(builder: (double grow) => _Legend(breakdown: breakdown, barGrow: grow)),
+                            StatsChart.daily => _WithLegend(
+                                breakdown: breakdown,
+                                chart: GrowIn(
+                                  builder: (double grow) => byMonth
+                                      ? TrendChart(months: StatsMath.perMonth(span.$1, span.$2, records), grow: grow)
+                                      : DailyChart(days: StatsMath.perDay(span.$1, span.$2, records), first: span.$1, grow: grow),
+                                ),
+                              ),
+                            StatsChart.trend => _WithLegend(breakdown: breakdown, chart: GrowIn(builder: (double grow) => TrendChart(months: trend, grow: grow))),
+                          },
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -390,32 +398,6 @@ class _LegendRow extends StatelessWidget {
           ],
         ),
       ),
-      ),
-    );
-  }
-}
-
-class _EmptyStats extends StatelessWidget {
-  const _EmptyStats({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.h32),
-      child: Column(
-        children: <Widget>[
-          AppIcon(AppIcons.stats, size: AppIconSize.large, color: palette.faint),
-          SizedBox(height: AppSpacing.h12),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: AppTypography.body(palette).copyWith(color: palette.muted),
-          ),
-        ],
       ),
     );
   }

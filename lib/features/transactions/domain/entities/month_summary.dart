@@ -1,15 +1,17 @@
 import '../../../categories/domain/enums/category_enums.dart';
+import '../../../categories/domain/savings_kinds.dart';
 import 'transaction_record.dart';
 
 /// Totals for one month, split by category role (PLAN.md §3).
 final class MonthSummary {
-  const MonthSummary({required this.income, required this.spent, required this.savings, required this.cardPayments});
+  const MonthSummary({required this.income, required this.spent, required this.savings, required this.cardPayments, this.invested = 0});
 
   /// Sums [records]; savings and card payments stay out of [spent].
   factory MonthSummary.of(List<TransactionRecord> records) {
     int income = 0;
     int spent = 0;
     int savings = 0;
+    int invested = 0;
     int cardPayments = 0;
 
     for (final TransactionRecord record in records) {
@@ -17,6 +19,7 @@ final class MonthSummary {
         income += record.amount;
       } else if (record.categoryRole == CategoryRole.savings) {
         savings += record.amount;
+        if (SavingsKinds.isInvest(record.categoryId, record.categoryIcon)) invested += record.amount;
       } else if (record.categoryRole == CategoryRole.cardPayment) {
         cardPayments += record.amount;
       } else {
@@ -24,13 +27,20 @@ final class MonthSummary {
       }
     }
 
-    return MonthSummary(income: income, spent: spent, savings: savings, cardPayments: cardPayments);
+    return MonthSummary(income: income, spent: spent, savings: savings, cardPayments: cardPayments, invested: invested);
   }
 
   final int income;
   final int spent;
+  /// Everything kept out of spending to put aside: Tiết kiệm, Đầu tư and any other savings-role category.
   final int savings;
+
+  /// The Đầu tư part of [savings].
+  final int invested;
   final int cardPayments;
+
+  /// [savings] without the Đầu tư part.
+  int get saved => savings - invested;
 
   /// Every outgoing đồng lowers what is left, saved or spent.
   int get remaining => income - spent - savings - cardPayments;

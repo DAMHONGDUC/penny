@@ -41,11 +41,15 @@ final class AppPalette extends ThemeExtension<AppPalette> {
 
   /// QR codes stay dark on white in both themes so every scanner reads them.
   static const Color qrPaper = Color(0xFFFFFFFF);
+
+  // Payment brands, the same in light and dark: their marks keep the colours people know from the bank's own app.
+  static const Color applePayBlack = Color(0xFF000000);
+  static const Color onBrand = Color(0xFFFFFFFF);
   static const Color qrInk = Color(0xFF000000);
 
-  // Cards (surface) sit on a page tinted one clear step darker, so a card reads as a card without its shadow.
+  // A pure white page; cards (also white) read through their soft shadow and a hairline (see AppCard).
   static const AppPalette light = AppPalette(
-    background: Color(0xFFF1F2EE),
+    background: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     ink: Color(0xFF111418),
     muted: Color(0xFF646B76),
@@ -75,6 +79,13 @@ final class AppPalette extends ThemeExtension<AppPalette> {
       Color(0xFF0F766E),
       Color(0xFF12805C),
       Color(0xFF4B5563),
+      Color(0xFF0369A1),
+      Color(0xFF4D7C0F),
+      Color(0xFF4338CA),
+      Color(0xFFE11D48),
+      Color(0xFF92400E),
+      Color(0xFF0E7490),
+      Color(0xFFA21CAF),
     ],
   );
 
@@ -109,6 +120,13 @@ final class AppPalette extends ThemeExtension<AppPalette> {
       Color(0xFF5ECFC3),
       Color(0xFF4CC79A),
       Color(0xFFAEB4BE),
+      Color(0xFF6CC3F2),
+      Color(0xFFA6D45F),
+      Color(0xFF9EA6F7),
+      Color(0xFFF7849C),
+      Color(0xFFD9A36B),
+      Color(0xFF5CC8DB),
+      Color(0xFFE39BEF),
     ],
   );
 

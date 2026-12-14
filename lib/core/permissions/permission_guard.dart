@@ -16,12 +16,14 @@ import 'providers.dart';
 
 /// When to ask for a permission, and what to show once the system will not ask again.
 abstract final class PermissionGuard {
-  /// Asked in one go after the welcome pages, so the features work the first time they are used. Only what was never asked.
-  static Future<void> askAll(PermissionGateway gateway) async {
-    for (final AppPermission permission in AppPermission.values) {
-      if (await gateway.status(permission) == PermissionState.undetermined) await gateway.request(permission);
-    }
-    AppLogger.info(LogFlow.permissions, 'asked after onboarding');
+  /// After the welcome pages only notifications are asked, and only if never asked: reminders must be on before the
+  /// first bill is due. The camera and photos are asked the first time a feature needs them ([ensure]), so no one meets
+  /// a row of system dialogs before using anything.
+  static Future<void> askAfterOnboarding(PermissionGateway gateway) async {
+    const AppPermission permission = AppPermission.notifications;
+
+    if (await gateway.status(permission) == PermissionState.undetermined) await gateway.request(permission);
+    AppLogger.info(LogFlow.permissions, 'asked after onboarding', <String, Object?>{'permission': permission.name});
   }
 
   /// For a screen whose plugin asks by itself (the camera of the scanner): only the guide, and only once the system will not ask again.

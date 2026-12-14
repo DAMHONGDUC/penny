@@ -30,6 +30,13 @@ final class LocalBackupService implements BackupService {
   /// Values for columns a v1 backup does not carry.
   static const Map<String, Object?> transactionDefaultsV1 = <String, Object?>{'status': 'paid'};
   static const Map<String, Object?> categoryDefaultsV1 = <String, Object?>{'hidden': false};
+  static const Map<String, Object?> walletDefaultsV8 = <String, Object?>{'kind': 'standard'};
+
+  /// Before v10 a fixed bill had no kind (it was an expense); before v13 no description.
+  static const Map<String, Object?> savedQrDefaults = <String, Object?>{'kind': 'expense', 'description': ''};
+
+  /// Before v11 a transaction had no title; its note was all it carried.
+  static const Map<String, Object?> transactionDefaultsV11 = <String, Object?>{'title': ''};
 
   @override
   Future<Uint8List> export(String password) async {
@@ -63,7 +70,7 @@ final class LocalBackupService implements BackupService {
   Future<int> restore(Uint8List bytes, String password) async {
     try {
       final Map<String, Object?> payload = await PennyBackupCodec.decode(bytes, password);
-      final List<Map<String, Object?>> transactions = _withDefaults(_rows(payload, keyTransactions), transactionDefaultsV1);
+      final List<Map<String, Object?>> transactions = _withDefaults(_rows(payload, keyTransactions), <String, Object?>{...transactionDefaultsV1, ...transactionDefaultsV11});
 
       await _db.transaction(() async {
         await _db.wipe(reseed: false);
@@ -72,8 +79,9 @@ final class LocalBackupService implements BackupService {
           batch.insertAll(_db.monthCategories, _withDefaults(_rows(payload, keyMonthCategories), categoryDefaultsV1).map(MonthCategoryRow.fromJson));
           batch.insertAll(_db.months, _rows(payload, keyMonths).map(MonthRow.fromJson));
           batch.insertAll(_db.ledgerTransactions, transactions.map(TransactionRow.fromJson));
-          batch.insertAll(_db.wallets, _rows(payload, keyWallets).map(WalletRow.fromJson));
-          batch.insertAll(_db.savedQrs, _optionalRows(payload, keySavedQrs).map(SavedQrRow.fromJson));
+          // Before v8 a source had no kind; it was an ordinary one.
+          batch.insertAll(_db.wallets, _withDefaults(_rows(payload, keyWallets), walletDefaultsV8).map(WalletRow.fromJson));
+          batch.insertAll(_db.savedQrs, _withDefaults(_optionalRows(payload, keySavedQrs), savedQrDefaults).map(SavedQrRow.fromJson));
           batch.insertAll(_db.budgetSettingsRows, _optionalRows(payload, keyBudget).map(BudgetSettingsRow.fromJson));
           batch.insertAll(_db.budgetExcludedCategories, _optionalRows(payload, keyBudgetExcluded).map(BudgetExcludedCategoryRow.fromJson));
           batch.insertAll(_db.budgetAlerts, _optionalRows(payload, keyBudgetAlerts).map(BudgetAlertRow.fromJson));

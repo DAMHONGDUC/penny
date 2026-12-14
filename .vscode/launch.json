@@ -7,17 +7,20 @@
         {
             "name": "penny",
             "request": "launch",
+            "args": ["--dart-define-from-file=env_assets/dev/env.json"],
             "type": "dart"
         },
         {
             "name": "penny (profile mode)",
             "request": "launch",
+            "args": ["--dart-define-from-file=env_assets/dev/env.json"],
             "type": "dart",
             "flutterMode": "profile"
         },
         {
             "name": "penny (release mode)",
             "request": "launch",
+            "args": ["--dart-define-from-file=env_assets/dev/env.json"],
             "type": "dart",
             "flutterMode": "release"
         }

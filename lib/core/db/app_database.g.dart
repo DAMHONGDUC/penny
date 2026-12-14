@@ -1519,6 +1519,16 @@ class $LedgerTransactionsTable extends LedgerTransactions
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _occurredAtMeta = const VerificationMeta(
     'occurredAt',
   );
@@ -1573,6 +1583,17 @@ class $LedgerTransactionsTable extends LedgerTransactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _toWalletIdMeta = const VerificationMeta(
+    'toWalletId',
+  );
+  @override
+  late final GeneratedColumn<String> toWalletId = GeneratedColumn<String>(
+    'to_wallet_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _billPhotoPathMeta = const VerificationMeta(
     'billPhotoPath',
   );
@@ -1608,11 +1629,13 @@ class $LedgerTransactionsTable extends LedgerTransactions
     categoryTone,
     walletId,
     note,
+    title,
     occurredAt,
     createdAt,
     updatedAt,
     status,
     savedQrId,
+    toWalletId,
     billPhotoPath,
     billThumbPath,
   ];
@@ -1721,6 +1744,12 @@ class $LedgerTransactionsTable extends LedgerTransactions
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
     if (data.containsKey('occurred_at')) {
       context.handle(
         _occurredAtMeta,
@@ -1755,6 +1784,15 @@ class $LedgerTransactionsTable extends LedgerTransactions
       context.handle(
         _savedQrIdMeta,
         savedQrId.isAcceptableOrUnknown(data['saved_qr_id']!, _savedQrIdMeta),
+      );
+    }
+    if (data.containsKey('to_wallet_id')) {
+      context.handle(
+        _toWalletIdMeta,
+        toWalletId.isAcceptableOrUnknown(
+          data['to_wallet_id']!,
+          _toWalletIdMeta,
+        ),
       );
     }
     if (data.containsKey('bill_photo_path')) {
@@ -1828,6 +1866,10 @@ class $LedgerTransactionsTable extends LedgerTransactions
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
       occurredAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}occurred_at'],
@@ -1847,6 +1889,10 @@ class $LedgerTransactionsTable extends LedgerTransactions
       savedQrId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}saved_qr_id'],
+      ),
+      toWalletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_wallet_id'],
       ),
       billPhotoPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1878,7 +1924,12 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   /// The category's picked colour at save time; null follows [categoryIcon] (v4).
   final int? categoryTone;
   final String walletId;
+
+  /// The description under the title (named note before v11).
   final String note;
+
+  /// What the user calls it; empty shows the category's name (v11).
+  final String title;
   final DateTime occurredAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -1888,6 +1939,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
 
   /// The fixed bill this paid, if any (v2).
   final String? savedQrId;
+
+  /// For a card payment ("Trả nợ thẻ"), the credit card it pays off; [walletId] is where the money came from (v8).
+  final String? toWalletId;
 
   /// Bill photo and its thumbnail, relative to the app documents folder (v2).
   final String? billPhotoPath;
@@ -1904,11 +1958,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     this.categoryTone,
     required this.walletId,
     required this.note,
+    required this.title,
     required this.occurredAt,
     required this.createdAt,
     required this.updatedAt,
     required this.status,
     this.savedQrId,
+    this.toWalletId,
     this.billPhotoPath,
     this.billThumbPath,
   });
@@ -1928,12 +1984,16 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     }
     map['wallet_id'] = Variable<String>(walletId);
     map['note'] = Variable<String>(note);
+    map['title'] = Variable<String>(title);
     map['occurred_at'] = Variable<DateTime>(occurredAt);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || savedQrId != null) {
       map['saved_qr_id'] = Variable<String>(savedQrId);
+    }
+    if (!nullToAbsent || toWalletId != null) {
+      map['to_wallet_id'] = Variable<String>(toWalletId);
     }
     if (!nullToAbsent || billPhotoPath != null) {
       map['bill_photo_path'] = Variable<String>(billPhotoPath);
@@ -1959,6 +2019,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           : Value(categoryTone),
       walletId: Value(walletId),
       note: Value(note),
+      title: Value(title),
       occurredAt: Value(occurredAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1966,6 +2027,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       savedQrId: savedQrId == null && nullToAbsent
           ? const Value.absent()
           : Value(savedQrId),
+      toWalletId: toWalletId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(toWalletId),
       billPhotoPath: billPhotoPath == null && nullToAbsent
           ? const Value.absent()
           : Value(billPhotoPath),
@@ -1992,11 +2056,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       categoryTone: serializer.fromJson<int?>(json['categoryTone']),
       walletId: serializer.fromJson<String>(json['walletId']),
       note: serializer.fromJson<String>(json['note']),
+      title: serializer.fromJson<String>(json['title']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       status: serializer.fromJson<String>(json['status']),
       savedQrId: serializer.fromJson<String?>(json['savedQrId']),
+      toWalletId: serializer.fromJson<String?>(json['toWalletId']),
       billPhotoPath: serializer.fromJson<String?>(json['billPhotoPath']),
       billThumbPath: serializer.fromJson<String?>(json['billThumbPath']),
     );
@@ -2016,11 +2082,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'categoryTone': serializer.toJson<int?>(categoryTone),
       'walletId': serializer.toJson<String>(walletId),
       'note': serializer.toJson<String>(note),
+      'title': serializer.toJson<String>(title),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'status': serializer.toJson<String>(status),
       'savedQrId': serializer.toJson<String?>(savedQrId),
+      'toWalletId': serializer.toJson<String?>(toWalletId),
       'billPhotoPath': serializer.toJson<String?>(billPhotoPath),
       'billThumbPath': serializer.toJson<String?>(billThumbPath),
     };
@@ -2038,11 +2106,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     Value<int?> categoryTone = const Value.absent(),
     String? walletId,
     String? note,
+    String? title,
     DateTime? occurredAt,
     DateTime? createdAt,
     DateTime? updatedAt,
     String? status,
     Value<String?> savedQrId = const Value.absent(),
+    Value<String?> toWalletId = const Value.absent(),
     Value<String?> billPhotoPath = const Value.absent(),
     Value<String?> billThumbPath = const Value.absent(),
   }) => TransactionRow(
@@ -2057,11 +2127,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     categoryTone: categoryTone.present ? categoryTone.value : this.categoryTone,
     walletId: walletId ?? this.walletId,
     note: note ?? this.note,
+    title: title ?? this.title,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     status: status ?? this.status,
     savedQrId: savedQrId.present ? savedQrId.value : this.savedQrId,
+    toWalletId: toWalletId.present ? toWalletId.value : this.toWalletId,
     billPhotoPath: billPhotoPath.present
         ? billPhotoPath.value
         : this.billPhotoPath,
@@ -2092,6 +2164,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           : this.categoryTone,
       walletId: data.walletId.present ? data.walletId.value : this.walletId,
       note: data.note.present ? data.note.value : this.note,
+      title: data.title.present ? data.title.value : this.title,
       occurredAt: data.occurredAt.present
           ? data.occurredAt.value
           : this.occurredAt,
@@ -2099,6 +2172,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       status: data.status.present ? data.status.value : this.status,
       savedQrId: data.savedQrId.present ? data.savedQrId.value : this.savedQrId,
+      toWalletId: data.toWalletId.present
+          ? data.toWalletId.value
+          : this.toWalletId,
       billPhotoPath: data.billPhotoPath.present
           ? data.billPhotoPath.value
           : this.billPhotoPath,
@@ -2122,11 +2198,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('categoryTone: $categoryTone, ')
           ..write('walletId: $walletId, ')
           ..write('note: $note, ')
+          ..write('title: $title, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('status: $status, ')
           ..write('savedQrId: $savedQrId, ')
+          ..write('toWalletId: $toWalletId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath')
           ..write(')'))
@@ -2146,11 +2224,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     categoryTone,
     walletId,
     note,
+    title,
     occurredAt,
     createdAt,
     updatedAt,
     status,
     savedQrId,
+    toWalletId,
     billPhotoPath,
     billThumbPath,
   );
@@ -2169,11 +2249,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.categoryTone == this.categoryTone &&
           other.walletId == this.walletId &&
           other.note == this.note &&
+          other.title == this.title &&
           other.occurredAt == this.occurredAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.status == this.status &&
           other.savedQrId == this.savedQrId &&
+          other.toWalletId == this.toWalletId &&
           other.billPhotoPath == this.billPhotoPath &&
           other.billThumbPath == this.billThumbPath);
 }
@@ -2190,11 +2272,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<int?> categoryTone;
   final Value<String> walletId;
   final Value<String> note;
+  final Value<String> title;
   final Value<DateTime> occurredAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<String> status;
   final Value<String?> savedQrId;
+  final Value<String?> toWalletId;
   final Value<String?> billPhotoPath;
   final Value<String?> billThumbPath;
   final Value<int> rowid;
@@ -2210,11 +2294,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.categoryTone = const Value.absent(),
     this.walletId = const Value.absent(),
     this.note = const Value.absent(),
+    this.title = const Value.absent(),
     this.occurredAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.savedQrId = const Value.absent(),
+    this.toWalletId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2231,11 +2317,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.categoryTone = const Value.absent(),
     required String walletId,
     this.note = const Value.absent(),
+    this.title = const Value.absent(),
     required DateTime occurredAt,
     required DateTime createdAt,
     required DateTime updatedAt,
     this.status = const Value.absent(),
     this.savedQrId = const Value.absent(),
+    this.toWalletId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2263,11 +2351,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<int>? categoryTone,
     Expression<String>? walletId,
     Expression<String>? note,
+    Expression<String>? title,
     Expression<DateTime>? occurredAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<String>? status,
     Expression<String>? savedQrId,
+    Expression<String>? toWalletId,
     Expression<String>? billPhotoPath,
     Expression<String>? billThumbPath,
     Expression<int>? rowid,
@@ -2284,11 +2374,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (categoryTone != null) 'category_tone': categoryTone,
       if (walletId != null) 'wallet_id': walletId,
       if (note != null) 'note': note,
+      if (title != null) 'title': title,
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (status != null) 'status': status,
       if (savedQrId != null) 'saved_qr_id': savedQrId,
+      if (toWalletId != null) 'to_wallet_id': toWalletId,
       if (billPhotoPath != null) 'bill_photo_path': billPhotoPath,
       if (billThumbPath != null) 'bill_thumb_path': billThumbPath,
       if (rowid != null) 'rowid': rowid,
@@ -2307,11 +2399,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<int?>? categoryTone,
     Value<String>? walletId,
     Value<String>? note,
+    Value<String>? title,
     Value<DateTime>? occurredAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<String>? status,
     Value<String?>? savedQrId,
+    Value<String?>? toWalletId,
     Value<String?>? billPhotoPath,
     Value<String?>? billThumbPath,
     Value<int>? rowid,
@@ -2328,11 +2422,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       categoryTone: categoryTone ?? this.categoryTone,
       walletId: walletId ?? this.walletId,
       note: note ?? this.note,
+      title: title ?? this.title,
       occurredAt: occurredAt ?? this.occurredAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       status: status ?? this.status,
       savedQrId: savedQrId ?? this.savedQrId,
+      toWalletId: toWalletId ?? this.toWalletId,
       billPhotoPath: billPhotoPath ?? this.billPhotoPath,
       billThumbPath: billThumbPath ?? this.billThumbPath,
       rowid: rowid ?? this.rowid,
@@ -2375,6 +2471,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
     if (occurredAt.present) {
       map['occurred_at'] = Variable<DateTime>(occurredAt.value);
     }
@@ -2389,6 +2488,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     }
     if (savedQrId.present) {
       map['saved_qr_id'] = Variable<String>(savedQrId.value);
+    }
+    if (toWalletId.present) {
+      map['to_wallet_id'] = Variable<String>(toWalletId.value);
     }
     if (billPhotoPath.present) {
       map['bill_photo_path'] = Variable<String>(billPhotoPath.value);
@@ -2416,11 +2518,13 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('categoryTone: $categoryTone, ')
           ..write('walletId: $walletId, ')
           ..write('note: $note, ')
+          ..write('title: $title, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('status: $status, ')
           ..write('savedQrId: $savedQrId, ')
+          ..write('toWalletId: $toWalletId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath, ')
           ..write('rowid: $rowid')
@@ -2463,8 +2567,47 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
   @override
-  List<GeneratedColumn> get $columns => [id, name, sortOrder];
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('standard'),
+  );
+  static const VerificationMeta _creditOwedMeta = const VerificationMeta(
+    'creditOwed',
+  );
+  @override
+  late final GeneratedColumn<int> creditOwed = GeneratedColumn<int>(
+    'credit_owed',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creditOwedAtMeta = const VerificationMeta(
+    'creditOwedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creditOwedAt = GeneratedColumn<DateTime>(
+    'credit_owed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    sortOrder,
+    kind,
+    creditOwed,
+    creditOwedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2498,6 +2641,27 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     } else if (isInserting) {
       context.missing(_sortOrderMeta);
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('credit_owed')) {
+      context.handle(
+        _creditOwedMeta,
+        creditOwed.isAcceptableOrUnknown(data['credit_owed']!, _creditOwedMeta),
+      );
+    }
+    if (data.containsKey('credit_owed_at')) {
+      context.handle(
+        _creditOwedAtMeta,
+        creditOwedAt.isAcceptableOrUnknown(
+          data['credit_owed_at']!,
+          _creditOwedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2519,6 +2683,18 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      creditOwed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}credit_owed'],
+      ),
+      creditOwedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}credit_owed_at'],
+      ),
     );
   }
 
@@ -2532,10 +2708,20 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
   final String id;
   final String name;
   final int sortOrder;
+
+  /// `standard`, or `credit` for a credit card the user pays off (v8).
+  final String kind;
+
+  /// A credit card's debt as the user last set it; spending and payments after [creditOwedAt] move it (v8).
+  final int? creditOwed;
+  final DateTime? creditOwedAt;
   const WalletRow({
     required this.id,
     required this.name,
     required this.sortOrder,
+    required this.kind,
+    this.creditOwed,
+    this.creditOwedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2543,6 +2729,13 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['sort_order'] = Variable<int>(sortOrder);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || creditOwed != null) {
+      map['credit_owed'] = Variable<int>(creditOwed);
+    }
+    if (!nullToAbsent || creditOwedAt != null) {
+      map['credit_owed_at'] = Variable<DateTime>(creditOwedAt);
+    }
     return map;
   }
 
@@ -2551,6 +2744,13 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       id: Value(id),
       name: Value(name),
       sortOrder: Value(sortOrder),
+      kind: Value(kind),
+      creditOwed: creditOwed == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creditOwed),
+      creditOwedAt: creditOwedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(creditOwedAt),
     );
   }
 
@@ -2563,6 +2763,9 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      kind: serializer.fromJson<String>(json['kind']),
+      creditOwed: serializer.fromJson<int?>(json['creditOwed']),
+      creditOwedAt: serializer.fromJson<DateTime?>(json['creditOwedAt']),
     );
   }
   @override
@@ -2572,19 +2775,39 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'kind': serializer.toJson<String>(kind),
+      'creditOwed': serializer.toJson<int?>(creditOwed),
+      'creditOwedAt': serializer.toJson<DateTime?>(creditOwedAt),
     };
   }
 
-  WalletRow copyWith({String? id, String? name, int? sortOrder}) => WalletRow(
+  WalletRow copyWith({
+    String? id,
+    String? name,
+    int? sortOrder,
+    String? kind,
+    Value<int?> creditOwed = const Value.absent(),
+    Value<DateTime?> creditOwedAt = const Value.absent(),
+  }) => WalletRow(
     id: id ?? this.id,
     name: name ?? this.name,
     sortOrder: sortOrder ?? this.sortOrder,
+    kind: kind ?? this.kind,
+    creditOwed: creditOwed.present ? creditOwed.value : this.creditOwed,
+    creditOwedAt: creditOwedAt.present ? creditOwedAt.value : this.creditOwedAt,
   );
   WalletRow copyWithCompanion(WalletsCompanion data) {
     return WalletRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      creditOwed: data.creditOwed.present
+          ? data.creditOwed.value
+          : this.creditOwed,
+      creditOwedAt: data.creditOwedAt.present
+          ? data.creditOwedAt.value
+          : this.creditOwedAt,
     );
   }
 
@@ -2593,37 +2816,53 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     return (StringBuffer('WalletRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('kind: $kind, ')
+          ..write('creditOwed: $creditOwed, ')
+          ..write('creditOwedAt: $creditOwedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, sortOrder);
+  int get hashCode =>
+      Object.hash(id, name, sortOrder, kind, creditOwed, creditOwedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is WalletRow &&
           other.id == this.id &&
           other.name == this.name &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.kind == this.kind &&
+          other.creditOwed == this.creditOwed &&
+          other.creditOwedAt == this.creditOwedAt);
 }
 
 class WalletsCompanion extends UpdateCompanion<WalletRow> {
   final Value<String> id;
   final Value<String> name;
   final Value<int> sortOrder;
+  final Value<String> kind;
+  final Value<int?> creditOwed;
+  final Value<DateTime?> creditOwedAt;
   final Value<int> rowid;
   const WalletsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.creditOwed = const Value.absent(),
+    this.creditOwedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WalletsCompanion.insert({
     required String id,
     required String name,
     required int sortOrder,
+    this.kind = const Value.absent(),
+    this.creditOwed = const Value.absent(),
+    this.creditOwedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -2632,12 +2871,18 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<int>? sortOrder,
+    Expression<String>? kind,
+    Expression<int>? creditOwed,
+    Expression<DateTime>? creditOwedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (kind != null) 'kind': kind,
+      if (creditOwed != null) 'credit_owed': creditOwed,
+      if (creditOwedAt != null) 'credit_owed_at': creditOwedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2646,12 +2891,18 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Value<String>? id,
     Value<String>? name,
     Value<int>? sortOrder,
+    Value<String>? kind,
+    Value<int?>? creditOwed,
+    Value<DateTime?>? creditOwedAt,
     Value<int>? rowid,
   }) {
     return WalletsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       sortOrder: sortOrder ?? this.sortOrder,
+      kind: kind ?? this.kind,
+      creditOwed: creditOwed ?? this.creditOwed,
+      creditOwedAt: creditOwedAt ?? this.creditOwedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2668,6 +2919,15 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (creditOwed.present) {
+      map['credit_owed'] = Variable<int>(creditOwed.value);
+    }
+    if (creditOwedAt.present) {
+      map['credit_owed_at'] = Variable<DateTime>(creditOwedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2680,6 +2940,9 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('kind: $kind, ')
+          ..write('creditOwed: $creditOwed, ')
+          ..write('creditOwedAt: $creditOwedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2701,6 +2964,16 @@ class $SavedQrsTable extends SavedQrs
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('expense'),
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -2709,6 +2982,18 @@ class $SavedQrsTable extends SavedQrs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _iconKeyMeta = const VerificationMeta(
     'iconKey',
@@ -2906,7 +3191,9 @@ class $SavedQrsTable extends SavedQrs
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    kind,
     name,
+    description,
     iconKey,
     payload,
     payeeName,
@@ -2942,6 +3229,12 @@ class $SavedQrsTable extends SavedQrs
     } else if (isInserting) {
       context.missing(_idMeta);
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
     if (data.containsKey('name')) {
       context.handle(
         _nameMeta,
@@ -2949,6 +3242,15 @@ class $SavedQrsTable extends SavedQrs
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
     }
     if (data.containsKey('icon_key')) {
       context.handle(
@@ -3091,9 +3393,17 @@ class $SavedQrsTable extends SavedQrs
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
       )!,
       iconKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -3174,7 +3484,13 @@ class $SavedQrsTable extends SavedQrs
 
 class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   final String id;
+
+  /// `expense` or `income`; added in v10, so older rows are expenses.
+  final String kind;
   final String name;
+
+  /// Optional; added in v13.
+  final String description;
   final String iconKey;
 
   /// The raw code text, so the same code can be shown again; bank and account, if any, are read from it.
@@ -3208,7 +3524,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   final DateTime createdAt;
   const SavedQrRow({
     required this.id,
+    required this.kind,
     required this.name,
+    required this.description,
     required this.iconKey,
     required this.payload,
     required this.payeeName,
@@ -3231,7 +3549,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
     map['name'] = Variable<String>(name);
+    map['description'] = Variable<String>(description);
     map['icon_key'] = Variable<String>(iconKey);
     map['payload'] = Variable<String>(payload);
     map['payee_name'] = Variable<String>(payeeName);
@@ -3263,7 +3583,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   SavedQrsCompanion toCompanion(bool nullToAbsent) {
     return SavedQrsCompanion(
       id: Value(id),
+      kind: Value(kind),
       name: Value(name),
+      description: Value(description),
       iconKey: Value(iconKey),
       payload: Value(payload),
       payeeName: Value(payeeName),
@@ -3299,7 +3621,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SavedQrRow(
       id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
       name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
       iconKey: serializer.fromJson<String>(json['iconKey']),
       payload: serializer.fromJson<String>(json['payload']),
       payeeName: serializer.fromJson<String>(json['payeeName']),
@@ -3324,7 +3648,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
       'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
       'iconKey': serializer.toJson<String>(iconKey),
       'payload': serializer.toJson<String>(payload),
       'payeeName': serializer.toJson<String>(payeeName),
@@ -3347,7 +3673,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
 
   SavedQrRow copyWith({
     String? id,
+    String? kind,
     String? name,
+    String? description,
     String? iconKey,
     String? payload,
     String? payeeName,
@@ -3367,7 +3695,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     DateTime? createdAt,
   }) => SavedQrRow(
     id: id ?? this.id,
+    kind: kind ?? this.kind,
     name: name ?? this.name,
+    description: description ?? this.description,
     iconKey: iconKey ?? this.iconKey,
     payload: payload ?? this.payload,
     payeeName: payeeName ?? this.payeeName,
@@ -3391,7 +3721,11 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   SavedQrRow copyWithCompanion(SavedQrsCompanion data) {
     return SavedQrRow(
       id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
       name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       payload: data.payload.present ? data.payload.value : this.payload,
       payeeName: data.payeeName.present ? data.payeeName.value : this.payeeName,
@@ -3428,7 +3762,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   String toString() {
     return (StringBuffer('SavedQrRow(')
           ..write('id: $id, ')
+          ..write('kind: $kind, ')
           ..write('name: $name, ')
+          ..write('description: $description, ')
           ..write('iconKey: $iconKey, ')
           ..write('payload: $payload, ')
           ..write('payeeName: $payeeName, ')
@@ -3451,9 +3787,11 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
+    kind,
     name,
+    description,
     iconKey,
     payload,
     payeeName,
@@ -3471,13 +3809,15 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     lastPaidPeriod,
     useCount,
     createdAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SavedQrRow &&
           other.id == this.id &&
+          other.kind == this.kind &&
           other.name == this.name &&
+          other.description == this.description &&
           other.iconKey == this.iconKey &&
           other.payload == this.payload &&
           other.payeeName == this.payeeName &&
@@ -3499,7 +3839,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
 
 class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   final Value<String> id;
+  final Value<String> kind;
   final Value<String> name;
+  final Value<String> description;
   final Value<String> iconKey;
   final Value<String> payload;
   final Value<String> payeeName;
@@ -3520,7 +3862,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   final Value<int> rowid;
   const SavedQrsCompanion({
     this.id = const Value.absent(),
+    this.kind = const Value.absent(),
     this.name = const Value.absent(),
+    this.description = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.payload = const Value.absent(),
     this.payeeName = const Value.absent(),
@@ -3542,7 +3886,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   });
   SavedQrsCompanion.insert({
     required String id,
+    this.kind = const Value.absent(),
     required String name,
+    this.description = const Value.absent(),
     required String iconKey,
     required String payload,
     this.payeeName = const Value.absent(),
@@ -3572,7 +3918,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
        createdAt = Value(createdAt);
   static Insertable<SavedQrRow> custom({
     Expression<String>? id,
+    Expression<String>? kind,
     Expression<String>? name,
+    Expression<String>? description,
     Expression<String>? iconKey,
     Expression<String>? payload,
     Expression<String>? payeeName,
@@ -3594,7 +3942,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
       if (name != null) 'name': name,
+      if (description != null) 'description': description,
       if (iconKey != null) 'icon_key': iconKey,
       if (payload != null) 'payload': payload,
       if (payeeName != null) 'payee_name': payeeName,
@@ -3618,7 +3968,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
 
   SavedQrsCompanion copyWith({
     Value<String>? id,
+    Value<String>? kind,
     Value<String>? name,
+    Value<String>? description,
     Value<String>? iconKey,
     Value<String>? payload,
     Value<String>? payeeName,
@@ -3640,7 +3992,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   }) {
     return SavedQrsCompanion(
       id: id ?? this.id,
+      kind: kind ?? this.kind,
       name: name ?? this.name,
+      description: description ?? this.description,
       iconKey: iconKey ?? this.iconKey,
       payload: payload ?? this.payload,
       payeeName: payeeName ?? this.payeeName,
@@ -3668,8 +4022,14 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
     }
     if (iconKey.present) {
       map['icon_key'] = Variable<String>(iconKey.value);
@@ -3732,7 +4092,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   String toString() {
     return (StringBuffer('SavedQrsCompanion(')
           ..write('id: $id, ')
+          ..write('kind: $kind, ')
           ..write('name: $name, ')
+          ..write('description: $description, ')
           ..write('iconKey: $iconKey, ')
           ..write('payload: $payload, ')
           ..write('payeeName: $payeeName, ')
@@ -5309,6 +5671,565 @@ class ReceiptsCompanion extends UpdateCompanion<ReceiptRow> {
   }
 }
 
+class $InboxEntriesTable extends InboxEntries
+    with TableInfo<$InboxEntriesTable, InboxRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InboxEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noticeIdMeta = const VerificationMeta(
+    'noticeId',
+  );
+  @override
+  late final GeneratedColumn<int> noticeId = GeneratedColumn<int>(
+    'notice_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _flowMeta = const VerificationMeta('flow');
+  @override
+  late final GeneratedColumn<String> flow = GeneratedColumn<String>(
+    'flow',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('none'),
+  );
+  static const VerificationMeta _fireAtMeta = const VerificationMeta('fireAt');
+  @override
+  late final GeneratedColumn<DateTime> fireAt = GeneratedColumn<DateTime>(
+    'fire_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
+  @override
+  late final GeneratedColumn<DateTime> readAt = GeneratedColumn<DateTime>(
+    'read_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    noticeId,
+    title,
+    body,
+    payload,
+    amount,
+    flow,
+    fireAt,
+    readAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inbox_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InboxRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('notice_id')) {
+      context.handle(
+        _noticeIdMeta,
+        noticeId.isAcceptableOrUnknown(data['notice_id']!, _noticeIdMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('flow')) {
+      context.handle(
+        _flowMeta,
+        flow.isAcceptableOrUnknown(data['flow']!, _flowMeta),
+      );
+    }
+    if (data.containsKey('fire_at')) {
+      context.handle(
+        _fireAtMeta,
+        fireAt.isAcceptableOrUnknown(data['fire_at']!, _fireAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fireAtMeta);
+    }
+    if (data.containsKey('read_at')) {
+      context.handle(
+        _readAtMeta,
+        readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InboxRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InboxRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      noticeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notice_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      ),
+      flow: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}flow'],
+      )!,
+      fireAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fire_at'],
+      )!,
+      readAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}read_at'],
+      ),
+    );
+  }
+
+  @override
+  $InboxEntriesTable createAlias(String alias) {
+    return $InboxEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class InboxRow extends DataClass implements Insertable<InboxRow> {
+  final String id;
+
+  /// The OS notice id it came from, so a replan drops the ones not yet due; null for an in-app event.
+  final int? noticeId;
+  final String title;
+  final String body;
+
+  /// Where a tap leads, as `NoticePayload` writes it.
+  final String payload;
+
+  /// The money the notice is about; null when it carries none.
+  final int? amount;
+
+  /// `none`, `out` or `income`: the colour the amount is shown in.
+  final String flow;
+  final DateTime fireAt;
+
+  /// Null until the user has seen it.
+  final DateTime? readAt;
+  const InboxRow({
+    required this.id,
+    this.noticeId,
+    required this.title,
+    required this.body,
+    required this.payload,
+    this.amount,
+    required this.flow,
+    required this.fireAt,
+    this.readAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || noticeId != null) {
+      map['notice_id'] = Variable<int>(noticeId);
+    }
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['payload'] = Variable<String>(payload);
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<int>(amount);
+    }
+    map['flow'] = Variable<String>(flow);
+    map['fire_at'] = Variable<DateTime>(fireAt);
+    if (!nullToAbsent || readAt != null) {
+      map['read_at'] = Variable<DateTime>(readAt);
+    }
+    return map;
+  }
+
+  InboxEntriesCompanion toCompanion(bool nullToAbsent) {
+    return InboxEntriesCompanion(
+      id: Value(id),
+      noticeId: noticeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noticeId),
+      title: Value(title),
+      body: Value(body),
+      payload: Value(payload),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      flow: Value(flow),
+      fireAt: Value(fireAt),
+      readAt: readAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(readAt),
+    );
+  }
+
+  factory InboxRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InboxRow(
+      id: serializer.fromJson<String>(json['id']),
+      noticeId: serializer.fromJson<int?>(json['noticeId']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      payload: serializer.fromJson<String>(json['payload']),
+      amount: serializer.fromJson<int?>(json['amount']),
+      flow: serializer.fromJson<String>(json['flow']),
+      fireAt: serializer.fromJson<DateTime>(json['fireAt']),
+      readAt: serializer.fromJson<DateTime?>(json['readAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'noticeId': serializer.toJson<int?>(noticeId),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'payload': serializer.toJson<String>(payload),
+      'amount': serializer.toJson<int?>(amount),
+      'flow': serializer.toJson<String>(flow),
+      'fireAt': serializer.toJson<DateTime>(fireAt),
+      'readAt': serializer.toJson<DateTime?>(readAt),
+    };
+  }
+
+  InboxRow copyWith({
+    String? id,
+    Value<int?> noticeId = const Value.absent(),
+    String? title,
+    String? body,
+    String? payload,
+    Value<int?> amount = const Value.absent(),
+    String? flow,
+    DateTime? fireAt,
+    Value<DateTime?> readAt = const Value.absent(),
+  }) => InboxRow(
+    id: id ?? this.id,
+    noticeId: noticeId.present ? noticeId.value : this.noticeId,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    payload: payload ?? this.payload,
+    amount: amount.present ? amount.value : this.amount,
+    flow: flow ?? this.flow,
+    fireAt: fireAt ?? this.fireAt,
+    readAt: readAt.present ? readAt.value : this.readAt,
+  );
+  InboxRow copyWithCompanion(InboxEntriesCompanion data) {
+    return InboxRow(
+      id: data.id.present ? data.id.value : this.id,
+      noticeId: data.noticeId.present ? data.noticeId.value : this.noticeId,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      flow: data.flow.present ? data.flow.value : this.flow,
+      fireAt: data.fireAt.present ? data.fireAt.value : this.fireAt,
+      readAt: data.readAt.present ? data.readAt.value : this.readAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InboxRow(')
+          ..write('id: $id, ')
+          ..write('noticeId: $noticeId, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('payload: $payload, ')
+          ..write('amount: $amount, ')
+          ..write('flow: $flow, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('readAt: $readAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    noticeId,
+    title,
+    body,
+    payload,
+    amount,
+    flow,
+    fireAt,
+    readAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InboxRow &&
+          other.id == this.id &&
+          other.noticeId == this.noticeId &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.payload == this.payload &&
+          other.amount == this.amount &&
+          other.flow == this.flow &&
+          other.fireAt == this.fireAt &&
+          other.readAt == this.readAt);
+}
+
+class InboxEntriesCompanion extends UpdateCompanion<InboxRow> {
+  final Value<String> id;
+  final Value<int?> noticeId;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String> payload;
+  final Value<int?> amount;
+  final Value<String> flow;
+  final Value<DateTime> fireAt;
+  final Value<DateTime?> readAt;
+  final Value<int> rowid;
+  const InboxEntriesCompanion({
+    this.id = const Value.absent(),
+    this.noticeId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.flow = const Value.absent(),
+    this.fireAt = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InboxEntriesCompanion.insert({
+    required String id,
+    this.noticeId = const Value.absent(),
+    required String title,
+    required String body,
+    required String payload,
+    this.amount = const Value.absent(),
+    this.flow = const Value.absent(),
+    required DateTime fireAt,
+    this.readAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       body = Value(body),
+       payload = Value(payload),
+       fireAt = Value(fireAt);
+  static Insertable<InboxRow> custom({
+    Expression<String>? id,
+    Expression<int>? noticeId,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? payload,
+    Expression<int>? amount,
+    Expression<String>? flow,
+    Expression<DateTime>? fireAt,
+    Expression<DateTime>? readAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (noticeId != null) 'notice_id': noticeId,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (payload != null) 'payload': payload,
+      if (amount != null) 'amount': amount,
+      if (flow != null) 'flow': flow,
+      if (fireAt != null) 'fire_at': fireAt,
+      if (readAt != null) 'read_at': readAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InboxEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<int?>? noticeId,
+    Value<String>? title,
+    Value<String>? body,
+    Value<String>? payload,
+    Value<int?>? amount,
+    Value<String>? flow,
+    Value<DateTime>? fireAt,
+    Value<DateTime?>? readAt,
+    Value<int>? rowid,
+  }) {
+    return InboxEntriesCompanion(
+      id: id ?? this.id,
+      noticeId: noticeId ?? this.noticeId,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      payload: payload ?? this.payload,
+      amount: amount ?? this.amount,
+      flow: flow ?? this.flow,
+      fireAt: fireAt ?? this.fireAt,
+      readAt: readAt ?? this.readAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (noticeId.present) {
+      map['notice_id'] = Variable<int>(noticeId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (flow.present) {
+      map['flow'] = Variable<String>(flow.value);
+    }
+    if (fireAt.present) {
+      map['fire_at'] = Variable<DateTime>(fireAt.value);
+    }
+    if (readAt.present) {
+      map['read_at'] = Variable<DateTime>(readAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InboxEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('noticeId: $noticeId, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('payload: $payload, ')
+          ..write('amount: $amount, ')
+          ..write('flow: $flow, ')
+          ..write('fireAt: $fireAt, ')
+          ..write('readAt: $readAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5330,6 +6251,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MerchantCategoriesTable merchantCategories =
       $MerchantCategoriesTable(this);
   late final $ReceiptsTable receipts = $ReceiptsTable(this);
+  late final $InboxEntriesTable inboxEntries = $InboxEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5346,6 +6268,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     budgetAlerts,
     merchantCategories,
     receipts,
+    inboxEntries,
   ];
 }
 
@@ -6122,11 +7045,13 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder =
       Value<int?> categoryTone,
       required String walletId,
       Value<String> note,
+      Value<String> title,
       required DateTime occurredAt,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<String> status,
       Value<String?> savedQrId,
+      Value<String?> toWalletId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
       Value<int> rowid,
@@ -6144,11 +7069,13 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
       Value<int?> categoryTone,
       Value<String> walletId,
       Value<String> note,
+      Value<String> title,
       Value<DateTime> occurredAt,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<String> status,
       Value<String?> savedQrId,
+      Value<String?> toWalletId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
       Value<int> rowid,
@@ -6218,6 +7145,11 @@ class $$LedgerTransactionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
     builder: (column) => ColumnFilters(column),
@@ -6240,6 +7172,11 @@ class $$LedgerTransactionsTableFilterComposer
 
   ColumnFilters<String> get savedQrId => $composableBuilder(
     column: $table.savedQrId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get toWalletId => $composableBuilder(
+    column: $table.toWalletId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6318,6 +7255,11 @@ class $$LedgerTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
     builder: (column) => ColumnOrderings(column),
@@ -6340,6 +7282,11 @@ class $$LedgerTransactionsTableOrderingComposer
 
   ColumnOrderings<String> get savedQrId => $composableBuilder(
     column: $table.savedQrId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toWalletId => $composableBuilder(
+    column: $table.toWalletId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6406,6 +7353,9 @@ class $$LedgerTransactionsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
   GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
     builder: (column) => column,
@@ -6422,6 +7372,11 @@ class $$LedgerTransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get savedQrId =>
       $composableBuilder(column: $table.savedQrId, builder: (column) => column);
+
+  GeneratedColumn<String> get toWalletId => $composableBuilder(
+    column: $table.toWalletId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get billPhotoPath => $composableBuilder(
     column: $table.billPhotoPath,
@@ -6485,11 +7440,13 @@ class $$LedgerTransactionsTableTableManager
                 Value<int?> categoryTone = const Value.absent(),
                 Value<String> walletId = const Value.absent(),
                 Value<String> note = const Value.absent(),
+                Value<String> title = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> savedQrId = const Value.absent(),
+                Value<String?> toWalletId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6505,11 +7462,13 @@ class $$LedgerTransactionsTableTableManager
                 categoryTone: categoryTone,
                 walletId: walletId,
                 note: note,
+                title: title,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 status: status,
                 savedQrId: savedQrId,
+                toWalletId: toWalletId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
                 rowid: rowid,
@@ -6527,11 +7486,13 @@ class $$LedgerTransactionsTableTableManager
                 Value<int?> categoryTone = const Value.absent(),
                 required String walletId,
                 Value<String> note = const Value.absent(),
+                Value<String> title = const Value.absent(),
                 required DateTime occurredAt,
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<String> status = const Value.absent(),
                 Value<String?> savedQrId = const Value.absent(),
+                Value<String?> toWalletId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -6547,11 +7508,13 @@ class $$LedgerTransactionsTableTableManager
                 categoryTone: categoryTone,
                 walletId: walletId,
                 note: note,
+                title: title,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 status: status,
                 savedQrId: savedQrId,
+                toWalletId: toWalletId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
                 rowid: rowid,
@@ -6594,12 +7557,18 @@ typedef $$WalletsTableCreateCompanionBuilder = WalletsCompanion Function({
   required String id,
   required String name,
   required int sortOrder,
+  Value<String> kind,
+  Value<int?> creditOwed,
+  Value<DateTime?> creditOwedAt,
   Value<int> rowid,
 });
 typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
   Value<String> id,
   Value<String> name,
   Value<int> sortOrder,
+  Value<String> kind,
+  Value<int?> creditOwed,
+  Value<DateTime?> creditOwedAt,
   Value<int> rowid,
 });
 
@@ -6624,6 +7593,21 @@ class $$WalletsTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get creditOwed => $composableBuilder(
+    column: $table.creditOwed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creditOwedAt => $composableBuilder(
+    column: $table.creditOwedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6651,6 +7635,21 @@ class $$WalletsTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get creditOwed => $composableBuilder(
+    column: $table.creditOwed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creditOwedAt => $composableBuilder(
+    column: $table.creditOwedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WalletsTableAnnotationComposer
@@ -6670,6 +7669,19 @@ class $$WalletsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get creditOwed => $composableBuilder(
+    column: $table.creditOwed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creditOwedAt => $composableBuilder(
+    column: $table.creditOwedAt,
+    builder: (column) => column,
+  );
 }
 
 class $$WalletsTableTableManager
@@ -6703,11 +7715,17 @@ class $$WalletsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int?> creditOwed = const Value.absent(),
+                Value<DateTime?> creditOwedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion(
                 id: id,
                 name: name,
                 sortOrder: sortOrder,
+                kind: kind,
+                creditOwed: creditOwed,
+                creditOwedAt: creditOwedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6715,11 +7733,17 @@ class $$WalletsTableTableManager
                 required String id,
                 required String name,
                 required int sortOrder,
+                Value<String> kind = const Value.absent(),
+                Value<int?> creditOwed = const Value.absent(),
+                Value<DateTime?> creditOwedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion.insert(
                 id: id,
                 name: name,
                 sortOrder: sortOrder,
+                kind: kind,
+                creditOwed: creditOwed,
+                creditOwedAt: creditOwedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6755,7 +7779,9 @@ typedef $$WalletsTableProcessedTableManager =
     >;
 typedef $$SavedQrsTableCreateCompanionBuilder = SavedQrsCompanion Function({
   required String id,
+  Value<String> kind,
   required String name,
+  Value<String> description,
   required String iconKey,
   required String payload,
   Value<String> payeeName,
@@ -6777,7 +7803,9 @@ typedef $$SavedQrsTableCreateCompanionBuilder = SavedQrsCompanion Function({
 });
 typedef $$SavedQrsTableUpdateCompanionBuilder = SavedQrsCompanion Function({
   Value<String> id,
+  Value<String> kind,
   Value<String> name,
+  Value<String> description,
   Value<String> iconKey,
   Value<String> payload,
   Value<String> payeeName,
@@ -6812,8 +7840,18 @@ class $$SavedQrsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6917,8 +7955,18 @@ class $$SavedQrsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7020,8 +8068,16 @@ class $$SavedQrsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get iconKey =>
       $composableBuilder(column: $table.iconKey, builder: (column) => column);
@@ -7119,7 +8175,9 @@ class $$SavedQrsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String> description = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
                 Value<String> payload = const Value.absent(),
                 Value<String> payeeName = const Value.absent(),
@@ -7140,7 +8198,9 @@ class $$SavedQrsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SavedQrsCompanion(
                 id: id,
+                kind: kind,
                 name: name,
+                description: description,
                 iconKey: iconKey,
                 payload: payload,
                 payeeName: payeeName,
@@ -7163,7 +8223,9 @@ class $$SavedQrsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> kind = const Value.absent(),
                 required String name,
+                Value<String> description = const Value.absent(),
                 required String iconKey,
                 required String payload,
                 Value<String> payeeName = const Value.absent(),
@@ -7184,7 +8246,9 @@ class $$SavedQrsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SavedQrsCompanion.insert(
                 id: id,
+                kind: kind,
                 name: name,
+                description: description,
                 iconKey: iconKey,
                 payload: payload,
                 payeeName: payeeName,
@@ -8223,6 +9287,288 @@ typedef $$ReceiptsTableProcessedTableManager =
       ReceiptRow,
       PrefetchHooks Function()
     >;
+typedef $$InboxEntriesTableCreateCompanionBuilder =
+    InboxEntriesCompanion Function({
+      required String id,
+      Value<int?> noticeId,
+      required String title,
+      required String body,
+      required String payload,
+      Value<int?> amount,
+      Value<String> flow,
+      required DateTime fireAt,
+      Value<DateTime?> readAt,
+      Value<int> rowid,
+    });
+typedef $$InboxEntriesTableUpdateCompanionBuilder =
+    InboxEntriesCompanion Function({
+      Value<String> id,
+      Value<int?> noticeId,
+      Value<String> title,
+      Value<String> body,
+      Value<String> payload,
+      Value<int?> amount,
+      Value<String> flow,
+      Value<DateTime> fireAt,
+      Value<DateTime?> readAt,
+      Value<int> rowid,
+    });
+
+class $$InboxEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $InboxEntriesTable> {
+  $$InboxEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get noticeId => $composableBuilder(
+    column: $table.noticeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get flow => $composableBuilder(
+    column: $table.flow,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fireAt => $composableBuilder(
+    column: $table.fireAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InboxEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $InboxEntriesTable> {
+  $$InboxEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get noticeId => $composableBuilder(
+    column: $table.noticeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get flow => $composableBuilder(
+    column: $table.flow,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fireAt => $composableBuilder(
+    column: $table.fireAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InboxEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InboxEntriesTable> {
+  $$InboxEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get noticeId =>
+      $composableBuilder(column: $table.noticeId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get flow =>
+      $composableBuilder(column: $table.flow, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fireAt =>
+      $composableBuilder(column: $table.fireAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get readAt =>
+      $composableBuilder(column: $table.readAt, builder: (column) => column);
+}
+
+class $$InboxEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InboxEntriesTable,
+          InboxRow,
+          $$InboxEntriesTableFilterComposer,
+          $$InboxEntriesTableOrderingComposer,
+          $$InboxEntriesTableAnnotationComposer,
+          $$InboxEntriesTableCreateCompanionBuilder,
+          $$InboxEntriesTableUpdateCompanionBuilder,
+          (
+            InboxRow,
+            BaseReferences<_$AppDatabase, $InboxEntriesTable, InboxRow>,
+          ),
+          InboxRow,
+          PrefetchHooks Function()
+        > {
+  $$InboxEntriesTableTableManager(_$AppDatabase db, $InboxEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InboxEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InboxEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InboxEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int?> noticeId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<int?> amount = const Value.absent(),
+                Value<String> flow = const Value.absent(),
+                Value<DateTime> fireAt = const Value.absent(),
+                Value<DateTime?> readAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InboxEntriesCompanion(
+                id: id,
+                noticeId: noticeId,
+                title: title,
+                body: body,
+                payload: payload,
+                amount: amount,
+                flow: flow,
+                fireAt: fireAt,
+                readAt: readAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int?> noticeId = const Value.absent(),
+                required String title,
+                required String body,
+                required String payload,
+                Value<int?> amount = const Value.absent(),
+                Value<String> flow = const Value.absent(),
+                required DateTime fireAt,
+                Value<DateTime?> readAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InboxEntriesCompanion.insert(
+                id: id,
+                noticeId: noticeId,
+                title: title,
+                body: body,
+                payload: payload,
+                amount: amount,
+                flow: flow,
+                fireAt: fireAt,
+                readAt: readAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InboxEntriesTable, InboxRow>(table),
+                  BaseReferences<_$AppDatabase, $InboxEntriesTable, InboxRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InboxEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InboxEntriesTable,
+      InboxRow,
+      $$InboxEntriesTableFilterComposer,
+      $$InboxEntriesTableOrderingComposer,
+      $$InboxEntriesTableAnnotationComposer,
+      $$InboxEntriesTableCreateCompanionBuilder,
+      $$InboxEntriesTableUpdateCompanionBuilder,
+      (InboxRow, BaseReferences<_$AppDatabase, $InboxEntriesTable, InboxRow>),
+      InboxRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8252,4 +9598,6 @@ class $AppDatabaseManager {
       $$MerchantCategoriesTableTableManager(_db, _db.merchantCategories);
   $$ReceiptsTableTableManager get receipts =>
       $$ReceiptsTableTableManager(_db, _db.receipts);
+  $$InboxEntriesTableTableManager get inboxEntries =>
+      $$InboxEntriesTableTableManager(_db, _db.inboxEntries);
 }

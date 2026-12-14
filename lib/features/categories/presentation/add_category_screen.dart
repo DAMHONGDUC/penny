@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +18,8 @@ import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/category_suggestions.dart';
+import '../domain/entities/category.dart';
 import '../domain/enums/category_enums.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
@@ -34,7 +38,8 @@ class AddCategoryScreen extends ConsumerStatefulWidget {
 
 class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
   final TextEditingController _name = TextEditingController();
-  String _iconKey = AppIcons.pickable.first;
+  String _iconKey = AppIcons.defaultKey;
+  final Random _random = Random();
 
   /// Null until the user picks one: the colour then follows the icon.
   int? _tone;
@@ -54,6 +59,10 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int month = DateTime.now().month;
+    final Set<String> taken = (ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), widget.kind))).value ?? const <Category>[])
+        .map((Category c) => c.name.toLowerCase())
+        .toSet();
+    final List<CategorySuggestion> suggestions = CategorySuggestions.of(widget.kind).where((CategorySuggestion s) => !taken.contains(s.name.toLowerCase())).toList();
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -66,7 +75,33 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
                   Center(child: CategoryBadge(iconKey: _iconKey, tone: _tone)),
-                  SizedBox(height: AppSpacing.h24),
+                  SizedBox(height: AppSpacing.h16),
+                  if (suggestions.isNotEmpty) ...<Widget>[
+                    AppSectionHeader(l10n.catSuggestions),
+                    SizedBox(height: AppSpacing.h8),
+                    // A tap fills the name and icon; the colour follows the icon until the user picks one.
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: <Widget>[
+                          for (final (int index, CategorySuggestion s) in suggestions.indexed) ...<Widget>[
+                            if (index > 0) SizedBox(width: AppSpacing.w8),
+                            AppChoiceChip(
+                              label: s.name,
+                              leading: AppIcon(AppIcons.forCategory(s.iconKey), size: AppIconSize.small, color: palette.categoryColor(s.iconKey)),
+                              selected: _name.text.trim() == s.name,
+                              onTap: () => setState(() {
+                                _name.text = s.name;
+                                _iconKey = s.iconKey;
+                                _tone = null;
+                              }),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.h16),
+                  ],
                   AppSectionHeader(l10n.catNameLabel.toUpperCase()),
                   SizedBox(height: AppSpacing.h8),
                   AppTextField(
@@ -78,9 +113,15 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                     onChanged: (String _) => setState(() {}),
                   ),
                   SizedBox(height: AppSpacing.h16),
-                  Wrap(
-                    spacing: AppSpacing.w8,
-                    runSpacing: AppSpacing.h8,
+                  AppSectionHeader(l10n.catIconHeader),
+                  SizedBox(height: AppSpacing.h8),
+                  // Many icons, so three rows show and the rest scroll; the plain tag first is the default when none fits.
+                  SizedBox(
+                    height: AppSpacing.categoryCircle * 3 + AppSpacing.h8 * 2,
+                    child: GridView.count(
+                    crossAxisCount: 6,
+                    mainAxisSpacing: AppSpacing.h8,
+                    crossAxisSpacing: AppSpacing.w8,
                     children: <Widget>[
                       for (final (int index, String key) in AppIcons.pickable.indexed)
                         Semantics(
@@ -98,8 +139,18 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                         ),
                     ],
                   ),
+                  ),
                   SizedBox(height: AppSpacing.sectionGap),
-                  AppSectionHeader(l10n.catToneHeader),
+                  Row(
+                    children: <Widget>[
+                      Expanded(child: AppSectionHeader(l10n.catToneHeader)),
+                      TextButton.icon(
+                        onPressed: _randomTone,
+                        icon: AppIcon(AppIcons.shuffle, size: AppIconSize.small, color: palette.primary),
+                        label: Text(l10n.catToneRandom, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                      ),
+                    ],
+                  ),
                   SizedBox(height: AppSpacing.h8),
                   CategoryTonePicker(selected: CategoryTones.resolve(_iconKey, _tone), onChanged: (int tone) => setState(() => _tone = tone)),
                   SizedBox(height: AppSpacing.sectionGap),
@@ -143,6 +194,15 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
         ),
       ),
     );
+  }
+
+  /// Any colour but the one showing, so the button always changes something.
+  void _randomTone() {
+    final int current = CategoryTones.resolve(_iconKey, _tone);
+    final int next = (current + 1 + _random.nextInt(CategoryTones.count - 1)) % CategoryTones.count;
+
+    AppMotion.selection();
+    setState(() => _tone = next);
   }
 
   Future<void> _add() async {

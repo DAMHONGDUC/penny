@@ -1,8 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 // Flutter's shortcuts library has a LockState too.
 import 'package:material_ui/material_ui.dart' hide LockState;
 
+import '../../features/transactions/domain/entities/transaction_record.dart';
+import '../../features/wallets/presentation/add_wallet_screen.dart';
+import '../../features/wallets/presentation/wallet_screen.dart';
+import '../../features/wallets/presentation/wallets_screen.dart';
+import '../../features/savings/domain/savings_goal.dart';
+import '../../features/savings/presentation/savings_goal_screen.dart';
 import '../../features/categories/domain/enums/category_enums.dart';
 import '../utils/money_utils.dart';
 import '../../features/bills/presentation/bills_screen.dart';
@@ -14,6 +22,7 @@ import '../../features/payment_methods/presentation/apple_pay_screen.dart';
 import '../../features/payment_methods/presentation/payment_methods_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bill_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
+import '../../features/fixed_bills/presentation/fixed_bill_detail_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
 import '../../features/lock/providers.dart';
 import '../../features/qr/domain/payment_qr.dart';
@@ -22,14 +31,12 @@ import '../../features/qr/presentation/qr_confirm_screen.dart';
 import '../../features/qr/presentation/scan_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/stats/presentation/stats_screen.dart';
-import '../../features/storage_mode/domain/storage_mode.dart';
-import '../../features/storage_mode/presentation/storage_mode_screen.dart';
-import '../../features/storage_mode/providers.dart';
 import '../../features/transactions/presentation/add_transaction_screen.dart';
 import '../../features/transactions/presentation/home_screen.dart';
 import '../../features/transactions/presentation/search_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/providers.dart';
 import 'app_routes.dart';
@@ -41,7 +48,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 
   ref
     ..listen<bool>(onboardedProvider, (bool? _, bool _) => gateChanged.value++)
-    ..listen<StorageMode?>(storageModeProvider, (StorageMode? _, StorageMode? _) => gateChanged.value++)
     ..listen<LockState>(lockProvider, (LockState? _, LockState _) => gateChanged.value++)
     ..onDispose(gateChanged.dispose);
 
@@ -52,13 +58,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       location: state.matchedLocation,
       target: state.uri.toString(),
       next: state.uri.queryParameters[AppRoutes.nextParam],
-      mode: ref.read(storageModeProvider),
       onboarded: ref.read(onboardedProvider),
       locked: ref.read(lockProvider).locked,
     ),
     routes: <RouteBase>[
       GoRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) => const OnboardingScreen()),
-      GoRoute(path: AppRoutes.storage, builder: (BuildContext _, GoRouterState _) => const StorageModeScreen()),
       GoRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) => const LockScreen()),
       StatefulShellRoute.indexedStack(
         builder: (BuildContext _, GoRouterState _, StatefulNavigationShell shell) => AppShell(shell: shell),
@@ -76,10 +80,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.add,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: AddTransactionScreen(
-            camera: state.uri.queryParameters[AppRoutes.photoParam] == AppRoutes.cameraPhoto,
+            photo: state.extra is Uint8List ? state.extra! as Uint8List : null,
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
-            note: state.uri.queryParameters[AppRoutes.noteParam],
+            title: state.uri.queryParameters[AppRoutes.noteParam],
             fromShortcut: state.uri.queryParameters.containsKey(AppRoutes.amountParam) && !state.uri.queryParameters.containsKey(AppRoutes.sampleParam),
+            toWalletId: state.uri.queryParameters[AppRoutes.toWalletParam],
           ),
         ),
       ),
@@ -88,7 +93,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
           fullscreenDialog: true,
-          child: ScanScreen(pick: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.pickMode),
+          child: ScanScreen(
+            pick: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.pickMode,
+            receipt: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.receiptMode,
+          ),
         ),
       ),
       GoRoute(
@@ -102,11 +110,29 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.fixedBill,
         pageBuilder: (BuildContext _, GoRouterState state) =>
-            MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: FixedBillScreen(id: state.uri.queryParameters[AppRoutes.idParam])),
+            MaterialPage<void>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: FixedBillScreen(
+            id: state.uri.queryParameters[AppRoutes.idParam],
+            kind: CategoryKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? CategoryKind.expense,
+          ),
+        ),
       ),
       GoRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) => const FixedBillsScreen()),
+      GoRoute(
+        path: AppRoutes.fixedBillDetail,
+        builder: (BuildContext _, GoRouterState state) => FixedBillDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? ''),
+      ),
       GoRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) => const PendingScreen()),
+      GoRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) => const NotificationsScreen()),
       GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) => const BudgetScreen()),
+      GoRoute(
+        path: AppRoutes.savings,
+        builder: (BuildContext _, GoRouterState state) => SavingsGoalScreen(
+          pot: SavingsPot.values.asNameMap()[state.uri.queryParameters[AppRoutes.potParam]] ?? SavingsPot.savings,
+        ),
+      ),
       GoRoute(path: AppRoutes.search, builder: (BuildContext _, GoRouterState _) => const SearchScreen()),
       GoRoute(
         path: AppRoutes.transaction,
@@ -117,6 +143,16 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) => const ApplePayScreen()),
       GoRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) => const PaymentMethodsScreen()),
       GoRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) => const ManageCategoriesScreen()),
+      GoRoute(path: AppRoutes.wallets, builder: (BuildContext _, GoRouterState _) => const WalletsScreen()),
+      GoRoute(path: AppRoutes.wallet, builder: (BuildContext _, GoRouterState state) => WalletScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '')),
+      GoRoute(
+        path: AppRoutes.addWallet,
+        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: AddWalletScreen(kind: WalletKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? WalletKind.standard),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.addCategory,
         builder: (BuildContext _, GoRouterState state) => AddCategoryScreen(
@@ -132,20 +168,15 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 });
 
 final class AppRouter {
-  /// First launch → welcome pages, then the storage choice; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
+  /// First launch → welcome pages; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
   static String? redirect({
     required String location,
-    required StorageMode? mode,
     required bool locked,
     bool onboarded = true,
     String? target,
     String? next,
   }) {
-    if (mode == null) {
-      final String first = onboarded ? AppRoutes.storage : AppRoutes.welcome;
-
-      return location == first ? null : first;
-    }
+    if (!onboarded) return location == AppRoutes.welcome ? null : AppRoutes.welcome;
     if (locked) {
       if (location == AppRoutes.lock) return null;
       final bool keep = target != null && location != AppRoutes.home && !AppRoutes.gates.contains(location);

@@ -11,16 +11,25 @@ final class BankApp {
   /// The bank app's own URL scheme link, opened straight into the app.
   /// The same scheme on iOS and Android.
   final String? appLink;
+
+  /// The bank's app icon from the App Store, or null when it has no app (the plain bank icon shows then).
+  String? get logoAsset => BankDirectory.noApp.contains(bin) ? null : '${BankDirectory.logoFolder}$bin.png';
 }
 
 /// Banks by BIN, for bank transfer codes; an unknown BIN still pays, it just shows the number.
 final class BankDirectory {
+  /// Where the bank app icons live, named by BIN: each bank's own App Store icon (160 px).
+  static const String logoFolder = 'assets/banks/';
+
+  /// Banks with no app of their own on the App Store (Ubank closed its app).
+  static const Set<String> noApp = <String>{'546035'};
+
   static const List<BankApp> all = <BankApp>[
     BankApp(bin: '970436', name: 'Vietcombank', walletId: 'vcb', appLink: 'vietcombankmobile://'),
     BankApp(bin: '970415', name: 'VietinBank', walletId: 'vietinbank', appLink: 'vietinbankipay://'),
     BankApp(bin: '971025', name: 'MoMo', walletId: 'momo', appLink: 'momo://'),
-    BankApp(bin: '970418', name: 'BIDV', appLink: 'bidv.smartbanking.partner://payment'),
-    BankApp(bin: '970407', name: 'Techcombank', appLink: 'tcb://applink'),
+    BankApp(bin: '970418', name: 'BIDV', walletId: 'bidv', appLink: 'bidv.smartbanking.partner://payment'),
+    BankApp(bin: '970407', name: 'Techcombank', walletId: 'tcb', appLink: 'tcb://applink'),
     BankApp(bin: '970422', name: 'MB Bank', appLink: 'mbbank://'),
     BankApp(bin: '970416', name: 'ACB', appLink: 'acbone://'),
     // Named only, so the confirm screen can say who receives the money; Penny has no wallet or app link for them yet.

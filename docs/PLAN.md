@@ -87,14 +87,15 @@ App                      Cloud Functions                 Firestore
 
 | Situation | Handling |
 |---|---|
-| App opened online | Steps 1–8, on every launch / resume after 5 minutes |
-| App opened offline | Face ID signs a local nonce, verified with the on-device public key → UI opens, **cache read-only**; writes wait until online with a fresh token |
+| Sign-in | Steps 0–8 once, right after Google / Apple sign-in |
+| Sync with claims under 29 days old | No Face ID: the sync runs on the existing token |
+| Sync with older claims | Automatic sync skips and the card says Face ID is needed; **Sync now** runs steps 1–8, then syncs |
+| Device key gone (Face ID re-enrolled, reinstall) | The device signs out; the next sign-in registers a new key |
+| Offline | Nothing to do: the app reads and writes the device database; the sync waits for the network |
 | Sign out another device | Delete `devices/{deviceId}` → that device cannot get new challenges; its old token dies within 30 days (or `revokeRefreshTokens(uid)` to cut every device now) |
 | Development on the simulator | No Secure Enclave → `devUnlock` function **deployed to `penny-dev` only**, returns a token without a signature |
 
-**Why block writes offline:** Firestore evaluates pending writes at sync time. If the token then lacks valid claims, the writes are **permanently rejected** and data is lost. A 30-day claim + read-only offline removes that risk.
-
-In local-only mode none of §2.1 runs: see §2.3.
+§2.1 only guards the cloud copy. The app lock is always `local_auth` (§2.3), signed in or not, and nothing is written to Firestore outside a sync, so no write can be refused later.
 
 ### 2.2 Folder layout
 
@@ -104,10 +105,10 @@ penny/
     app/            router (go_router), theme (tokens, motion.dart), bootstrap, flavor config
     core/           logger, errors, constants, firebase init, month_key, db/ (drift schema + migrations)
     features/
-      storage_mode/ first-launch choice, StorageMode provider, cloud ⇄ local migration
+      sync/         offline-first sync with the account's cloud copy, server unlock (§2.1)
       backup/       local mode: encrypted export / import
       auth/         Google + Apple, linking, account deletion
-      lock/         Face ID + server challenge, lock screen
+      lock/         `local_auth` app lock, lock screen
       categories/   templates, ensureMonth, category management
       wallets/      seeded wallets
       transactions/ CRUD, list, "Needs confirmation"
@@ -127,46 +128,48 @@ penny/
   docs/
 ```
 
-Each feature exposes only its public surface (repository interface + providers); no feature imports another feature's `data/`. Each repository has two implementations, `Cloud…Repository` (Firestore) and `Local…Repository` (drift); only the `storage_mode` provider chooses between them.
+Each feature exposes only its public surface (repository interface + providers); no feature imports another feature's `data/`. Every repository is a `Local…Repository` (drift); only `sync/` talks to Firestore.
 
-### 2.3 Local-only mode
+### 2.3 Offline first, optional sync
 
-The user picks a mode on the first screen: **Only on this device** (no account) or **Sync to the cloud** (Google / Apple sign-in, several devices). Data never leaves the device in local mode, except a bill photo sent to AI after the user agrees.
+**Decided:** the device database is the only source the app reads and writes. There is no first-launch storage choice; the welcome pages lead straight to Home. Signing in with Google or Apple (Settings → Sao lưu & đồng bộ) is optional and only adds a cloud copy that syncs **every 6 hours** and when the user taps **Đồng bộ ngay**.
 
-**Decided:** two repository implementations behind one interface, not a local-first database that syncs. A home-made sync engine (conflicts, deletes, two devices offline) is weeks of work and the main source of bugs in apps like this; Firestore already syncs cloud mode.
-
-| Area | Cloud mode | Local-only mode |
+| Area | Signed out | Signed in |
 |---|---|---|
-| Account | Google / Apple | None. Firebase Auth is never called |
-| Source of truth | Firestore (offline cache) | drift (SQLite) in the app's documents folder |
-| `ensureMonth()` | `WriteBatch` + fixed IDs (§1.1 #2) | One SQLite transaction, same fixed IDs |
-| Bill photos | Storage `users/{uid}/` | App documents folder |
-| Face ID / fingerprint | Server challenge + custom token (§2.1) | `local_auth` gate only, see below |
-| Receipt dedupe | `receipts/{bankKey_txId}` doc | `receipts` table, primary key `bankKey_txId` |
-| Statistics | Computed on the client (§1.2 #12) | Same code, SQL `GROUP BY` |
-| Bill scan (Gemini) | Allowed | Off until the user agrees, see below |
-| Backup | Firestore | Encrypted export file the user saves where they want |
-| OS backups (iCloud Backup, Android Auto Backup) | Not needed | **Excluded by default**; a setting turns them on |
-| Delete | Delete account (§1.1 #6) | Delete all data on this device |
+| Source of truth | drift (SQLite) in the app's documents folder | Same; Firestore holds a copy |
+| Bill photos | App documents folder | Same; the sync uploads missing ones to Storage `users/{uid}/bills/` and downloads ones this device lacks |
+| App lock | `local_auth`, see below | Same |
+| Backup | Encrypted `.penny` file | Same, plus the cloud copy |
+| Delete | Delete all data on this device | Delete account removes the cloud copy; the device data stays |
 
-**Biometric lock in local mode.** `local_auth` (Face ID / BiometricPrompt) gates the UI on launch and on resume after 5 minutes. The database key is **not** bound to biometrics: re-enrolling Face ID or a fingerprint invalidates such a key, and with no cloud copy that would destroy the user's data. The database file relies on the OS encryption (iOS Data Protection, Android file-based encryption), as in §1.2 #7.
+**How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write outside a sync.
 
-**Bill scan in local mode.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings. Firebase AI Logic still needs App Check; if its per-user rate limit needs a user, use Anonymous Auth for that call only — it writes nothing to Firestore. Verify this in the week 1 spike.
+| Cloud changed since last sync? | Device changed? | Action |
+|---|---|---|
+| Cloud empty | — | Upload |
+| No | No | Nothing |
+| No | Yes | Upload, deleting cloud documents the device no longer has |
+| Yes | No | Download, replacing the device data |
+| Yes | Yes | Merge: add the cloud records the device lacks, keep the device copy where both have one, then upload |
 
-**Backup and migration.**
+A merge never loses a record, but a record deleted on one device while the other also changed may come back. A first sign-in on a phone that already has records is a merge, so nothing on either side is lost. Signing out forgets the revision and the device key; the data stays on the device.
+
+**When it runs.** On launch, every 15 minutes while the app is open, and when it comes back to the front — each time only if 6 hours have passed. iOS gives no guaranteed background run, so a phone that is never opened does not sync. Sample data never syncs.
+
+**Biometric lock.** `local_auth` (Face ID / BiometricPrompt) gates the UI on launch and on resume after 5 minutes, when the user turns it on. The database key is **not** bound to biometrics: re-enrolling Face ID or a fingerprint invalidates such a key, and that would destroy the user's data. The database file relies on the OS encryption (iOS Data Protection, Android file-based encryption), as in §1.2 #7.
+
+**Bill scan.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings.
+
+**Backup and export.**
 
 | Action | How |
 |---|---|
 | Full backup | All tables + photos → one `.penny` file (zip), encrypted with AES-GCM using a key from the user's passphrase (Argon2id). Saved through the share sheet (Files, iCloud Drive, Google Drive — the user's choice, not ours) |
-| Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, wallet, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
+| Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, payment source, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
 | Import | Into an empty local database only; otherwise ask "Replace all data on this device?" |
 | Reminder | Banner on Home when the last export is older than 30 days |
-| Local → cloud | Sign in, then upload with the same IDs in batches of 400 (`set` is idempotent, so a retry after a failure is safe), then switch the mode and keep the local file until the first successful sync |
-| Cloud → local | Download every collection into drift, switch the mode, then offer to delete the cloud account (§1.1 #6) |
 
-Data export lives in Settings of local mode, as asked. The CSV / PDF code has no storage dependency, so cloud mode can show the same screen later at no extra cost.
-
-**Privacy.** In local mode turn off Analytics collection; keep Crashlytics only if it is opt-in, as it is a network call. App Privacy labels and the Play Data safety form describe the whole app, so they still list what cloud mode collects; the store description and the privacy policy say that local mode sends nothing.
+**Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees. Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores.
 
 ### 2.4 Daily budget and alerts
 
@@ -276,9 +279,15 @@ Not used: Lottie or other full-screen animations, confetti, parallax, looping sh
 ---
 
 
-### 2.8 Fixed bills (saved QR codes)
+### 2.8 Recurring income and expenses ("Thu chi cố định")
 
-Bills paid to the same QR every month — rent, electricity, water, internet, school fees — are a feature of their own: saved once, with a deadline and reminders, then paid from a list instead of scanned again.
+Bills paid to the same QR every month — rent, electricity, water, internet, school fees — are a feature of their own: saved once, with a deadline and reminders, then paid from a list instead of scanned again. Money that comes in on a schedule — a salary, rent received — is kept the same way, as a fixed income.
+
+**Kind.** Each item is an expense or an income (`kind`, schema v10; older rows and cloud documents read as `expense`). Its category is of the same kind. An income has no QR code, its source row reads "Nhận vào", its amount shows green (a fixed expense stays yellow), and its reminders carry no Trả ngay / Đã trả buttons. The scan screen lists only fixed expenses.
+
+**List** ("Thu chi cố định", the home quick action "Cố Định"): a Chi | Thu toggle on top shows one kind at a time; the add button adds that kind. Each row shows the name, its source, where it stands (paid, due, overdue) with its due date, and the amount. A tap opens the detail.
+
+**Detail** (`/fixed-bill-detail`): edited in place and saved at once, the reminders planned again. Cards: the name and an optional description (schema v13), each typed in place behind a pencil, with this period's status; this period's amount, behind a pencil too; the details — category, source, amount mode, repeat, due, reminders. The category is picked in the transaction screens' category sheet (picking the other kind moves the item to it); every other row opens its editor (chips, segments, day strip, wheel) right under it. No payee card: the code stays on the item for the scan screen's pay flow. One bottom action, "Đã chi" or "Đã thu", records the transaction now (title = name, description = description) and closes the next unpaid period (`payBillNow`); there is no bank app button. The delete link sits under the cards. Reminder taps open the detail. The full form (`/fixed-bill`) is only for adding one.
 
 **One way in: the "Thêm hoá đơn cố định" screen.** A QR becomes a fixed bill only on that screen; nothing is saved silently. Three doors open it:
 
@@ -289,6 +298,12 @@ Bills paid to the same QR every month — rent, electricity, water, internet, sc
 | "Hoá đơn cố định" switch on the QR confirm screen, turned on | QR, recipient and amount already filled; back to the confirm screen after "Lưu" |
 
 **Editing** (screen 19) opens from: the "Sửa" button beside the confirm screen's fixed bill switch when paying a fixed bill, a long press on a row in the scan screen's list, and Settings → Hoá đơn cố định. Turning the confirm screen's switch off asks before deleting the fixed bill; the switch is hidden for a dynamic one-time QR.
+
+**Paying** (the confirm screen for a fixed bill): the QR is optional; category and wallet are chips on the screen, never a sheet; the amount is this period's and always editable (a `fixed` bill keeps its own amount, a `last` bill remembers the new one). Two bottom actions: "Đã trả" records the payment as paid now and closes the bill's next unpaid period with no bank app, and "Lưu & mở {bank}" saves it pending and opens the bank app as before. With no bank behind the wallet, "Đã trả" is the only action.
+
+**Sources** (Settings → Nguồn tiền): eleven are seeded, in this first order: Tiền mặt (a stack-of-notes mark), Vietcombank, VietinBank, BIDV, Techcombank, MoMo, then the credit lines Vietcombank Credit, VietinBank Credit, BIDV Credit, Techcombank Credit and MoMo Ví Trả Sau, each with its bank's mark and a card badge, owing nothing (v9 adds the missing ones to an existing install, after its sources). Lists show them in three parts, split by a full-width line: cash, the accounts (with any ordinary source the user adds), the credit lines; a source moves only within its part. Holding a source and dragging it sets the order every source list and chip row follows.
+
+**Credit cards** (Settings → Nguồn tiền): the user adds sources; a credit card keeps its debt. Owed = `creditOwed` as last set + paid transactions on the card since `creditOwedAt` (income on it is a refund) − paid "Trả nợ thẻ" transactions whose `toWalletId` is the card. "Cập nhật số dư" sets the figure and restarts the count; "Trả thẻ" opens the add screen on the Trả nợ thẻ category with the card picked. A card payment stays out of spending (§3), so the purchases are not counted twice.
 
 ```text
 "+ Thêm" ──▶ Thêm hoá đơn cố định ──(1) QR: Quét / Từ ảnh ──▶ read the payment QR (static only)
@@ -355,6 +370,22 @@ notification tap ──(4) "Trả ngay" → QR confirm, prefilled · "Đã trả
 
 **Data.** Cloud `users/{uid}/saved_qrs/{id}`; local, a `saved_qrs` table in drift. Included in the `.penny` backup and the migration; **not** in CSV/PDF export (an account number has no place in a spending report). The payload may hold a bank account number, not a secret, but the list sits behind the app lock like everything else. Schema v5 keeps only the payload and `payee_name` (was `account_name`); bank and account are read from the payload when it is a bank transfer code. Schema v6 adds two notification master switches, each saved on its own: `remind_on` per fixed bill (off silences that bill's reminders and keeps its days, time and overdue option) and `notify` on the daily budget settings (off sends no 80% / 100% notice and keeps both options). Each shows on its row as a bell badge on the leading icon. Notifications, camera and photos are asked for after onboarding; a permission refused before opens a guide sheet with an Open Settings button.
 
+### 2.9 Notifications screen (inbox)
+
+```text
+budget / bill / savings services ──Notice──▶ InboxNotificationGateway ──▶ LocalNotificationGateway (OS)
+                                                     └──▶ inbox_entries (drift, v12)
+TransactionActions.add / confirmPending ──InboxNotes──▶ inbox_entries
+inbox_entries ──▶ Home bell (unread badge) ──▶ /notifications ──tap──▶ mark read + NoticeRouter
+```
+
+1. Every notice the app raises is kept in `inbox_entries` (schema v12), **on the device only**: not synced, not in the backup.
+2. A scheduled notice is stored when it is planned, with `fire_at` in the future, and is listed only once that time has passed. A replan or cancel drops the rows of that notice id that are not due yet; what already fired stays.
+3. Transactions raise no OS notice, but they are kept in the inbox too: spent, received, waiting for confirmation, confirmed. Each one names its amount.
+4. The OS text still follows "hide amounts" (§2.4, §2.8 point 5). The inbox always shows the amount: as the full budget text, or as a coloured amount on the row (out red, in green, fixed bill yellow).
+5. Unread rows are tinted and dotted. A tap marks the row read and opens its payload through `NoticeRouter`: `bill` opens the fixed bill, `budget` the budget, `savings` the savings goal, `tx:<id>` the transaction, `pending` the confirm list. "Mark all read" sits at the bottom while anything is unread.
+6. The Home bell shows the unread count ("9+" above 9). It refreshes when the app resumes, so a notice that fell due in the background is counted.
+
 ## 3. Firestore – changes from the spec
 
 ```text
@@ -364,16 +395,17 @@ users/{uid}
   category_templates/{catId}    as in spec; default set below
   months/{yyyy-MM}
     categories/{catId}          catId = template ID (fixed)
-  wallets/{walletId}            name, type, bankKey          (balance: v1.1)
+  wallets/{walletId}            name, sortOrder, kind (standard | credit), creditOwed, creditOwedAt   ← v8: the user adds sources; a credit card keeps its debt
   merchants/{bin_account}       name, lastCategoryId
   transactions/{id}
     amount (int, in đồng)
     occurredAt  ← NEW, monthKey derived from it
     createdAt, updatedAt, paidAt
     billPhoto   ← NEW: {storagePath, sha256, source: camera|share|library, inAlbum} (§2.6)
+    toWalletId  ← v8: for a Trả nợ thẻ payment, the credit card it pays off
     ...other fields as in spec
   receipts/{bankKey_txId}       ← NEW: transactionId, amount, occurredAt, source
-  saved_qrs/{id}                ← NEW: name, icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
+  saved_qrs/{id}                ← NEW: kind (v10; missing = expense), name, description (v13), icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
   settings/budget               ← NEW: dailyAmount, excludedCategoryIds, alertAt80, alertOver, hideAmounts (§2.4)
 ```
 
@@ -383,7 +415,7 @@ users/{uid}
 | Firestore rules | Own `users/{uid}` only; every path except `devices` requires the `deviceId` + `unlockedAt` ≤ 30 days claims (§2.1); `challenges/` denied to clients. Field checks: `amount` int > 0, `type` ∈ {expense, income}, `monthKey` matches `^\d{4}-\d{2}$` |
 | Storage rules | `users/{uid}/**` only, same claims as Firestore, `image/*`, < 2 MB |
 
-**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 13: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Sức khoẻ `health` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Tiết kiệm `savings` · Trả nợ thẻ `card_payment` · Khác `other`. Income, 4: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. Nhà cửa, Hoá đơn, Tiết kiệm and Trả nợ thẻ start excluded from the daily budget (§2.4).
+**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 16: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Du lịch `travel` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Sức khoẻ `health` · Thể thao `sport` · Tiết kiệm `savings` · Đầu tư `invest` (stocks, gold; kept out of spending like Tiết kiệm, with its own monthly goal) · Trả nợ thẻ `card_payment` · Khác `other`. Income, 5: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Freelancer `freelance` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. The add screen's grid shows the first nine and a "Khác" tile that opens the rest in a sheet, Sức khoẻ among them. Schema v7 moves an existing device the same way: Travel takes Health's slot from the current month on, earlier months keep their list. Schema v10 adds Thể thao and Freelancer the same way, each before its kind's Khác. Nhà cửa, Hoá đơn, Tiết kiệm and Trả nợ thẻ start excluded from the daily budget (§2.4).
 
 Two categories move money rather than spend it, so stats treat them apart:
 
@@ -431,9 +463,9 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 | Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore, icon change; a colour picked apart from the icon (schema v4: `tone` on categories, `categoryTone` snapshot on transactions, cloud field `tone`; null follows the icon, restore defaults clears it) | — |
 | Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan |
 | Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
-| Cloud mode | `firebase_core`, `firebase_auth`, `cloud_firestore`; Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Apple / Google sign-in through `signInWithProvider` (no extra SDK), from the cloud card once Firebase is set up; a `Cloud…Repository` behind each of the 6 repository interfaces, chosen by `cloudStoreProvider` (cloud mode + signed in + sample data off); writes not awaited (logged when they land) so screens work offline; defaults seeded once per account; `firebase/firestore.rules` with the §2.1 claims and the transaction field checks; queries need no composite index; bill photos in Storage at `users/{uid}/bills/` (`firebase_storage`, `firebase/storage.rules` with the same claims, JPEG under 5 MB): uploaded after each save without waiting (a failed upload waits in a per-account queue and is sent again when the app opens, resumes or unlocks), fetched when a phone lacks the file, deleted with the transaction | Firebase config files and URL scheme, merging an account that already has data asks nothing: the device copy wins per id |
-| Account §2.3 | Settings → Tài khoản (cloud mode): sign out (mode reset, key forgotten, data stays in the cloud), delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user); storage card moves the data to the cloud (sign in, register, server unlock, awaited copy, then cloud mode) or back (server read replaces the device data, then phone-only and signed out); bill photos follow both moves file by file, and `deleteUserData` also removes them from Storage; a cloud session lost under the app locks and asks for sign-in | Real Firebase run of both moves and the deletion |
-| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`, `verifyLocal`); `CloudUnlockGate`: device registered at sign-in, server unlock → custom token, offline → on-device check and read-only writes, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); cloud mode always locks; a lost key or unknown device switches the lock screen to Apple / Google sign-in with the same account (another account is signed out and refused) | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
+| Sync §2.3 | Offline first: every repository is drift. Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Google / Apple sign-in through `signInWithProvider` from Settings → Sao lưu & đồng bộ; `SyncController` syncs on launch, every 15 minutes while open and on resume once 6 hours have passed, and on **Đồng bộ ngay**; `SyncPlan` picks upload / download / merge from `syncRev` and the dirty flag; `DataCopier` copies, merges and prunes (batches of 400) | Firebase project files not bundled yet, so sync is off in every build |
+| Account §2.3 | Settings → Sao lưu & đồng bộ: sign in, sync status, sync now, sign out (key and sync state forgotten, data stays on the device and in the cloud); Settings → Tài khoản: delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user; the device data stays) | — |
+| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`); `CloudUnlockGate` (in `sync/`): device registered at sign-in, server unlock → custom token only when the claims are missing or older than 29 days, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); a lost key signs the device out | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
 | Payment methods | Home quick access → Hình thức thanh toán: Apple Pay, payment QR / transfer, card / paper receipt, cash, each with how to record it, a tag (ready to use / needs setup) and its button; Apple Pay needs the Shortcuts automation (`penny://app/add?amount=&note=`) and turns ready the first time that link opens Penny (the guide's test run does not count) | Apple Pay automation checked on a real iPhone |
 | Look | Two looks picked from the OS (`AppLook`): Liquid Glass on iOS 26 and later (`AppGlass`: blur with a colour boost, tint, a rim lit top-left; the iOS 26 tab bar `GlassTabBar` with icon-only tabs, a sliding lens, drag to switch and the scan button in its middle; round and pill buttons, filled buttons, segmented controls, notices and sheets), the classic look on older iOS and Android; content cards stay solid | Android device check |
 | Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |
@@ -460,10 +492,10 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 #### Week 2 – Storage mode, sign-in & account
 
 - [ ] First-launch screen: "Only on this device" / "Sync to the cloud"; `StorageMode` stored in shared preferences
-- [ ] Local mode: seed the same default categories + 4 wallets into drift (same fixed IDs)
+- [ ] Local mode: seed the same default categories + 11 wallets (6 accounts, 5 credit lines) into drift (same fixed IDs)
 - [ ] Sign in with Google + Apple (nonce)
 - [ ] Account linking in Settings, handle `account-exists-with-different-credential`
-- [ ] Seed on sign-up: the 13 + 4 default categories (§3) + 4 wallets (batch, fixed IDs)
+- [ ] Seed on sign-up: the 13 + 4 default categories (§3) + 11 wallets (batch, fixed IDs)
 - [x] Cloud Function `deleteUserData` + deletion flow (Apple re-auth → revoke → delete)
 - [x] Sign out
 

@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
@@ -68,7 +70,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     onChanged: (String _) => setState(() {}),
                   ),
                   SizedBox(height: AppSpacing.h8),
-                  Row(
+                  // Wraps, so long names (a source, a category) take a second line instead of running off.
+                  Wrap(
+                    spacing: AppSpacing.w8,
+                    runSpacing: AppSpacing.h8,
                     children: <Widget>[
                       _FilterMenu(
                         label: wallets.where((Wallet w) => w.id == _walletId).firstOrNull?.name ?? l10n.searchAllWallets,
@@ -76,7 +81,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         options: <String?, String>{null: l10n.searchAllWallets, for (final Wallet w in wallets) w.id: w.name},
                         onSelected: (String? id) => setState(() => _walletId = id),
                       ),
-                      SizedBox(width: AppSpacing.w8),
                       _FilterMenu(
                         label: categories[_categoryId] ?? l10n.searchAllCategories,
                         active: _categoryId != null,
@@ -90,10 +94,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             Expanded(
               child: !filter.isEmpty && results.isEmpty
-                  ? Padding(
-                      padding: EdgeInsets.only(top: AppSpacing.h48),
-                      child: Text(l10n.searchEmpty, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-                    )
+                  ? Align(alignment: Alignment.topCenter, child: AppEmptyState(icon: AppIcons.search, title: l10n.searchEmpty))
                   // No dividers: the same list as Home and Transactions, rows set apart by their icons.
                   : ListView.builder(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),

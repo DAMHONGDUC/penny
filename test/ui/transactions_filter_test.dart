@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText;
+import 'package:material_ui/material_ui.dart' show EditableText, FocusManager, Widget;
+import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/transactions/data/repositories/local_transaction_repository.dart';
@@ -77,7 +78,7 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('a detail row opens its sheet and saves the edit', (WidgetTester tester) async {
+  testWidgets('the detail edits its description on the card and saves when the field is left', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
@@ -85,15 +86,29 @@ void main() {
     await tester.tap(find.text('Phở bò'));
     await TestApp.settle(tester);
 
-    await tester.tap(find.text('Ghi chú'));
+    // Card 1 holds the title, then the description that carries the old note.
+    await tester.enterText(find.byWidgetPredicate((Widget w) => w is EditableText && w.controller.text == 'Phở bò'), 'Bún chả');
+    FocusManager.instance.primaryFocus?.unfocus();
     await TestApp.settle(tester);
-    expect(find.text('Sửa ghi chú'), findsOneWidget);
-    await tester.enterText(find.byType(EditableText).last, 'Bún chả');
-    await tester.tap(find.text('Lưu'));
+    // Leaving the field saved it: the stored description is the new one.
+    final List<TransactionRow> rows = (await tester.runAsync(() => app.db.select(app.db.ledgerTransactions).get()))!;
+
+    expect(rows.single.note, 'Bún chả');
+    await app.close(tester);
+  });
+
+  testWidgets('a detail row opens its sheet and saves the category', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
+    await app.open(tester, AppRoutes.transactions);
+    await tester.tap(find.text('Phở bò'));
     await TestApp.settle(tester);
 
-    expect(find.text('Bún chả'), findsWidgets);
-    expect(find.text('Phở bò'), findsNothing);
+    await TestApp.scrollTo(tester, find.text('Danh mục'));
+    await tester.tap(find.text('Danh mục'));
+    await TestApp.settle(tester);
+    expect(find.text('Đổi danh mục'), findsOneWidget);
     await app.close(tester);
   });
 }

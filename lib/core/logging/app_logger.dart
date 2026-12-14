@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'crash_reporter.dart';
 
 /// Flow tags: every log line names one, so a flow filters as one.
-enum LogFlow { startup, storageMode, lock, transactions, categories, stats, settings, backup, database, notifications, qr, fixedBills, budget, bills, export, receipts, account, permissions }
+enum LogFlow { startup, sync, lock, transactions, categories, stats, settings, backup, database, notifications, qr, fixedBills, budget, bills, export, receipts, account, permissions, wallets }
 
 /// The one logger. `warning` prints; `error` prints and reports.
 final class AppLogger {

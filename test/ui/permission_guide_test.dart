@@ -38,12 +38,13 @@ void main() {
     await app.close(tester);
   });
 
-  test('after the welcome pages only permissions never asked are asked', () async {
+  test('after the welcome pages only notifications are asked, never the camera or photos', () async {
     final FakePermissionGateway gateway = FakePermissionGateway()
       ..states[AppPermission.notifications] = PermissionState.undetermined
-      ..states[AppPermission.camera] = PermissionState.denied;
+      ..states[AppPermission.camera] = PermissionState.undetermined
+      ..states[AppPermission.photos] = PermissionState.undetermined;
 
-    await PermissionGuard.askAll(gateway);
+    await PermissionGuard.askAfterOnboarding(gateway);
 
     expect(gateway.requested, <AppPermission>[AppPermission.notifications]);
   });

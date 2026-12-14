@@ -102,4 +102,43 @@ void main() {
     expect(done, isFalse);
     expect(await recorded(), isEmpty);
   });
+
+  group('Đã trả on the pay screen', () {
+    TransactionDraft draft(int amount, DateTime at) => TransactionDraft(
+          kind: CategoryKind.expense,
+          amount: amount,
+          categoryId: 'utilities',
+          categoryName: 'Hoá đơn',
+          categoryIcon: 'bills',
+          categoryRole: CategoryRole.spending,
+          walletId: 'cash',
+          note: 'Tiền điện',
+          occurredAt: at,
+          savedQrId: 'power',
+        );
+
+    test('records this month amount as paid, no bank, and closes the due period', () async {
+      final DateTime now = DateTime.now();
+
+      await bills.save(power(AmountMode.fixed));
+      await actions.payBillNow(draft(455000, now), power(AmountMode.fixed), categories: categories, l10n: l10n);
+
+      final TransactionRecord record = (await recorded()).single;
+      final SavedQr? bill = await bills.get('power');
+
+      expect(record.status, TransactionStatus.paid);
+      expect(record.amount, 455000);
+      expect(record.walletId, 'cash');
+      expect(bill?.lastPaidPeriod, isNotNull);
+      // A fixed-mode bill keeps its own amount; only this month was different.
+      expect(bill?.amount, 400000);
+    });
+
+    test('a last-mode bill remembers the amount paid for next time', () async {
+      await bills.save(power(AmountMode.last));
+      await actions.payBillNow(draft(455000, DateTime.now()), power(AmountMode.last), categories: categories, l10n: l10n);
+
+      expect((await bills.get('power'))?.amount, 455000);
+    });
+  });
 }

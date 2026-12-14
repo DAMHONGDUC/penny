@@ -10,6 +10,13 @@ abstract final class CategoryTones {
   static const int teal = 6;
   static const int green = 7;
   static const int neutral = 8;
+  static const int sky = 9;
+  static const int lime = 10;
+  static const int indigo = 11;
+  static const int rose = 12;
+  static const int brown = 13;
+  static const int cyan = 14;
+  static const int fuchsia = 15;
 
   static const Map<String, int> byIcon = <String, int>{
     'food': orange,
@@ -34,10 +41,60 @@ abstract final class CategoryTones {
     'salary': green,
     'bonus': green,
     'selling': green,
+    'tag': neutral,
+    'restaurant': orange,
+    'grocery': pink,
+    'fuel': blue,
+    'parking': blue,
+    'taxi': amber,
+    'bus': blue,
+    'bike': sky,
+    'clothes': rose,
+    'cosmetics': pink,
+    'haircut': fuchsia,
+    'medicine': red,
+    'hospital': red,
+    'insurance': indigo,
+    'internet': cyan,
+    'water': sky,
+    'electric': amber,
+    'repair': brown,
+    'furniture': brown,
+    'laundry': cyan,
+    'movie': teal,
+    'music': fuchsia,
+    'game': indigo,
+    'book': violet,
+    'course': violet,
+    'charity': rose,
+    'party': fuchsia,
+    'baby': violet,
+    'subscription': indigo,
+    'cloud': sky,
+    'tax': brown,
+    'loan': neutral,
+    'invest': green,
+    'stock': lime,
+    'crypto': amber,
+    'gold': amber,
+    'interest': green,
+    'freelance': cyan,
+    'rent': violet,
+    'refund': lime,
+    'allowance': teal,
+    'garden': lime,
+    'camera': indigo,
+    'hotel': blue,
+    'beer': amber,
+    'tea': lime,
+    'cake': rose,
+    'smoking': neutral,
+    'work': brown,
+    'flower': rose,
     'other': neutral,
   };
 
-  static const int count = 9;
+  static const int count = 16;
 
   static int indexOf(String iconKey) => byIcon[iconKey] ?? neutral;
 

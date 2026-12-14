@@ -1,19 +1,21 @@
-import 'package:flutter/services.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_refresh.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
-import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/app_amount_input.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
@@ -35,6 +37,11 @@ class BudgetScreen extends ConsumerStatefulWidget {
 class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   final TextEditingController _custom = TextEditingController();
 
+  /// How long after the last digit a typed amount is saved.
+  static const Duration typingPause = Duration(milliseconds: 700);
+
+  Timer? _pause;
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +56,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
   @override
   void dispose() {
+    _pause?.cancel();
     _custom.dispose();
     super.dispose();
   }
@@ -70,137 +78,108 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       appBar: AppHeaderBar(title: l10n.budgetTitle, large: true),
       body: SafeArea(
         top: false,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
-          children: <Widget>[
-            Text(l10n.budgetDailyMax, textAlign: TextAlign.center, style: AppTypography.overline(palette)),
-            SizedBox(height: AppSpacing.h8),
-            Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: palette.primary, width: AppSpacing.h2))),
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.h4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: <Widget>[
-                      IntrinsicWidth(
-                        child: AppTextField(
-                          controller: _custom,
-                          plain: true,
-                          textAlign: TextAlign.center,
-                          hint: '0',
-                          keyboardType: TextInputType.number,
-                          inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                          textInputAction: TextInputAction.done,
-                          style: AppTypography.display(palette),
-                          onSubmitted: (String text) {
-                            final int? amount = MoneyUtils.parse(text);
-
-                            if (amount != null && amount > 0) _setAmount(settings, amount);
-                          },
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.w4),
-                      Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: AppSpacing.h16),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.w8,
-              runSpacing: AppSpacing.h8,
-              children: <Widget>[
-                for (final int amount in BudgetMath.quickPicks)
-                  Semantics(
-                    label: '${MoneyUtils.format(amount)}${l10n.currencySuffix}',
-                    excludeSemantics: true,
-                    child: AppChoiceChip(label: _short(l10n, amount), selected: settings.dailyAmount == amount, onTap: () => _setAmount(settings, amount)),
-                  ),
-              ],
-            ),
-            if (today != null) ...<Widget>[SizedBox(height: AppSpacing.h20), _TodayCard(today: today)],
-            SizedBox(height: AppSpacing.sectionGap),
-            AppSectionHeader(l10n.budgetAlerts),
-            SizedBox(height: AppSpacing.h8),
-            AppCard(
-              child: Column(
+        child: AppRefresh(
+          screen: 'budget',
+          providers: <ProviderOrFamily>[budgetSettingsProvider, monthCategoriesProvider, todayBudgetProvider],
+          child: ListView(
+            physics: AppRefresh.physics,
+            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
+            children: <Widget>[
+              // Saves a moment after the last digit: the number keyboard has no Return key to submit with.
+              AppAmountInput(controller: _custom, label: l10n.budgetDailyMax, onChanged: (String _) => _typed()),
+              SizedBox(height: AppSpacing.h16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.w8,
+                runSpacing: AppSpacing.h8,
                 children: <Widget>[
-                  // One switch for all of the budget's notices; while it is off the options under it fade out and keep their values.
-                  AppRow(
-                    label: l10n.budgetNotify,
-                    emphasized: true,
-                    trailing: AppSwitch(value: settings.notify, semanticLabel: l10n.budgetNotify, onChanged: (bool on) => _setNotify(settings, on)),
-                  ),
-                  const AppDivider(),
-                  AppDimmed(
-                    enabled: settings.notify,
-                    child: Column(
-                      children: <Widget>[
-                        AppRow(
-                          label: l10n.budgetAlert80,
-                          emphasized: true,
-                          trailing: AppSwitch(value: settings.alertAt80, semanticLabel: l10n.budgetAlert80, onChanged: (bool v) => _save(settings.copyWith(alertAt80: v))),
-                        ),
-                        const AppDivider(),
-                        AppRow(
-                          label: l10n.budgetAlertOver,
-                          emphasized: true,
-                          trailing: AppSwitch(value: settings.alertOver, semanticLabel: l10n.budgetAlertOver, onChanged: (bool v) => _save(settings.copyWith(alertOver: v))),
-                        ),
-                        const AppDivider(),
-                        AppRow(
-                          label: l10n.budgetHideAmounts,
-                          emphasized: true,
-                          trailing: AppSwitch(
-                            value: settings.hideAmounts,
-                            semanticLabel: l10n.budgetHideAmounts,
-                            onChanged: (bool v) => _save(settings.copyWith(hideAmounts: v)),
-                          ),
-                        ),
-                      ],
+                  for (final int amount in BudgetMath.quickPicks)
+                    Semantics(
+                      label: '${MoneyUtils.format(amount)}${l10n.currencySuffix}',
+                      excludeSemantics: true,
+                      child: AppChoiceChip(label: _short(l10n, amount), selected: settings.dailyAmount == amount, onTap: () => _setAmount(settings, amount)),
                     ),
-                  ),
-                  const AppDivider(),
-                  AppRow(
-                    label: l10n.budgetExcludedRow,
-                    emphasized: true,
-                    onTap: () => _pickExcluded(categories),
-                    trailing: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                ],
+              ),
+              if (today != null) ...<Widget>[SizedBox(height: AppSpacing.h20), _TodayCard(today: today)],
+              SizedBox(height: AppSpacing.sectionGap),
+              AppSectionHeader(l10n.budgetAlerts),
+              SizedBox(height: AppSpacing.h8),
+              AppCard(
+                child: Column(
+                  children: <Widget>[
+                    // One switch for all of the budget's notices; while it is off the options under it fade out and keep their values.
+                    AppRow(
+                      label: l10n.budgetNotify,
+                      emphasized: true,
+                      trailing: AppSwitch(value: settings.notify, semanticLabel: l10n.budgetNotify, onChanged: (bool on) => _setNotify(settings, on)),
+                    ),
+                    const AppDivider(),
+                    AppDimmed(
+                      enabled: settings.notify,
+                      child: Column(
                         children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              excludedNames.isEmpty ? l10n.budgetExcludedNone : excludedNames.join(', '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body(palette).copyWith(color: palette.muted),
+                          AppRow(
+                            label: l10n.budgetAlert80,
+                            emphasized: true,
+                            trailing: AppSwitch(value: settings.alertAt80, semanticLabel: l10n.budgetAlert80, onChanged: (bool v) => _save(settings.copyWith(alertAt80: v))),
+                          ),
+                          const AppDivider(),
+                          AppRow(
+                            label: l10n.budgetAlertOver,
+                            emphasized: true,
+                            trailing: AppSwitch(value: settings.alertOver, semanticLabel: l10n.budgetAlertOver, onChanged: (bool v) => _save(settings.copyWith(alertOver: v))),
+                          ),
+                          const AppDivider(),
+                          AppRow(
+                            label: l10n.budgetHideAmounts,
+                            emphasized: true,
+                            trailing: AppSwitch(
+                              value: settings.hideAmounts,
+                              semanticLabel: l10n.budgetHideAmounts,
+                              onChanged: (bool v) => _save(settings.copyWith(hideAmounts: v)),
                             ),
                           ),
-                          AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            if (settings.isOn) ...<Widget>[
-              SizedBox(height: AppSpacing.h24),
-              Center(
-                child: TextButton(
-                  onPressed: () => _turnOff(settings),
-                  child: Text(l10n.budgetOff, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+                    const AppDivider(),
+                    AppRow(
+                      label: l10n.budgetExcludedRow,
+                      emphasized: true,
+                      onTap: () => _pickExcluded(categories),
+                      trailing: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                excludedNames.isEmpty ? l10n.budgetExcludedNone : excludedNames.join(', '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.body(palette).copyWith(color: palette.muted),
+                              ),
+                            ),
+                            AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              if (settings.isOn) ...<Widget>[
+                SizedBox(height: AppSpacing.h24),
+                Center(
+                  child: TextButton(
+                    onPressed: () => _turnOff(settings),
+                    child: Text(l10n.budgetOff, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -245,7 +224,20 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         ),
       ).show<void>(context);
 
+  void _typed() {
+    _pause?.cancel();
+    _pause = Timer(typingPause, () async {
+      final BudgetSettings settings = ref.read(budgetSettingsProvider).value ?? const BudgetSettings();
+      final int? amount = MoneyUtils.parse(_custom.text);
+
+      if (amount == null || amount <= 0 || amount == settings.dailyAmount) return;
+      await _save(settings.copyWith(dailyAmount: amount));
+      if (!settings.isOn && settings.notify && mounted) await PermissionGuard.ensure(context, ref, AppPermission.notifications);
+    });
+  }
+
   Future<void> _setAmount(BudgetSettings settings, int amount) async {
+    _pause?.cancel();
     final bool wasOff = !settings.isOn;
 
     FocusManager.instance.primaryFocus?.unfocus();

@@ -41,7 +41,7 @@ final class TestApp {
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await initializeDateFormatting('vi');
-    SharedPreferences.setMockInitialValues(<String, Object>{PreferenceKeys.storageMode: 'local', PreferenceKeys.language: language, ...preferences});
+    SharedPreferences.setMockInitialValues(<String, Object>{PreferenceKeys.onboarded: true, PreferenceKeys.language: language, ...preferences});
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final TestApp app = TestApp._(TestDatabase.open(), FakeNotificationGateway(), prefs);
 

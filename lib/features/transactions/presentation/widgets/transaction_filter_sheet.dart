@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../payment_methods/presentation/wallet_mark.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -12,6 +13,7 @@ import '../../../../core/utils/money_utils.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
+import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -27,9 +29,6 @@ class TransactionFilterSheet extends ConsumerStatefulWidget {
   const TransactionFilterSheet({super.key, this.only});
 
   final TxFilterGroup? only;
-
-  /// Share of the screen the sheet may take before its options scroll.
-  static const double maxHeightFactor = 0.85;
 
   static final DateFormat dayFormat = DateFormat('dd/MM/yy');
 
@@ -72,7 +71,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     final TxFilterGroup? only = widget.only;
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * TransactionFilterSheet.maxHeightFactor),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * AppSheet.maxHeightFactor),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,7 +153,9 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                 _Section(
                   group: TxFilterGroup.days,
                   title: l10n.filterDays,
+                  // Flat like the amount fields above: the sheet is already a raised surface.
                   child: AppCard(
+                    flat: true,
                     child: AppRow(
                       label: _draft.from == null
                           ? l10n.filterWholeMonth
@@ -192,6 +193,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                       values: wallets.map((Wallet w) => w.id).toList(),
                       selected: _draft.walletIds,
                       label: (String id) => wallets.where((Wallet w) => w.id == id).firstOrNull?.name ?? id,
+                      leading: (String id) => WalletMark(walletId: id, size: AppSpacing.walletMarkSmall),
                       onTap: (String id) => _update(walletIds: _toggle(_draft.walletIds, id)),
                     ),
                   ),
@@ -324,19 +326,22 @@ class _Section extends StatelessWidget {
 }
 
 class _Chips<T> extends StatelessWidget {
-  const _Chips({required this.values, required this.selected, required this.label, required this.onTap});
+  const _Chips({required this.values, required this.selected, required this.label, required this.onTap, this.leading});
 
   final List<T> values;
   final Set<T> selected;
   final String Function(T value) label;
   final ValueChanged<T> onTap;
 
+  /// A mark before each label, such as a wallet's logo.
+  final Widget Function(T value)? leading;
+
   @override
   Widget build(BuildContext context) => Wrap(
         spacing: AppSpacing.w8,
         runSpacing: AppSpacing.h8,
         children: <Widget>[
-          for (final T value in values) AppChoiceChip(label: label(value), selected: selected.contains(value), onTap: () => onTap(value)),
+          for (final T value in values) AppChoiceChip(label: label(value), selected: selected.contains(value), onTap: () => onTap(value), leading: leading?.call(value)),
         ],
       );
 }

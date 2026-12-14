@@ -8,10 +8,13 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/money_utils.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../payment_methods/presentation/wallet_mark.dart';
+import '../../../privacy/presentation/salary_masked.dart';
+import '../../../privacy/providers.dart';
 import '../../domain/entities/transaction_record.dart';
 
-/// One transaction (02): what it was (note, else category), then one muted line with the category,
-/// the time and small marks (fixed bill, pending, photo). + and − carry the meaning, not colour alone.
+/// One transaction (02): what it was (title, else category), then a muted line with its source's mark, a lock when it is a fixed bill
+/// and the category, then the time with the photo mark. + and − carry the meaning, not colour alone.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.record, this.onTap});
 
@@ -25,9 +28,10 @@ class TransactionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool hasNote = record.note.isNotEmpty;
-    final String when = DateUtils.isSameDay(record.occurredAt, DateTime.now()) ? _time.format(record.occurredAt) : _dayTime.format(record.occurredAt);
-    final String detail = hasNote ? '${record.categoryName} · $when' : when;
+    // Today says so before the time; any other day gives its date.
+    final String when = DateUtils.isSameDay(record.occurredAt, DateTime.now())
+        ? l10n.transactionTodayAt(_time.format(record.occurredAt))
+        : _dayTime.format(record.occurredAt);
 
     return InkWell(
       onTap: onTap,
@@ -37,36 +41,56 @@ class TransactionTile extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.h8),
           child: Row(
             children: <Widget>[
-              // A paid expense says so on its icon, so it reads apart from one still waiting for confirmation.
+              // An expense says on its icon whether it is paid (verified) or still waiting for confirmation.
               _RowIcon(
                 iconKey: record.categoryIcon,
                 tone: record.categoryTone,
                 income: record.isIncome,
-                paidLabel: !record.isPending && !record.isIncome ? l10n.statusPaid : null,
+                badge: record.isPending
+                    ? (icon: AppIcons.pending, colour: palette.muted, label: l10n.pendingTitle)
+                    : record.isIncome
+                        ? null
+                        : (icon: AppIcons.paid, colour: palette.income, label: l10n.statusPaid),
               ),
               SizedBox(width: AppSpacing.w12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(hasNote ? record.note : record.categoryName, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(record.displayTitle, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                     SizedBox(height: AppSpacing.h2),
-                    // Marks sit on the quiet line, so every title starts and ends the same way.
+                    // Where the money came from, then the lock of a fixed bill (it pays a saved QR, so it is settled), then the category.
                     Row(
                       children: <Widget>[
-                        if (record.isFixedBill) _Mark(icon: AppIcons.fixedBill, label: l10n.fixedBillsTitle),
-                        if (record.isPending) _Mark(icon: AppIcons.pending, label: l10n.pendingTitle),
+                        Padding(
+                          padding: EdgeInsets.only(right: AppSpacing.w4),
+                          child: WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkSmall),
+                        ),
+                        if (record.isFixedBill) _Mark(icon: AppIcons.lock, label: l10n.fixedBillsTitle),
+                        Flexible(child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      ],
+                    ),
+                    SizedBox(height: AppSpacing.h2),
+                    // The time on a line of its own, with the bill photo mark before it, so every title starts the same way.
+                    Row(
+                      children: <Widget>[
                         if (record.hasBill) _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
-                        Flexible(child: Text(detail, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        Flexible(
+                          child: Text(when, style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
                       ],
                     ),
                   ],
                 ),
               ),
               SizedBox(width: AppSpacing.w8),
-              Text(
-                MoneyUtils.signed(record.amount, isIncome: record.isIncome),
-                style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill)),
+              SalaryMasked(
+                salary: SalaryPrivacyController.isSalary(record),
+                hidden: Text('+${SalaryPrivacyController.dots}', style: AppTypography.amount(palette).copyWith(color: palette.income)),
+                child: Text(
+                  MoneyUtils.signed(record.amount, isIncome: record.isIncome),
+                  style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill)),
+                ),
               ),
             ],
           ),
@@ -92,16 +116,21 @@ class _Mark extends StatelessWidget {
   }
 }
 
-/// 40 round with a soft wash of the category's colour; money in stays green. A paid expense wears a verified badge on it.
+/// The status badge on a row icon: what it shows, in which colour, and what screen readers say.
+typedef _Badge = ({IconData icon, Color colour, String label});
+
+/// 40 round on one neutral fill shared by every category; only the icon takes the category's colour, and money in
+/// stays green. A badge on its corner gives the status:
+/// verified when paid, a clock while waiting for confirmation.
 class _RowIcon extends StatelessWidget {
-  const _RowIcon({required this.iconKey, required this.tone, required this.income, this.paidLabel});
+  const _RowIcon({required this.iconKey, required this.tone, required this.income, this.badge});
 
   final String iconKey;
   final int? tone;
   final bool income;
 
-  /// Set on a paid expense: the badge's label for screen readers.
-  final String? paidLabel;
+  /// Null on money in: it has no status to show.
+  final _Badge? badge;
 
   /// How far the badge hangs past the circle's edge.
   static double get badgeOverhang => AppSpacing.w4;
@@ -111,15 +140,15 @@ class _RowIcon extends StatelessWidget {
     final AppPalette palette = context.palette;
     final Color colour = income ? palette.income : palette.categoryColor(iconKey, tone: tone);
 
-    final String? paid = paidLabel;
+    final _Badge? mark = badge;
     final Widget circle = Container(
       width: AppSpacing.rowIcon,
       height: AppSpacing.rowIcon,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: colour.withValues(alpha: AppPalette.washOpacity)),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: palette.chip),
       child: Center(child: AppIcon(AppIcons.forCategory(iconKey), size: AppIconSize.small, color: colour)),
     );
 
-    if (paid == null) return circle;
+    if (mark == null) return circle;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -133,7 +162,7 @@ class _RowIcon extends StatelessWidget {
             decoration: BoxDecoration(shape: BoxShape.circle, color: palette.background),
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.h2 / 2),
-              child: AppIcon(AppIcons.paid, size: AppIconSize.small, color: palette.primary, semanticLabel: paid),
+              child: AppIcon(mark.icon, size: AppIconSize.small, color: mark.colour, semanticLabel: mark.label),
             ),
           ),
         ),

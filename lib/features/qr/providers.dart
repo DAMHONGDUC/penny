@@ -3,18 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/bootstrap/core_providers.dart';
 import '../../core/constants/preference_keys.dart';
-import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
-import '../storage_mode/providers.dart';
-import 'data/cloud_merchant_repository.dart';
 import 'data/local_merchant_repository.dart';
 import 'domain/merchant_repository.dart';
 
-final Provider<MerchantRepository> merchantRepositoryProvider = Provider<MerchantRepository>((Ref ref) {
-  final UserStore? store = ref.watch(cloudStoreProvider);
-
-  return store == null ? LocalMerchantRepository(ref.watch(databaseProvider)) : CloudMerchantRepository(store);
-});
+final Provider<MerchantRepository> merchantRepositoryProvider = Provider<MerchantRepository>((Ref ref) => LocalMerchantRepository(ref.watch(databaseProvider)));
 
 /// The pending payment whose bank app was just opened; asked about once Penny is back.
 final NotifierProvider<PendingPromptController, String?> pendingPromptProvider = NotifierProvider<PendingPromptController, String?>(PendingPromptController.new);

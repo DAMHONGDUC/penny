@@ -121,7 +121,7 @@ class _PickSheet extends StatelessWidget {
           SizedBox(height: AppSpacing.h8),
           for (final TransactionRecord record in records)
             AppRow(
-              label: record.note.isEmpty ? record.categoryName : record.note,
+              label: record.displayTitle,
               subtitle: _at.format(record.occurredAt),
               emphasized: true,
               trailing: Text(MoneyUtils.format(record.amount), style: AppTypography.amount(palette)),

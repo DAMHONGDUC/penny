@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/notifications/data/inbox_notification_gateway.dart';
+import '../../features/notifications/providers.dart';
 import '../logging/app_logger.dart';
 import '../router/app_router.dart';
 import '../router/app_routes.dart';
@@ -9,7 +11,10 @@ import 'notification_gateway.dart';
 
 /// Overridden with a fake in tests.
 final Provider<NotificationGateway> notificationGatewayProvider = Provider<NotificationGateway>(
-  (Ref ref) => LocalNotificationGateway((String payload) => NoticeRouter.open(ref.read(routerProvider), payload)),
+  (Ref ref) => InboxNotificationGateway(
+    LocalNotificationGateway((String payload) => NoticeRouter.open(ref.read(routerProvider), payload)),
+    () => ref.read(inboxRepositoryProvider),
+  ),
 );
 
 /// Where a tapped notice leads.
@@ -20,9 +25,15 @@ final class NoticeRouter {
     AppLogger.info(LogFlow.notifications, 'tap', <String, Object?>{'payload': payload});
     switch (parts.first) {
       case NoticePayload.bill when parts.length >= 2:
-        router.push('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=${parts[1]}');
+        router.push('${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=${parts[1]}');
       case NoticePayload.budget:
         router.push(AppRoutes.budget);
+      case NoticePayload.savings:
+        router.push(AppRoutes.savings);
+      case NoticePayload.transaction when parts.length >= 2:
+        router.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${parts[1]}');
+      case NoticePayload.pending:
+        router.push(AppRoutes.pending);
       default:
         return;
     }

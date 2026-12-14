@@ -4,8 +4,7 @@ import 'credit_card.dart';
 /// Why a source could not be deleted.
 enum WalletDeleteBlock { seeded, inUse }
 
-/// Sources the user adds, and credit cards with their debt. Payments onto a card are transactions in the
-/// card payment category whose `toWalletId` is the card.
+/// Sources the user adds, and credit cards with their debt.
 abstract interface class WalletRepository {
   /// Adds a source after the others; a credit card may start with what is owed on it. Returns its id.
   Future<String> add({required String name, required WalletKind kind, int? owed});
@@ -15,6 +14,7 @@ abstract interface class WalletRepository {
 
   /// "Update balance": the card's debt is [owed] from now on; earlier spending and payments no longer move it.
   Future<void> setOwed(String cardId, int owed);
+
 
   /// Takes a source out of the pickers, or puts it back; it stays listed on Sources either way.
   Future<void> setHidden(String id, {required bool hidden});

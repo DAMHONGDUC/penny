@@ -43,7 +43,6 @@ final class DefaultCategories {
     DefaultCategory(sportId, l10n.seedCategorySport, 'sport', CategoryKind.expense),
     DefaultCategory('savings', l10n.seedCategorySavings, 'savings', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
     DefaultCategory(investId, l10n.seedCategoryInvest, 'stock', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
-    DefaultCategory('card_payment', l10n.seedCategoryCardPayment, 'card', CategoryKind.expense, role: CategoryRole.cardPayment, inDailyBudget: false),
     DefaultCategory(otherId, l10n.seedCategoryOther, 'other', CategoryKind.expense),
     DefaultCategory('salary', l10n.seedCategorySalary, 'salary', CategoryKind.income),
     DefaultCategory('bonus', l10n.seedCategoryBonus, 'bonus', CategoryKind.income),

@@ -15,7 +15,7 @@ final Provider<WalletRepository> walletRepositoryProvider = Provider<WalletRepos
 /// Every credit card with its debt now.
 final StreamProvider<List<CreditCard>> creditCardsProvider = StreamProvider<List<CreditCard>>((Ref ref) => ref.watch(walletRepositoryProvider).watchCards());
 
-/// "Trả nợ thẻ" payments onto one card, newest first.
+/// card payments onto one card, newest first.
 final StreamProviderFamily<List<TransactionRecord>, String> cardPaymentsProvider =
     StreamProvider.family<List<TransactionRecord>, String>((Ref ref, String cardId) => ref.watch(transactionRepositoryProvider).watchCardPayments(cardId));
 

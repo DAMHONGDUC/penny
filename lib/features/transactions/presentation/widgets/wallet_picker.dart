@@ -8,7 +8,7 @@ import '../../domain/entities/transaction_record.dart';
 import 'row_value.dart';
 import 'transaction_edit_sheets.dart';
 
-/// The wallet in use; a tap opens the wallet sheet, the same one Chi tiết uses.
+/// The wallet in use; a tap opens the wallet sheet, the same one the detail screen uses.
 class WalletPicker extends StatelessWidget {
   const WalletPicker({super.key, required this.wallets, required this.selectedId, required this.onChanged});
 

@@ -16,7 +16,7 @@ final class LocalWalletRepository implements WalletRepository {
   final AppDatabase _db;
 
   /// A card's debt moves from when it was last set: paid transactions on it (spending, a refund back as income, or
-  /// paying another card with it), less paid "Trả nợ thẻ" payments onto it. Never set counts from the start.
+  /// paying another card with it), less paid card payments onto it. Never set counts from the start.
   static const String _cardsSql = '''
 SELECT w.*,
   (SELECT COALESCE(SUM(CASE WHEN t.kind = 'income' THEN -t.amount ELSE t.amount END), 0) FROM ledger_transactions t

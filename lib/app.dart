@@ -18,6 +18,8 @@ import 'features/sync/domain/sync_state.dart';
 import 'features/sync/providers.dart';
 import 'features/fixed_bills/presentation/reminder_sync.dart';
 import 'features/home_widget/home_widget_updater.dart';
+import 'features/privacy/providers.dart';
+import 'features/savings/presentation/savings_reminder_sync.dart';
 import 'l10n/app_localizations.dart';
 
 class PennyApp extends ConsumerStatefulWidget {
@@ -49,7 +51,10 @@ class _PennyAppState extends ConsumerState<PennyApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onHide: () => ref.read(lockProvider.notifier).appPaused(),
+      onHide: () {
+        ref.read(lockProvider.notifier).appPaused();
+        ref.read(salaryPrivacyProvider.notifier).conceal();
+      },
       onShow: () {
         ref.read(lockProvider.notifier).appResumed();
         unawaited(ref.read(syncProvider.notifier).syncIfDue());
@@ -93,7 +98,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: router,
-        builder: (BuildContext _, Widget? child) => ReminderSync(child: HomeWidgetUpdater(child: KeyboardDismiss(child: child ?? const SizedBox.shrink()))),
+        builder: (BuildContext _, Widget? child) => ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink())))),
       ),
     );
   }

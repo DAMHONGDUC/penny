@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget, matching AppPalette (dark). -->
+<resources>
+    <color name="penny_widget_bg">#FF1C1917</color>
+    <color name="penny_ink">#FFF5F5F4</color>
+    <color name="penny_muted">#FFA8A29E</color>
+    <color name="penny_primary">#FFF2884B</color>
+    <color name="penny_soft">#2EF2884B</color>
+    <color name="penny_danger">#FFF97066</color>
+    <color name="penny_expense">#FFF97066</color>
+    <color name="penny_income">#FF4CC79A</color>
+    <color name="penny_fixed">#FFF2C55C</color>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget, matching AppPalette (light). -->
+<resources>
+    <color name="penny_widget_bg">#FFFFFFFF</color>
+    <color name="penny_ink">#FF1C1917</color>
+    <color name="penny_muted">#FF78716C</color>
+    <color name="penny_primary">#FFC2410C</color>
+    <color name="penny_soft">#1FC2410C</color>
+    <color name="penny_danger">#FFB42318</color>
+    <color name="penny_expense">#FFC0281C</color>
+    <color name="penny_income">#FF12805C</color>
+    <color name="penny_fixed">#FFA35A06</color>
+    <string name="penny_widget_description">Left this month, today\'s budget, the last 7 days and what is due.</string>
+    <!-- The widget picker's sample: what a month could look like. -->
+    <string name="penny_widget_preview_left_title">Left this month</string>
+    <string name="penny_widget_preview_left" translatable="false">4.972.000 đ</string>
+    <string name="penny_widget_preview_caption">17 days left · 292.470/day</string>
+    <string name="penny_widget_preview_today_title">Today</string>
+    <string name="penny_widget_preview_today" translatable="false">120.000 / 300.000</string>
+    <string name="penny_widget_preview_week">Last 7 days</string>
+</resources>

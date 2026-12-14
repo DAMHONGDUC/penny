@@ -37,6 +37,7 @@ import 'widgets/transaction_edit_sheets.dart';
 import 'widgets/transaction_filter_sheet.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
+import '../../../core/widgets/app_amount_input.dart';
 
 /// One transaction in three cards, the amount first, each titled above it and editable on the screen (a pencil on a typed field, a chevron on a picked one): title and description, amount, then the rows
 /// (category, source, time) that open a sheet. Below them the pending answer, the bill photo, delete.
@@ -70,15 +71,10 @@ class TransactionDetailScreen extends ConsumerWidget {
                       AppButton(label: l10n.pendingPaid, onPressed: () => _confirm(context, ref, record)),
                     ]
                   : const <Widget>[],
-              // Delete leads the row, beside the photo actions.
+              // Delete leads the row, beside the photo actions. Three share the row, so none has an icon and every label is short.
               actions: record.billPhotoPath != null
                   ? <Widget>[
-                      AppButton(
-                        label: l10n.commonDelete,
-                        variant: AppButtonVariant.danger,
-                        icon: AppIcons.delete,
-                        onPressed: () => _delete(context, ref, record),
-                      ),
+                      AppButton(label: l10n.commonDelete, variant: AppButtonVariant.danger, onPressed: () => _delete(context, ref, record)),
                       AppButton(label: l10n.detailRemovePhoto, variant: AppButtonVariant.danger, onPressed: () => _removePhoto(context, ref, record)),
                       AppButton(label: l10n.detailReplace, variant: AppButtonVariant.secondary, onPressed: () => _addPhoto(context, ref, record)),
                     ]
@@ -121,7 +117,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                       title: record.isFixedBill
                           ? '${l10n.detailAmount} · ${record.isIncome ? l10n.addIncome : l10n.addExpense} · ${l10n.fixedBillsTitle}'
                           : '${l10n.detailAmount} · ${record.isIncome ? l10n.addIncome : l10n.addExpense}',
-                      color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill),
+                      amountKind: AmountKind.of(income: record.isIncome, fixed: record.isFixedBill),
                       onChanged: (int _) {},
                       onCommit: (int amount) => _editAmount(context, ref, record, amount),
                     ),

@@ -16,6 +16,7 @@ import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_info_sheet.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -91,7 +92,12 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
             onTap: () => setState(() => _manual = !_manual),
             child: Row(
               children: <Widget>[
-                Expanded(child: AppSectionHeader(l10n.applePaySteps)),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppSectionHeader(l10n.applePaySteps, info: AppInfoButton(title: l10n.applePayTitle, message: l10n.applePayLimits)),
+                  ),
+                ),
                 AppIcon(_manual ? AppIcons.chevronUp : AppIcons.chevronDown, size: AppIconSize.small, color: palette.muted),
               ],
             ),
@@ -124,8 +130,6 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
               ),
             ),
           ],
-          SizedBox(height: AppSpacing.h12),
-          Text(l10n.applePayLimits, style: AppTypography.caption(palette)),
         ],
       ),
     );

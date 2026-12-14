@@ -22,6 +22,7 @@ import '../domain/entities/category.dart';
 import '../domain/enums/category_enums.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_info_sheet.dart';
 import 'category_badge.dart';
 import 'category_grid.dart';
 import 'category_tone_picker.dart';
@@ -55,7 +56,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         title: l10n.categoriesTitle,
         large: true,
         actions: <Widget>[
-          if (!_editing) IconButton(tooltip: l10n.categoriesRestore, onPressed: _restore, icon: AppIcon(AppIcons.restore, color: palette.muted)),
+          // The grid has no section title: how it works sits behind the info icon beside the screen's title.
+          AppInfoButton(title: l10n.categoriesTitle, message: _editing ? l10n.categoriesEditHint : l10n.categoriesHint),
           TextButton(
             onPressed: () => setState(() => _editing = !_editing),
             child: Text(_editing ? l10n.categoriesDone : l10n.commonEdit, style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
@@ -64,8 +66,11 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
       ),
       bottomNavigationBar: AppBottomActions(
         actions: <Widget>[
+          // Restoring is off while editing, as the grid's own controls are in use then.
+          if (!_editing) AppButton(label: l10n.categoriesRestore, variant: AppButtonVariant.secondary, icon: AppIcons.restore, onPressed: _restore),
+          // Short labels: the pair shares the row, and the screen already says these are categories.
           AppButton(
-            label: l10n.catAdd,
+            label: l10n.addNewCategory,
             icon: AppIcons.add,
             onPressed: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
           ),
@@ -326,7 +331,6 @@ class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderSta
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     final Map<String, Category> byId = <String, Category>{for (final Category c in widget.categories) c.id: c};
@@ -384,7 +388,6 @@ class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderSta
             ),
           ],
           SizedBox(height: AppSpacing.h16),
-          Text(widget.editing ? l10n.categoriesEditHint : l10n.categoriesHint, style: AppTypography.caption(palette)),
         ],
       ),
     );

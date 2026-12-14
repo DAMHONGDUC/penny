@@ -1,4 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:penny/core/theme/app_icons.dart';
+import 'package:penny/core/theme/category_tone.dart';
+import 'package:penny/core/utils/month_utils.dart';
+import 'package:penny/features/categories/domain/entities/category.dart';
+import 'package:penny/features/categories/domain/enums/category_enums.dart';
+import 'package:penny/features/categories/providers.dart';
 import 'package:material_ui/material_ui.dart' show EditableText;
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/widgets/app_button.dart';
@@ -21,6 +28,28 @@ void main() {
     expect(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable(), findsOneWidget);
     await TestApp.scrollTo(tester, find.text('Du lịch Đà Lạt'));
     expect(find.text('Du lịch Đà Lạt'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('a suggestion fills the new category with its name and icon; plain tag is the default icon', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, '${AppRoutes.addCategory}?${AppRoutes.kindParam}=expense');
+    final ProviderContainer c = app.container(tester);
+    expect(find.byIcon(AppIcons.forCategory(AppIcons.defaultKey)), findsWidgets);
+
+    await tester.tap(find.bySemanticsLabel('Cà phê'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(find.byType(EditableText).first).controller.text, 'Cà phê');
+    await tester.tap(find.text('Ngẫu nhiên'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable());
+    await TestApp.settle(tester);
+
+    final List<Category> month = (await tester.runAsync(() => c.read(categoryRepositoryProvider).watchMonth(MonthUtils.currentKey(), CategoryKind.expense).first))!;
+    final Category pets = month.firstWhere((Category x) => x.name == 'Cà phê');
+    expect(pets.iconKey, 'coffee');
+    expect(pets.tone, isNot(CategoryTones.indexOf('coffee')));
     await app.close(tester);
   });
 }

@@ -118,7 +118,12 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   }
 
   /// The amount card's content: the whole card starts the edit and tints while typed, unless the code fixed the amount.
-  Widget _amountTap(Widget child) => _amountLocked ? child : AppEditHighlight(focusNode: _amountFocus, controller: _amount, child: child);
+  Widget _amountTap(Widget child) => _amountLocked ? child : AppEditHighlight(
+        focusNode: _amountFocus,
+        controller: _amount,
+        tone: (_bill == null ? AmountKind.expense : AmountKind.fixedExpense).color(context.palette),
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -153,6 +158,8 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                     title: l10n.detailAmount,
                     caption: AppAmountField.maxCaption(context),
                     captionColor: palette.warning,
+                    // The amount input stands out: a stroke and a faint wash in its amount's colour.
+                    tone: (_bill == null ? AmountKind.expense : AmountKind.fixedExpense).color(palette),
                     child: _amountTap(
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20, vertical: AppSpacing.h16),

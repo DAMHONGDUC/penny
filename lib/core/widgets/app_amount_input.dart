@@ -59,7 +59,7 @@ enum AmountFieldSize {
 }
 
 /// The one amount input: the sign and colour of its [kind], the figure grouped as typed, then the currency.
-/// Capped at [AmountInputFormatter.maxAmount]; [maxCaption] states the cap beside the title.
+/// Capped at [AmountInputFormatter.maxAmount]; [maxCaption] states the cap under the title.
 class AppAmountField extends StatefulWidget {
   const AppAmountField({
     super.key,
@@ -328,23 +328,15 @@ class _AppAmountInputState extends State<AppAmountInput> {
           children: <Widget>[
             if (label != null) ...<Widget>[
               // The label is part of the target; screen readers still reach the field itself.
-              // The cap sits beside the label, on its line.
-              Row(
-                mainAxisAlignment: widget.textAlign == TextAlign.center ? MainAxisAlignment.center : MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: <Widget>[
-                  ExcludeSemantics(child: Text(label, style: AppTypography.overline(palette))),
-                  SizedBox(width: AppSpacing.w8),
-                  Flexible(
-                    child: Text(
-                      AppAmountField.maxCaption(context),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption(palette).copyWith(color: palette.warning),
-                    ),
-                  ),
-                ],
+              // The cap on a line of its own under the label.
+              ExcludeSemantics(child: Text(label, textAlign: widget.textAlign, style: AppTypography.overline(palette))),
+              SizedBox(height: AppSpacing.h2),
+              Text(
+                AppAmountField.maxCaption(context),
+                textAlign: widget.textAlign,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.note(palette).copyWith(color: palette.warning),
               ),
               SizedBox(height: AppSpacing.h8),
             ],

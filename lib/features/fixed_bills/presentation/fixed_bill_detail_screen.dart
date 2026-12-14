@@ -692,10 +692,13 @@ class _AmountCard extends StatelessWidget {
       title: l10n.detailAmount,
       caption: AppAmountField.maxCaption(context),
       captionColor: context.palette.warning,
+      // The amount input stands out: a stroke and a faint wash in its amount's colour.
+      tone: AmountKind.of(income: bill.isIncome, fixed: true).color(context.palette),
       // The whole card starts the edit and tints while the amount is typed.
       child: AppEditHighlight(
         focusNode: focusNode,
         controller: controller,
+        tone: AmountKind.of(income: bill.isIncome, fixed: true).color(context.palette),
         child: Stack(
           children: <Widget>[
             Padding(

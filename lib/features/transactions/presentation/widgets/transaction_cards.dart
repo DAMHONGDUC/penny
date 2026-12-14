@@ -241,14 +241,17 @@ class _TransactionAmountCardState extends State<TransactionAmountCard> {
     final CategoryKind? kind = widget.kind;
     final ValueChanged<CategoryKind>? onKindChanged = widget.onKindChanged;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return AppCardSection(
+    final Widget section = AppCardSection(
       title: widget.title,
       caption: AppAmountField.maxCaption(context),
       captionColor: context.palette.warning,
+      // The amount input stands out: a stroke and a faint wash in its amount's colour; a plain figure takes the brand's.
+      tone: widget.amountKind.color(context.palette) ?? context.palette.primary,
       // The whole card starts the edit and tints while the amount is typed.
       child: AppEditHighlight(
         focusNode: _amountFocus,
         controller: _controller,
+        tone: widget.amountKind.color(context.palette) ?? context.palette.primary,
         child: Stack(
           children: <Widget>[
             Column(
@@ -258,20 +261,6 @@ class _TransactionAmountCardState extends State<TransactionAmountCard> {
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16 + AppSpacing.w16, vertical: AppSpacing.h12),
                   child: Column(
                     children: <Widget>[
-                      if (kind != null && onKindChanged != null) ...<Widget>[
-                        SizedBox(
-                          width: AppSpacing.kindSwitch,
-                          child: AppSegmented<CategoryKind>(
-                            segments: <AppSegment<CategoryKind>>[
-                              AppSegment<CategoryKind>(CategoryKind.expense, AppLocalizations.of(context).addExpense),
-                              AppSegment<CategoryKind>(CategoryKind.income, AppLocalizations.of(context).addIncome),
-                            ],
-                            selected: kind,
-                            onChanged: onKindChanged,
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.h8),
-                      ],
                       Focus(
                         canRequestFocus: false,
                         onFocusChange: _focusChanged,
@@ -312,6 +301,24 @@ class _TransactionAmountCardState extends State<TransactionAmountCard> {
           ],
         ),
       ),
+    );
+    if (kind == null || onKindChanged == null) return section;
+
+    // Chi / Thu is a switch of its own, above the amount card.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AppSegmented<CategoryKind>(
+          segments: <AppSegment<CategoryKind>>[
+            AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
+            AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
+          ],
+          selected: kind,
+          onChanged: onKindChanged,
+        ),
+        SizedBox(height: AppSpacing.h12),
+        section,
+      ],
     );
   }
 }

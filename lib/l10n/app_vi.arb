@@ -12,6 +12,10 @@
   "@commonClose": {
     "description": "Close button label"
   },
+  "infoButtonLabel": "Xem giải thích",
+  "@infoButtonLabel": {
+    "description": "Tooltip and screen-reader label of the info icon beside a section title; it opens a sheet with that section's explanation"
+  },
   "commonBack": "Quay lại",
   "@commonBack": {
     "description": "Back button label"
@@ -148,6 +152,15 @@
   "addAmountMissing": "Nhập số tiền",
   "@addAmountMissing": {
     "description": "Validation"
+  },
+  "amountMax": "Tối đa {max}đ",
+  "@amountMax": {
+    "description": "Under an amount title, outside its card: the most an amount can be",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
   },
   "addCategoryMissing": "Chọn một danh mục",
   "@addCategoryMissing": {
@@ -783,14 +796,9 @@
   "@confirmTo": {
     "description": "Recipient label"
   },
-  "confirmPayButton": "Lưu & mở {bank}",
+  "confirmPayButton": "Trả ngay",
   "@confirmPayButton": {
-    "description": "Primary button",
-    "placeholders": {
-      "bank": {
-        "type": "String"
-      }
-    }
+    "description": "Primary button: saves the payment and opens the picked source's bank app; short, to fit beside Đã trả"
   },
   "confirmPayNoBank": "Lưu & mở ngân hàng",
   "@confirmPayNoBank": {
@@ -1072,7 +1080,7 @@
   "@categoriesHint": {
     "description": "Manage categories hint"
   },
-  "categoriesRestore": "Khôi phục mặc định",
+  "categoriesRestore": "Khôi phục",
   "@categoriesRestore": {
     "description": "Restore button"
   },
@@ -1100,7 +1108,7 @@
   "@detailBill": {
     "description": "Bill section header"
   },
-  "detailAddPhoto": "Thêm ảnh hoá đơn",
+  "detailAddPhoto": "Thêm ảnh",
   "@detailAddPhoto": {
     "description": "Add photo button"
   },
@@ -1112,11 +1120,11 @@
   "@detailLibrary": {
     "description": "Library option"
   },
-  "detailReplace": "Thay ảnh",
+  "detailReplace": "Đổi ảnh",
   "@detailReplace": {
     "description": "Replace photo"
   },
-  "detailRemovePhoto": "Xoá ảnh",
+  "detailRemovePhoto": "Bỏ ảnh",
   "@detailRemovePhoto": {
     "description": "Remove photo"
   },
@@ -1338,18 +1346,18 @@
   "@budgetDailyMax": {
     "description": "Budget screen: label over the big amount"
   },
-  "budgetChipThousand": "{n}k",
-  "@budgetChipThousand": {
-    "description": "Short budget chip, thousands",
+  "amountShortThousand": "{n}k",
+  "@amountShortThousand": {
+    "description": "A ready amount as a short chip (TransactionAmountCard suggestions), thousands",
     "placeholders": {
       "n": {
         "type": "int"
       }
     }
   },
-  "budgetChipMillion": "{n} tr",
-  "@budgetChipMillion": {
-    "description": "Short budget chip, millions",
+  "amountShortMillion": "{n} tr",
+  "@amountShortMillion": {
+    "description": "A ready amount as a short chip (TransactionAmountCard suggestions), millions",
     "placeholders": {
       "n": {
         "type": "int"
@@ -1638,7 +1646,7 @@
   "@applePayIntro": {
     "description": "Apple Pay guide: what the shortcut does"
   },
-  "applePayAddShortcut": "Thêm phím tắt",
+  "applePayAddShortcut": "Cài ngay",
   "@applePayAddShortcut": {
     "description": "Button that adds Penny's ready-made shortcut from iCloud."
   },
@@ -1682,7 +1690,7 @@
   "@applePayLink": {
     "description": "Apple Pay guide: heading over the link"
   },
-  "applePayCopy": "Sao chép link",
+  "applePayCopy": "Chép link",
   "@applePayCopy": {
     "description": "Apple Pay guide: copies the link"
   },
@@ -2298,7 +2306,7 @@
   "@walletOwedExplain": {
     "description": "Credit card: how the debt is worked out"
   },
-  "walletUpdateOwed": "Cập nhật số dư",
+  "walletUpdateOwed": "Cập nhật",
   "@walletUpdateOwed": {
     "description": "Credit card: button saving the new debt"
   },
@@ -2433,17 +2441,13 @@
       }
     }
   },
-  "walletsEditHint": "Kéo để đổi thứ tự xuất hiện. Nguồn đầu tiên được chọn sẵn khi ghi giao dịch.",
+  "walletsEditHint": "Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.",
   "@walletsEditHint": {
     "description": "Payment sources: hint in edit mode"
   },
   "walletsDragHandle": "Kéo để đổi thứ tự",
   "@walletsDragHandle": {
     "description": "Payment sources: label of a row's drag handle"
-  },
-  "walletsAccountsHeader": "TIỀN MẶT & NGÂN HÀNG",
-  "@walletsAccountsHeader": {
-    "description": "Payment sources: header over cash and the bank and e-wallet accounts"
   },
   "walletsCreditHeader": "TÍN DỤNG",
   "@walletsCreditHeader": {
@@ -2651,5 +2655,61 @@
   "detailTime": "Giờ",
   "@detailTime": {
     "description": "Transaction detail: the time-of-day row, under the date row"
+  },
+  "walletsTabBank": "Ngân hàng",
+  "@walletsTabBank": {
+    "description": "Sources switch: cash, bank and e-wallet accounts"
+  },
+  "walletsTabCredit": "Tín dụng",
+  "@walletsTabCredit": {
+    "description": "Sources switch: credit cards"
+  },
+  "walletsHiddenHeader": "ĐANG ẨN",
+  "@walletsHiddenHeader": {
+    "description": "Sources screen: card of sources left out of the pickers"
+  },
+  "walletsHiddenHint": "Nguồn đang ẩn không hiện khi chọn nguồn, bấm biểu tượng mắt để hiện lại.",
+  "@walletsHiddenHint": {
+    "description": "Sources screen: note on hidden sources"
+  },
+  "walletsNoneShown": "Chưa có nguồn nào đang hiện.",
+  "@walletsNoneShown": {
+    "description": "Sources list: empty bank tab"
+  },
+  "walletsNoCardShown": "Chưa có thẻ nào đang hiện.",
+  "@walletsNoCardShown": {
+    "description": "Sources list: empty credit tab"
+  },
+  "walletShow": "Hiện nguồn này",
+  "@walletShow": {
+    "description": "Sources screen: eye button on a hidden source"
+  },
+  "walletShownInPickers": "Hiện",
+  "@walletShownInPickers": {
+    "description": "Source page: label of the switch that keeps it in the pickers, while on"
+  },
+  "walletHiddenInPickers": "Ẩn",
+  "@walletHiddenInPickers": {
+    "description": "Source page: label of the same switch while off (the source is left out of the pickers)"
+  },
+  "walletDefault": "Mặc định",
+  "@walletDefault": {
+    "description": "Source page: switch that makes it the source picked first when recording; also its tag on the Sources list"
+  },
+  "walletsDefaultHint": "Bật Mặc định trong trang của một nguồn để nguồn đó được chọn sẵn khi ghi giao dịch.",
+  "@walletsDefaultHint": {
+    "description": "Sources screen: info sheet line on how to set the default source"
+  },
+  "walletsTabWallet": "Ví",
+  "@walletsTabWallet": {
+    "description": "Sources switch: cash, e-wallets and added sources"
+  },
+  "walletsWalletHeader": "TIỀN MẶT & VÍ",
+  "@walletsWalletHeader": {
+    "description": "Sources list: Ví tab card title"
+  },
+  "walletsBankHeader": "NGÂN HÀNG",
+  "@walletsBankHeader": {
+    "description": "Sources list: bank tab card title"
   }
 }

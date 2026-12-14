@@ -111,58 +111,75 @@ class FixedTotalsCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool skipsAsked = bills.any((SavedQr bill) => bill.amountMode == AmountMode.ask);
 
+    final int income = total(bills, CategoryKind.income);
+    final int expense = total(bills, CategoryKind.expense);
+    final int available = income - expense;
+    final AppPalette palette = context.palette;
+
     return AppCardSection(
       title: l10n.fixedTotalsTitle,
       caption: skipsAsked ? l10n.fixedTotalsNote : null,
-      // In the switch's order, expense then income, at the two ends of the card.
+      // Income, then expense, then what is left: three equal columns split by hairlines.
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Flexible(
-              child: _Total(label: l10n.fixedTotalExpense, amount: total(bills, CategoryKind.expense), income: false),
-            ),
-            SizedBox(width: AppSpacing.w16),
-            Flexible(
-              child: _Total(label: l10n.fixedTotalIncome, amount: total(bills, CategoryKind.income), income: true, end: true),
-            ),
-          ],
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.h12),
+        child: IntrinsicHeight(
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: _Total(
+                  label: l10n.fixedTotalIncome,
+                  text: income == 0 ? MoneyUtils.format(0) : MoneyUtils.signed(income, isIncome: true),
+                  color: palette.amountColor(income: true, fixedBill: true),
+                ),
+              ),
+              VerticalDivider(width: 1, thickness: 1, color: palette.line),
+              Expanded(
+                child: _Total(
+                  label: l10n.fixedTotalExpense,
+                  text: expense == 0 ? MoneyUtils.format(0) : MoneyUtils.signed(expense, isIncome: false),
+                  color: palette.amountColor(income: false, fixedBill: true),
+                ),
+              ),
+              VerticalDivider(width: 1, thickness: 1, color: palette.line),
+              Expanded(
+                child: _Total(
+                  label: l10n.fixedTotalAvailable,
+                  text: available < 0 ? MoneyUtils.signed(-available, isIncome: false) : MoneyUtils.format(available),
+                  color: available < 0 ? palette.expense : palette.ink,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// One total: its label, then the signed figure in the fixed colours (income green, expense yellow).
+/// One total: its label over its figure, centred in its column; the figure shrinks to fit.
 class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.amount, required this.income, this.end = false});
+  const _Total({required this.label, required this.text, required this.color});
 
   final String label;
-  final int amount;
-  final bool income;
-
-  /// The right-hand total lines up with the card's right edge.
-  final bool end;
+  final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
 
-    return Column(
-      crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(label, style: AppTypography.caption(palette)),
-        SizedBox(height: AppSpacing.h4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: end ? Alignment.centerRight : Alignment.centerLeft,
-          child: Text(
-            amount == 0 ? MoneyUtils.format(0) : MoneyUtils.signed(amount, isIncome: income),
-            style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: income, fixedBill: true)),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8),
+      child: Column(
+        children: <Widget>[
+          Text(label, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
+          SizedBox(height: AppSpacing.h4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(text, style: AppTypography.amount(palette).copyWith(color: color)),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

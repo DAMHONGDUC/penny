@@ -43,20 +43,21 @@ class BudgetHomeRow extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text.rich(
-                      TextSpan(
-                        text: '${l10n.budgetHomeToday} ',
-                        style: AppTypography.bodyStrong(palette),
-                        children: <InlineSpan>[
-                          TextSpan(
-                            text: MoneyUtils.format(today.spent),
-                            style: AppTypography.amount(palette).copyWith(color: today.isOver ? palette.danger : palette.ink),
-                          ),
-                          TextSpan(text: ' / ${MoneyUtils.format(today.limit)}', style: AppTypography.body(palette).copyWith(color: palette.muted, fontFeatures: AppTypography.tabular)),
-                        ],
+                    Text(l10n.budgetHomeToday, style: AppTypography.bodyStrong(palette)),
+                    // The amounts on their own line, whole: a long pair shrinks to fit rather than being cut off.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text.rich(
+                        TextSpan(
+                          text: MoneyUtils.format(today.spent),
+                          style: AppTypography.amount(palette).copyWith(color: today.isOver ? palette.danger : palette.ink),
+                          children: <InlineSpan>[
+                            TextSpan(text: ' / ${MoneyUtils.format(today.limit)}', style: AppTypography.body(palette).copyWith(color: palette.muted, fontFeatures: AppTypography.tabular)),
+                          ],
+                        ),
+                        maxLines: 1,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     SizedBox(height: AppSpacing.h2),
                     Row(

@@ -1,7 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker, CupertinoDatePickerMode, DatePickerDateOrder;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../payment_methods/presentation/wallet_mark.dart';
@@ -15,6 +13,8 @@ import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_empty_state.dart';
+import '../../../../core/widgets/app_wheel_picker_sheet.dart';
+import 'transaction_filter_sheet.dart';
 import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_switch_views.dart';
 import '../../../../core/widgets/app_primitives.dart';
@@ -53,7 +53,26 @@ abstract final class TransactionEditSheets {
     };
   }
 
-  static Future<DateTime?> when(BuildContext context, DateTime current) => AppSheet(child: _WhenEditor(current: current)).show<DateTime>(context);
+  /// A transaction's day on the shared date wheels, up to today; the time of day is kept.
+  static Future<DateTime?> day(BuildContext context, DateTime at) async {
+    final DateTime today = DateUtils.dateOnly(DateTime.now());
+    final DateTime? day = await AppWheelPickerSheet.date(
+      context,
+      title: AppLocalizations.of(context).addDate,
+      initial: at,
+      first: DateTime(today.year - TransactionFilterSheet.yearsBack),
+      last: today,
+    );
+
+    return day == null ? null : DateTime(day.year, day.month, day.day, at.hour, at.minute);
+  }
+
+  /// A transaction's time on the shared time wheels; the day is kept.
+  static Future<DateTime?> time(BuildContext context, DateTime at) async {
+    final TimeOfDay? time = await AppWheelPickerSheet.time(context, title: AppLocalizations.of(context).detailTime, initial: TimeOfDay.fromDateTime(at));
+
+    return time == null ? null : DateTime(at.year, at.month, at.day, time.hour, time.minute);
+  }
 }
 
 /// Title, the editor, then Cancel and Save pinned under it.
@@ -166,11 +185,11 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
 }
 
 /// A single choice, so a tap applies it and closes the sheet; there is nothing to save. A switch moves between the
-/// banks, Ví and the credit lines, opening on the tab the source in use is on. Hidden sources are left out.
+/// banks, wallets and the credit lines, opening on the tab the source in use is on. Hidden sources are left out.
 class _WalletEditor extends StatefulWidget {
   const _WalletEditor({required this.wallets, required this.current});
 
-  /// Popped by the "Thêm nguồn" button; never a wallet id. The credit tab pops [addNewCard].
+  /// Popped by the Add source button; never a wallet id. The credit tab pops [addNewCard].
   static const String addNew = '+';
   static const String addNewCard = '+card';
 
@@ -224,7 +243,7 @@ class _WalletEditorState extends State<_WalletEditor> {
               ),
             ),
           ),
-          // Pinned under the list, the way the Nguồn tiền screen pins it.
+          // Pinned under the list, the way the Sources screen pins it.
           AppBottomActions(
             inset: false,
             actions: <Widget>[
@@ -279,78 +298,6 @@ class _WalletEditorState extends State<_WalletEditor> {
                   ],
               ],
             ),
-    );
-  }
-}
-
-class _WhenEditor extends StatefulWidget {
-  const _WhenEditor({required this.current});
-
-  final DateTime current;
-
-  @override
-  State<_WhenEditor> createState() => _WhenEditorState();
-}
-
-class _WhenEditorState extends State<_WhenEditor> {
-  late DateTime _value = widget.current;
-
-  /// No future payments; the later of the two keeps a just-created time valid.
-  late final DateTime _latest = widget.current.isAfter(DateTime.now()) ? widget.current : DateTime.now();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final DateFormat summary = DateFormat('EEEE, dd/MM/yyyy · HH:mm', Localizations.localeOf(context).languageCode);
-    final DateTime latestDay = DateUtils.dateOnly(_latest);
-
-    return _EditFrame(
-      title: l10n.editWhenTitle,
-      onSave: () => Navigator.of(context).pop(_value.isAfter(_latest) ? _latest : _value),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // The weekday follows the wheels; it is never picked.
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-            decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(AppSpacing.r12)),
-            child: Text(
-              summary.format(_value.isAfter(_latest) ? _latest : _value),
-              textAlign: TextAlign.center,
-              style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary),
-            ),
-          ),
-          SizedBox(height: AppSpacing.h8),
-          SizedBox(
-            height: AppSpacing.wheelPicker,
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  flex: 7,
-                  child: CupertinoDatePicker(
-                    initialDateTime: DateUtils.dateOnly(widget.current),
-                    maximumDate: latestDay,
-                    mode: CupertinoDatePickerMode.date,
-                    dateOrder: DatePickerDateOrder.dmy,
-                    onDateTimeChanged: (DateTime day) => setState(() => _value = DateTime(day.year, day.month, day.day, _value.hour, _value.minute)),
-                  ),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: CupertinoDatePicker(
-                    initialDateTime: widget.current,
-                    mode: CupertinoDatePickerMode.time,
-                    use24hFormat: true,
-                    onDateTimeChanged: (DateTime time) => setState(() => _value = DateTime(_value.year, _value.month, _value.day, time.hour, time.minute)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

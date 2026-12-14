@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
@@ -17,7 +17,6 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card_section.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_controls.dart';
-import '../../../core/widgets/app_wheel_picker_sheet.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
@@ -34,7 +33,6 @@ import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
 import 'widgets/transaction_edit_sheets.dart';
-import 'widgets/transaction_filter_sheet.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
 import '../../../core/widgets/app_amount_input.dart';
@@ -53,8 +51,6 @@ class TransactionDetailScreen extends ConsumerWidget {
     final TransactionRecord? record = ref.watch(transactionProvider(id)).value;
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final bool salaryMasked = record != null && SalaryPrivacyController.isSalary(record) && ref.watch(salaryPrivacyProvider).masked;
-    final DateFormat dayFormat = DateFormat('dd/MM/yyyy');
-    final DateFormat timeFormat = DateFormat('HH:mm');
 
     // Watched here so the budget check after an edit has them ready; reading the future at save time never resolves.
     if (record != null) ref.watch(monthCategoriesProvider((MonthUtils.keyOf(record.occurredAt), CategoryKind.expense)));
@@ -160,8 +156,8 @@ class TransactionDetailScreen extends ConsumerWidget {
                           ),
                         ),
                       // The date and the time each open their own sheet: the calendar for the day, the wheels for the time.
-                      AppRow(label: l10n.addDate, onTap: () => _editDate(context, ref, record), trailing: RowValue(dayFormat.format(record.occurredAt))),
-                      AppRow(label: l10n.detailTime, onTap: () => _editTime(context, ref, record), trailing: RowValue(timeFormat.format(record.occurredAt))),
+                      AppRow(label: l10n.addDate, onTap: () => _editDate(context, ref, record), trailing: RowValue(AppDateFormats.day.format(record.occurredAt))),
+                      AppRow(label: l10n.detailTime, onTap: () => _editTime(context, ref, record), trailing: RowValue(AppDateFormats.time.format(record.occurredAt))),
                       AppRow(
                         label: l10n.detailStatus,
                         trailing: Row(
@@ -169,7 +165,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                           children: <Widget>[
                             _Value(record.isPending ? l10n.statusPending : l10n.statusPaid),
                             SizedBox(width: AppSpacing.w4),
-                            // Not editable, so no chevron. A paid expense shows the verified mark of its list row after "Đã trả", in the chevron's place;
+                            // Not editable, so no chevron. A paid expense shows the verified mark of its list row after Paid, in the chevron's place;
                             // otherwise that space stays empty so the value lines up with the rows above.
                             ExcludeSemantics(
                               child: !record.isPending && !record.isIncome
@@ -264,29 +260,18 @@ class TransactionDetailScreen extends ConsumerWidget {
     await _save(context, ref, record, record.toDraft().copyWith(walletId: walletId));
   }
 
-  /// A new day keeps the time of day.
   Future<void> _editDate(BuildContext context, WidgetRef ref, TransactionRecord record) async {
-    final DateTime at = record.occurredAt;
-    final DateTime today = DateUtils.dateOnly(DateTime.now());
-    final DateTime? day = await AppWheelPickerSheet.date(
-      context,
-      title: AppLocalizations.of(context).addDate,
-      initial: at,
-      first: DateTime(today.year - TransactionFilterSheet.yearsBack),
-      last: today,
-    );
+    final DateTime? picked = await TransactionEditSheets.day(context, record.occurredAt);
 
-    if (day == null || DateUtils.isSameDay(day, at) || !context.mounted) return;
-    await _save(context, ref, record, record.toDraft().copyWith(occurredAt: DateTime(day.year, day.month, day.day, at.hour, at.minute)));
+    if (picked == null || picked == record.occurredAt || !context.mounted) return;
+    await _save(context, ref, record, record.toDraft().copyWith(occurredAt: picked));
   }
 
-  /// A new time keeps the day.
   Future<void> _editTime(BuildContext context, WidgetRef ref, TransactionRecord record) async {
-    final DateTime at = record.occurredAt;
-    final TimeOfDay? time = await AppWheelPickerSheet.time(context, title: AppLocalizations.of(context).detailTime, initial: TimeOfDay.fromDateTime(at));
+    final DateTime? picked = await TransactionEditSheets.time(context, record.occurredAt);
 
-    if (time == null || (time.hour == at.hour && time.minute == at.minute) || !context.mounted) return;
-    await _save(context, ref, record, record.toDraft().copyWith(occurredAt: DateTime(at.year, at.month, at.day, time.hour, time.minute)));
+    if (picked == null || picked == record.occurredAt || !context.mounted) return;
+    await _save(context, ref, record, record.toDraft().copyWith(occurredAt: picked));
   }
 
   Future<void> _editText(BuildContext context, WidgetRef ref, TransactionRecord record, String title, String note) async {

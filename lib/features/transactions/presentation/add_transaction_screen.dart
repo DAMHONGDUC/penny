@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../wallets/domain/wallet_group.dart';
 import '../../wallets/providers.dart';
 import '../../../core/logging/app_logger.dart';
@@ -19,7 +19,6 @@ import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
-import '../../../core/widgets/app_wheel_picker_sheet.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -34,7 +33,6 @@ import '../../wallets/presentation/wallet_chips.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
 import 'widgets/transaction_edit_sheets.dart';
-import 'widgets/transaction_filter_sheet.dart';
 import 'widgets/wallet_picker.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
@@ -45,7 +43,7 @@ import '../../../core/widgets/app_amount_input.dart';
 class AddTransactionScreen extends ConsumerStatefulWidget {
   const AddTransactionScreen({super.key, this.photo, this.amount, this.title, this.fromShortcut = false, this.toWalletId});
 
-  /// The bill photo taken on the camera screen's Hoá đơn mode; saved with the transaction.
+  /// The bill photo taken on the camera screen's bill mode; saved with the transaction.
   final Uint8List? photo;
 
   /// Filled in by a `penny://app/add` link, e.g. the Apple Pay shortcut: what was paid and where.
@@ -57,7 +55,7 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
   /// Opened by the Apple Pay shortcut itself (not its test run): proof that it is set up.
   final bool fromShortcut;
 
-  /// Opened by a card's "Trả thẻ": a "Trả nợ thẻ" payment onto this credit card, category picked.
+  /// Opened by a card's Pay card: a card payment onto this credit card, category picked.
   final String? toWalletId;
 
   @override
@@ -65,8 +63,6 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
 }
 
 class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
-  static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
-  static final DateFormat _timeFormat = DateFormat('HH:mm');
 
   int _amount = 0;
   String _title = '';
@@ -79,7 +75,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   bool _saving = false;
   late Uint8List? _photo = widget.photo;
 
-  /// The credit card a "Trả nợ thẻ" payment goes to.
+  /// The credit card a card payment goes to.
   late String? _toWalletId = widget.toWalletId;
 
   @override
@@ -105,7 +101,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final String walletId = _walletId ?? WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider));
     final bool missingAmount = _amount == 0;
-    // From "Trả thẻ" the card payment category is picked until the user picks another.
+    // From Pay card the card payment category is picked until the user picks another.
     final Category? category =
         _category ?? (widget.toWalletId == null ? null : categories.where((Category c) => c.role == CategoryRole.cardPayment).firstOrNull);
     final bool cardPayment = category?.role == CategoryRole.cardPayment;
@@ -182,10 +178,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                       AppRow(
                         label: l10n.addDate,
                         onTap: _pickDate,
-                        trailing: RowValue(DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : _dateFormat.format(_date)),
+                        trailing: RowValue(DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : AppDateFormats.day.format(_date)),
                       ),
                       // The date and the time each open their own sheet, as on the detail screen.
-                      AppRow(label: l10n.detailTime, onTap: _pickTime, trailing: RowValue(_timeFormat.format(_date))),
+                      AppRow(label: l10n.detailTime, onTap: _pickTime, trailing: RowValue(AppDateFormats.time.format(_date))),
                       if (_photo != null)
                         AppRow(
                           label: l10n.billsTitle,
@@ -230,28 +226,17 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     }
   }
 
-  /// The date-and-time sheet Chi tiết uses.
-  /// A new day keeps the time of day.
+  /// The same date and time wheels as the transaction detail screen.
   Future<void> _pickDate() async {
-    final DateTime today = DateUtils.dateOnly(DateTime.now());
-    final DateTime? day = await AppWheelPickerSheet.date(
-      context,
-      title: AppLocalizations.of(context).addDate,
-      initial: _date,
-      first: DateTime(today.year - TransactionFilterSheet.yearsBack),
-      last: today,
-    );
+    final DateTime? picked = await TransactionEditSheets.day(context, _date);
 
-    if (day == null || !mounted) return;
-    _setDate(DateTime(day.year, day.month, day.day, _date.hour, _date.minute));
+    if (picked != null && mounted) _setDate(picked);
   }
 
-  /// A new time keeps the day.
   Future<void> _pickTime() async {
-    final TimeOfDay? time = await AppWheelPickerSheet.time(context, title: AppLocalizations.of(context).detailTime, initial: TimeOfDay.fromDateTime(_date));
+    final DateTime? picked = await TransactionEditSheets.time(context, _date);
 
-    if (time == null || !mounted) return;
-    _setDate(DateTime(_date.year, _date.month, _date.day, time.hour, time.minute));
+    if (picked != null && mounted) _setDate(picked);
   }
 
   void _setDate(DateTime picked) {
@@ -264,7 +249,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     });
   }
 
-  /// The category sheet Chi tiết uses; its Chi / Thu switch can change the kind too.
+  /// The category sheet the detail screen uses; its expense / income switch can change the kind too.
   Future<void> _pickCategory(Category? current) async {
     final Category? picked = await TransactionEditSheets.categoryFor(context, kind: _kind, at: _date, selectedId: current?.id);
 

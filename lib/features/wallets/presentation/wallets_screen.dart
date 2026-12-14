@@ -11,8 +11,12 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card_section.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_info_sheet.dart';
+import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
@@ -23,8 +27,10 @@ import '../domain/wallet_group.dart';
 import '../providers.dart';
 
 /// Every source of money, seeded and added, in the order they are offered everywhere; a credit card shows what is
-/// owed on it. Tap one for its page. Edit mode, entered with "Sửa" or by holding a row, gives each row a handle
-/// and lets it move as soon as it is dragged, as the categories grid does; "Xong" leaves it.
+/// owed on it. A switch moves between the banks, Ví (cash, e-wallets, added sources) and the credit lines. Each tab lists its shown sources,
+/// then the hidden ones, which a tap on their eye shows again. Tap one for its page. Edit mode, entered with "Sửa"
+/// or by holding a row, gives each shown row a handle and lets it move as soon as it is dragged, as the categories
+/// grid does; "Xong" leaves it.
 class WalletsScreen extends ConsumerStatefulWidget {
   const WalletsScreen({super.key});
 
@@ -38,6 +44,8 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
 
   bool _editing = false;
 
+  WalletTab _tab = WalletTab.bank;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
@@ -47,7 +55,9 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
     final Map<String, Wallet> byId = <String, Wallet>{for (final Wallet w in saved) w.id: w};
     final List<String>? order = _order;
     final List<Wallet> wallets = order != null && order.length == saved.length ? order.map((String id) => byId[id]).whereType<Wallet>().toList() : saved;
-    final List<List<Wallet>> groups = WalletGroup.split(wallets);
+    final List<Wallet> tab = wallets.where((Wallet w) => WalletTab.of(w) == _tab).toList();
+    final List<List<Wallet>> shown = WalletGroup.split(tab.where((Wallet w) => !w.hidden).toList());
+    final List<Wallet> hidden = tab.where((Wallet w) => w.hidden).toList();
     final Radius corner = Radius.circular(AppSpacing.r24);
 
     return Scaffold(
@@ -65,42 +75,79 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
       body: SafeArea(
         child: CustomScrollView(
           slivers: <Widget>[
-            // Two titled cards: cash and the accounts (a full-width line between the two parts), then the credit lines.
-            for (final (int card, (String title, List<List<Wallet>> parts)) in <(String, List<List<Wallet>>)>[
-              (l10n.walletsAccountsHeader, groups.where((List<Wallet> p) => WalletGroup.of(p.first) != WalletGroup.credit).toList()),
-              (l10n.walletsCreditHeader, groups.where((List<Wallet> p) => WalletGroup.of(p.first) == WalletGroup.credit).toList()),
-            ].indexed)
-              if (parts.isNotEmpty)
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, card == 0 ? AppSpacing.h8 : AppSpacing.sectionGap, AppSpacing.gutter, 0),
-                  sliver: SliverMainAxisGroup(
-                    slivers: <Widget>[
-                      SliverToBoxAdapter(child: AppSectionHeader(title)),
-                      SliverToBoxAdapter(child: SizedBox(height: AppSpacing.h12)),
-                      DecoratedSliver(
-                        // Drawn as AppCard draws a card.
-                        decoration: BoxDecoration(
-                          color: palette.surface,
-                          borderRadius: BorderRadius.all(corner),
-                          boxShadow: palette.cardShadow,
-                          border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
-                        ),
-                        sliver: SliverMainAxisGroup(
-                          slivers: <Widget>[
-                            for (final (int part, List<Wallet> group) in parts.indexed) ...<Widget>[
-                              if (part > 0) const SliverToBoxAdapter(child: AppDivider()),
-                              _groupList(group, owed, top: part == 0, bottom: part == parts.length - 1, corner: corner),
-                            ],
-                          ],
-                        ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, 0),
+              sliver: SliverToBoxAdapter(
+                child: AppSegmented<WalletTab>(
+                  segments: <AppSegment<WalletTab>>[
+                    AppSegment<WalletTab>(WalletTab.bank, l10n.walletsTabBank),
+                    AppSegment<WalletTab>(WalletTab.wallet, l10n.walletsTabWallet),
+                    AppSegment<WalletTab>(WalletTab.credit, l10n.walletsTabCredit),
+                  ],
+                  selected: _tab,
+                  onChanged: (WalletTab tab) => setState(() => _tab = tab),
+                ),
+              ),
+            ),
+            // The shown sources in one titled card (cash apart from the e-wallets by a full-width line), then the hidden ones.
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.sectionGap, AppSpacing.gutter, 0),
+              sliver: SliverMainAxisGroup(
+                slivers: <Widget>[
+                  SliverToBoxAdapter(
+                    child: AppSectionHeader(
+                      switch (_tab) {
+                        WalletTab.wallet => l10n.walletsWalletHeader,
+                        WalletTab.bank => l10n.walletsBankHeader,
+                        WalletTab.credit => l10n.walletsCreditHeader,
+                      },
+                      // How the list works, for the mode it is in, behind the info icon.
+                      info: AppInfoButton(
+                        title: l10n.walletsTitle,
+                        message: _editing ? l10n.walletsEditHint : '${l10n.walletsReorderHint} ${l10n.walletsDefaultHint} ${l10n.walletsHiddenHint} ${l10n.walletsIntro}',
                       ),
-                    ],
+                    ),
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: AppSpacing.h12)),
+                  DecoratedSliver(
+                    // Drawn as AppCard draws a card.
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.all(corner),
+                      border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
+                    ),
+                    sliver: shown.isEmpty
+                        ? SliverToBoxAdapter(child: AppEmptyState(kind: AppEmptyKind.inline, title: _tab == WalletTab.credit ? l10n.walletsNoCardShown : l10n.walletsNoneShown))
+                        : SliverMainAxisGroup(
+                            slivers: <Widget>[
+                              for (final (int part, List<Wallet> group) in shown.indexed) ...<Widget>[
+                                if (part > 0) const SliverToBoxAdapter(child: AppDivider()),
+                                _groupList(group, owed, top: part == 0, bottom: part == shown.length - 1, corner: corner),
+                              ],
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            if (hidden.isNotEmpty)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.sectionGap, AppSpacing.gutter, 0),
+                sliver: SliverToBoxAdapter(
+                  child: AppCardSection(
+                    title: l10n.walletsHiddenHeader,
+                    child: Column(
+                      children: <Widget>[
+                        for (final (int index, Wallet wallet) in hidden.indexed) ...<Widget>[
+                          if (index > 0) const AppDivider(),
+                          _WalletRow(wallet: wallet, owed: owed[wallet.id], editing: false, onShow: () => _show(wallet)),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h16),
-              sliver: SliverToBoxAdapter(child: Text(_editing ? l10n.walletsEditHint : '${l10n.walletsReorderHint} ${l10n.walletsIntro}', style: AppTypography.caption(palette))),
-            ),
+              ),
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.h16)),
           ],
         ),
       ),
@@ -114,6 +161,8 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
   /// whose rounded corners its first and last rows then keep.
   Widget _groupList(List<Wallet> group, Map<String, int> owed, {required bool top, required bool bottom, required Radius corner}) {
     final AppPalette palette = context.palette;
+    // Read while building, not in the list's item builder.
+    final String? defaultId = ref.watch(defaultWalletProvider);
 
     return SliverReorderableList(
       itemCount: group.length,
@@ -127,11 +176,10 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
         }
       },
       onReorderItem: (int from, int to) => _reorder(group, from, to),
+      // The lifted row stays flat: an edge, no shadow (owner's rule: nothing hovers).
       proxyDecorator: (Widget child, int _, Animation<double> _) => Material(
         color: palette.surface,
-        elevation: 6,
-        shadowColor: palette.shadow,
-        borderRadius: BorderRadius.all(corner),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(corner), side: BorderSide(color: palette.line, width: AppSpacing.hairline)),
         child: child,
       ),
       itemBuilder: (BuildContext context, int index) {
@@ -146,7 +194,7 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
           child: Column(
             children: <Widget>[
               if (index > 0) const AppDivider(),
-              _WalletRow(wallet: wallet, owed: owed[wallet.id], editing: _editing),
+              _WalletRow(wallet: wallet, owed: owed[wallet.id], editing: _editing, isDefault: defaultId == wallet.id),
             ],
           ),
         );
@@ -161,14 +209,15 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
     );
   }
 
-  /// Moves a row within its part, then saves every source in part order, so the order is the same everywhere.
+  /// Moves a shown row within its part, then saves every source in part order, so the order is the same everywhere.
+  /// The part's hidden sources keep their place after its shown ones.
   Future<void> _reorder(List<Wallet> group, int from, int to) async {
     final List<Wallet> moved = List<Wallet>.of(group);
 
     moved.insert(to, moved.removeAt(from));
     final List<Wallet> all = <Wallet>[
       for (final List<Wallet> part in WalletGroup.split(ref.read(walletsProvider).value ?? const <Wallet>[]))
-        ...(WalletGroup.of(part.first) == WalletGroup.of(moved.first) ? moved : part),
+        ...(WalletGroup.of(part.first) == WalletGroup.of(moved.first) ? <Wallet>[...moved, ...part.where((Wallet w) => w.hidden)] : part),
     ];
     final List<String> ids = all.map((Wallet w) => w.id).toList();
 
@@ -179,14 +228,31 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
       if (mounted) setState(() => _order = null);
     }
   }
+
+  /// Puts a hidden source back in the pickers; it joins the shown card at its place in the order.
+  Future<void> _show(Wallet wallet) async {
+    try {
+      await ref.read(walletRepositoryProvider).setHidden(wallet.id, hidden: false);
+      await AppMotion.success();
+    } catch (error) {
+      // Logged with its stack by the repository.
+      if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
 }
 
 /// One source: its mark and name, a card's debt, and the way to its page.
 class _WalletRow extends StatelessWidget {
-  const _WalletRow({required this.wallet, required this.owed, required this.editing});
+  const _WalletRow({required this.wallet, required this.owed, required this.editing, this.isDefault = false, this.onShow});
 
   final Wallet wallet;
+
+  /// The source picked first when recording: tagged under its name.
+  final bool isDefault;
   final int? owed;
+
+  /// For a hidden source: its eye shows it again, in place of the chevron.
+  final VoidCallback? onShow;
 
   /// In edit mode the row is for moving: no page to open, a handle in place of the chevron.
   final bool editing;
@@ -207,14 +273,23 @@ class _WalletRow extends StatelessWidget {
               child: AppRow(
                 label: wallet.name,
                 emphasized: true,
-                subtitle: wallet.isCredit ? l10n.walletKindCredit : null,
+                subtitle: switch (<String>[if (wallet.isCredit) l10n.walletKindCredit, if (isDefault) l10n.walletDefault]) {
+                  final List<String> notes when notes.isNotEmpty => notes.join(' · '),
+                  _ => null,
+                },
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     if (owed case final int debt)
                       Text('${MoneyUtils.format(debt)}${l10n.currencySuffix}', style: AppTypography.amount(palette).copyWith(color: debt > 0 ? palette.expense : palette.muted)),
                     SizedBox(width: AppSpacing.w4),
-                    if (editing)
+                    if (onShow case final VoidCallback show)
+                      IconButton(
+                        onPressed: show,
+                        tooltip: l10n.walletShow,
+                        icon: AppIcon(AppIcons.visible, color: palette.primary),
+                      )
+                    else if (editing)
                       Semantics(label: l10n.walletsDragHandle, child: AppIcon(AppIcons.drag, color: palette.muted))
                     else
                       AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),

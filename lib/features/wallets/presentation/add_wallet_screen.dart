@@ -92,7 +92,7 @@ class _AddWalletScreenState extends ConsumerState<AddWalletScreen> {
                         ),
                         if (credit) ...<Widget>[
                           const AppDivider(),
-                          AppAmountRow(label: l10n.walletOwedNow, controller: _owed),
+                          AppAmountRow(label: l10n.walletOwedNow, controller: _owed, kind: AmountKind.plain),
                         ],
                       ],
                     ),

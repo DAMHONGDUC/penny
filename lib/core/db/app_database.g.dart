@@ -3222,6 +3222,17 @@ class $SavedQrsTable extends SavedQrs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3255,6 +3266,7 @@ class $SavedQrsTable extends SavedQrs
     remindOverdue,
     lastPaidPeriod,
     useCount,
+    sortOrder,
     createdAt,
   ];
   @override
@@ -3417,6 +3429,12 @@ class $SavedQrsTable extends SavedQrs
         useCount.isAcceptableOrUnknown(data['use_count']!, _useCountMeta),
       );
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3514,6 +3532,10 @@ class $SavedQrsTable extends SavedQrs
         DriftSqlType.int,
         data['${effectivePrefix}use_count'],
       )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3566,6 +3588,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   /// Period key (yyyy-MM of the due date) last marked paid.
   final String? lastPaidPeriod;
   final int useCount;
+
+  /// Place in its kind's list once the user has reordered it; added in v22. Null rows follow, most used first.
+  final int? sortOrder;
   final DateTime createdAt;
   const SavedQrRow({
     required this.id,
@@ -3588,6 +3613,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     required this.remindOverdue,
     this.lastPaidPeriod,
     required this.useCount,
+    this.sortOrder,
     required this.createdAt,
   });
   @override
@@ -3621,6 +3647,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       map['last_paid_period'] = Variable<String>(lastPaidPeriod);
     }
     map['use_count'] = Variable<int>(useCount);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3655,6 +3684,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ? const Value.absent()
           : Value(lastPaidPeriod),
       useCount: Value(useCount),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
       createdAt: Value(createdAt),
     );
   }
@@ -3685,6 +3717,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       remindOverdue: serializer.fromJson<bool>(json['remindOverdue']),
       lastPaidPeriod: serializer.fromJson<String?>(json['lastPaidPeriod']),
       useCount: serializer.fromJson<int>(json['useCount']),
+      sortOrder: serializer.fromJson<int?>(json['sortOrder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3712,6 +3745,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       'remindOverdue': serializer.toJson<bool>(remindOverdue),
       'lastPaidPeriod': serializer.toJson<String?>(lastPaidPeriod),
       'useCount': serializer.toJson<int>(useCount),
+      'sortOrder': serializer.toJson<int?>(sortOrder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3737,6 +3771,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     bool? remindOverdue,
     Value<String?> lastPaidPeriod = const Value.absent(),
     int? useCount,
+    Value<int?> sortOrder = const Value.absent(),
     DateTime? createdAt,
   }) => SavedQrRow(
     id: id ?? this.id,
@@ -3761,6 +3796,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
         ? lastPaidPeriod.value
         : this.lastPaidPeriod,
     useCount: useCount ?? this.useCount,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
   );
   SavedQrRow copyWithCompanion(SavedQrsCompanion data) {
@@ -3799,6 +3835,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ? data.lastPaidPeriod.value
           : this.lastPaidPeriod,
       useCount: data.useCount.present ? data.useCount.value : this.useCount,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3826,6 +3863,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ..write('remindOverdue: $remindOverdue, ')
           ..write('lastPaidPeriod: $lastPaidPeriod, ')
           ..write('useCount: $useCount, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3853,6 +3891,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     remindOverdue,
     lastPaidPeriod,
     useCount,
+    sortOrder,
     createdAt,
   ]);
   @override
@@ -3879,6 +3918,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           other.remindOverdue == this.remindOverdue &&
           other.lastPaidPeriod == this.lastPaidPeriod &&
           other.useCount == this.useCount &&
+          other.sortOrder == this.sortOrder &&
           other.createdAt == this.createdAt);
 }
 
@@ -3903,6 +3943,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   final Value<bool> remindOverdue;
   final Value<String?> lastPaidPeriod;
   final Value<int> useCount;
+  final Value<int?> sortOrder;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const SavedQrsCompanion({
@@ -3926,6 +3967,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     this.remindOverdue = const Value.absent(),
     this.lastPaidPeriod = const Value.absent(),
     this.useCount = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3950,6 +3992,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     this.remindOverdue = const Value.absent(),
     this.lastPaidPeriod = const Value.absent(),
     this.useCount = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3982,6 +4025,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Expression<bool>? remindOverdue,
     Expression<String>? lastPaidPeriod,
     Expression<int>? useCount,
+    Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -4006,6 +4050,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       if (remindOverdue != null) 'remind_overdue': remindOverdue,
       if (lastPaidPeriod != null) 'last_paid_period': lastPaidPeriod,
       if (useCount != null) 'use_count': useCount,
+      if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4032,6 +4077,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Value<bool>? remindOverdue,
     Value<String?>? lastPaidPeriod,
     Value<int>? useCount,
+    Value<int?>? sortOrder,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -4056,6 +4102,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       remindOverdue: remindOverdue ?? this.remindOverdue,
       lastPaidPeriod: lastPaidPeriod ?? this.lastPaidPeriod,
       useCount: useCount ?? this.useCount,
+      sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4124,6 +4171,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     if (useCount.present) {
       map['use_count'] = Variable<int>(useCount.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4156,6 +4206,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
           ..write('remindOverdue: $remindOverdue, ')
           ..write('lastPaidPeriod: $lastPaidPeriod, ')
           ..write('useCount: $useCount, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7862,6 +7913,7 @@ typedef $$SavedQrsTableCreateCompanionBuilder = SavedQrsCompanion Function({
   Value<bool> remindOverdue,
   Value<String?> lastPaidPeriod,
   Value<int> useCount,
+  Value<int?> sortOrder,
   required DateTime createdAt,
   Value<int> rowid,
 });
@@ -7886,6 +7938,7 @@ typedef $$SavedQrsTableUpdateCompanionBuilder = SavedQrsCompanion Function({
   Value<bool> remindOverdue,
   Value<String?> lastPaidPeriod,
   Value<int> useCount,
+  Value<int?> sortOrder,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
@@ -7996,6 +8049,11 @@ class $$SavedQrsTableFilterComposer
 
   ColumnFilters<int> get useCount => $composableBuilder(
     column: $table.useCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8114,6 +8172,11 @@ class $$SavedQrsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -8203,6 +8266,9 @@ class $$SavedQrsTableAnnotationComposer
   GeneratedColumn<int> get useCount =>
       $composableBuilder(column: $table.useCount, builder: (column) => column);
 
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -8258,6 +8324,7 @@ class $$SavedQrsTableTableManager
                 Value<bool> remindOverdue = const Value.absent(),
                 Value<String?> lastPaidPeriod = const Value.absent(),
                 Value<int> useCount = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SavedQrsCompanion(
@@ -8281,6 +8348,7 @@ class $$SavedQrsTableTableManager
                 remindOverdue: remindOverdue,
                 lastPaidPeriod: lastPaidPeriod,
                 useCount: useCount,
+                sortOrder: sortOrder,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -8306,6 +8374,7 @@ class $$SavedQrsTableTableManager
                 Value<bool> remindOverdue = const Value.absent(),
                 Value<String?> lastPaidPeriod = const Value.absent(),
                 Value<int> useCount = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => SavedQrsCompanion.insert(
@@ -8329,6 +8398,7 @@ class $$SavedQrsTableTableManager
                 remindOverdue: remindOverdue,
                 lastPaidPeriod: lastPaidPeriod,
                 useCount: useCount,
+                sortOrder: sortOrder,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

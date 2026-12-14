@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import '../../../core/l10n/seed_l10n.dart';
 import '../../../core/db/app_database.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../budget/data/local_budget_repository.dart';
@@ -30,16 +32,18 @@ final class DemoSeeder {
   /// Amounts are rounded to this so they read like real prices.
   static const int roundTo = 1000;
 
-  static const List<DemoSample> samples = <DemoSample>[
-    ('food', 'Phở bò', 'cash', 40000, 70000),
-    ('food', 'Cơm trưa', 'cash', 35000, 60000),
-    ('food', 'Cà phê', 'momo', 25000, 55000),
-    ('transport', 'Grab', 'momo', 30000, 120000),
-    ('transport', 'Đổ xăng', 'cash', 60000, 100000),
-    ('shopping', 'Siêu thị', 'vcb', 150000, 600000),
-    ('entertainment', 'Xem phim', 'momo', 90000, 200000),
-    ('health', 'Nhà thuốc', 'cash', 50000, 250000),
+  static final List<DemoSample> samples = <DemoSample>[
+    ('food', _l10n.demoPho, 'cash', 40000, 70000),
+    ('food', _l10n.demoLunch, 'cash', 35000, 60000),
+    ('food', _l10n.demoCoffee, 'momo', 25000, 55000),
+    const ('transport', 'Grab', 'momo', 30000, 120000),
+    ('transport', _l10n.demoFuel, 'cash', 60000, 100000),
+    ('shopping', _l10n.demoSupermarket, 'vcb', 150000, 600000),
+    ('entertainment', _l10n.demoMovie, 'momo', 90000, 200000),
+    ('health', _l10n.demoPharmacy, 'cash', 50000, 250000),
   ];
+
+  static AppLocalizations get _l10n => SeedL10n.text;
 
   static Future<void> seed(AppDatabase db, {DateTime? now}) async {
     final DateTime today = now ?? DateTime.now();
@@ -83,7 +87,7 @@ final class DemoSeeder {
         }
 
         if (lastDay >= salaryDay) await add('salary', salary, DateTime(month.year, month.month, salaryDay, 9), walletId: 'vcb');
-        await add('housing', rent, DateTime(month.year, month.month, 1, 20), title: 'Tiền nhà', walletId: 'vcb');
+        await add('housing', rent, DateTime(month.year, month.month, 1, 20), title: _l10n.demoRent, walletId: 'vcb');
         for (int day = 1; day <= lastDay; day++) {
           for (int i = 0; i < spendsPerDay; i++) {
             final DemoSample sample = samples[random.nextInt(samples.length)];
@@ -104,8 +108,8 @@ final class DemoSeeder {
 
   static Future<void> _fixedBillsAndPending(AppDatabase db, LocalTransactionRepository transactions, DateTime today) async {
     final LocalSavedQrRepository bills = LocalSavedQrRepository(db);
-    final SavedQr rentBill = _bill('demo_rent', 'Tiền nhà', 'housing', 'vcb', _rentCode, 'NGUYEN VAN CHU', AmountMode.fixed, rent, 5, today);
-    final SavedQr powerBill = _bill('demo_power', 'Tiền điện', 'bills', 'vietinbank', _powerCode, 'EVN HA NOI', AmountMode.last, 620000, 15, today);
+    final SavedQr rentBill = _bill('demo_rent', _l10n.demoRent, 'housing', 'vcb', _rentCode, 'NGUYEN VAN CHU', AmountMode.fixed, rent, 5, today);
+    final SavedQr powerBill = _bill('demo_power', _l10n.demoPower, 'bills', 'vietinbank', _powerCode, 'EVN HA NOI', AmountMode.last, 620000, 15, today);
 
     await bills.save(rentBill.copyWith(lastPaidPeriod: MonthUtils.keyOf(today)));
     await bills.save(powerBill);
@@ -114,12 +118,12 @@ final class DemoSeeder {
         kind: CategoryKind.expense,
         amount: 620000,
         categoryId: 'bills',
-        categoryName: 'Hoá đơn',
+        categoryName: _l10n.seedCategoryBills,
         categoryIcon: 'bills',
         categoryRole: CategoryRole.spending,
         walletId: 'vietinbank',
         note: '',
-        title: 'Tiền điện',
+        title: _l10n.demoPower,
         occurredAt: today,
         status: TransactionStatus.pending,
         savedQrId: powerBill.id,

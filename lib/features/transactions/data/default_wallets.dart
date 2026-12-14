@@ -1,3 +1,4 @@
+import '../../../core/l10n/seed_l10n.dart';
 import '../../qr/domain/bank_directory.dart';
 import '../domain/entities/transaction_record.dart';
 
@@ -14,26 +15,25 @@ final class DefaultWallet {
 }
 
 /// The sources seeded on first launch, in their first order: cash, the common bank and e-wallet accounts and a credit
-/// line for each, which a "Trả nợ thẻ" payment can go to (PLAN.md). Then every other bank in [BankDirectory] with its
-/// credit line. All start shown; the user hides the ones they do not use from Nguồn tiền.
+/// line for each, which a card payment can go to. Then every other bank in [BankDirectory] with its credit line.
 final class DefaultWallets {
   static const String cashId = 'cash';
 
   /// The credit line seeded for a bank source.
   static String creditIdOf(String bankWalletId) => '${bankWalletId}_credit';
 
-  static const List<DefaultWallet> _common = <DefaultWallet>[
-    DefaultWallet(cashId, 'Tiền mặt'),
-    DefaultWallet('vcb', 'Vietcombank'),
-    DefaultWallet('vietinbank', 'VietinBank'),
-    DefaultWallet('bidv', 'BIDV'),
-    DefaultWallet('tcb', 'Techcombank'),
-    DefaultWallet('momo', 'MoMo'),
-    DefaultWallet('vcb_credit', 'Vietcombank Credit', kind: WalletKind.credit, markOf: 'vcb'),
-    DefaultWallet('vietinbank_credit', 'VietinBank Credit', kind: WalletKind.credit, markOf: 'vietinbank'),
-    DefaultWallet('bidv_credit', 'BIDV Credit', kind: WalletKind.credit, markOf: 'bidv'),
-    DefaultWallet('tcb_credit', 'Techcombank Credit', kind: WalletKind.credit, markOf: 'tcb'),
-    DefaultWallet('momo_later', 'MoMo Ví Trả Sau', kind: WalletKind.credit, markOf: 'momo'),
+  static final List<DefaultWallet> _common = <DefaultWallet>[
+    DefaultWallet(cashId, SeedL10n.text.seedWalletCash),
+    const DefaultWallet('vcb', 'Vietcombank'),
+    const DefaultWallet('vietinbank', 'VietinBank'),
+    const DefaultWallet('bidv', 'BIDV'),
+    const DefaultWallet('tcb', 'Techcombank'),
+    const DefaultWallet('momo', 'MoMo'),
+    const DefaultWallet('vcb_credit', 'Vietcombank Credit', kind: WalletKind.credit, markOf: 'vcb'),
+    const DefaultWallet('vietinbank_credit', 'VietinBank Credit', kind: WalletKind.credit, markOf: 'vietinbank'),
+    const DefaultWallet('bidv_credit', 'BIDV Credit', kind: WalletKind.credit, markOf: 'bidv'),
+    const DefaultWallet('tcb_credit', 'Techcombank Credit', kind: WalletKind.credit, markOf: 'tcb'),
+    DefaultWallet('momo_later', SeedL10n.text.seedWalletMomoLater, kind: WalletKind.credit, markOf: 'momo'),
   ];
 
   /// The banks [_common] leaves out, in [BankDirectory.all]'s order.

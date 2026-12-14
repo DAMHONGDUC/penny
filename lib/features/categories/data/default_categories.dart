@@ -1,3 +1,5 @@
+import '../../../core/l10n/seed_l10n.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/enums/category_enums.dart';
 
 /// One seeded category; ids are fixed so every device and every month agree.
@@ -12,7 +14,7 @@ final class DefaultCategory {
   final bool inDailyBudget;
 }
 
-/// The default set from PLAN.md §3: 16 expense, 5 income. The first nine expense ones fill the grid; the rest sit behind "Khác".
+/// The default set from PLAN.md §3: 16 expense, 5 income. The first nine expense ones fill the grid; the rest sit behind Other.
 final class DefaultCategories {
   static const String travelId = 'travel';
   static const String healthId = 'health';
@@ -21,30 +23,32 @@ final class DefaultCategories {
   static const String sportId = 'sport';
   static const String freelanceId = 'freelance';
 
-  /// Stocks, gold, funds: kept out of spending like Tiết kiệm, with a goal of its own.
+  /// Stocks, gold, funds: kept out of spending like Savings, with a goal of its own.
   static const String investId = 'invest';
 
-  static const List<DefaultCategory> all = <DefaultCategory>[
-    DefaultCategory('food', 'Ăn uống', 'food', CategoryKind.expense),
-    DefaultCategory('transport', 'Di chuyển', 'transport', CategoryKind.expense),
-    DefaultCategory('shopping', 'Mua sắm', 'shopping', CategoryKind.expense),
-    DefaultCategory('housing', 'Nhà cửa', 'housing', CategoryKind.expense, inDailyBudget: false),
-    DefaultCategory('bills', 'Hoá đơn', 'bills', CategoryKind.expense, inDailyBudget: false),
-    DefaultCategory(travelId, 'Du lịch', 'travel', CategoryKind.expense),
-    DefaultCategory('entertainment', 'Giải trí', 'entertainment', CategoryKind.expense),
-    DefaultCategory('dating', 'Hẹn hò', 'dating', CategoryKind.expense),
-    DefaultCategory('education', 'Học tập', 'education', CategoryKind.expense),
-    DefaultCategory('gifts', 'Hiếu hỉ', 'gifts', CategoryKind.expense),
-    DefaultCategory(healthId, 'Sức khoẻ', 'health', CategoryKind.expense),
-    DefaultCategory(sportId, 'Thể thao', 'sport', CategoryKind.expense),
-    DefaultCategory('savings', 'Tiết kiệm', 'savings', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
-    DefaultCategory(investId, 'Đầu tư', 'stock', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
-    DefaultCategory('card_payment', 'Trả nợ thẻ', 'card', CategoryKind.expense, role: CategoryRole.cardPayment, inDailyBudget: false),
-    DefaultCategory(otherId, 'Khác', 'other', CategoryKind.expense),
-    DefaultCategory('salary', 'Lương', 'salary', CategoryKind.income),
-    DefaultCategory('bonus', 'Thưởng', 'bonus', CategoryKind.income),
-    DefaultCategory('selling', 'Bán đồ', 'selling', CategoryKind.income),
-    DefaultCategory(freelanceId, 'Freelancer', 'freelance', CategoryKind.income),
-    DefaultCategory(otherIncomeId, 'Khác', 'other', CategoryKind.income),
+  static final List<DefaultCategory> all = _build(SeedL10n.text);
+
+  static List<DefaultCategory> _build(AppLocalizations l10n) => <DefaultCategory>[
+    DefaultCategory('food', l10n.seedCategoryFood, 'food', CategoryKind.expense),
+    DefaultCategory('transport', l10n.seedCategoryTransport, 'transport', CategoryKind.expense),
+    DefaultCategory('shopping', l10n.seedCategoryShopping, 'shopping', CategoryKind.expense),
+    DefaultCategory('housing', l10n.seedCategoryHousing, 'housing', CategoryKind.expense, inDailyBudget: false),
+    DefaultCategory('bills', l10n.seedCategoryBills, 'bills', CategoryKind.expense, inDailyBudget: false),
+    DefaultCategory(travelId, l10n.seedCategoryTravel, 'travel', CategoryKind.expense),
+    DefaultCategory('entertainment', l10n.seedCategoryEntertainment, 'entertainment', CategoryKind.expense),
+    DefaultCategory('dating', l10n.seedCategoryDating, 'dating', CategoryKind.expense),
+    DefaultCategory('education', l10n.seedCategoryEducation, 'education', CategoryKind.expense),
+    DefaultCategory('gifts', l10n.seedCategoryGifts, 'gifts', CategoryKind.expense),
+    DefaultCategory(healthId, l10n.seedCategoryHealth, 'health', CategoryKind.expense),
+    DefaultCategory(sportId, l10n.seedCategorySport, 'sport', CategoryKind.expense),
+    DefaultCategory('savings', l10n.seedCategorySavings, 'savings', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
+    DefaultCategory(investId, l10n.seedCategoryInvest, 'stock', CategoryKind.expense, role: CategoryRole.savings, inDailyBudget: false),
+    DefaultCategory('card_payment', l10n.seedCategoryCardPayment, 'card', CategoryKind.expense, role: CategoryRole.cardPayment, inDailyBudget: false),
+    DefaultCategory(otherId, l10n.seedCategoryOther, 'other', CategoryKind.expense),
+    DefaultCategory('salary', l10n.seedCategorySalary, 'salary', CategoryKind.income),
+    DefaultCategory('bonus', l10n.seedCategoryBonus, 'bonus', CategoryKind.income),
+    DefaultCategory('selling', l10n.seedCategorySelling, 'selling', CategoryKind.income),
+    DefaultCategory(freelanceId, l10n.seedCategoryFreelance, 'freelance', CategoryKind.income),
+    DefaultCategory(otherIncomeId, l10n.seedCategoryOtherIncome, 'other', CategoryKind.income),
   ];
 }

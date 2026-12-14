@@ -1,10 +1,16 @@
 import 'package:drift/drift.dart';
 
-/// A fixed bill: a static payment code saved once, with its deadline and reminder choices (PLAN.md §2.8).
+/// A recurring income or expense (a fixed bill): an optional static payment code, with its deadline and reminder choices (PLAN.md §2.8).
 @DataClassName('SavedQrRow')
 class SavedQrs extends Table {
   TextColumn get id => text()();
+
+  /// `expense` or `income`; added in v10, so older rows are expenses.
+  TextColumn get kind => text().withDefault(const Constant('expense'))();
   TextColumn get name => text()();
+
+  /// Optional; added in v13.
+  TextColumn get description => text().withDefault(const Constant(''))();
   TextColumn get iconKey => text()();
 
   /// The raw code text, so the same code can be shown again; bank and account, if any, are read from it.

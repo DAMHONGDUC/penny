@@ -3,12 +3,15 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/budget/data/tables/budget_tables.dart';
 import '../../features/categories/data/default_categories.dart';
+import '../../features/categories/domain/enums/category_enums.dart';
 import '../../features/categories/data/tables/category_tables.dart';
 import '../../features/fixed_bills/data/tables/saved_qr_tables.dart';
+import '../../features/notifications/data/tables/notification_tables.dart';
 import '../../features/qr/data/tables/merchant_tables.dart';
 import '../../features/receipt/data/tables/receipt_tables.dart';
 import '../../features/transactions/data/default_wallets.dart';
 import '../../features/transactions/data/tables/transaction_tables.dart';
+import '../../features/transactions/domain/entities/transaction_record.dart' show WalletKind;
 
 part 'app_database.g.dart';
 
@@ -26,6 +29,7 @@ part 'app_database.g.dart';
     BudgetAlerts,
     MerchantCategories,
     Receipts,
+    InboxEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -39,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,7 +82,7 @@ class AppDatabase extends _$AppDatabase {
                 savedQrs,
                 columnTransformer: <GeneratedColumn<Object>, Expression<Object>>{savedQrs.payeeName: const CustomExpression<String>('account_name')},
                 // Added in v6; the rebuild makes the current shape, so it starts at its default here.
-                newColumns: <GeneratedColumn<Object>>[savedQrs.remindOn],
+                newColumns: <GeneratedColumn<Object>>[savedQrs.remindOn, savedQrs.kind, savedQrs.description],
               ),
             );
           }
@@ -86,6 +90,33 @@ class AppDatabase extends _$AppDatabase {
           // From v2 to v4 the v5 rebuild above already gave saved_qrs its current shape, remind_on included.
           if (from >= 2 && from < 6) await migrator.addColumn(budgetSettingsRows, budgetSettingsRows.notify);
           if (from == 5) await migrator.addColumn(savedQrs, savedQrs.remindOn);
+          // v7: no new columns. Travel takes Health's place in the grid and Health moves behind "Khác"; Đầu tư joins the savings categories.
+          if (from < 7) {
+            await travelReplacesHealth(DateTime.now());
+            await addInvest(DateTime.now());
+          }
+          // v8: sources the user adds, a credit card kind with its debt, and the card a "Trả nợ thẻ" payment goes to.
+          if (from < 8) {
+            await migrator.addColumn(wallets, wallets.kind);
+            await migrator.addColumn(wallets, wallets.creditOwed);
+            await migrator.addColumn(wallets, wallets.creditOwedAt);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.toWalletId);
+          }
+          // v9: no new columns. The credit lines join the seeded sources, after the ones already there.
+          if (from < 9) await addDefaultWallets(DateTime.now());
+          // v10: a fixed bill is income or expense. Before v5 the rebuild above already added it; before v2 saved_qrs was created with it.
+          if (from >= 5 && from < 10) await migrator.addColumn(savedQrs, savedQrs.kind);
+          // v10: Thể thao joins the expense categories and Freelancer the income ones, each before its Khác.
+          if (from < 10) {
+            await addDefaultCategory(DefaultCategories.sportId, DateTime.now());
+            await addDefaultCategory(DefaultCategories.freelanceId, DateTime.now());
+          }
+          // v11: a transaction has a title of its own; the old note stays as its description.
+          if (from < 11) await migrator.addColumn(ledgerTransactions, ledgerTransactions.title);
+          // v12: the Notifications screen keeps every notice the app raised.
+          if (from < 12) await migrator.createTable(inboxEntries);
+          // v13: a fixed bill has an optional description. Before v5 the rebuild above added it; before v2 saved_qrs was created with it.
+          if (from >= 5 && from < 13) await migrator.addColumn(savedQrs, savedQrs.description);
         },
       );
 
@@ -107,14 +138,181 @@ class AppDatabase extends _$AppDatabase {
           mode: InsertMode.insertOrIgnore,
         );
       }
-      for (final (int index, (String, String) wallet) in DefaultWallets.all.indexed) {
-        batch.insert(
-          wallets,
-          WalletsCompanion.insert(id: wallet.$1, name: wallet.$2, sortOrder: index),
-          mode: InsertMode.insertOrIgnore,
-        );
+      for (final (int index, DefaultWallet wallet) in DefaultWallets.all.indexed) {
+        batch.insert(wallets, _seededWallet(wallet, index, DateTime.now()), mode: InsertMode.insertOrIgnore);
       }
     });
+  }
+
+  /// Adds each seeded source this database lacks after the sources it has, in [DefaultWallets.all]'s order.
+  /// Safe to run twice.
+  Future<void> addDefaultWallets(DateTime now) async {
+    await transaction(() async {
+      final Set<String> have = (await select(wallets).get()).map((WalletRow w) => w.id).toSet();
+      final QueryRow last = await customSelect('SELECT MAX(sort_order) AS last FROM wallets').getSingle();
+      int next = (last.read<int?>('last') ?? -1) + 1;
+
+      for (final DefaultWallet wallet in DefaultWallets.all) {
+        if (have.contains(wallet.id)) continue;
+        await into(wallets).insert(_seededWallet(wallet, next++, now), mode: InsertMode.insertOrIgnore);
+      }
+    });
+  }
+
+  /// A seeded credit line starts owing nothing, from [now].
+  WalletsCompanion _seededWallet(DefaultWallet wallet, int sortOrder, DateTime now) {
+    final bool credit = wallet.kind == WalletKind.credit;
+
+    return WalletsCompanion.insert(
+      id: wallet.id,
+      name: wallet.name,
+      sortOrder: sortOrder,
+      kind: Value<String>(wallet.kind.name),
+      creditOwed: Value<int?>(credit ? 0 : null),
+      creditOwedAt: Value<DateTime?>(credit ? now : null),
+    );
+  }
+
+  /// Puts a Travel category in Health's slot and moves Health after every other expense category, in the
+  /// template and in [now]'s month onwards; earlier months keep their list. A travel category the user
+  /// already made is the one moved up; otherwise the default one is added. Safe to run twice.
+  Future<void> travelReplacesHealth(DateTime now) async {
+    final String fromMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final DefaultCategory travel = DefaultCategories.all.firstWhere((DefaultCategory c) => c.id == DefaultCategories.travelId);
+
+    await transaction(() async {
+      final CategoryTemplateRow? own = await (select(categoryTemplates)
+            ..where(($CategoryTemplatesTable c) => (c.id.equals(travel.id) | c.iconKey.equals(travel.iconKey)) & c.kind.equals(travel.kind.name))
+            ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)])
+            ..limit(1))
+          .getSingleOrNull();
+      final String travelId = own?.id ?? travel.id;
+      final CategoryTemplateRow? health = await (select(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(DefaultCategories.healthId))).getSingleOrNull();
+
+      // Already done: Travel sits before Health.
+      if (own != null && health != null && own.sortOrder < health.sortOrder) return;
+      final int last = await _lastSortOrder('category_templates', travel.kind.name);
+      final int slot = health?.sortOrder ?? last + 1;
+
+      if (own == null) {
+        await into(categoryTemplates).insert(
+          CategoryTemplatesCompanion.insert(
+            id: travel.id,
+            name: travel.name,
+            iconKey: travel.iconKey,
+            kind: travel.kind.name,
+            role: travel.role.name,
+            sortOrder: slot,
+            inDailyBudget: travel.inDailyBudget,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      } else {
+        await (update(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(travelId))).write(CategoryTemplatesCompanion(sortOrder: Value<int>(slot)));
+      }
+      if (health != null) {
+        await (update(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(health.id))).write(CategoryTemplatesCompanion(sortOrder: Value<int>(last + 1)));
+      }
+      // The catch-all stays the last expense category.
+      await (update(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(DefaultCategories.otherId))).write(CategoryTemplatesCompanion(sortOrder: Value<int>(last + 2)));
+
+      final List<MonthRow> months = await (select(this.months)..where(($MonthsTable m) => m.monthKey.isBiggerOrEqualValue(fromMonth))).get();
+
+      for (final MonthRow month in months) {
+        Future<MonthCategoryRow?> row(String id) =>
+            (select(monthCategories)..where(($MonthCategoriesTable c) => c.monthKey.equals(month.monthKey) & c.id.equals(id))).getSingleOrNull();
+        final MonthCategoryRow? monthHealth = await row(DefaultCategories.healthId);
+        final MonthCategoryRow? monthTravel = await row(travelId);
+        final int monthLast = await _lastSortOrder('month_categories', travel.kind.name, monthKey: month.monthKey);
+        final int monthSlot = monthHealth?.sortOrder ?? monthLast + 1;
+
+        if (monthTravel == null) {
+          await into(monthCategories).insert(
+            MonthCategoriesCompanion.insert(
+              monthKey: month.monthKey,
+              id: travelId,
+              name: own?.name ?? travel.name,
+              iconKey: travel.iconKey,
+              kind: travel.kind.name,
+              role: own?.role ?? travel.role.name,
+              sortOrder: monthSlot,
+              inDailyBudget: own?.inDailyBudget ?? travel.inDailyBudget,
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+        } else {
+          await (update(monthCategories)..where(($MonthCategoriesTable c) => c.monthKey.equals(month.monthKey) & c.id.equals(travelId)))
+              .write(MonthCategoriesCompanion(sortOrder: Value<int>(monthSlot)));
+        }
+        if (monthHealth != null) {
+          await (update(monthCategories)..where(($MonthCategoriesTable c) => c.monthKey.equals(month.monthKey) & c.id.equals(monthHealth.id)))
+              .write(MonthCategoriesCompanion(sortOrder: Value<int>(monthLast + 1)));
+        }
+        await (update(monthCategories)..where(($MonthCategoriesTable c) => c.monthKey.equals(month.monthKey) & c.id.equals(DefaultCategories.otherId)))
+            .write(MonthCategoriesCompanion(sortOrder: Value<int>(monthLast + 2)));
+      }
+    });
+  }
+
+  /// Adds Đầu tư (a savings category, for the savings goal) just before the catch-all. Safe to run twice.
+  Future<void> addInvest(DateTime now) => addDefaultCategory(DefaultCategories.investId, now);
+
+  /// Adds the seeded category [id] just before its kind's catch-all ("Khác"), in the template and in
+  /// [now]'s month onwards; earlier months keep the set they had. Safe to run twice.
+  Future<void> addDefaultCategory(String id, DateTime now) async {
+    final String fromMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final DefaultCategory added = DefaultCategories.all.firstWhere((DefaultCategory c) => c.id == id);
+    final String otherId = added.kind == CategoryKind.income ? DefaultCategories.otherIncomeId : DefaultCategories.otherId;
+
+    await transaction(() async {
+      if (await (select(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(added.id))).getSingleOrNull() != null) return;
+      final int last = await _lastSortOrder('category_templates', added.kind.name);
+
+      await into(categoryTemplates).insert(
+        CategoryTemplatesCompanion.insert(
+          id: added.id,
+          name: added.name,
+          iconKey: added.iconKey,
+          kind: added.kind.name,
+          role: added.role.name,
+          sortOrder: last + 1,
+          inDailyBudget: added.inDailyBudget,
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+      await (update(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(otherId))).write(CategoryTemplatesCompanion(sortOrder: Value<int>(last + 2)));
+
+      final List<MonthRow> months = await (select(this.months)..where(($MonthsTable m) => m.monthKey.isBiggerOrEqualValue(fromMonth))).get();
+
+      for (final MonthRow month in months) {
+        final int monthLast = await _lastSortOrder('month_categories', added.kind.name, monthKey: month.monthKey);
+
+        await into(monthCategories).insert(
+          MonthCategoriesCompanion.insert(
+            monthKey: month.monthKey,
+            id: added.id,
+            name: added.name,
+            iconKey: added.iconKey,
+            kind: added.kind.name,
+            role: added.role.name,
+            sortOrder: monthLast + 1,
+            inDailyBudget: added.inDailyBudget,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+        await (update(monthCategories)..where(($MonthCategoriesTable c) => c.monthKey.equals(month.monthKey) & c.id.equals(otherId)))
+            .write(MonthCategoriesCompanion(sortOrder: Value<int>(monthLast + 2)));
+      }
+    });
+  }
+
+  Future<int> _lastSortOrder(String table, String kind, {String? monthKey}) async {
+    final QueryRow row = await customSelect(
+      'SELECT MAX(sort_order) AS last FROM $table WHERE kind = ?${monthKey == null ? '' : ' AND month_key = ?'}',
+      variables: <Variable<Object>>[Variable<String>(kind), if (monthKey != null) Variable<String>(monthKey)],
+    ).getSingle();
+
+    return row.read<int?>('last') ?? -1;
   }
 
   /// Empties every table, then re-seeds; used by "delete all data" and before a restore.

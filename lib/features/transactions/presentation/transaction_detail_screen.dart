@@ -39,7 +39,7 @@ import '../../../core/permissions/permission_guard.dart';
 import '../../../core/widgets/app_amount_input.dart';
 
 /// One transaction in three cards, the amount first, each titled above it and editable on the screen (a pencil on a typed field, a chevron on a picked one): title and description, amount, then the rows
-/// (category, source, time) that open a sheet. Below them the pending answer, the bill photo, delete.
+/// (category, source, time) that open a sheet, then the bill photo card. Delete is the bar's button.
 class TransactionDetailScreen extends ConsumerWidget {
   const TransactionDetailScreen({super.key, required this.id});
 
@@ -58,37 +58,18 @@ class TransactionDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppHeaderBar(title: l10n.detailTitle),
-      bottomNavigationBar: record == null
+      // Delete is the bar's own button; the photo is managed in the body.
+      appBar: AppHeaderBar(
+        title: l10n.detailTitle,
+        actions: <Widget>[if (record != null) AppRoundButton(icon: AppIcons.delete, label: l10n.commonDelete, onTap: () => _delete(context, ref, record), iconColor: palette.danger)],
+      ),
+      bottomNavigationBar: record == null || !record.isPending
           ? null
           : AppBottomActions(
-              above: record.isPending
-                  ? <Widget>[
-                      AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.secondary, onPressed: () => _reject(context, ref, record)),
-                      AppButton(label: l10n.pendingPaid, onPressed: () => _confirm(context, ref, record)),
-                    ]
-                  : const <Widget>[],
-              // Delete leads the row, beside the photo actions. Three share the row, so none has an icon and every label is short.
-              actions: record.billPhotoPath != null
-                  ? <Widget>[
-                      AppButton(label: l10n.commonDelete, variant: AppButtonVariant.danger, onPressed: () => _delete(context, ref, record)),
-                      AppButton(label: l10n.detailRemovePhoto, variant: AppButtonVariant.danger, onPressed: () => _removePhoto(context, ref, record)),
-                      AppButton(label: l10n.detailReplace, variant: AppButtonVariant.secondary, onPressed: () => _addPhoto(context, ref, record)),
-                    ]
-                  : <Widget>[
-                      AppButton(
-                        label: l10n.commonDelete,
-                        variant: AppButtonVariant.danger,
-                        icon: AppIcons.delete,
-                        onPressed: () => _delete(context, ref, record),
-                      ),
-                      AppButton(
-                        label: l10n.detailAddPhoto,
-                        variant: AppButtonVariant.secondary,
-                        icon: AppIcons.camera,
-                        onPressed: () => _addPhoto(context, ref, record),
-                      ),
-                    ],
+              actions: <Widget>[
+                AppButton(label: l10n.pendingNotThis, variant: AppButtonVariant.secondary, onPressed: () => _reject(context, ref, record)),
+                AppButton(label: l10n.pendingPaid, onPressed: () => _confirm(context, ref, record)),
+              ],
             ),
       body: record == null
           ? const SizedBox.shrink()
@@ -156,8 +137,16 @@ class TransactionDetailScreen extends ConsumerWidget {
                           ),
                         ),
                       // The date and the time each open their own sheet: the calendar for the day, the wheels for the time.
-                      AppRow(label: l10n.addDate, onTap: () => _editDate(context, ref, record), trailing: RowValue(AppDateFormats.day.format(record.occurredAt))),
-                      AppRow(label: l10n.detailTime, onTap: () => _editTime(context, ref, record), trailing: RowValue(AppDateFormats.time.format(record.occurredAt))),
+                      AppRow(
+                        label: l10n.addDate,
+                        onTap: () => _editDate(context, ref, record),
+                        trailing: RowValue(AppDateFormats.day.format(record.occurredAt)),
+                      ),
+                      AppRow(
+                        label: l10n.detailTime,
+                        onTap: () => _editTime(context, ref, record),
+                        trailing: RowValue(AppDateFormats.time.format(record.occurredAt)),
+                      ),
                       AppRow(
                         label: l10n.detailStatus,
                         trailing: Row(
@@ -181,55 +170,82 @@ class TransactionDetailScreen extends ConsumerWidget {
                     ],
                   ),
                   SizedBox(height: AppSpacing.h16),
-                  if (record.billPhotoPath != null) ...<Widget>[
-                    AppSectionHeader(l10n.detailBill),
-                    SizedBox(height: AppSpacing.h8),
-                    // A thumbnail only: the full photo opens on tap.
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Semantics(
-                        button: true,
-                        label: '${l10n.detailBill} · ${l10n.detailZoom}',
-                        excludeSemantics: true,
-                        child: GestureDetector(
-                          onTap: () => BillViewer.show(context, record.billPhotoPath!),
-                          child: Container(
-                            width: AppSpacing.billThumb,
-                            height: AppSpacing.billThumb,
-                            foregroundDecoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(AppSpacing.r16),
-                              border: Border.all(color: palette.line, width: AppSpacing.h2 / 2),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(AppSpacing.r16),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: <Widget>[
-                                  BillImage(path: record.billThumbPath ?? record.billPhotoPath!),
-                                  Positioned(
-                                    right: AppSpacing.w4,
-                                    bottom: AppSpacing.h4,
-                                    // Dark in both themes: it must read on a white receipt.
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: AppPalette.dark.background.withValues(alpha: AppPalette.badgeOpacity),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(AppSpacing.w4),
-                                        child: AppIcon(AppIcons.zoom, size: AppIconSize.small, color: AppPalette.dark.ink),
+                  // The bill photo in its own card: add one, or view, change and remove it, all in the body.
+                  AppCardSection(
+                    title: l10n.detailBill,
+                    child: record.billPhotoPath == null
+                        ? AppRow(
+                            label: l10n.detailAddPhoto,
+                            emphasized: true,
+                            onTap: () => _addPhoto(context, ref, record),
+                            trailing: AppIcon(AppIcons.camera, color: palette.primary),
+                          )
+                        : Column(
+                            children: <Widget>[
+                              Padding(
+                                padding: EdgeInsets.all(AppSpacing.w16),
+                                // A thumbnail only: the full photo opens on tap.
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Semantics(
+                                    button: true,
+                                    label: '${l10n.detailBill} · ${l10n.detailZoom}',
+                                    excludeSemantics: true,
+                                    child: GestureDetector(
+                                      onTap: () => BillViewer.show(context, record.billPhotoPath!),
+                                      child: Container(
+                                        width: AppSpacing.billThumb,
+                                        height: AppSpacing.billThumb,
+                                        foregroundDecoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(AppSpacing.r16),
+                                          border: Border.all(color: palette.line, width: AppSpacing.h2 / 2),
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(AppSpacing.r16),
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: <Widget>[
+                                              BillImage(path: record.billThumbPath ?? record.billPhotoPath!),
+                                              Positioned(
+                                                right: AppSpacing.w4,
+                                                bottom: AppSpacing.h4,
+                                                // Dark in both themes: it must read on a white receipt.
+                                                child: DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    color: AppPalette.dark.background.withValues(alpha: AppPalette.badgeOpacity),
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  child: Padding(
+                                                    padding: EdgeInsets.all(AppSpacing.w4),
+                                                    child: AppIcon(AppIcons.zoom, size: AppIconSize.small, color: AppPalette.dark.ink),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
+                              const AppDivider(),
+                              AppRow(
+                                label: l10n.detailReplace,
+                                emphasized: true,
+                                onTap: () => _addPhoto(context, ref, record),
+                                trailing: AppIcon(AppIcons.camera, color: palette.primary),
+                              ),
+                              const AppDivider(),
+                              AppRow(
+                                label: l10n.detailRemovePhoto,
+                                emphasized: true,
+                                onTap: () => _removePhoto(context, ref, record),
+                                trailing: AppIcon(AppIcons.delete, color: palette.danger),
+                              ),
+                            ],
                           ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.h12),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -338,14 +354,7 @@ class TransactionDetailScreen extends ConsumerWidget {
 
   Future<void> _delete(BuildContext context, WidgetRef ref, TransactionRecord record) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool confirmed = await AppConfirmDialog(
-      title: l10n.detailDeleteTitle,
-      body: l10n.detailDeleteBody,
-      confirmLabel: l10n.commonDelete,
-      cancelLabel: l10n.commonCancel,
-    ).show(context);
-
-    if (!confirmed || !context.mounted) return;
+    // No confirm dialog: the user asked for one tap to delete.
     try {
       await ref.read(transactionActionsProvider).delete(record);
       if (!context.mounted) return;

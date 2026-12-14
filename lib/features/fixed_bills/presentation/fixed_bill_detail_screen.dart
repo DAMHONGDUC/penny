@@ -156,18 +156,32 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppHeaderBar(title: adding ? (bill.isIncome ? l10n.fixedIncomeAdd : l10n.fixedBillAdd) : l10n.detailTitle, close: adding),
+      // A saved item's Delete is the bar's own button.
+      appBar: AppHeaderBar(
+        title: adding ? (bill.isIncome ? l10n.fixedIncomeAdd : l10n.fixedBillAdd) : l10n.detailTitle,
+        close: adding,
+        actions: <Widget>[
+          if (!adding)
+            AppRoundButton(
+              icon: AppIcons.delete,
+              label: l10n.commonDelete,
+              iconColor: palette.danger,
+              onTap: () {
+                if (!_saving) unawaited(_delete(bill));
+              },
+            ),
+        ],
+      ),
       bottomNavigationBar: AppBottomActions(
         actions: <Widget>[
           if (adding)
             AppButton(label: l10n.commonSave, onPressed: _saving ? null : () => _add(bill, categories))
           else ...<Widget>[
-            AppButton(label: l10n.commonDelete, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: _saving ? null : () => _delete(bill)),
-          AppButton(
-            label: bill.isIncome ? l10n.fixedMarkReceived : l10n.fixedMarkSpent,
-            icon: AppIcons.check,
-            onPressed: _saving ? null : () => _record(bill, category, categories),
-          ),
+            AppButton(
+              label: bill.isIncome ? l10n.fixedMarkReceived : l10n.fixedMarkSpent,
+              icon: AppIcons.check,
+              onPressed: _saving ? null : () => _record(bill, category, categories),
+            ),
           ],
         ],
       ),
@@ -490,14 +504,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
   Future<void> _delete(SavedQr bill) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool confirmed = await AppConfirmDialog(
-      title: l10n.fixedBillDeleteTitle,
-      body: l10n.fixedBillDeleteBody,
-      confirmLabel: l10n.commonDelete,
-      cancelLabel: l10n.commonCancel,
-    ).show(context);
-
-    if (!confirmed || !mounted) return;
+    // No confirm dialog: the user asked for one tap to delete.
     try {
       await ref.read(savedQrRepositoryProvider).delete(bill.id);
       await ref.read(billReminderServiceProvider).reschedule(l10n);

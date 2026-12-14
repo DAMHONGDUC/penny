@@ -76,7 +76,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppHeaderBar(title: wallet.name),
+      // A source the user added can be deleted, from the bar's own button.
+      appBar: AppHeaderBar(
+        title: wallet.name,
+        actions: <Widget>[if (custom) AppRoundButton(icon: AppIcons.delete, label: l10n.commonDelete, onTap: () => _delete(wallet), iconColor: palette.danger)],
+      ),
       body: SafeArea(
         child: Column(
           children: <Widget>[
@@ -193,16 +197,14 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                 ],
               ),
             ),
-            if (card != null || custom)
+            if (card != null)
               AppBottomActions(
                 actions: <Widget>[
-                  if (custom) AppButton(label: l10n.commonDelete, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: () => _delete(wallet)),
-                  if (card != null)
-                    AppButton(
-                      label: l10n.walletPayCard,
-                      icon: AppIcons.creditCard,
-                      onPressed: () => context.push('${AppRoutes.add}?${AppRoutes.toWalletParam}=${wallet.id}'),
-                    ),
+                  AppButton(
+                    label: l10n.walletPayCard,
+                    icon: AppIcons.creditCard,
+                    onPressed: () => context.push('${AppRoutes.add}?${AppRoutes.toWalletParam}=${wallet.id}'),
+                  ),
                 ],
               ),
           ],
@@ -256,14 +258,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
 
   Future<void> _delete(Wallet wallet) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool confirmed = await AppConfirmDialog(
-      title: l10n.walletDeleteTitle,
-      body: l10n.walletDeleteBody,
-      confirmLabel: l10n.commonDelete,
-      cancelLabel: l10n.commonCancel,
-    ).show(context);
-
-    if (!confirmed || !mounted) return;
+    // No confirm dialog: the user asked for one tap to delete.
     try {
       final WalletDeleteBlock? block = await ref.read(walletRepositoryProvider).delete(wallet.id);
 

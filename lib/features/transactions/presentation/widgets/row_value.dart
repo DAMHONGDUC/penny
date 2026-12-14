@@ -8,12 +8,15 @@ import '../../../../core/widgets/app_primitives.dart';
 
 /// The value at the end of a form row and the chevron saying a tap opens its sheet; the look of Chi tiết.
 class RowValue extends StatelessWidget {
-  const RowValue(this.text, {super.key, this.placeholder = false, this.icon, this.leading});
+  const RowValue(this.text, {super.key, this.placeholder = false, this.icon, this.iconColor, this.leading});
 
   final String text;
 
   /// Drawn before the text, such as a category's icon.
   final IconData? icon;
+
+  /// The icon's colour: a category's own, so it matches the category grid; null is the brand colour.
+  final Color? iconColor;
 
   /// A widget before the text in place of [icon], such as a wallet's brand mark.
   final Widget? leading;
@@ -29,7 +32,7 @@ class RowValue extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (leading case final Widget mark) ...<Widget>[mark, SizedBox(width: AppSpacing.w8)]
-        else if (icon case final IconData glyph) ...<Widget>[AppIcon(glyph, size: AppIconSize.small, color: palette.primary), SizedBox(width: AppSpacing.w8)],
+        else if (icon case final IconData glyph) ...<Widget>[AppIcon(glyph, size: AppIconSize.small, color: iconColor ?? palette.primary), SizedBox(width: AppSpacing.w8)],
         ConstrainedBox(
           constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
           child: Text(

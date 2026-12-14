@@ -25,7 +25,13 @@ class WalletPicker extends StatelessWidget {
       onTap: () => unawaited(_pick(context)),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
-        child: Center(widthFactor: 1, child: RowValue(selected?.name ?? '', leading: selected == null ? null : WalletMark(walletId: selected.id))),
+        child: Center(
+          widthFactor: 1,
+          child: RowValue(
+            selected?.name ?? '',
+            leading: selected == null ? null : WalletMark(walletId: selected.id, credit: selected.isCredit, size: AppSpacing.walletMarkRow),
+          ),
+        ),
       ),
     );
   }

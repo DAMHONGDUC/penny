@@ -13,6 +13,7 @@ import '../../../../core/utils/money_utils.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
+import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -28,9 +29,6 @@ class TransactionFilterSheet extends ConsumerStatefulWidget {
   const TransactionFilterSheet({super.key, this.only});
 
   final TxFilterGroup? only;
-
-  /// Share of the screen the sheet may take before its options scroll.
-  static const double maxHeightFactor = 0.85;
 
   static final DateFormat dayFormat = DateFormat('dd/MM/yy');
 
@@ -73,7 +71,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     final TxFilterGroup? only = widget.only;
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * TransactionFilterSheet.maxHeightFactor),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * AppSheet.maxHeightFactor),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -155,7 +153,9 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                 _Section(
                   group: TxFilterGroup.days,
                   title: l10n.filterDays,
+                  // Flat like the amount fields above: the sheet is already a raised surface.
                   child: AppCard(
+                    flat: true,
                     child: AppRow(
                       label: _draft.from == null
                           ? l10n.filterWholeMonth

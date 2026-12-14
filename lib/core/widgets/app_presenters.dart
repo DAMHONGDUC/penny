@@ -163,7 +163,11 @@ class AppSheet extends StatelessWidget {
 
 extension AppSheetPresenter on AppSheet {
   /// Every sheet the same in both looks: the full screen width, rounded top corners, solid in the card colour (no glass, no gradient).
-  Future<T?> show<T>(BuildContext context) => showModalBottomSheet<T>(
+  /// The field being typed in loses focus first, so closing the sheet never hands it the keyboard back.
+  Future<T?> show<T>(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
@@ -175,6 +179,7 @@ extension AppSheetPresenter on AppSheet {
     sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.base)),
     builder: (BuildContext sheet) => this,
   );
+  }
 }
 
 /// A tap on nothing closes the keyboard; wraps the whole app once.

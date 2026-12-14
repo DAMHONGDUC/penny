@@ -59,10 +59,10 @@ void main() {
     expect(caption, findsOneWidget);
     expect(find.descendant(of: find.byType(AppCard), matching: caption), findsNothing);
     expect(tester.widget<Text>(caption).style?.color, AppPalette.light.warning);
-    // On the title's line, after the title.
+    // On a line of its own, under the title and above the card.
     final Finder title = find.text('Số tiền');
-    expect((tester.getCenter(caption).dy - tester.getCenter(title).dy).abs(), lessThan(4));
-    expect(tester.getTopLeft(caption).dx, greaterThan(tester.getTopRight(title).dx));
+    expect(tester.getTopLeft(caption).dy, greaterThanOrEqualTo(tester.getBottomLeft(title).dy));
+    expect(tester.getBottomLeft(caption).dy, lessThanOrEqualTo(tester.getTopLeft(find.ancestor(of: amountEditable(), matching: find.byType(AppCard)).first).dy));
 
     await tester.enterText(amountEditable(), '999999999');
     await tester.pump();

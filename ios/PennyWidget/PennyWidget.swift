@@ -172,29 +172,114 @@ struct PennyWidgetView: View {
   let entry: PennyEntry
 
   var body: some View {
-    Group {
-      switch family {
-      case .systemMedium: medium
-      default: small
+    content.widgetURL(PennyLinks.home)
+  }
+
+  @ViewBuilder private var content: some View {
+    switch family {
+    case .systemSmall: small.pennyBackground()
+    case .systemMedium: medium.pennyBackground()
+    case .systemLarge: large.pennyBackground()
+    default:
+      if #available(iOSApplicationExtension 16.0, *) {
+        PennyAccessoryView(snapshot: snapshot).accessoryBackground()
+      } else {
+        small.pennyBackground()
       }
     }
-    .widgetURL(PennyLinks.home)
-    .pennyBackground()
   }
 
   private var snapshot: PennySnapshot { entry.snapshot }
 
-  private var leftBlock: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(snapshot.leftTitle.uppercased())
-        .font(.system(size: 11, weight: .semibold))
+  // MARK: Sizes
+
+  /// The month as a ring, what is left under it, today's bar at the bottom.
+  private var small: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(alignment: .center) {
+        PennyRing(progress: snapshot.monthUsed, over: snapshot.leftOver).frame(width: 30, height: 30)
+        Spacer(minLength: 4)
+        caption(snapshot.daysLeft)
+      }
+      Spacer(minLength: 6)
+      leftBlock(size: 22)
+      if !snapshot.perDay.isEmpty { caption(snapshot.perDay).padding(.top, 2) }
+      Spacer(minLength: 6)
+      todayBlock
+    }
+  }
+
+  /// The month on the left; Scan and Add, then the last 7 days on the right.
+  private var medium: some View {
+    HStack(alignment: .top, spacing: 16) {
+      VStack(alignment: .leading, spacing: 0) {
+        leftBlock(size: 24)
+        caption([snapshot.daysLeft, snapshot.perDay].filter { !$0.isEmpty }.joined(separator: " · ")).padding(.top, 2)
+        Spacer(minLength: 6)
+        if snapshot.today.isEmpty { totals } else { todayBlock }
+      }
+      VStack(alignment: .trailing, spacing: 0) {
+        actions
+        Spacer(minLength: 8)
+        weekChart(height: 40)
+      }
+      .frame(width: 118)
+    }
+  }
+
+  /// Everything: the month, its totals and today, the week, what is due and the latest rows.
+  private var large: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: 2) {
+          leftBlock(size: 26)
+          caption([snapshot.daysLeft, snapshot.perDay].filter { !$0.isEmpty }.joined(separator: " · "))
+        }
+        Spacer(minLength: 8)
+        actions
+      }
+      totals
+      todayBlock
+      weekChart(height: 36)
+      section(snapshot.dueTitle, rows: Array(snapshot.due.prefix(2)), empty: snapshot.dueEmpty, dueRows: true)
+      section(snapshot.recentTitle, rows: Array(snapshot.recent.prefix(3)), empty: snapshot.recentEmpty, dueRows: false)
+      Spacer(minLength: 0)
+    }
+  }
+
+  // MARK: Blocks
+
+  private func leftBlock(size: CGFloat) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(snapshot.leftTitle)
+        .font(.system(size: 12, weight: .semibold))
         .foregroundStyle(.secondary)
         .lineLimit(1)
       Text(snapshot.left)
-        .font(.system(size: 24, weight: .bold, design: .rounded))
+        .font(.system(size: size, weight: .bold, design: .rounded))
         .foregroundStyle(snapshot.leftOver ? PennyColors.danger : Color.primary)
         .minimumScaleFactor(0.5)
         .lineLimit(1)
+    }
+  }
+
+  /// Out in red and in in green, side by side.
+  private var totals: some View {
+    HStack(spacing: 12) {
+      total(snapshot.spentTitle, snapshot.spent, color: PennyColors.expense)
+      total(snapshot.incomeTitle, snapshot.income, color: PennyColors.income)
+      Spacer(minLength: 0)
+    }
+  }
+
+  private func total(_ title: String, _ value: String, color: Color) -> some View {
+    HStack(spacing: 4) {
+      Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+      Text(value)
+        .font(.system(size: 13, weight: .semibold, design: .rounded))
+        .foregroundStyle(color)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
   }
 
@@ -202,49 +287,93 @@ struct PennyWidgetView: View {
     if !snapshot.today.isEmpty {
       VStack(alignment: .leading, spacing: 6) {
         HStack {
-          Text(snapshot.todayTitle).font(.system(size: 12, weight: .semibold))
+          Text(snapshot.todayTitle).font(.system(size: 12, weight: .semibold)).fixedSize()
           Spacer(minLength: 4)
           Text(snapshot.today)
             .font(.system(size: 12, weight: .medium, design: .rounded))
             .foregroundStyle(snapshot.todayOver ? PennyColors.danger : .secondary)
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.5)
+            .layoutPriority(1)
         }
         if let progress = snapshot.todayProgress {
-          GeometryReader { geo in
-            ZStack(alignment: .leading) {
-              Capsule().fill(PennyColors.soft)
-              Capsule()
-                .fill(snapshot.todayOver ? PennyColors.danger : PennyColors.primary)
-                .frame(width: geo.size.width * min(max(progress, 0), 1))
-            }
-          }
-          .frame(height: 6)
+          PennyBar(progress: progress, over: snapshot.todayOver).frame(height: 6)
         }
       }
     }
   }
 
-  private var small: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      leftBlock
-      Spacer(minLength: 8)
-      todayBlock
+  /// One bar a day, today last and in full colour.
+  @ViewBuilder private func weekChart(height: CGFloat) -> some View {
+    if !snapshot.week.isEmpty {
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .bottom, spacing: 4) {
+          ForEach(Array(snapshot.week.enumerated()), id: \.offset) { index, value in
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+              .fill(index == snapshot.week.count - 1 ? PennyColors.primary : PennyColors.primary.opacity(0.3))
+              .frame(height: max(3, height * min(max(value, 0), 1)))
+              .frame(maxWidth: .infinity, maxHeight: height, alignment: .bottom)
+          }
+        }
+        .frame(height: height)
+        HStack {
+          caption(snapshot.weekTitle)
+          Spacer(minLength: 4)
+          caption(snapshot.weekTotal)
+        }
+      }
     }
   }
 
-  private var medium: some View {
-    HStack(spacing: 16) {
-      VStack(alignment: .leading, spacing: 0) {
-        leftBlock
-        Spacer(minLength: 8)
-        todayBlock
+  /// Scan filled, Add soft: two round buttons.
+  private var actions: some View {
+    HStack(spacing: 8) {
+      round(systemImage: "qrcode.viewfinder", url: PennyLinks.scan, label: snapshot.scan, filled: true)
+      round(systemImage: "plus", url: PennyLinks.add, label: snapshot.add, filled: false)
+    }
+  }
+
+  private func round(systemImage: String, url: URL, label: String, filled: Bool) -> some View {
+    Link(destination: url) {
+      Image(systemName: systemImage)
+        .font(.system(size: 15, weight: .semibold))
+        .foregroundStyle(filled ? Color.white : PennyColors.primary)
+        .frame(width: 36, height: 36)
+        .background(filled ? PennyColors.primary : PennyColors.soft, in: Circle())
+    }
+    .accessibilityLabel(label)
+  }
+
+  @ViewBuilder private func section(_ title: String, rows: [PennySnapshot.Row], empty: String, dueRows: Bool) -> some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+      if rows.isEmpty {
+        caption(empty)
+      } else {
+        ForEach(rows) { row in
+          Link(destination: row.url) { line(row, dueRow: dueRows) }
+        }
       }
-      VStack(spacing: 8) {
-        action(snapshot.scan, systemImage: "qrcode.viewfinder", url: PennyLinks.scan, filled: true)
-        action(snapshot.add, systemImage: "pencil", url: PennyLinks.add, filled: false)
+    }
+  }
+
+  /// A dot in the amount's colour, the title, its due date if any, the amount. Fixed items due are yellow, overdue red.
+  private func line(_ row: PennySnapshot.Row, dueRow: Bool) -> some View {
+    let color = dueRow && row.overdue ? PennyColors.danger : PennyColors.amount(income: row.income, fixed: dueRow || row.fixed)
+    return HStack(spacing: 8) {
+      Circle().fill(color).frame(width: 6, height: 6)
+      Text(row.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+      if !row.detail.isEmpty {
+        Text(row.detail)
+          .font(.system(size: 11, weight: row.overdue ? .semibold : .regular))
+          .foregroundStyle(row.overdue ? PennyColors.danger : .secondary)
+          .lineLimit(1)
       }
-      .frame(width: 112)
+      Spacer(minLength: 4)
+      Text(row.amount)
+        .font(.system(size: 13, weight: .semibold, design: .rounded))
+        .foregroundStyle(PennyColors.amount(income: row.income, fixed: dueRow || row.fixed))
+        .lineLimit(1)
     }
   }
 

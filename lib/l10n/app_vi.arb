@@ -81,7 +81,7 @@
   "@homeNextMonth": {
     "description": "Semantics label of the next-month arrow"
   },
-  "homeRemaining": "CÒN LẠI THÁNG NÀY",
+  "homeRemaining": "Còn lại tháng này",
   "@homeRemaining": {
     "description": "Balance card label"
   },
@@ -145,7 +145,7 @@
   "@addIncome": {
     "description": "Add screen segment"
   },
-  "addAmountLabel": "SỐ TIỀN",
+  "addAmountLabel": "Số tiền",
   "@addAmountLabel": {
     "description": "Above the amount field"
   },
@@ -223,7 +223,7 @@
       }
     }
   },
-  "catToneHeader": "MÀU",
+  "catToneHeader": "Màu",
   "@catToneHeader": {
     "description": "Section header above the colour choices"
   },
@@ -236,7 +236,7 @@
       }
     }
   },
-  "catScopeHeader": "ÁP DỤNG",
+  "catScopeHeader": "Áp dụng",
   "@catScopeHeader": {
     "description": "Section header"
   },
@@ -281,7 +281,7 @@
   "@catAddFailed": {
     "description": "Add category failed"
   },
-  "statsSpent": "ĐÃ CHI",
+  "statsSpent": "Đã chi",
   "@statsSpent": {
     "description": "Statistics total label"
   },
@@ -319,11 +319,11 @@
   "@settingsRestore": {
     "description": "Restore button"
   },
-  "settingsPreferences": "TUỲ CHỈNH",
+  "settingsPreferences": "Tuỳ chỉnh",
   "@settingsPreferences": {
     "description": "Settings section header over Face ID, appearance and language"
   },
-  "settingsDeveloper": "DEVELOPER OPTIONS",
+  "settingsDeveloper": "Developer options",
   "@settingsDeveloper": {
     "description": "Settings section header over the debug-only aids (demo data, mock scan)"
   },
@@ -384,7 +384,7 @@
   "@deleteAllDone": {
     "description": "After deleting"
   },
-  "settingsAccount": "TÀI KHOẢN",
+  "settingsAccount": "Tài khoản",
   "@settingsAccount": {
     "description": "Settings section header in cloud mode"
   },
@@ -654,7 +654,7 @@
   "@fixedBillNameHint": {
     "description": "Name hint"
   },
-  "fixedBillAmountMode": "SỐ TIỀN",
+  "fixedBillAmountMode": "Số tiền",
   "@fixedBillAmountMode": {
     "description": "Section header"
   },
@@ -670,7 +670,7 @@
   "@amountAsk": {
     "description": "No prefill"
   },
-  "fixedBillDeadline": "HẠN TRẢ",
+  "fixedBillDeadline": "Hạn trả",
   "@fixedBillDeadline": {
     "description": "Section header"
   },
@@ -711,7 +711,7 @@
   "@fixedBillPick": {
     "description": "Value not chosen yet"
   },
-  "fixedBillRemind": "NHẮC NHỞ",
+  "fixedBillRemind": "Nhắc nhở",
   "@fixedBillRemind": {
     "description": "Section header"
   },
@@ -824,7 +824,7 @@
   "@confirmBankMissing": {
     "description": "Bank app launch failed"
   },
-  "pendingHeader": "CẦN XÁC NHẬN",
+  "pendingHeader": "Cần xác nhận",
   "@pendingHeader": {
     "description": "Home section header"
   },
@@ -860,7 +860,7 @@
   "@budgetTitle": {
     "description": "Budget screen title"
   },
-  "budgetAmount": "MỖI NGÀY",
+  "budgetAmount": "Mỗi ngày",
   "@budgetAmount": {
     "description": "Section header"
   },
@@ -868,7 +868,7 @@
   "@budgetCustomHint": {
     "description": "Custom amount hint"
   },
-  "budgetAlerts": "CẢNH BÁO",
+  "budgetAlerts": "Cảnh báo",
   "@budgetAlerts": {
     "description": "Section header"
   },
@@ -888,7 +888,7 @@
   "@budgetHideAmounts": {
     "description": "Switch"
   },
-  "budgetExcluded": "KHÔNG TÍNH VÀO NGÂN SÁCH",
+  "budgetExcluded": "Không tính vào ngân sách",
   "@budgetExcluded": {
     "description": "Section header"
   },
@@ -1104,7 +1104,7 @@
   "@detailTitle": {
     "description": "Transaction detail title"
   },
-  "detailBill": "HOÁ ĐƠN",
+  "detailBill": "Hoá đơn",
   "@detailBill": {
     "description": "Bill section header"
   },
@@ -1176,7 +1176,7 @@
   "@exportTitle": {
     "description": "Export screen title"
   },
-  "exportRange": "KHOẢNG THỜI GIAN",
+  "exportRange": "Khoảng thời gian",
   "@exportRange": {
     "description": "Section header"
   },
@@ -1196,7 +1196,7 @@
   "@rangeThisYear": {
     "description": "Range option"
   },
-  "exportFormat": "ĐỊNH DẠNG",
+  "exportFormat": "Định dạng",
   "@exportFormat": {
     "description": "Section header"
   },
@@ -1244,11 +1244,11 @@
   "@exportColumnNote": {
     "description": "Column"
   },
-  "settingsData": "DỮ LIỆU",
+  "settingsData": "Dữ liệu",
   "@settingsData": {
     "description": "Settings section header"
   },
-  "settingsManage": "QUẢN LÝ",
+  "settingsManage": "Quản lý",
   "@settingsManage": {
     "description": "Settings section header"
   },
@@ -1305,7 +1305,7 @@
   "@txBills": {
     "description": "Transactions tab segment"
   },
-  "txMonthBills": "{month} · {count} HOÁ ĐƠN",
+  "txMonthBills": "{month} · {count} hoá đơn",
   "@txMonthBills": {
     "description": "Bills grid header",
     "placeholders": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "budgetDailyMax": "MỖI NGÀY TỐI ĐA",
+  "budgetDailyMax": "Số tiền mỗi ngày",
   "@budgetDailyMax": {
     "description": "Budget screen: label over the big amount"
   },
@@ -1601,10 +1601,6 @@
   "@editWalletTitle": {
     "description": "Edit sheet title"
   },
-  "editWhenTitle": "Đổi thời gian",
-  "@editWhenTitle": {
-    "description": "Edit sheet title"
-  },
   "editSaved": "Đã lưu thay đổi",
   "@editSaved": {
     "description": "Notice after a field of a transaction is edited"
@@ -1811,7 +1807,7 @@
   "@statsVsBeforeSame": {
     "description": "Comparison with as many days just before"
   },
-  "homeRemainingIn": "CÒN LẠI {month}",
+  "homeRemainingIn": "Còn lại {month}",
   "@homeRemainingIn": {
     "description": "Balance card label for a month other than this one; month is its name, upper case",
     "placeholders": {
@@ -2125,11 +2121,11 @@
   "@fixedBillRemoveQr": {
     "description": "Fixed bill form: removes the bill's QR code"
   },
-  "catSuggestions": "GỢI Ý",
+  "catSuggestions": "Gợi ý",
   "@catSuggestions": {
     "description": "Add category: header over ready-made categories"
   },
-  "catIconHeader": "BIỂU TƯỢNG",
+  "catIconHeader": "Biểu tượng",
   "@catIconHeader": {
     "description": "Add category: header over the icon grid"
   },
@@ -2449,7 +2445,7 @@
   "@walletsDragHandle": {
     "description": "Payment sources: label of a row's drag handle"
   },
-  "walletsCreditHeader": "TÍN DỤNG",
+  "walletsCreditHeader": "Tín dụng",
   "@walletsCreditHeader": {
     "description": "Payment sources: header over the credit lines"
   },
@@ -2461,7 +2457,7 @@
   "@fixedIncomeAdd": {
     "description": "Recurring list, income tab: add button and form title"
   },
-  "fixedIncomeDeadline": "HẠN THU",
+  "fixedIncomeDeadline": "Hạn thu",
   "@fixedIncomeDeadline": {
     "description": "Recurring form, income: deadline section header"
   },
@@ -2664,7 +2660,7 @@
   "@walletsTabCredit": {
     "description": "Sources switch: credit cards"
   },
-  "walletsHiddenHeader": "ĐANG ẨN",
+  "walletsHiddenHeader": "Đang ẩn",
   "@walletsHiddenHeader": {
     "description": "Sources screen: card of sources left out of the pickers"
   },
@@ -2704,12 +2700,182 @@
   "@walletsTabWallet": {
     "description": "Sources switch: cash, e-wallets and added sources"
   },
-  "walletsWalletHeader": "TIỀN MẶT & VÍ",
+  "walletsWalletHeader": "Tiền mặt & ví",
   "@walletsWalletHeader": {
     "description": "Sources list: Ví tab card title"
   },
-  "walletsBankHeader": "NGÂN HÀNG",
+  "walletsBankHeader": "Ngân hàng",
   "@walletsBankHeader": {
     "description": "Sources list: bank tab card title"
-  }
+  },
+  "cardDetails": "Thông tin",
+  "@cardDetails": {"description": "Title of a card holding the main fields of an item"},
+  "applePayQuickTitle": "Cài nhanh",
+  "@applePayQuickTitle": {"description": "Title of the ready-made shortcut card"},
+  "applePayLinkTitle": "Link phím tắt",
+  "@applePayLinkTitle": {"description": "Title of the card with the link to paste"},
+  "statsChartTitle": "Biểu đồ",
+  "@statsChartTitle": {"description": "Title of the stats chart card"},
+  "catSuggestCoffee": "Cà phê",
+  "@catSuggestCoffee": {"description": "A ready-made category name on Add category"},
+  "catSuggestRestaurant": "Nhà hàng",
+  "@catSuggestRestaurant": {"description": "A ready-made category name on Add category"},
+  "catSuggestGrocery": "Đi chợ",
+  "@catSuggestGrocery": {"description": "A ready-made category name on Add category"},
+  "catSuggestFuel": "Xăng xe",
+  "@catSuggestFuel": {"description": "A ready-made category name on Add category"},
+  "catSuggestParking": "Gửi xe",
+  "@catSuggestParking": {"description": "A ready-made category name on Add category"},
+  "catSuggestTaxi": "Taxi",
+  "@catSuggestTaxi": {"description": "A ready-made category name on Add category"},
+  "catSuggestClothes": "Quần áo",
+  "@catSuggestClothes": {"description": "A ready-made category name on Add category"},
+  "catSuggestCosmetics": "Làm đẹp",
+  "@catSuggestCosmetics": {"description": "A ready-made category name on Add category"},
+  "catSuggestHaircut": "Cắt tóc",
+  "@catSuggestHaircut": {"description": "A ready-made category name on Add category"},
+  "catSuggestMedicine": "Thuốc men",
+  "@catSuggestMedicine": {"description": "A ready-made category name on Add category"},
+  "catSuggestHospital": "Khám bệnh",
+  "@catSuggestHospital": {"description": "A ready-made category name on Add category"},
+  "catSuggestInsurance": "Bảo hiểm",
+  "@catSuggestInsurance": {"description": "A ready-made category name on Add category"},
+  "catSuggestInternet": "Internet",
+  "@catSuggestInternet": {"description": "A ready-made category name on Add category"},
+  "catSuggestElectric": "Điện",
+  "@catSuggestElectric": {"description": "A ready-made category name on Add category"},
+  "catSuggestWater": "Nước",
+  "@catSuggestWater": {"description": "A ready-made category name on Add category"},
+  "catSuggestPhone": "Điện thoại",
+  "@catSuggestPhone": {"description": "A ready-made category name on Add category"},
+  "catSuggestRepair": "Sửa chữa",
+  "@catSuggestRepair": {"description": "A ready-made category name on Add category"},
+  "catSuggestFurniture": "Nội thất",
+  "@catSuggestFurniture": {"description": "A ready-made category name on Add category"},
+  "catSuggestLaundry": "Giặt ủi",
+  "@catSuggestLaundry": {"description": "A ready-made category name on Add category"},
+  "catSuggestMovie": "Phim ảnh",
+  "@catSuggestMovie": {"description": "A ready-made category name on Add category"},
+  "catSuggestMusic": "Âm nhạc",
+  "@catSuggestMusic": {"description": "A ready-made category name on Add category"},
+  "catSuggestGame": "Game",
+  "@catSuggestGame": {"description": "A ready-made category name on Add category"},
+  "catSuggestBook": "Sách",
+  "@catSuggestBook": {"description": "A ready-made category name on Add category"},
+  "catSuggestCourse": "Khoá học",
+  "@catSuggestCourse": {"description": "A ready-made category name on Add category"},
+  "catSuggestSport": "Thể thao",
+  "@catSuggestSport": {"description": "A ready-made category name on Add category"},
+  "catSuggestPets": "Thú cưng",
+  "@catSuggestPets": {"description": "A ready-made category name on Add category"},
+  "catSuggestKids": "Con cái",
+  "@catSuggestKids": {"description": "A ready-made category name on Add category"},
+  "catSuggestCharity": "Từ thiện",
+  "@catSuggestCharity": {"description": "A ready-made category name on Add category"},
+  "catSuggestParty": "Tiệc tùng",
+  "@catSuggestParty": {"description": "A ready-made category name on Add category"},
+  "catSuggestSubscription": "Đăng ký dịch vụ",
+  "@catSuggestSubscription": {"description": "A ready-made category name on Add category"},
+  "catSuggestHotel": "Khách sạn",
+  "@catSuggestHotel": {"description": "A ready-made category name on Add category"},
+  "catSuggestBeer": "Bia rượu",
+  "@catSuggestBeer": {"description": "A ready-made category name on Add category"},
+  "catSuggestTea": "Trà sữa",
+  "@catSuggestTea": {"description": "A ready-made category name on Add category"},
+  "catSuggestTax": "Thuế",
+  "@catSuggestTax": {"description": "A ready-made category name on Add category"},
+  "catSuggestLoan": "Trả nợ",
+  "@catSuggestLoan": {"description": "A ready-made category name on Add category"},
+  "catSuggestInvest": "Đầu tư",
+  "@catSuggestInvest": {"description": "A ready-made category name on Add category"},
+  "catSuggestStock": "Chứng khoán",
+  "@catSuggestStock": {"description": "A ready-made category name on Add category"},
+  "catSuggestGold": "Vàng",
+  "@catSuggestGold": {"description": "A ready-made category name on Add category"},
+  "catSuggestFlower": "Hoa",
+  "@catSuggestFlower": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeInterest": "Lãi tiết kiệm",
+  "@catSuggestIncomeInterest": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeStock": "Cổ tức",
+  "@catSuggestIncomeStock": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeFreelance": "Làm thêm",
+  "@catSuggestIncomeFreelance": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeRent": "Cho thuê",
+  "@catSuggestIncomeRent": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeRefund": "Hoàn tiền",
+  "@catSuggestIncomeRefund": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeAllowance": "Trợ cấp",
+  "@catSuggestIncomeAllowance": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeGifts": "Được tặng",
+  "@catSuggestIncomeGifts": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeInvest": "Đầu tư",
+  "@catSuggestIncomeInvest": {"description": "A ready-made category name on Add category"},
+  "catSuggestIncomeWork": "Công việc phụ",
+  "@catSuggestIncomeWork": {"description": "A ready-made category name on Add category"},
+  "seedCategoryFood": "Ăn uống",
+  "@seedCategoryFood": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryTransport": "Di chuyển",
+  "@seedCategoryTransport": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryShopping": "Mua sắm",
+  "@seedCategoryShopping": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryHousing": "Nhà cửa",
+  "@seedCategoryHousing": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryBills": "Hoá đơn",
+  "@seedCategoryBills": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryTravel": "Du lịch",
+  "@seedCategoryTravel": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryEntertainment": "Giải trí",
+  "@seedCategoryEntertainment": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryDating": "Hẹn hò",
+  "@seedCategoryDating": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryEducation": "Học tập",
+  "@seedCategoryEducation": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryGifts": "Hiếu hỉ",
+  "@seedCategoryGifts": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryHealth": "Sức khoẻ",
+  "@seedCategoryHealth": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategorySport": "Thể thao",
+  "@seedCategorySport": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategorySavings": "Tiết kiệm",
+  "@seedCategorySavings": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryInvest": "Đầu tư",
+  "@seedCategoryInvest": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryCardPayment": "Trả nợ thẻ",
+  "@seedCategoryCardPayment": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryOther": "Khác",
+  "@seedCategoryOther": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategorySalary": "Lương",
+  "@seedCategorySalary": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryBonus": "Thưởng",
+  "@seedCategoryBonus": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategorySelling": "Bán đồ",
+  "@seedCategorySelling": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryFreelance": "Freelancer",
+  "@seedCategoryFreelance": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryOtherIncome": "Khác",
+  "@seedCategoryOtherIncome": {"description": "A default category name, stored when the app seeds its data"},
+  "seedWalletCash": "Tiền mặt",
+  "@seedWalletCash": {"description": "The seeded cash source"},
+  "seedWalletMomoLater": "MoMo Ví Trả Sau",
+  "@seedWalletMomoLater": {"description": "The seeded MoMo credit line"},
+  "demoPho": "Phở bò",
+  "@demoPho": {"description": "A sample transaction title in demo data"},
+  "demoLunch": "Cơm trưa",
+  "@demoLunch": {"description": "A sample transaction title in demo data"},
+  "demoCoffee": "Cà phê",
+  "@demoCoffee": {"description": "A sample transaction title in demo data"},
+  "demoFuel": "Đổ xăng",
+  "@demoFuel": {"description": "A sample transaction title in demo data"},
+  "demoSupermarket": "Siêu thị",
+  "@demoSupermarket": {"description": "A sample transaction title in demo data"},
+  "demoMovie": "Xem phim",
+  "@demoMovie": {"description": "A sample transaction title in demo data"},
+  "demoPharmacy": "Nhà thuốc",
+  "@demoPharmacy": {"description": "A sample transaction title in demo data"},
+  "demoRent": "Tiền nhà",
+  "@demoRent": {"description": "A sample transaction title in demo data"},
+  "demoPower": "Tiền điện",
+  "@demoPower": {"description": "A sample transaction title in demo data"},
+  "applePaySampleMerchant": "Siêu thị",
+  "@applePaySampleMerchant": {"description": "The merchant in the sample Apple Pay payment"}
 }

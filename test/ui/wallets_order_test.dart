@@ -38,7 +38,7 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.text('Ngân hàng'));
+    await tester.tap(find.text('Ngân hàng').first);
     await TestApp.settle(tester);
     await tester.tap(find.text('Sửa'));
     await TestApp.settle(tester);
@@ -60,7 +60,7 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.text('Ngân hàng'));
+    await tester.tap(find.text('Ngân hàng').first);
     await TestApp.settle(tester);
     await _drag(tester, 'Vietcombank', 'BIDV', hold: true);
 
@@ -74,7 +74,7 @@ void main() {
     final List<String> before = await _order(tester, app);
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.text('Tín dụng'));
+    await tester.tap(find.text('Tín dụng').first);
     await TestApp.settle(tester);
     expect(find.text('MoMo'), findsNothing);
     await tester.tap(find.text('Sửa'));

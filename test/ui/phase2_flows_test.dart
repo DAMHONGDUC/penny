@@ -45,6 +45,11 @@ void main() {
     await TestApp.settle(tester);
     expect(find.textContaining('Hôm nay'), findsOneWidget);
     expect(find.textContaining('còn 300.000 đ'), findsOneWidget);
+    // The amounts sit on their own line under "Hôm nay", above the line that says what is left.
+    final double title = tester.getTopLeft(find.text('Hôm nay')).dy;
+    final double amounts = tester.getTopLeft(find.textContaining('/ 300.000', findRichText: true)).dy;
+    expect(amounts, greaterThan(title));
+    expect(amounts, lessThan(tester.getTopLeft(find.textContaining('còn 300.000 đ')).dy));
     await app.close(tester);
   });
 
@@ -53,7 +58,7 @@ void main() {
 
     await tester.tap(find.text('Đặt ngân sách ngày'));
     await TestApp.settle(tester);
-    await tester.tap(find.text('MỖI NGÀY TỐI ĐA'));
+    await tester.tap(find.text('Số tiền mỗi ngày'));
     await tester.enterText(find.byType(EditableText), '250000');
     await tester.pump(const Duration(seconds: 1));
     await TestApp.settle(tester);

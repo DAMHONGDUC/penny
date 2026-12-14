@@ -26,7 +26,7 @@ void main() {
     await TestApp.settle(tester);
 
     // The new card joins the credit lines, at the bottom of the credit tab.
-    await tester.tap(find.text('Tín dụng'));
+    await tester.tap(find.text('Tín dụng').first);
     await TestApp.settle(tester);
     await TestApp.scrollTo(tester, find.text('Visa Techcombank'));
     expect(find.text('Visa Techcombank'), findsOneWidget);
@@ -43,13 +43,13 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    expect(find.text('ĐANG ẨN'), findsNothing);
+    expect(find.text('Đang ẩn'), findsNothing);
     await tester.runAsync(() => (app.db.update(app.db.wallets)..where(($WalletsTable w) => w.id.equals('mbbank'))).write(const WalletsCompanion(hidden: Value<bool>(true))));
     await TestApp.settle(tester);
-    await tester.tap(find.text('Ngân hàng'));
+    await tester.tap(find.text('Ngân hàng').first);
     await TestApp.settle(tester);
     // The hidden card sits under every shown bank.
-    await TestApp.scrollTo(tester, find.text('ĐANG ẨN'));
+    await TestApp.scrollTo(tester, find.text('Đang ẩn'));
     await TestApp.scrollTo(tester, find.text('MB Bank'));
     await tester.tap(find.byTooltip('Hiện nguồn này').first);
     await TestApp.settle(tester);
@@ -70,7 +70,7 @@ void main() {
     expect(app.preferences.getString('default_wallet'), 'mbbank');
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.text('Ngân hàng'));
+    await tester.tap(find.text('Ngân hàng').first);
     await TestApp.settle(tester);
     await TestApp.scrollTo(tester, find.text('MB Bank'));
     expect(find.text('Mặc định'), findsOneWidget);

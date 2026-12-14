@@ -54,13 +54,13 @@ void main() {
   testWidgets('every option of a switch is as wide as the others, a short label included', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     await app.open(tester, AppRoutes.wallets);
-    double width(String label) => tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(Container)).first).width;
+    double width(String label) => tester.getSize(find.ancestor(of: find.text(label).first, matching: find.byType(Container)).first).width;
 
     expect(width('Ví'), moreOrLessEquals(width('Ngân hàng')));
     expect(width('Tín dụng'), moreOrLessEquals(width('Ngân hàng')));
     // Banks first, then Ví, then the credit lines.
-    expect(tester.getCenter(find.text('Ngân hàng')).dx, lessThan(tester.getCenter(find.text('Ví')).dx));
-    expect(tester.getCenter(find.text('Ví')).dx, lessThan(tester.getCenter(find.text('Tín dụng')).dx));
+    expect(tester.getCenter(find.text('Ngân hàng').first).dx, lessThan(tester.getCenter(find.text('Ví').first).dx));
+    expect(tester.getCenter(find.text('Ví').first).dx, lessThan(tester.getCenter(find.text('Tín dụng').first).dx));
 
     await app.close(tester);
   });

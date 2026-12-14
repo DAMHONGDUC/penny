@@ -147,8 +147,182 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.fixedBills);
-    expect(find.textContaining('Lưu mã QR tiền nhà'), findsOneWidget);
-    expect(find.text('Thêm hoá đơn cố định'), findsOneWidget);
+    expect(find.text('Thu chi cố định'), findsWidgets);
+    expect(find.textContaining('Lưu tiền nhà'), findsOneWidget);
+    expect(find.text('Thêm khoản chi cố định'), findsOneWidget);
+    // The Thu tab lists the incomes, with its own way to add one.
+    await tester.tap(find.text('Thu'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Lưu lương'), findsOneWidget);
+    expect(find.text('Thêm khoản thu cố định'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('a fixed bill saves without a QR code, its day picked on the screen', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, AppRoutes.fixedBill);
+    await tester.enterText(find.widgetWithText(TextField, 'Ví dụ: Tiền nhà'), 'Internet');
+    await tester.pumpAndSettle();
+    await TestApp.scrollTo(tester, find.bySemanticsLabel('Ngày 3'));
+    await tester.tap(find.bySemanticsLabel('Ngày 3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ngày 3'), findsOneWidget);
+    await tester.tap(find.text('Lưu khoản cố định'));
+    await TestApp.settle(tester);
+
+    final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
+    expect(saved.single.name, 'Internet');
+    expect(saved.single.payload, isEmpty);
+    expect(saved.single.dueDay, 3);
+    await app.close(tester);
+  });
+
+  testWidgets('a fixed income shows under Thu only and opens its detail', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, AppRoutes.fixedBills);
+    expect(find.text('Lương công ty'), findsNothing);
+    await tester.tap(find.text('Thu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lương công ty'));
+    await tester.pumpAndSettle();
+    // Three cards: what it is, the amount, the details; then one action, no bank app.
+    expect(find.text('Lương công ty'), findsOneWidget);
+    expect(find.text('Nhận vào'), findsOneWidget);
+    expect(find.text('Ngày 10 mỗi tháng'), findsOneWidget);
+    expect(find.text('Đã thu'), findsOneWidget);
+    expect(find.text('Đã chi'), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('Đã thu records an income and closes the period', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    await tester.tap(find.text('Đã thu'));
+    await TestApp.settle(tester);
+
+    final DateTime now = DateTime.now();
+    final List<TransactionRecord> month = (await tester.runAsync(() => LocalTransactionRepository(app.db).watchMonth('${now.year}-${now.month.toString().padLeft(2, '0')}').first))!;
+    final TransactionRecord record = month.single;
+    expect(record.isIncome, isTrue);
+    expect(record.amount, 25000000);
+    expect(record.savedQrId, 's1');
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(bill!.lastPaidPeriod, isNotNull);
+    await app.close(tester);
+  });
+
+  testWidgets('a fixed income saved from the form keeps its kind and no code', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, '${AppRoutes.fixedBill}?${AppRoutes.kindParam}=income');
+    expect(find.text('Thêm khoản thu cố định'), findsOneWidget);
+    expect(find.text('Chưa có mã QR'), findsNothing);
+    expect(find.text('Nhận vào'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Ví dụ: Tiền nhà'), 'Lương');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu khoản cố định'));
+    await TestApp.settle(tester);
+
+    final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
+    expect(saved.single.kind, CategoryKind.income);
+    expect(saved.single.payload, isEmpty);
+    expect(saved.single.categoryId, 'salary');
+    await app.close(tester);
+  });
+
+  testWidgets('a fixed item row shows its source and due date', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, AppRoutes.fixedBills);
+    await tester.tap(find.text('Thu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tiền mặt'), findsOneWidget);
+    expect(find.textContaining(RegExp('[Hh]ạn')), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('the detail edits a field in place, with no sheet, and saves it at once', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    await tester.tap(find.text('Nhận vào'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    await tester.tap(find.text('Vietcombank'));
+    await TestApp.settle(tester);
+
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(bill!.walletId, 'vcb');
+    // An income has no payee card.
+    expect(find.text('NGƯỜI NHẬN'), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('a fixed expense detail shows no payee, only its own fields', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary().copyWith(kind: CategoryKind.expense, categoryId: 'bills', payload: QrCodes.bankTransfer(bankBin: '970436', accountNumber: '0123456789', payeeName: 'CHU NHA'))));
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    expect(find.text('0123456789'), findsNothing);
+    expect(find.text('Quét lại'), findsNothing);
+    expect(find.text('Đã chi'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('the name, description and amount carry a pencil, and the description is saved when left', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    expect(find.byIcon(AppIcons.edit), findsNWidgets(3));
+    await tester.enterText(find.widgetWithText(TextField, 'Mô tả (không bắt buộc)'), 'Công ty A');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await TestApp.settle(tester);
+
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(bill!.description, 'Công ty A');
+    await app.close(tester);
+  });
+
+  testWidgets('the category is picked in a sheet', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    await tester.tap(find.text('Danh mục'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await tester.tap(find.text('Freelancer').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu').last);
+    await TestApp.settle(tester);
+
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(bill!.categoryId, 'freelance');
     await app.close(tester);
   });
 }
+
+
+SavedQr salary() => SavedQr(
+      id: 's1',
+      kind: CategoryKind.income,
+      name: 'Lương công ty',
+      iconKey: 'salary',
+      payload: '',
+      payeeName: '',
+      amountMode: AmountMode.fixed,
+      amount: 25000000,
+      categoryId: 'salary',
+      walletId: 'cash',
+      repeat: BillRepeat.monthly,
+      dueDay: 10,
+      createdAt: DateTime(2026),
+    );

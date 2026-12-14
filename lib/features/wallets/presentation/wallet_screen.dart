@@ -28,8 +28,8 @@ import '../domain/credit_card.dart';
 import '../domain/wallet_repository.dart';
 import '../providers.dart';
 
-/// One source. A credit card shows what is owed on it, lets the user set that figure in place ("Cập nhật số dư"),
-/// lists its payments and pays it ("Trả thẻ" opens a "Trả nợ thẻ" transaction onto it). A source the user added can be deleted.
+/// One source. A credit card shows what is owed on it, lets the user set that figure in place ("Update balance"),
+/// lists its payments and pays it (Pay card opens a card payment transaction onto it). A source the user added can be deleted.
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key, required this.id});
 
@@ -146,7 +146,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                             ],
                           ),
                         ),
-                        // Cash is always offered; any other source can leave the pickers. The label says the state: Hiện or Ẩn.
+                        // Cash is always offered; any other source can leave the pickers. The label says the state: Show or Hide.
                         if (wallet.id != DefaultWallets.cashId) ...<Widget>[
                           const AppDivider(),
                           AppRow(

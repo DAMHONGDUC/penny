@@ -26,11 +26,8 @@ import '../domain/credit_card.dart';
 import '../domain/wallet_group.dart';
 import '../providers.dart';
 
-/// Every source of money, seeded and added, in the order they are offered everywhere; a credit card shows what is
-/// owed on it. A switch moves between the banks, Ví (cash, e-wallets, added sources) and the credit lines. Each tab lists its shown sources,
-/// then the hidden ones, which a tap on their eye shows again. Tap one for its page. Edit mode, entered with "Sửa"
-/// or by holding a row, gives each shown row a handle and lets it move as soon as it is dragged, as the categories
-/// grid does; "Xong" leaves it.
+/// Every source in the order offered everywhere, by tab (banks, wallets, credit); hidden ones follow, a tap on the eye shows them.
+/// Edit mode ("Edit" or holding a row) gives shown rows a handle to drag, like the categories grid; "Done" leaves it.
 class WalletsScreen extends ConsumerStatefulWidget {
   const WalletsScreen({super.key});
 

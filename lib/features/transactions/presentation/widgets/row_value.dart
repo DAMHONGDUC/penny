@@ -6,7 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_primitives.dart';
 
-/// The value at the end of a form row and the chevron saying a tap opens its sheet; the look of Chi tiết.
+/// The value at the end of a form row and the chevron saying a tap opens its sheet; the look of the detail screen.
 class RowValue extends StatelessWidget {
   const RowValue(this.text, {super.key, this.placeholder = false, this.icon, this.iconColor, this.leading});
 

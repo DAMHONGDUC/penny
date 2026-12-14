@@ -31,7 +31,7 @@ import 'widgets/transaction_tile.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  /// Rows under "Gần đây"; the Transactions tab has the rest.
+  /// Rows under Recent; the Transactions tab has the rest.
   static const int recentCount = 5;
 
   @override
@@ -55,7 +55,7 @@ class HomeScreen extends ConsumerWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                // Home's budget is monthly, so its date chip offers whole months only; Đặt lại goes back to this month.
+                // Home's budget is monthly, so its date chip offers whole months only; Reset goes back to this month.
                 DateFilterChip(
                   range: null,
                   monthKey: ref.watch(selectedMonthProvider),
@@ -145,7 +145,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// One of the three tiles: Bill cố định, Thanh toán, Nhập tay. Scanning lives in the bottom bar, the bill photo in the app bar, the budget in its row.
+/// One of the three tiles: Fixed bills, Payments, Manual entry. Scanning lives in the bottom bar, the bill photo in the app bar, the budget in its row.
 class _QuickAction extends StatelessWidget {
   const _QuickAction({required this.icon, required this.label, required this.onTap});
 
@@ -185,7 +185,7 @@ class _QuickAction extends StatelessWidget {
   }
 }
 
-/// "2 khoản chờ xác nhận": opens the confirmation screen (05).
+/// The pending count banner: opens the confirmation screen (05).
 class _PendingBanner extends StatelessWidget {
   const _PendingBanner({required this.count});
 

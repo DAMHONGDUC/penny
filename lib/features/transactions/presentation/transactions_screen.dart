@@ -91,7 +91,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 ),
               ),
             ),
-            // No month title: the Ngày chip names the month or the range on show.
+            // No month title: the Date chip names the month or the range on show.
             SliverPadding(
               padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppSpacing.navClearance(context)),
               sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),

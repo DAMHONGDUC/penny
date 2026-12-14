@@ -14,7 +14,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../categories/domain/enums/category_enums.dart';
 
 /// Card 1 of a transaction: its title and the description under it, both typed right on the card.
-/// [onChanged] follows every keystroke; [onCommit] runs when focus leaves a field, where Chi tiết saves.
+/// [onChanged] follows every keystroke; [onCommit] runs when focus leaves a field, where the detail screen saves.
 class TransactionTextCard extends StatefulWidget {
   const TransactionTextCard({super.key, required this.title, required this.note, required this.onChanged, this.onCommit, this.showEditIcon = true});
 
@@ -139,7 +139,7 @@ class _EditableLine extends StatelessWidget {
 }
 
 /// Card 2: the amount in display type, under [title]. Add shows the Chi / Thu switch above it ([onKindChanged]);
-/// Chi tiết says the kind in [title], as it changes with the category.
+/// The detail screen says the kind in [title], as it changes with the category.
 class TransactionAmountCard extends StatefulWidget {
   const TransactionAmountCard({
     super.key,
@@ -156,7 +156,7 @@ class TransactionAmountCard extends StatefulWidget {
     this.onSuggestion,
   });
 
-  /// Whole đồng; 0 is an empty field.
+  /// Whole dong; 0 is an empty field.
   final String title;
   final int amount;
   final ValueChanged<int> onChanged;

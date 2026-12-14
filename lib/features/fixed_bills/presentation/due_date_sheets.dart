@@ -4,7 +4,7 @@ import '../../../core/widgets/app_wheel_picker_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// The day a repeating bill falls due, 1–31, on a scroll wheel; a day past a month's end lands on its last day.
-/// Lưu returns the day; closing the sheet keeps the old one.
+/// Save returns the day; closing the sheet keeps the old one.
 abstract final class DueDaySheet {
   static Future<int?> show(BuildContext context, {int? selected}) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -18,7 +18,7 @@ abstract final class DueDateSheet {
   /// How far ahead a one-off due date may be set.
   static const int yearsAhead = 5;
 
-  /// Lưu returns the date; closing the sheet keeps the old one.
+  /// Save returns the date; closing the sheet keeps the old one.
   static Future<DateTime?> show(BuildContext context, {DateTime? initial}) {
     final DateTime today = DateUtils.dateOnly(DateTime.now());
 

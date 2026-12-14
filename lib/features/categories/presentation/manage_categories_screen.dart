@@ -39,7 +39,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   CategoryKind _kind = CategoryKind.expense;
 
   /// Edit mode, as on the iOS home screen: tiles wiggle, each has a hide (or show) button, and a tile moves as soon
-  /// as it is dragged. Entered with "Sửa" or by holding a tile; left with "Xong".
+  /// as it is dragged. Entered with "Edit" or by holding a tile; left with "Done".
   bool _editing = false;
 
   String get _monthKey => MonthUtils.currentKey();
@@ -175,9 +175,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   }
 }
 
-/// The shown categories five per row as in the picker, then the hidden ones under "Đã ẩn". A tap opens a tile's
-/// actions. Holding a tile enters edit mode and lifts it; in edit mode the tiles wiggle, carry a hide (or show)
-/// button, and move as soon as they are dragged. The new order is saved once a tile is dropped.
+/// Shown categories five per row, then the hidden ones. A tap opens a tile's actions; holding one enters edit mode.
+/// In edit mode tiles wiggle, carry a hide or show button and move as soon as dragged; the order saves on drop.
 class _ReorderGrid extends StatefulWidget {
   const _ReorderGrid({
     required this.categories,
@@ -295,9 +294,8 @@ class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderSta
     }
   }
 
-  /// In edit mode a tile moves as soon as it is dragged, as on the iOS home screen; otherwise it has to be held
-  /// first, and holding it is what enters edit mode. A draggable builds its gesture recognizer once, so the two
-  /// kinds are told apart by key: switching modes builds a new one rather than keeping the old timing.
+  /// In edit mode a tile moves as soon as dragged; otherwise holding it enters edit mode.
+  /// The key differs per mode, so switching builds a new gesture recognizer with the right timing.
   Widget _draggable({required Category category, required BoxConstraints box, required Widget child}) {
     final Widget feedback = SizedBox(
       width: box.maxWidth,

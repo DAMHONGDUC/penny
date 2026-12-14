@@ -11,7 +11,7 @@ final class ReminderAlert {
   final DateTime at;
   final ReminderKind kind;
 
-  /// yyyy-MM of the due date; "Đã trả" marks this period.
+  /// yyyy-MM of the due date; "Paid" marks this period.
   final String period;
   final DateTime dueDate;
 }

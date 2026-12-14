@@ -19,7 +19,7 @@ final class CsvExport {
   static const String lineEnd = '\r\n';
   static final DateFormat _date = DateFormat('yyyy-MM-dd HH:mm');
 
-  /// Oldest first; amounts are signed whole đồng without grouping so spreadsheets read them as numbers.
+  /// Oldest first; amounts are signed whole dong without grouping so spreadsheets read them as numbers.
   static String build(List<TransactionRecord> records, ExportLabels labels) {
     final List<TransactionRecord> sorted = <TransactionRecord>[...records]..sort((TransactionRecord a, TransactionRecord b) => a.occurredAt.compareTo(b.occurredAt));
     final List<List<String>> rows = <List<String>>[

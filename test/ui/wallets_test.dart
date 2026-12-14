@@ -19,8 +19,9 @@ void main() {
 
     await tester.tap(find.text('Thẻ tín dụng'));
     await TestApp.settle(tester);
-    await tester.enterText(find.byType(EditableText).first, 'Visa Techcombank');
-    await tester.enterText(find.byType(EditableText).last, '3200000');
+    // The debt comes first on the form, the name under it.
+    await tester.enterText(find.byType(EditableText).first, '3200000');
+    await tester.enterText(find.byType(EditableText).last, 'Visa Techcombank');
     await TestApp.settle(tester);
     await tester.tap(find.widgetWithText(AppButton, 'Lưu').hitTestable());
     await TestApp.settle(tester);

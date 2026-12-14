@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/theme/app_icons.dart';
+import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import 'package:penny/features/fixed_bills/domain/saved_qr.dart';
@@ -164,23 +165,24 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('a fixed bill saves without a QR code, its day picked on the screen', (WidgetTester tester) async {
+  testWidgets('a new fixed bill has the detail\'s cards and no QR, its day picked in a sheet', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.fixedBill);
+    expect(find.text('Chưa có mã QR'), findsNothing);
     await tester.enterText(find.widgetWithText(TextField, 'Ví dụ: Tiền nhà'), 'Internet');
     await tester.pumpAndSettle();
-    // The day opens a wheel sheet: the wheel moves to 3 and Lưu keeps it.
-    await TestApp.scrollTo(tester, find.text('Ngày'));
-    await tester.tap(find.text('Ngày'));
+    // The due row opens a wheel sheet: the wheel moves to 3 and Lưu keeps it.
+    await TestApp.scrollTo(tester, find.text('Hạn'));
+    await tester.tap(find.text('Hạn'));
     await tester.pumpAndSettle();
     final ListWheelScrollView wheel = tester.widget<ListWheelScrollView>(find.byType(ListWheelScrollView));
     (wheel.controller! as FixedExtentScrollController).jumpToItem(2);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu').last);
     await tester.pumpAndSettle();
-    expect(find.text('Ngày 3'), findsOneWidget);
-    await tester.tap(find.text('Lưu khoản cố định'));
+    expect(find.text('Ngày 3 mỗi tháng'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Lưu'));
     await TestApp.settle(tester);
 
     final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
@@ -237,7 +239,7 @@ void main() {
     expect(find.text('Nhận vào'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Ví dụ: Tiền nhà'), 'Lương');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lưu khoản cố định'));
+    await tester.tap(find.widgetWithText(AppButton, 'Lưu'));
     await TestApp.settle(tester);
 
     final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
@@ -261,15 +263,17 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the detail edits a field in place, with no sheet, and saves it at once', (WidgetTester tester) async {
+  testWidgets('the source is picked in a sheet and saved at once', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
     await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
     await tester.tap(find.text('Nhận vào'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
-    await tester.tap(find.text('Vietcombank'));
+    await TestApp.settle(tester);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Ngân hàng')));
+    await TestApp.settle(tester);
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Vietcombank')));
     await TestApp.settle(tester);
 
     final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
@@ -305,17 +309,13 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the category is picked in a sheet', (WidgetTester tester) async {
+  testWidgets('the category is picked in place, in its own card', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
     await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
-    await tester.tap(find.text('Danh mục'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    await tester.tap(find.text('Freelancer').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lưu').last);
+    await TestApp.scrollTo(tester, find.text('Freelancer'));
+    await tester.tap(find.text('Freelancer'));
     await TestApp.settle(tester);
 
     final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));

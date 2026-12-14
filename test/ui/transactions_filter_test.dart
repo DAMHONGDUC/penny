@@ -97,7 +97,7 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('a detail row opens its sheet and saves the category', (WidgetTester tester) async {
+  testWidgets('the category card opens every category from "Xem tất cả"', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
@@ -105,8 +105,8 @@ void main() {
     await tester.tap(find.text('Phở bò'));
     await TestApp.settle(tester);
 
-    await TestApp.scrollTo(tester, find.text('Danh mục'));
-    await tester.tap(find.text('Danh mục'));
+    await TestApp.scrollTo(tester, find.text('Xem tất cả'));
+    await tester.tap(find.text('Xem tất cả'));
     await TestApp.settle(tester);
     expect(find.text('Đổi danh mục'), findsOneWidget);
     await app.close(tester);

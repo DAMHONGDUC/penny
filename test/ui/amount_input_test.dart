@@ -95,10 +95,10 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('a fixed bill\'s per-period row shows a yellow minus and refuses past the cap', (WidgetTester tester) async {
+  testWidgets('a new fixed bill\'s amount shows a yellow minus and refuses past the cap', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     await app.open(tester, AppRoutes.fixedBill);
-    final Finder row = find.byType(AppAmountRow);
+    final Finder row = find.byType(AppAmountField);
     final Finder editable = find.descendant(of: row, matching: find.byType(EditableText));
 
     await tester.ensureVisible(row);

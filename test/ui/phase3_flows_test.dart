@@ -69,7 +69,7 @@ void main() {
     await tester.tap(find.textContaining('Phở bò'));
     await TestApp.settle(tester);
     expect(find.text('Chi tiết'), findsOneWidget);
-    expect(find.text('Thêm ảnh hoá đơn'), findsOneWidget);
+    expect(find.text('Thêm ảnh'), findsOneWidget);
     await app.close(tester);
   });
 

@@ -13,9 +13,9 @@ Future<List<String>> _order(WidgetTester tester, TestApp app) async => (await te
         .map((WalletRow w) => w.id)
         .toList();
 
-const Set<String> _banks = <String>{'vcb', 'vietinbank', 'bidv', 'tcb'};
+const Set<String> _banks = <String>{'vcb', 'vietinbank'};
 
-/// The four first banks in their saved order.
+/// The banks in their saved order.
 Future<List<String>> _bankOrder(WidgetTester tester, TestApp app) async => (await _order(tester, app)).where(_banks.contains).toList();
 
 /// Drags the row showing [from] onto the row showing [to], with or without holding it first.
@@ -38,17 +38,15 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.text('Ngân hàng').first);
-    await TestApp.settle(tester);
     await tester.tap(find.text('Sửa'));
     await TestApp.settle(tester);
     expect(find.text('Xong'), findsOneWidget);
 
-    await _drag(tester, 'Vietcombank', 'BIDV');
-    expect(await _bankOrder(tester, app), <String>['vietinbank', 'bidv', 'vcb', 'tcb']);
+    await _drag(tester, 'Vietcombank', 'VietinBank');
+    expect(await _bankOrder(tester, app), <String>['vietinbank', 'vcb']);
 
     await _drag(tester, 'Vietcombank', 'VietinBank');
-    expect(await _bankOrder(tester, app), <String>['vcb', 'vietinbank', 'bidv', 'tcb']);
+    expect(await _bankOrder(tester, app), <String>['vcb', 'vietinbank']);
 
     await tester.tap(find.text('Xong'));
     await TestApp.settle(tester);
@@ -60,12 +58,10 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.text('Ngân hàng').first);
-    await TestApp.settle(tester);
-    await _drag(tester, 'Vietcombank', 'BIDV', hold: true);
+    await _drag(tester, 'Vietcombank', 'VietinBank', hold: true);
 
     expect(find.text('Xong'), findsOneWidget);
-    expect(await _bankOrder(tester, app), <String>['vietinbank', 'bidv', 'vcb', 'tcb']);
+    expect(await _bankOrder(tester, app), <String>['vietinbank', 'vcb']);
     await app.close(tester);
   });
 
@@ -79,21 +75,15 @@ void main() {
     expect(find.text('MoMo'), findsNothing);
     await tester.tap(find.text('Sửa'));
     await TestApp.settle(tester);
-    await _drag(tester, 'Vietcombank Credit', 'BIDV Credit');
+    await _drag(tester, 'VietinBank Credit', 'MoMo Ví Trả Sau');
 
     final List<String> order = await _order(tester, app);
-    // Saved part by part: Ví's sources and the banks each keep their own order.
-    const Set<String> ewallets = <String>{'cash', 'momo', 'viettelmoney', 'vnptmoney'};
+    // Saved part by part: cash, the e-wallets and the banks each keep their own order.
+    const Set<String> ewallets = <String>{'cash', 'momo'};
     bool bank(String id) => !id.contains('_') && !ewallets.contains(id);
     expect(order.where(ewallets.contains), before.where(ewallets.contains));
     expect(order.where(bank), before.where(bank));
-    expect(order.where(<String>{'vcb_credit', 'vietinbank_credit', 'bidv_credit', 'tcb_credit', 'momo_later'}.contains), <String>[
-      'vietinbank_credit',
-      'bidv_credit',
-      'vcb_credit',
-      'tcb_credit',
-      'momo_later',
-    ]);
+    expect(order.where(<String>{'vietinbank_credit', 'momo_later'}.contains), <String>['momo_later', 'vietinbank_credit']);
     expect(order.toSet(), before.toSet());
     await app.close(tester);
   });

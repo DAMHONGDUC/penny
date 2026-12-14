@@ -34,13 +34,11 @@ void main() {
     expect(WalletGroup.offered(wallets, keep: <String?>['acb', null]).map((Wallet w) => w.id), <String>['cash', 'acb']);
   });
 
-  test('Ví holds cash, the e-wallets and added sources; Ngân hàng the banks; Tín dụng the credit lines', () {
-    expect(WalletTab.of(_wallet('cash')), WalletTab.wallet);
-    expect(WalletTab.of(_wallet('momo')), WalletTab.wallet);
-    expect(WalletTab.of(_wallet('viettelmoney')), WalletTab.wallet);
-    expect(WalletTab.of(_wallet('mine')), WalletTab.wallet);
-    expect(WalletTab.of(_wallet('vcb')), WalletTab.bank);
-    expect(WalletTab.of(_wallet('mbbank')), WalletTab.bank);
+  test('Tài khoản holds cash, the e-wallets, added sources and the banks; Tín dụng the credit lines', () {
+    expect(WalletTab.of(_wallet('cash')), WalletTab.account);
+    expect(WalletTab.of(_wallet('momo')), WalletTab.account);
+    expect(WalletTab.of(_wallet('mine')), WalletTab.account);
+    expect(WalletTab.of(_wallet('vcb')), WalletTab.account);
     expect(WalletTab.of(_wallet('momo_later', kind: WalletKind.credit)), WalletTab.credit);
     expect(WalletTab.of(_wallet('acb_credit', kind: WalletKind.credit)), WalletTab.credit);
   });

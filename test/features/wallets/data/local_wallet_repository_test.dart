@@ -29,7 +29,6 @@ void main() {
     CategoryKind kind = CategoryKind.expense,
     TransactionStatus status = TransactionStatus.paid,
     CategoryRole role = CategoryRole.spending,
-    String? toWalletId,
     DateTime? at,
   }) =>
       transactions.add(
@@ -44,7 +43,6 @@ void main() {
           note: '',
           occurredAt: at ?? DateTime.now().add(const Duration(seconds: 1)),
           status: status,
-          toWalletId: toWalletId,
         ),
       );
 
@@ -59,17 +57,15 @@ void main() {
     expect((await wallets.watchCards().first).map((CreditCard c) => c.wallet.id), isNot(contains(id)));
   });
 
-  test('a card owes its opening debt, plus paid spending on it, less refunds and payments onto it', () async {
+  test('a card owes its opening debt, plus paid spending on it, less refunds', () async {
     final String card = await wallets.add(name: 'Visa', kind: WalletKind.credit, owed: 1000000);
 
     await spend(card, 300000);
     await spend(card, 50000, kind: CategoryKind.income);
     // A QR payment still waiting for "did you pay?" is not on the card yet.
     await spend(card, 999000, status: TransactionStatus.pending);
-    // "Trả nợ thẻ" from the bank onto the card.
-    await spend('vcb', 400000, role: CategoryRole.cardPayment, toWalletId: card);
 
-    expect(await owedOn(card), 850000);
+    expect(await owedOn(card), 1250000);
   });
 
   test('updating the balance starts the debt again from the figure set', () async {
@@ -85,6 +81,7 @@ void main() {
     expect(await owedOn(card), 2000000);
   });
 
+
   test('a seeded source or one in use is kept; an unused one the user added goes', () async {
     final String used = await wallets.add(name: 'Visa', kind: WalletKind.credit);
     final String unused = await wallets.add(name: 'Ví Zalo', kind: WalletKind.standard);
@@ -97,31 +94,22 @@ void main() {
     expect((await transactions.watchWallets().first).map((Wallet w) => w.id), isNot(contains(unused)));
   });
 
-  test('the common sources are seeded first: six accounts, then five credit lines owing nothing', () async {
-    final List<Wallet> shown = (await transactions.watchWallets().first).take(11).toList();
-    final List<CreditCard> cards = (await wallets.watchCards().first).take(5).toList();
-
-    expect(shown.map((Wallet w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'bidv', 'tcb', 'momo', 'vcb_credit', 'vietinbank_credit', 'bidv_credit', 'tcb_credit', 'momo_later']);
-    expect(cards.map((CreditCard c) => (c.wallet.id, c.owed)), <(String, int)>[('vcb_credit', 0), ('vietinbank_credit', 0), ('bidv_credit', 0), ('tcb_credit', 0), ('momo_later', 0)]);
-  });
-
-  test('every other bank is seeded shown after them, each with a credit line, the e-wallets without one', () async {
+  test('only the shipped sources are seeded, shown: four accounts, then two credit lines owing nothing', () async {
     final List<Wallet> all = await transactions.watchWallets().first;
-    final List<Wallet> others = all.skip(11).toList();
+    final List<CreditCard> cards = await wallets.watchCards().first;
 
+    expect(all.map((Wallet w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'momo', 'vietinbank_credit', 'momo_later']);
     expect(all.map((Wallet w) => w.hidden), everyElement(isFalse));
-    expect(others.map((Wallet w) => w.id), containsAll(<String>['mbbank', 'mbbank_credit', 'acb', 'acb_credit', 'vnptmoney']));
-    expect(others.map((Wallet w) => w.id), isNot(contains('vnptmoney_credit')));
-    expect(others.where((Wallet w) => w.isCredit).length, others.where((Wallet w) => !w.isCredit).length - 2);
+    expect(cards.map((CreditCard c) => (c.wallet.id, c.owed)), <(String, int)>[('vietinbank_credit', 0), ('momo_later', 0)]);
   });
 
   test('a source can be hidden, and shown again', () async {
     Future<bool> hiddenOf(String id) async => (await transactions.watchWallets().first).singleWhere((Wallet w) => w.id == id).hidden;
 
-    await wallets.setHidden('mbbank', hidden: true);
-    expect(await hiddenOf('mbbank'), isTrue);
-    await wallets.setHidden('mbbank', hidden: false);
-    expect(await hiddenOf('mbbank'), isFalse);
+    await wallets.setHidden('vietinbank', hidden: true);
+    expect(await hiddenOf('vietinbank'), isTrue);
+    await wallets.setHidden('vietinbank', hidden: false);
+    expect(await hiddenOf('vietinbank'), isFalse);
   });
 
   test('reorder puts the sources in the given order', () async {

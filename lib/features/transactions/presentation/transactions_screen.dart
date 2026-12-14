@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/app_day_header.dart';
 import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/app_floating_button.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
@@ -45,64 +46,74 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return SafeArea(
-      bottom: false,
-      child: AppRefresh(
-        screen: 'transactions',
-        providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
-        child: CustomScrollView(
-          physics: AppRefresh.physics,
-          slivers: <Widget>[
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  children: <Widget>[
-                    Row(
+    // A plus floating at the bottom right opens manual entry, the same screen as Home's "Manual".
+    return Stack(
+      children: <Widget>[
+        SafeArea(
+          bottom: false,
+          child: AppRefresh(
+            screen: 'transactions',
+            providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
+            child: CustomScrollView(
+              physics: AppRefresh.physics,
+              slivers: <Widget>[
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
                       children: <Widget>[
-                        Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
-                        AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
+                        Row(
+                          children: <Widget>[
+                            Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
+                            AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-            // The list / bills switch, then the filter button with one chip per filter group, stay on top while the month scrolls under them.
-            PinnedHeaderSliver(
-              child: ColoredBox(
-                color: palette.background,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      AppSegmented<TransactionsView>(
-                        segments: <AppSegment<TransactionsView>>[
-                          AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
-                          AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
-                        ],
-                        selected: _view,
-                        onChanged: (TransactionsView view) => setState(() => _view = view),
-                      ),
-                      SizedBox(height: AppSpacing.h8),
-                      const _FilterRow(),
-                    ],
                   ),
                 ),
-              ),
+                // The list / bills switch, then the filter button with one chip per filter group, stay on top while the month scrolls under them.
+                PinnedHeaderSliver(
+                  child: ColoredBox(
+                    color: palette.background,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          AppSegmented<TransactionsView>(
+                            segments: <AppSegment<TransactionsView>>[
+                              AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
+                              AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
+                            ],
+                            selected: _view,
+                            onChanged: (TransactionsView view) => setState(() => _view = view),
+                          ),
+                          SizedBox(height: AppSpacing.h8),
+                          const _FilterRow(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // No month title: the Date chip names the month or the range on show.
+                // The list keeps no side gutter here: its day bands span the width, and its rows pad themselves.
+                SliverPadding(
+                  padding: _view == TransactionsView.list
+                      ? EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context))
+                      : EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppFloatingButton.clearance(context)),
+                  sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
+                ),
+              ],
             ),
-            // No month title: the Date chip names the month or the range on show.
-            // The list keeps no side gutter here: its day bands span the width, and its rows pad themselves.
-            SliverPadding(
-              padding: _view == TransactionsView.list
-                  ? EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppSpacing.navClearance(context))
-                  : EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppSpacing.navClearance(context)),
-              sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
-            ),
-          ],
+          ),
         ),
-      ),
+        Positioned(
+          right: AppSpacing.navInset,
+          bottom: AppFloatingButton.bottom(context),
+          child: AppFloatingButton(icon: AppIcons.add, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add)),
+        ),
+      ],
     );
   }
 }

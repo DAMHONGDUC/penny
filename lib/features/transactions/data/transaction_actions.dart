@@ -8,6 +8,8 @@ import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/budget_alert_service.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../fixed_bills/data/bill_reminder_service.dart';
+import '../../fixed_bills/domain/reminder_planner.dart';
+import '../../notifications/data/inbox_notes.dart';
 import '../../fixed_bills/domain/saved_qr_repository.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../domain/entities/transaction_record.dart';
@@ -15,7 +17,7 @@ import '../domain/repositories/transaction_repository.dart';
 
 /// What happens around a save: the budget check, fixed bill periods, reminders and bill photos.
 final class TransactionActions {
-  const TransactionActions(this._transactions, this._budget, this._savedQrs, this._reminders, this._photos, this._album);
+  const TransactionActions(this._transactions, this._budget, this._savedQrs, this._reminders, this._photos, this._album, {this.inbox});
 
   final TransactionRepository _transactions;
   final BudgetAlertService _budget;
@@ -23,13 +25,17 @@ final class TransactionActions {
   final BillReminderService _reminders;
   final BillPhotoStore _photos;
   final BillAlbum _album;
+  final InboxNotes? inbox;
 
   /// Saves, then checks today's budget. Returns the new id.
   Future<String> add(TransactionDraft draft, {required List<Category> categories, required AppLocalizations l10n}) async {
     final String id = await _transactions.add(draft);
     final TransactionRecord? saved = await _transactions.get(id);
 
-    if (saved != null) await _budget.afterSave(saved, categories: categories, l10n: l10n);
+    if (saved != null) {
+      await inbox?.saved(saved, l10n);
+      await _budget.afterSave(saved, categories: categories, l10n: l10n);
+    }
 
     return id;
   }
@@ -52,6 +58,7 @@ final class TransactionActions {
   /// "Đã trả": the pending payment becomes paid and its fixed bill period is done.
   Future<void> confirmPending(TransactionRecord record, {required AppLocalizations l10n}) async {
     await _transactions.confirm(record.id);
+    await inbox?.confirmed(record, l10n);
     final String? savedQrId = record.savedQrId;
 
     if (savedQrId != null) {
@@ -90,7 +97,8 @@ final class TransactionActions {
         categoryRole: category.role,
         categoryTone: category.tone,
         walletId: bill.walletId,
-        note: bill.name,
+        note: bill.description,
+        title: bill.name,
         occurredAt: DateTime.now(),
         savedQrId: bill.id,
       ),
@@ -102,6 +110,20 @@ final class TransactionActions {
     AppLogger.info(LogFlow.fixedBills, 'notice paid', <String, Object?>{'id': savedQrId, 'period': period, 'amount': amount});
 
     return true;
+  }
+
+  /// "Đã trả" on the pay screen: the payment is recorded as made, no bank app, and [bill]'s next unpaid period is closed.
+  /// The amount is this period's: a `last`-mode bill remembers it, a `fixed` one keeps its own.
+  Future<String> payBillNow(TransactionDraft draft, SavedQr bill, {required List<Category> categories, required AppLocalizations l10n}) async {
+    final String id = await add(draft, categories: categories, l10n: l10n);
+    final DateTime? due = ReminderPlanner.nextUnpaidDue(bill, draft.occurredAt);
+    final String period = MonthUtils.keyOf(due ?? draft.occurredAt);
+
+    await _savedQrs.markPaid(bill.id, period, amount: draft.amount);
+    await _reminders.reschedule(l10n);
+    AppLogger.info(LogFlow.fixedBills, 'paid without bank', <String, Object?>{'id': bill.id, 'period': period, 'amount': draft.amount, 'transaction': id});
+
+    return id;
   }
 
   /// "Không phải": the pending payment never happened.

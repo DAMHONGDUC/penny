@@ -9,6 +9,7 @@ import '../bills/data/bill_photo_store.dart';
 import '../bills/data/bill_upload_queue.dart';
 import '../budget/providers.dart';
 import '../fixed_bills/providers.dart';
+import '../notifications/providers.dart';
 import 'data/repositories/local_transaction_repository.dart';
 import 'data/transaction_actions.dart';
 import 'domain/entities/month_summary.dart';
@@ -97,6 +98,7 @@ final Provider<TransactionActions> transactionActionsProvider = Provider<Transac
     ref.watch(billReminderServiceProvider),
     ref.watch(billPhotoStoreProvider),
     BillAlbum(ref.watch(preferencesProvider)),
+    inbox: ref.watch(inboxNotesProvider),
   ),
 );
 

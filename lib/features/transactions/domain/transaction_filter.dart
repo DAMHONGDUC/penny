@@ -16,7 +16,7 @@ final class TransactionFilter {
     if (categoryId != null && record.categoryId != categoryId) return false;
     final String needle = fold(query.trim());
 
-    return needle.isEmpty || fold(record.note).contains(needle) || fold(record.categoryName).contains(needle);
+    return needle.isEmpty || fold(record.note).contains(needle) || fold(record.title).contains(needle) || fold(record.categoryName).contains(needle);
   }
 
   List<TransactionRecord> apply(List<TransactionRecord> records) => records.where(matches).toList();

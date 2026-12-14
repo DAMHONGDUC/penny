@@ -1,17 +1,40 @@
+/// The colour a notice's amount is shown in on the Notifications screen: money out red, in green, a fixed bill's yellow.
+enum NoticeFlow { none, out, income, fixedBill }
+
 /// A notification to show now or at [at].
 final class Notice {
-  const Notice({required this.id, required this.title, required this.body, required this.payload, this.at});
+  const Notice({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.payload,
+    this.at,
+    this.income = false,
+    this.inboxBody,
+    this.amount,
+    this.flow = NoticeFlow.none,
+  });
 
   final int id;
   final String title;
   final String body;
 
-  /// A bill reminder carries the Trả ngay / Đã trả actions.
-  bool get isBill => payload.startsWith('${NoticePayload.bill}${NoticePayload.separator}');
+  /// A bill reminder carries the Trả ngay / Đã trả actions; a recurring income's reminder does not, they would not fit it.
+  bool get isBill => !income && payload.startsWith('${NoticePayload.bill}${NoticePayload.separator}');
+
+  /// A reminder for money coming in.
+  final bool income;
 
   /// Read back when the user taps it: `bill:<id>:<period>` or `budget`.
   final String payload;
   final DateTime? at;
+
+  /// What the Notifications screen shows when it must say more than the OS text does (the budget text hides its amounts there).
+  final String? inboxBody;
+
+  /// The money this notice is about, kept for the Notifications screen only: the OS text never carries it.
+  final int? amount;
+  final NoticeFlow flow;
 }
 
 /// The OS notification centre, behind a contract so logic and widget tests run without it.
@@ -38,6 +61,10 @@ final class NoticeIds {
   /// Bill reminders take [billFirst] up to [billFirst] + 63.
   static const int billFirst = 1000;
   static const int billSlots = 64;
+
+  /// Savings reminders: the first days of this month and of the next.
+  static const int savingsFirst = 2000;
+  static const int savingsSlots = 14;
 }
 
 /// The words on a bill reminder's two buttons, in the app's language.
@@ -59,5 +86,12 @@ final class NoticeActions {
 final class NoticePayload {
   static const String bill = 'bill';
   static const String budget = 'budget';
+  static const String savings = 'savings';
+
+  /// `tx:<transaction id>`: a transaction was recorded.
+  static const String transaction = 'tx';
+
+  /// A QR payment waits for the user's answer.
+  static const String pending = 'pending';
   static const String separator = ':';
 }

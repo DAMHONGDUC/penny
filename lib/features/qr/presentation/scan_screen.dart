@@ -102,7 +102,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Widget build(BuildContext context) {
     final AppPalette dark = AppPalette.dark;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<SavedQr> bills = widget.pick ? const <SavedQr>[] : ref.watch(savedQrsProvider).value ?? const <SavedQr>[];
+    // Only money out is paid from here; a recurring income has no code to pay.
+    final List<SavedQr> bills = widget.pick ? const <SavedQr>[] : (ref.watch(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr bill) => !bill.isIncome).toList();
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     final double topBar = safe.top + AppSpacing.touchTarget + AppSpacing.h8 * 2;
     final double bottomBar = safe.bottom + AppSpacing.bottomEdge + AppSpacing.buttonHeight + AppSpacing.h8;
@@ -190,7 +191,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           ]
                         : <Widget>[
                             if (bills.isNotEmpty)
-                              AppButton(label: l10n.homeQuickFixedBills, variant: AppButtonVariant.secondary, icon: AppIcons.fixedBill, onPressed: () => _showBills(bills)),
+                              AppButton(label: l10n.scanFixedExpenses, variant: AppButtonVariant.secondary, icon: AppIcons.fixedBill, onPressed: () => _showBills(bills)),
                             AppButton(label: l10n.scanFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: _fromPhoto),
                           ],
                   ),
@@ -212,7 +213,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           AppSectionHeader(AppLocalizations.of(context).fixedBillsTitle.toUpperCase()),
           SizedBox(height: AppSpacing.h8),
           for (final (int index, SavedQr bill) in bills.indexed) ...<Widget>[
-            if (index > 0) AppDivider(inset: AppSpacing.dividerBadgeInset),
+            if (index > 0) const AppDivider(),
             Builder(builder: (BuildContext sheet) => FixedBillTile(bill: bill, onTap: () => Navigator.of(sheet).pop(bill.id))),
           ],
         ],

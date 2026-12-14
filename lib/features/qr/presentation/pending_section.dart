@@ -57,7 +57,7 @@ class PendingCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(record.note.isEmpty ? record.categoryName : record.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
+                      Text(record.displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
                       Text(record.categoryName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
                     ],
                   ),
@@ -93,7 +93,7 @@ class PendingSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String name = record.note.isEmpty ? record.categoryName : record.note;
+    final String name = record.displayTitle;
 
     return Padding(
       padding: EdgeInsets.all(AppSpacing.gutter),

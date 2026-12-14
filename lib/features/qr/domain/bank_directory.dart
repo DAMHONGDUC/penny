@@ -28,8 +28,8 @@ final class BankDirectory {
     BankApp(bin: '970436', name: 'Vietcombank', walletId: 'vcb', appLink: 'vietcombankmobile://'),
     BankApp(bin: '970415', name: 'VietinBank', walletId: 'vietinbank', appLink: 'vietinbankipay://'),
     BankApp(bin: '971025', name: 'MoMo', walletId: 'momo', appLink: 'momo://'),
-    BankApp(bin: '970418', name: 'BIDV', appLink: 'bidv.smartbanking.partner://payment'),
-    BankApp(bin: '970407', name: 'Techcombank', appLink: 'tcb://applink'),
+    BankApp(bin: '970418', name: 'BIDV', walletId: 'bidv', appLink: 'bidv.smartbanking.partner://payment'),
+    BankApp(bin: '970407', name: 'Techcombank', walletId: 'tcb', appLink: 'tcb://applink'),
     BankApp(bin: '970422', name: 'MB Bank', appLink: 'mbbank://'),
     BankApp(bin: '970416', name: 'ACB', appLink: 'acbone://'),
     // Named only, so the confirm screen can say who receives the money; Penny has no wallet or app link for them yet.

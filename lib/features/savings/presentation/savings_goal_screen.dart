@@ -246,3 +246,86 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
   }
 }
 
+/// A card with its title above it, outside the card; its rows stretch across it.
+class _TitledCard extends StatelessWidget {
+  const _TitledCard({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => AppCardSection(
+    title: title,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+  );
+}
+
+/// Put aside this month against the target: the figure, a bar, and what is left or how far past it.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.target, required this.saved});
+
+  final int target;
+  final int saved;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool isSet = target > 0;
+    final double fraction = isSet ? (saved / target).clamp(0, 1).toDouble() : 0;
+    final bool reached = isSet && saved >= target;
+    final String money = l10n.currencySuffix;
+    final String status = !isSet
+        ? l10n.savingsNoTarget
+        : reached
+        ? (saved > target ? l10n.savingsOver('${MoneyUtils.format(saved - target)} $money') : l10n.savingsReached)
+        : l10n.savingsLeft('${MoneyUtils.format(target - saved)} $money');
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h16, AppSpacing.w20, AppSpacing.h8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Shrinks rather than cuts the target off when the figures are long.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text.rich(
+              TextSpan(
+                text: MoneyUtils.format(saved),
+                style: AppTypography.display(palette).copyWith(color: reached ? palette.income : palette.ink, fontFeatures: AppTypography.tabular),
+                children: <InlineSpan>[
+                  if (isSet)
+                    TextSpan(
+                      text: ' / ${MoneyUtils.format(target)}',
+                      style: AppTypography.title(palette).copyWith(color: palette.muted),
+                    ),
+                ],
+              ),
+              maxLines: 1,
+            ),
+          ),
+          SizedBox(height: AppSpacing.h12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.rPill),
+            child: LinearProgressIndicator(
+              value: fraction,
+              minHeight: AppSpacing.h4 * 1.5,
+              color: reached ? palette.income : palette.primary,
+              backgroundColor: palette.track,
+            ),
+          ),
+          SizedBox(height: AppSpacing.h8),
+          Row(
+            children: <Widget>[
+              if (reached) ...<Widget>[AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.income), SizedBox(width: AppSpacing.w4)],
+              Flexible(
+                child: Text(status, style: AppTypography.caption(palette).copyWith(color: reached ? palette.income : palette.muted)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

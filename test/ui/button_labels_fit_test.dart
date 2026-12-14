@@ -27,7 +27,6 @@ List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
   (l10n.scanFixedExpenses, _pairIcon),
   (l10n.confirmMarkPaid, _pairIcon),
   (l10n.confirmPayButton, _pairIcon),
-  (l10n.walletPayCard, _pairIcon),
   (l10n.fixedMarkSpent, _pairIcon),
   (l10n.fixedMarkReceived, _pairIcon),
   (l10n.applePayCopy, _pairIcon),

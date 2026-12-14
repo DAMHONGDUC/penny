@@ -6,7 +6,7 @@ import 'package:penny/l10n/app_localizations_vi.dart';
 
 void main() {
   final AppLocalizationsVi l10n = AppLocalizationsVi();
-  const MonthSummary summary = MonthSummary(income: 1000000, spent: 400000, savings: 0, cardPayments: 0);
+  const MonthSummary summary = MonthSummary(income: 1000000, spent: 400000, savings: 0);
 
   test('what is left and today go to the widget formatted', () {
     final Map<String, Object> values = HomeWidgetValues.of(l10n, summary, const TodayBudget(spent: 120000, limit: 300000));
@@ -25,7 +25,7 @@ void main() {
   });
 
   test('a month in the red is marked over', () {
-    const MonthSummary red = MonthSummary(income: 0, spent: 50000, savings: 0, cardPayments: 0);
+    const MonthSummary red = MonthSummary(income: 0, spent: 50000, savings: 0);
 
     expect(HomeWidgetValues.of(l10n, red, null)['leftOver'], isTrue);
   });

@@ -56,11 +56,9 @@ void main() {
     await app.open(tester, AppRoutes.wallets);
     double width(String label) => tester.getSize(find.ancestor(of: find.text(label).first, matching: find.byType(Container)).first).width;
 
-    expect(width('Ví'), moreOrLessEquals(width('Ngân hàng')));
-    expect(width('Tín dụng'), moreOrLessEquals(width('Ngân hàng')));
-    // Banks first, then Ví, then the credit lines.
-    expect(tester.getCenter(find.text('Ngân hàng').first).dx, lessThan(tester.getCenter(find.text('Ví').first).dx));
-    expect(tester.getCenter(find.text('Ví').first).dx, lessThan(tester.getCenter(find.text('Tín dụng').first).dx));
+    expect(width('Tín dụng'), moreOrLessEquals(width('Tài khoản')));
+    // Tài khoản first, then the credit lines.
+    expect(tester.getCenter(find.text('Tài khoản').first).dx, lessThan(tester.getCenter(find.text('Tín dụng').first).dx));
 
     await app.close(tester);
   });

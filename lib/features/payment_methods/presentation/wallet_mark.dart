@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_icons.dart';
@@ -21,8 +20,8 @@ class WalletMark extends StatelessWidget {
   /// Apple Pay is a way to log, not a seeded wallet; it shares the mark.
   static const String applePay = 'applepay';
 
-  /// Cash's mark: a stack of notes.
-  static const String cashAsset = 'assets/wallets/cash_stack.svg';
+  /// Cash's mark: a full-colour 3D money bag (Microsoft Fluent Emoji, MIT; see assets/wallets/LICENSE-fluentui-emoji.txt).
+  static const String cashAsset = 'assets/wallets/cash_money_bag.png';
 
   /// Corner radius as a share of the side, close to the home screen's app icon shape.
   static const double cornerRatio = 0.24;
@@ -56,7 +55,7 @@ class WalletMark extends StatelessWidget {
         side: side,
         radius: radius,
         color: palette.accentSoft,
-        child: SvgPicture.asset(cashAsset, width: side * 0.6, height: side * 0.6, colorFilter: ColorFilter.mode(palette.primary, BlendMode.srcIn)),
+        child: Image.asset(cashAsset, width: side * 0.8, height: side * 0.8, filterQuality: FilterQuality.medium),
       );
     }
 

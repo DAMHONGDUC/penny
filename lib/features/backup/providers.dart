@@ -82,7 +82,7 @@ final class DataActions {
 
   Future<void> deleteAll() async {
     try {
-      await _ref.read(databaseProvider).wipe();
+      await _ref.read(databaseProvider).wipe(fixedBills: true);
       _ref.invalidate(monthReadyProvider);
       AppLogger.info(LogFlow.settings, 'delete all');
     } catch (error, stackTrace) {

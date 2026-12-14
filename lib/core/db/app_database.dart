@@ -5,7 +5,9 @@ import '../../features/budget/data/tables/budget_tables.dart';
 import '../../features/categories/data/default_categories.dart';
 import '../../features/categories/domain/enums/category_enums.dart';
 import '../../features/categories/data/tables/category_tables.dart';
+import '../../features/fixed_bills/data/default_fixed_bills.dart';
 import '../../features/fixed_bills/data/tables/saved_qr_tables.dart';
+import '../../features/fixed_bills/domain/saved_qr.dart' show AmountMode, BillRepeat;
 import '../../features/notifications/data/tables/notification_tables.dart';
 import '../../features/qr/data/tables/merchant_tables.dart';
 import '../../features/receipt/data/tables/receipt_tables.dart';
@@ -50,6 +52,7 @@ class AppDatabase extends _$AppDatabase {
         onCreate: (Migrator migrator) async {
           await migrator.createAll();
           await seedDefaults();
+          await seedFixedBills(DateTime.now());
         },
         onUpgrade: (Migrator migrator, int from, int to) async {
           // v2: QR payments, fixed bills, daily budget, bill photos, hidden categories.
@@ -187,6 +190,32 @@ WHERE category_role = 'cardPayment' ''');
       }
       for (final (int index, DefaultWallet wallet) in DefaultWallets.all.indexed) {
         batch.insert(wallets, _seededWallet(wallet, index, DateTime.now()), mode: InsertMode.insertOrIgnore);
+      }
+    });
+  }
+
+  /// The starter fixed items, insert-or-ignore. Only a new install and "delete all data" get them.
+  Future<void> seedFixedBills(DateTime now) async {
+    await batch((Batch batch) {
+      for (final DefaultFixedBill bill in DefaultFixedBills.all) {
+        batch.insert(
+          savedQrs,
+          SavedQrsCompanion.insert(
+            id: bill.id,
+            kind: Value<String>(bill.kind.name),
+            name: bill.name,
+            iconKey: bill.iconKey,
+            payload: '',
+            amountMode: AmountMode.ask.name,
+            categoryId: bill.categoryId,
+            walletId: DefaultWallets.cashId,
+            repeat: BillRepeat.monthly.name,
+            dueDay: Value<int?>(bill.dueDay),
+            lastPaidPeriod: Value<String?>(bill.paidThrough(now)),
+            createdAt: now,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
       }
     });
   }
@@ -377,12 +406,14 @@ WHERE category_role = 'cardPayment' ''');
   }
 
   /// Empties every table, then re-seeds; used by "delete all data" and before a restore.
-  Future<void> wipe({bool reseed = true}) async {
+  /// [fixedBills]: "delete all data" starts over like a new install, with the starter fixed items.
+  Future<void> wipe({bool reseed = true, bool fixedBills = false}) async {
     await transaction(() async {
       for (final TableInfo<Table, Object?> table in allTables) {
         await delete(table).go();
       }
       if (reseed) await seedDefaults();
+      if (reseed && fixedBills) await seedFixedBills(DateTime.now());
     });
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_icons.dart';
@@ -5,25 +6,32 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../qr/domain/bank_directory.dart';
+import '../../transactions/data/default_wallets.dart';
 
 /// A payment source's square mark, drawn wherever its name is shown: a bank's or e-wallet's own app icon, the way
 /// it looks on the home screen. Apple Pay keeps its black mark; cash, a wallet with no bank behind it and a bank
 /// with no app keep the plain icon on a soft tile. Every mark is the same square, so names beside them line up.
 class WalletMark extends StatelessWidget {
   /// A wallet by id: a seeded bank or e-wallet shows its bank's app icon.
-  const WalletMark({super.key, required this.walletId, this.size}) : bin = null;
+  const WalletMark({super.key, required this.walletId, this.size, this.credit = false}) : bin = null;
 
   /// A bank by BIN, as a transfer code names it.
-  const WalletMark.bank({super.key, required String this.bin, this.size}) : walletId = '';
+  const WalletMark.bank({super.key, required String this.bin, this.size}) : walletId = '', credit = false;
 
   /// Apple Pay is a way to log, not a seeded wallet; it shares the mark.
   static const String applePay = 'applepay';
+
+  /// Cash's mark: a stack of notes.
+  static const String cashAsset = 'assets/wallets/cash_stack.svg';
 
   /// Corner radius as a share of the side, close to the home screen's app icon shape.
   static const double cornerRatio = 0.24;
 
   final String walletId;
   final String? bin;
+
+  /// A credit card the user added: a card icon on the soft tile.
+  final bool credit;
 
   /// Side of the square; defaults to [AppSpacing.walletMark].
   final double? size;
@@ -43,15 +51,43 @@ class WalletMark extends StatelessWidget {
       );
     }
 
-    final BankApp? bank = bin != null ? BankDirectory.byBin(bin) : BankDirectory.byWallet(walletId);
+    if (walletId == DefaultWallets.cashId) {
+      return _Tile(
+        side: side,
+        radius: radius,
+        color: palette.accentSoft,
+        child: SvgPicture.asset(cashAsset, width: side * 0.6, height: side * 0.6, colorFilter: ColorFilter.mode(palette.primary, BlendMode.srcIn)),
+      );
+    }
+
+    // A seeded credit line shows its bank's icon, with a card badge so it reads apart from the account.
+    final BankApp? bank = bin != null ? BankDirectory.byBin(bin) : BankDirectory.byWallet(DefaultWallets.markId(walletId));
 
     if (bank?.logoAsset case final String asset) {
-      return _Tile(
+      final Widget logo = _Tile(
         side: side,
         radius: radius,
         color: AppPalette.qrPaper,
         border: palette.line,
         child: Image.asset(asset, width: side, height: side, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+      );
+
+      if (!credit) return logo;
+
+      return Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          logo,
+          Positioned(
+            right: -side * 0.12,
+            bottom: -side * 0.12,
+            child: Container(
+              padding: EdgeInsets.all(side * 0.06),
+              decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle, border: Border.all(color: palette.surface, width: 1.5)),
+              child: Icon(AppIcons.creditCard, size: side * 0.3, color: AppPalette.onBrand),
+            ),
+          ),
+        ],
       );
     }
 
@@ -59,7 +95,7 @@ class WalletMark extends StatelessWidget {
       side: side,
       radius: radius,
       color: palette.accentSoft,
-      child: AppIcon(bin != null || bank != null ? AppIcons.bank : AppIcons.forWallet(walletId), size: AppIconSize.small, color: palette.primary),
+      child: AppIcon(credit ? AppIcons.creditCard : (bin != null || bank != null ? AppIcons.bank : AppIcons.forWallet(walletId)), size: AppIconSize.small, color: palette.primary),
     );
   }
 }

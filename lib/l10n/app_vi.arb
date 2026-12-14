@@ -1256,7 +1256,7 @@
   "@homeQuickBill": {
     "description": "Home quick action: photo of a bill, then the add screen"
   },
-  "homeQuickManual": "Nhập tay",
+  "homeQuickManual": "Thêm",
   "@homeQuickManual": {
     "description": "Home quick action: the add screen"
   },

@@ -1760,7 +1760,7 @@ abstract class AppLocalizations {
   /// Home quick action: the add screen
   ///
   /// In vi, this message translates to:
-  /// **'Nhập tay'**
+  /// **'Thêm'**
   String get homeQuickManual;
 
   /// Home banner for pending QR payments

@@ -914,7 +914,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickBill => 'Snap a bill';
 
   @override
-  String get homeQuickManual => 'Type it in';
+  String get homeQuickManual => 'Add';
 
   @override
   String homePendingCount(int count) {

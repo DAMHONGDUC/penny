@@ -914,7 +914,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeQuickBill => 'Chụp hoá đơn';
 
   @override
-  String get homeQuickManual => 'Nhập tay';
+  String get homeQuickManual => 'Thêm';
 
   @override
   String homePendingCount(int count) {

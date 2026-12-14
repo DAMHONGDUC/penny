@@ -277,7 +277,7 @@
   "homeDemoBanner": "Showing sample data",
   "navTransactions": "Transactions",
   "homeQuickBill": "Snap a bill",
-  "homeQuickManual": "Type it in",
+  "homeQuickManual": "Add",
   "homePendingCount": "{count, plural, =1{1 payment to confirm} other{{count} payments to confirm}}",
   "homeRecentTitle": "Recent",
   "homeSeeAll": "See all",

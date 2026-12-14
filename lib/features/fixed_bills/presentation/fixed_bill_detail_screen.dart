@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -14,7 +13,6 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_amount_input.dart';
@@ -220,7 +218,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
       _InfoRow(label: l10n.fixedAmountRow, open: false, onTap: () => _pickAmountMode(bill), value: _amountModeLabel(l10n, bill.amountMode)),
       if (bill.amountMode != AmountMode.ask) ...<Widget>[
         const AppDivider(),
-        AppAmountRow(label: l10n.fixedBillPerPeriod, controller: _perPeriod, editable: true, onChanged: (String _) => _schedulePerPeriod()),
+        AppAmountRow(label: l10n.fixedBillPerPeriod, controller: _perPeriod, kind: AmountKind.of(income: bill.isIncome, fixed: true), editable: true, onChanged: (String _) => _schedulePerPeriod()),
       ],
       const AppDivider(),
       _InfoRow(label: l10n.fixedRepeat, open: false, onTap: () => _pickRepeat(bill), value: _repeatLabel(l10n, bill.repeat)),
@@ -637,15 +635,12 @@ class _AmountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextStyle figure = AppTypography.display(palette).copyWith(
-      fontFeatures: AppTypography.tabular,
-      color: palette.amountColor(income: bill.isIncome, fixedBill: true),
-    );
 
     return AppCardSection(
       title: l10n.detailAmount,
+      caption: AppAmountField.maxCaption(context),
+      captionColor: context.palette.warning,
       // The whole card starts the edit and tints while the amount is typed.
       child: AppEditHighlight(
         focusNode: focusNode,
@@ -655,34 +650,12 @@ class _AmountCard extends StatelessWidget {
             Padding(
               // Room on the right for the pencil in the corner.
               padding: EdgeInsets.fromLTRB(AppSpacing.w20, AppSpacing.h16, AppSpacing.w24 + AppSpacing.w16, AppSpacing.h16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: <Widget>[
-                      Text(bill.isIncome ? '+' : '−', style: figure),
-                      // A long figure shrinks to the card instead of running past it.
-                      Flexible(
-                        child: IntrinsicWidth(
-                          child: AppTextField(
-                            controller: controller,
-                            focusNode: focusNode,
-                            plain: true,
-                            hint: '0',
-                            keyboardType: TextInputType.number,
-                            inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                            style: figure,
-                            onChanged: (String _) => onChanged(),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.w4),
-                      Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
-                    ],
-                  ),
-                ],
+              child: AppAmountField(
+                controller: controller,
+                kind: AmountKind.of(income: bill.isIncome, fixed: true),
+                focusNode: focusNode,
+                textAlign: TextAlign.start,
+                onChanged: (String _) => onChanged(),
               ),
             ),
             // The pencil says the amount can be typed; the whole card does the same on a tap.

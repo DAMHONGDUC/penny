@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../wallets/providers.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
+import '../../wallets/domain/wallet_group.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
 import '../../../core/platform/photo_library.dart';
@@ -19,7 +21,6 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
@@ -45,6 +46,8 @@ import '../domain/bank_directory.dart';
 import '../domain/merchant_repository.dart';
 import '../domain/payment_qr.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_amount_input.dart';
+import '../../../core/widgets/app_card_section.dart';
 
 /// Confirm payment (04): payee, amount, category, wallet, the fixed bill switch, then save as pending and open the bank app.
 class QrConfirmScreen extends ConsumerStatefulWidget {
@@ -66,6 +69,9 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   SavedQr? _bill;
   String? _categoryId;
   String? _walletId;
+
+  /// The fixed bill's source or the user's pick, rather than the code's bank.
+  bool _walletPicked = false;
   bool _showErrors = false;
   bool _saving = false;
 
@@ -85,6 +91,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     _note.text = _qr.purpose ?? '';
     _categoryId = bill?.categoryId;
     _walletId = bill?.walletId ?? BankDirectory.byBin(_qr.bankBin)?.walletId;
+    _walletPicked = bill?.walletId != null;
     if (_categoryId == null) _suggestCategory();
   }
 
@@ -119,8 +126,9 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String monthKey = MonthUtils.currentKey();
     final List<Category> categories = ref.watch(monthCategoriesProvider((monthKey, CategoryKind.expense))).value ?? const <Category>[];
-    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = wallets.any((Wallet w) => w.id == _walletId) ? _walletId! : (wallets.isEmpty ? '' : wallets.first.id);
+    // The code's own bank is only a guess at the source: a hidden one is not picked for the user.
+    final List<Wallet> wallets = WalletGroup.offered(ref.watch(walletsProvider).value ?? const <Wallet>[], keep: <String?>[if (_walletPicked) _walletId]);
+    final String walletId = WalletGroup.pickDefault(wallets, wallets.any((Wallet w) => w.id == _walletId) ? _walletId : ref.watch(defaultWalletProvider));
     final BankApp? payBank = BankDirectory.byWallet(walletId);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
     final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
@@ -142,48 +150,24 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                 children: <Widget>[
                   _Payee(name: payee, qr: _qr),
                   SizedBox(height: AppSpacing.h12),
-                  // The amount in a card of its own: label, the figure, and where it came from.
+                  // The amount in a card of its own, its title and cap above it.
                   // A tap anywhere on the card types the amount and tints it, unless the code fixed it.
-                  AppCard(
+                  AppCardSection(
+                    title: l10n.detailAmount,
+                    caption: AppAmountField.maxCaption(context),
+                    captionColor: palette.warning,
                     child: _amountTap(
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20, vertical: AppSpacing.h16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(l10n.detailAmount, style: AppTypography.caption(palette)),
-                            SizedBox(height: AppSpacing.h4),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: <Widget>[
-                                // A long figure shrinks to the card instead of running past it.
-                                Flexible(
-                                  child: _amountLocked
-                                      ? FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(_amount.text, style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular)),
-                                        )
-                                      : IntrinsicWidth(
-                                          child: AppTextField(
-                                            controller: _amount,
-                                            focusNode: _amountFocus,
-                                            autofocus: _amount.text.isEmpty,
-                                            plain: true,
-                                            hint: '0',
-                                            keyboardType: TextInputType.number,
-                                            inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                                            style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
-                                            onChanged: (String _) => setState(() {}),
-                                          ),
-                                        ),
-                                ),
-                                SizedBox(width: AppSpacing.w4),
-                                Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
-                              ],
-                            ),
-                          ],
+                        // A QR payment is money out; one saved as a fixed bill is a fixed expense.
+                        child: AppAmountField(
+                          controller: _amount,
+                          kind: _bill == null ? AmountKind.expense : AmountKind.fixedExpense,
+                          focusNode: _amountFocus,
+                          autofocus: _amount.text.isEmpty,
+                          readOnly: _amountLocked,
+                          textAlign: TextAlign.start,
+                          onChanged: (String _) => setState(() {}),
                         ),
                       ),
                     ),
@@ -245,7 +229,13 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                           label: l10n.confirmPayFrom,
                           trailing: Text(wallets.where((Wallet w) => w.id == walletId).firstOrNull?.name ?? '', style: AppTypography.bodyStrong(palette)),
                         ),
-                        WalletChips(selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
+                        WalletChips(
+                          selectedId: walletId,
+                          onChanged: (String id) => setState(() {
+                            _walletId = id;
+                            _walletPicked = true;
+                          }),
+                        ),
                         const AppDivider(),
                         AppRow(
                           label: l10n.addNote,
@@ -286,7 +276,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                   onPressed: _saving ? null : () => _markPaid(walletId, categories),
                 ),
                 if (payBank != null)
-                  AppButton(label: l10n.confirmPayButton(payBank.name), icon: AppIcons.bank, onPressed: _saving ? null : () => _pay(walletId, categories)),
+                  AppButton(label: l10n.confirmPayButton, icon: AppIcons.bank, onPressed: _saving ? null : () => _pay(walletId, categories)),
               ],
             ),
           ],

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../wallets/domain/wallet_group.dart';
+import '../../wallets/providers.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/permissions/permission_guard.dart';
@@ -29,6 +31,7 @@ import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
+import '../../transactions/presentation/widgets/transaction_cards.dart';
 import '../../transactions/presentation/widgets/transaction_tile.dart';
 import '../../transactions/providers.dart';
 import '../../categories/domain/savings_kinds.dart';
@@ -36,7 +39,8 @@ import '../domain/savings_goal.dart';
 import 'savings_add_sheet.dart';
 import '../providers.dart';
 
-/// One pot, savings or investing: its month against the target with its entries, then the reminder shared by both pots.
+/// One pot, savings or investing: the monthly target typed first in the shared amount card, then the month against it
+/// with its entries, then the reminder shared by both pots.
 /// The bottom action opens [SavingsAddSheet] to record more into it.
 class SavingsGoalScreen extends ConsumerStatefulWidget {
   const SavingsGoalScreen({super.key, this.pot = SavingsPot.savings});
@@ -50,7 +54,6 @@ class SavingsGoalScreen extends ConsumerStatefulWidget {
 }
 
 class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
-  late final TextEditingController _target = TextEditingController(text: _initialTarget());
   Timer? _pause;
   String? _walletId;
   bool _adding = false;
@@ -58,16 +61,9 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
   SavingsPot get _pot => widget.pot;
   bool get _savings => _pot == SavingsPot.savings;
 
-  String _initialTarget() {
-    final int target = ref.read(savingsGoalProvider).targetOf(_pot);
-
-    return target > 0 ? MoneyUtils.format(target) : '';
-  }
-
   @override
   void dispose() {
     _pause?.cancel();
-    _target.dispose();
     super.dispose();
   }
 
@@ -80,7 +76,9 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
     final int month = DateTime.now().month;
     final Category? category = _category();
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String? walletId = wallets.any((Wallet w) => w.id == _walletId) ? _walletId : wallets.firstOrNull?.id;
+    final String? walletId = wallets.any((Wallet w) => w.id == _walletId)
+        ? _walletId
+        : switch (WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider))) { '' => wallets.firstOrNull?.id, final String id => id };
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -101,12 +99,20 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
         child: ListView(
           padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
           children: <Widget>[
-            // The goal, then this month's entries under a divider.
+            // The target is the amount of this screen: first, in the same card every amount is typed in.
+            // A target is not money in or out, so it has no sign.
+            TransactionAmountCard(
+              title: l10n.savingsTargetLabel,
+              amount: goal.targetOf(_pot),
+              amountKind: AmountKind.plain,
+              onChanged: _typedTarget,
+            ),
+            SizedBox(height: AppSpacing.h16),
+            // The month against the target, then its entries under a divider.
             _TitledCard(
               title: _savings ? l10n.savingsGoalCard(month) : l10n.investGoalCard(month),
               children: <Widget>[
                 _Progress(target: goal.targetOf(_pot), saved: ref.watch(potTotalProvider(_pot))),
-                AppAmountRow(label: l10n.savingsTargetLabel, controller: _target, editable: true, onChanged: (String _) => _typedTarget()),
                 const AppDivider(),
                 if (records.isEmpty)
                   AppEmptyState(kind: AppEmptyKind.inline, title: _savings ? l10n.savingsNone : l10n.investNone)
@@ -183,11 +189,12 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
     return mine.where((Category c) => c.id == defaultId).firstOrNull ?? mine.firstOrNull;
   }
 
-  void _typedTarget() {
+  /// Saves a moment after the last digit: the number keyboard has no Return key to submit with. An emptied field
+  /// clears the target.
+  void _typedTarget(int target) {
     _pause?.cancel();
     _pause = Timer(SavingsGoalScreen.typingPause, () async {
       final SavingsGoal goal = ref.read(savingsGoalProvider);
-      final int target = MoneyUtils.parse(_target.text) ?? 0;
 
       if (target == goal.targetOf(_pot)) return;
       final SavingsGoal next = goal.withTarget(_pot, target);

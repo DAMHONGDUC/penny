@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../wallets/providers.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
+import '../../wallets/domain/wallet_group.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/platform/photo_library.dart';
 import '../../../core/router/app_routes.dart';
@@ -150,8 +152,8 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Category> categories = ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), _kind))).value ?? const <Category>[];
-    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = wallets.any((Wallet w) => w.id == _walletId) ? _walletId! : (wallets.isEmpty ? '' : wallets.first.id);
+    final List<Wallet> wallets = WalletGroup.offered(ref.watch(walletsProvider).value ?? const <Wallet>[], keep: <String?>[_walletId]);
+    final String walletId = WalletGroup.pickDefault(wallets, wallets.any((Wallet w) => w.id == _walletId) ? _walletId : ref.watch(defaultWalletProvider));
     final bool editing = _original != null;
     final bool income = _kind == CategoryKind.income;
     final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
@@ -272,7 +274,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                               ),
                               if (_mode != AmountMode.ask) ...<Widget>[
                                 const AppDivider(),
-                                AppAmountRow(label: l10n.fixedBillPerPeriod, controller: _amount, onChanged: (String _) => _change(() {})),
+                                AppAmountRow(label: l10n.fixedBillPerPeriod, controller: _amount, kind: AmountKind.of(income: income, fixed: true), onChanged: (String _) => _change(() {})),
                               ],
                             ],
                           ),

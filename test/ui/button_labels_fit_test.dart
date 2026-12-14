@@ -11,21 +11,17 @@ const double _full = 390 - 40 - 40;
 const double _fullIcon = _full - 28;
 const double _pair = (390 - 40 - 20) / 2 - 40;
 const double _pairIcon = _pair - 28;
-const double _triple = (390 - 40 - 40) / 3 - 40;
 
 /// A pair inside a card (the credit card's balance editor): the card's 12 padding each side comes off too.
 const double _cardPair = (390 - 40 - 24 - 20) / 2 - 40;
 
 /// Every button label, by the room the tightest place it is shown gives it.
 List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
-  // Three in the transaction detail's bottom row, when it has a bill photo.
-  (l10n.commonDelete, _triple),
-  (l10n.detailRemovePhoto, _triple),
-  (l10n.detailReplace, _triple),
+  // Delete beside Cancel in a confirm dialog's pair.
+  (l10n.commonDelete, _pair),
   // Two to a row, with an icon.
   (l10n.categoriesRestore, _pairIcon),
   (l10n.addNewCategory, _pairIcon),
-  (l10n.detailAddPhoto, _pairIcon),
   (l10n.scanFromPhoto, _pairIcon),
   (l10n.scanReceiptShoot, _pairIcon),
   (l10n.scanFixedExpenses, _pairIcon),

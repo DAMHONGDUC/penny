@@ -22,6 +22,7 @@ final class TransactionRecord {
     this.categoryTone,
     this.billPhotoPath,
     this.billThumbPath,
+    this.platformId,
   });
 
   final String id;
@@ -53,6 +54,9 @@ final class TransactionRecord {
   final String? billPhotoPath;
   final String? billThumbPath;
 
+  /// The app it was bought on, by its id in TransactionPlatforms; null for none.
+  final String? platformId;
+
   bool get isIncome => kind == CategoryKind.income;
 
   bool get isPending => status == TransactionStatus.pending;
@@ -82,6 +86,7 @@ final class TransactionRecord {
         status: status,
         savedQrId: savedQrId,
         categoryTone: categoryTone,
+        platformId: platformId,
       );
 }
 
@@ -101,6 +106,7 @@ final class TransactionDraft {
     this.status = TransactionStatus.paid,
     this.savedQrId,
     this.categoryTone,
+    this.platformId,
   });
 
   final CategoryKind kind;
@@ -116,8 +122,18 @@ final class TransactionDraft {
   final TransactionStatus status;
   final String? savedQrId;
   final int? categoryTone;
+  final String? platformId;
 
-  TransactionDraft copyWith({CategoryKind? kind, int? amount, String? walletId, String? note, String? title, DateTime? occurredAt}) => TransactionDraft(
+  /// [platformId] is a record, so null can be set: `(id: null)` clears it, leaving it out keeps it.
+  TransactionDraft copyWith({
+    CategoryKind? kind,
+    int? amount,
+    String? walletId,
+    String? note,
+    String? title,
+    DateTime? occurredAt,
+    ({String? id})? platform,
+  }) => TransactionDraft(
         kind: kind ?? this.kind,
         amount: amount ?? this.amount,
         categoryId: categoryId,
@@ -131,6 +147,7 @@ final class TransactionDraft {
         status: status,
         savedQrId: savedQrId,
         categoryTone: categoryTone,
+        platformId: platform == null ? platformId : platform.id,
       );
 
   /// The draft moved to another category, taking that category's kind with it.
@@ -148,6 +165,7 @@ final class TransactionDraft {
         status: status,
         savedQrId: savedQrId,
         categoryTone: tone,
+        platformId: platformId,
       );
 }
 

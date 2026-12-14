@@ -24,6 +24,7 @@ final class TransactionDoc {
   static const String savedQrId = 'savedQrId';
   static const String billPhotoPath = 'billPhotoPath';
   static const String billThumbPath = 'billThumbPath';
+  static const String platformId = 'platformId';
 
   static final DateTime _epoch = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -40,6 +41,7 @@ final class TransactionDoc {
         walletId: draft.walletId,
         note: draft.note,
         title: draft.title,
+        platformId: draft.platformId,
         occurredAt: CloudTime.write(draft.occurredAt),
         updatedAt: CloudTime.write(now),
       };
@@ -70,6 +72,7 @@ final class TransactionDoc {
         categoryTone: (data[categoryTone] as num?)?.toInt(),
         billPhotoPath: data[billPhotoPath] as String?,
         billThumbPath: data[billThumbPath] as String?,
+        platformId: data[platformId] as String?,
       );
 
   static DateTime occurredOf(Map<String, Object?> data) => CloudTime.readOr(data[occurredAt], _epoch);

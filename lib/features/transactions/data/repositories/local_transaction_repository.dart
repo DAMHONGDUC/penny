@@ -95,6 +95,7 @@ final class LocalTransactionRepository implements TransactionRepository {
               updatedAt: now,
               status: Value<String>(draft.status.name),
               savedQrId: Value<String?>(draft.savedQrId),
+              platformId: Value<String?>(draft.platformId),
             ),
           );
       AppLogger.info(LogFlow.transactions, 'add transaction', <String, Object?>{...logData, 'id': id});
@@ -122,6 +123,7 @@ final class LocalTransactionRepository implements TransactionRepository {
           walletId: Value<String>(draft.walletId),
           note: Value<String>(draft.note),
           title: Value<String>(draft.title),
+          platformId: Value<String?>(draft.platformId),
           occurredAt: Value<DateTime>(draft.occurredAt),
           updatedAt: Value<DateTime>(DateTime.now()),
         ),
@@ -196,5 +198,6 @@ final class LocalTransactionRepository implements TransactionRepository {
         categoryTone: row.categoryTone,
         billPhotoPath: row.billPhotoPath,
         billThumbPath: row.billThumbPath,
+        platformId: row.platformId,
       );
 }

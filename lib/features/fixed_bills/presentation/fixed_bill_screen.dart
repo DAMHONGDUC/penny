@@ -475,75 +475,34 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
     });
   }
 
-  /// The month's categories in a sheet, the same picker as the QR confirm screen.
-  Future<void> _pickCategory(List<Category> categories) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final Category? picked = await AppSheet(
-      child: Builder(
-        builder: (BuildContext sheet) => CategoryGrid(
-          categories: categories,
-          selectedId: _categoryId,
-          addLabel: l10n.addNewCategory,
-          onSelected: (Category category) => Navigator.of(sheet).pop(category),
-          onAdd: () {
-            Navigator.of(sheet).pop();
-            context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${CategoryKind.expense.name}');
-          },
-        ),
-      ),
-    ).show<Category>(context);
-
-    if (picked != null && mounted) setState(() => _categoryId = picked.id);
-  }
-
-  Future<void> _pickDay() async {
-    final int? day = await AppSheet(child: DueDaySheet(selected: _dueDay)).show<int>(context);
-
-    if (day != null && mounted) setState(() => _dueDay = day);
-  }
-
-  Future<void> _pickDate() async {
-    final DateTime now = DateTime.now();
-    final DateTime? picked = await AppWheelPickerSheet.date(
-      context,
-      title: AppLocalizations.of(context).fixedBillDueDate,
-      initial: _dueDate ?? now,
-      first: DateTime(now.year - 1),
-      last: DateTime(now.year + 5),
-    );
-
-    if (picked != null && mounted) setState(() => _dueDate = picked);
-  }
-
-  Future<void> _pickTime() async {
-    final TimeOfDay? picked = await AppWheelPickerSheet.time(context, title: AppLocalizations.of(context).fixedBillRemindAt, initial: _time);
-
-    if (picked != null && mounted) setState(() => _remindMinutes = picked.hour * Duration.minutesPerHour + picked.minute);
-  }
-
   Future<void> _save(String walletId, List<Category> categories) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final PaymentQr? qr = _qr;
+    // An income never keeps a code, even one scanned before its kind was set.
+    final PaymentQr? qr = _kind == CategoryKind.income ? null : _qr;
     final String name = _name.text.trim();
     final SavedQr? original = _original;
 
-    if (qr == null || name.isEmpty) {
+    if (name.isEmpty) {
       setState(() => _showErrors = true);
       await AppMotion.failure();
 
       return;
     }
-    final PaymentQr? before = original == null ? null : PaymentQrReader.read(original.payload);
+    final PaymentQr? before = original == null || original.payload.isEmpty ? null : PaymentQrReader.read(original.payload);
 
-    if (before != null && before.merchantKey != qr.merchantKey && !await _confirmAccountChange(before, qr)) return;
-    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
+    if (before != null && qr != null && before.merchantKey != qr.merchantKey && !await _confirmAccountChange(before, qr)) return;
+    // None picked: the first of its kind, so an income never lands in an expense category.
+    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull ?? (original == null ? categories.firstOrNull : null);
     final DateTime now = DateTime.now();
     final SavedQr bill = SavedQr(
       id: original?.id ?? IdUtils.newId(),
+      kind: _kind,
       name: name,
+      description: _description.text.trim(),
       iconKey: category?.iconKey ?? original?.iconKey ?? 'bills',
-      payload: qr.payload,
-      payeeName: qr.payeeName ?? '',
+      // No code is an empty payload: the bill still reminds and is marked paid, it just has nothing to scan.
+      payload: qr?.payload ?? '',
+      payeeName: qr?.payeeName ?? '',
       amountMode: _mode,
       amount: MoneyUtils.parse(_amount.text),
       categoryId: category?.id ?? original?.categoryId ?? 'bills',
@@ -623,15 +582,21 @@ class _CardSegment extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(padding: EdgeInsets.all(AppSpacing.w12), child: SizedBox(width: double.infinity, child: child));
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.all(AppSpacing.w12),
+    child: SizedBox(width: double.infinity, child: child),
+  );
 }
 
+/// Which wheel is open in place.
+
 class _QrCard extends StatelessWidget {
-  const _QrCard({required this.qr, required this.onScan, required this.onSave});
+  const _QrCard({required this.qr, required this.onScan, required this.onSave, required this.onRemove});
 
   final PaymentQr? qr;
   final VoidCallback onScan;
   final VoidCallback onSave;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -655,7 +620,9 @@ class _QrCard extends StatelessWidget {
               padding: EdgeInsets.all(AppSpacing.w4),
               decoration: BoxDecoration(color: AppPalette.qrPaper, borderRadius: BorderRadius.circular(AppSpacing.r12)),
               child: code == null
-                  ? Center(child: AppIcon(AppIcons.qr, size: AppIconSize.large, color: palette.muted))
+                  ? Center(
+                      child: AppIcon(AppIcons.qr, size: AppIconSize.large, color: palette.muted),
+                    )
                   : QrImageView(data: code.payload, padding: EdgeInsets.zero, semanticsLabel: l10n.fixedBillQr),
             ),
             SizedBox(width: AppSpacing.w16),
@@ -677,12 +644,15 @@ class _QrCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodyStrong(palette),
                   ),
+                  if (code == null) Text(l10n.fixedBillQrOptional, style: AppTypography.caption(palette)),
                   if (bank != null && account != null)
                     Row(
                       children: <Widget>[
                         WalletMark.bank(bin: bin!, size: AppSpacing.walletMarkSmall),
                         SizedBox(width: AppSpacing.w8),
-                        Flexible(child: Text('$bank · $account', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular))),
+                        Flexible(
+                          child: Text('$bank · $account', style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                        ),
                       ],
                     ),
                   SizedBox(height: AppSpacing.h8),
@@ -701,6 +671,13 @@ class _QrCard extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: AppButton(label: l10n.fixedBillSaveQr, variant: AppButtonVariant.secondary, icon: AppIcons.download, onPressed: onSave),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: onRemove,
+                        child: Text(l10n.fixedBillRemoveQr, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
+                      ),
                     ),
                   ],
                 ],

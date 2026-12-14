@@ -19,6 +19,9 @@ abstract interface class TransactionRepository {
 
   Future<TransactionRecord?> get(String id);
 
+  /// The newest transaction recorded for the fixed bill [savedQrId], if any.
+  Future<TransactionRecord?> latestForBill(String savedQrId);
+
   Stream<List<Wallet>> watchWallets();
 
   Future<String> add(TransactionDraft draft);

@@ -126,6 +126,24 @@ final class TransactionActions {
     return id;
   }
 
+  /// Takes back the last period marked paid: its transaction goes and the bill is unpaid again, reminders planned anew.
+  Future<SavedQr> undoBillPaid(SavedQr bill, {required AppLocalizations l10n}) async {
+    final TransactionRecord? last = await _transactions.latestForBill(bill.id);
+    final SavedQr undone = bill.unpaidLast();
+
+    if (last != null) await delete(last);
+    await _savedQrs.save(undone);
+    await _reminders.reschedule(l10n);
+    AppLogger.info(LogFlow.fixedBills, 'undo paid', <String, Object?>{
+      'id': bill.id,
+      'period': bill.lastPaidPeriod,
+      'now': undone.lastPaidPeriod,
+      'transaction': last?.id,
+    });
+
+    return undone;
+  }
+
   /// "Not me": the pending payment never happened.
   Future<void> rejectPending(TransactionRecord record) async {
     await delete(record);

@@ -45,6 +45,13 @@ final class LocalTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Future<TransactionRecord?> latestForBill(String savedQrId) async {
+    final TransactionRow? row = await (_newestFirst(($LedgerTransactionsTable t) => t.savedQrId.equals(savedQrId))..limit(1)).getSingleOrNull();
+
+    return row == null ? null : _toDomain(row);
+  }
+
+  @override
   Stream<List<Wallet>> watchWallets() {
     final SimpleSelectStatement<$WalletsTable, WalletRow> query = _db.select(_db.wallets)
       ..orderBy(<OrderClauseGenerator<$WalletsTable>>[($WalletsTable w) => OrderingTerm.asc(w.sortOrder)]);

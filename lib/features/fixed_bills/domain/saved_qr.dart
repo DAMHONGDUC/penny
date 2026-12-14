@@ -1,3 +1,4 @@
+import '../../../core/utils/month_utils.dart';
 import '../../categories/domain/enums/category_enums.dart';
 
 /// How the confirm screen fills the amount (PLAN.md §2.8).
@@ -97,6 +98,39 @@ final class SavedQr {
       lastPaidPeriod: paid != null && paid.compareTo(period) > 0 ? paid : period,
       useCount: useCount + 1,
       amount: amountMode == AmountMode.last && amount != null ? amount : null,
+    );
+  }
+
+  /// The latest paid period taken back: the month before it becomes the last paid one, one use less.
+  /// The amount a `last`-mode bill remembered stays, as the earlier one is not kept.
+  SavedQr unpaidLast() {
+    final String? paid = lastPaidPeriod;
+
+    if (paid == null) return this;
+
+    return SavedQr(
+      id: id,
+      kind: kind,
+      name: name,
+      description: description,
+      iconKey: iconKey,
+      payload: payload,
+      payeeName: payeeName,
+      amountMode: amountMode,
+      amount: amount,
+      categoryId: categoryId,
+      walletId: walletId,
+      repeat: repeat,
+      dueDay: dueDay,
+      dueDate: dueDate,
+      remindOn: remindOn,
+      remindOffsets: remindOffsets,
+      remindMinutes: remindMinutes,
+      remindOverdue: remindOverdue,
+      // Before the first payment there is no earlier period to fall back to.
+      lastPaidPeriod: useCount <= 1 ? null : MonthUtils.previous(paid),
+      useCount: useCount > 0 ? useCount - 1 : 0,
+      createdAt: createdAt,
     );
   }
 

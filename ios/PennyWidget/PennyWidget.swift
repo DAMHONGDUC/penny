@@ -377,16 +377,83 @@ struct PennyWidgetView: View {
     }
   }
 
-  private func action(_ title: String, systemImage: String, url: URL, filled: Bool) -> some View {
-    Link(destination: url) {
-      HStack(spacing: 6) {
-        Image(systemName: systemImage).font(.system(size: 13, weight: .semibold))
-        Text(title).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .foregroundStyle(filled ? Color.white : PennyColors.primary)
-      .background(filled ? PennyColors.primary : PennyColors.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+  private func caption(_ text: String) -> some View {
+    Text(text)
+      .font(.system(size: 11, weight: .medium, design: .rounded))
+      .foregroundStyle(.secondary)
+      .lineLimit(1)
+      .minimumScaleFactor(0.8)
+  }
+}
+
+/// The month's share used, as a ring; red once the month is in the red.
+struct PennyRing: View {
+  let progress: Double
+  let over: Bool
+
+  var body: some View {
+    ZStack {
+      Circle().stroke(PennyColors.soft, lineWidth: 5)
+      Circle()
+        .trim(from: 0, to: over ? 1 : min(max(progress, 0), 1))
+        .stroke(over ? PennyColors.danger : PennyColors.primary, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+        .rotationEffect(.degrees(-90))
     }
+  }
+}
+
+struct PennyBar: View {
+  let progress: Double
+  let over: Bool
+
+  var body: some View {
+    GeometryReader { geo in
+      ZStack(alignment: .leading) {
+        Capsule().fill(PennyColors.soft)
+        Capsule()
+          .fill(over ? PennyColors.danger : PennyColors.primary)
+          .frame(width: geo.size.width * min(max(progress, 0), 1))
+      }
+    }
+  }
+}
+
+/// The lock screen: a gauge (today, else the month), a two-line card, or one line beside the clock. The system tints them.
+@available(iOSApplicationExtension 16.0, *)
+struct PennyAccessoryView: View {
+  @Environment(\.widgetFamily) private var family
+  let snapshot: PennySnapshot
+
+  var body: some View {
+    switch family {
+    case .accessoryCircular: circular
+    case .accessoryInline: Text("\(Image(systemName: "wallet.pass")) \(snapshot.left)")
+    default: rectangular
+    }
+  }
+
+  private var circular: some View {
+    let progress = snapshot.todayProgress ?? snapshot.monthUsed
+    return Gauge(value: min(max(progress, 0), 1)) {
+      Image(systemName: "wallet.pass")
+    } currentValueLabel: {
+      Text("\(Int((min(max(progress, 0), 9.99) * 100).rounded()))")
+        .font(.system(.body, design: .rounded))
+    }
+    .gaugeStyle(.accessoryCircular)
+  }
+
+  private var rectangular: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Text(snapshot.leftTitle).font(.system(size: 12, weight: .semibold)).widgetAccentable().lineLimit(1)
+      Text(snapshot.left).font(.system(size: 17, weight: .bold, design: .rounded)).minimumScaleFactor(0.6).lineLimit(1)
+      if !snapshot.today.isEmpty {
+        Text("\(snapshot.todayTitle) \(snapshot.today)").font(.system(size: 12, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
+      } else if !snapshot.daysLeft.isEmpty {
+        Text(snapshot.daysLeft).font(.system(size: 12)).lineLimit(1)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -399,16 +466,33 @@ extension View {
       padding().background(Color(UIColor.systemBackground))
     }
   }
+
+  /// Lock screen widgets draw on the wallpaper: an empty container background on iOS 17, nothing before.
+  @ViewBuilder func accessoryBackground() -> some View {
+    if #available(iOSApplicationExtension 17.0, *) {
+      containerBackground(for: .widget) { Color.clear }
+    } else {
+      self
+    }
+  }
 }
 
 @main
 struct PennyWidget: Widget {
+  private var families: [WidgetFamily] {
+    var list: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge]
+    if #available(iOSApplicationExtension 16.0, *) {
+      list += [.accessoryCircular, .accessoryRectangular, .accessoryInline]
+    }
+    return list
+  }
+
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "PennyWidget", provider: PennyProvider()) { entry in
       PennyWidgetView(entry: entry)
     }
     .configurationDisplayName("Penny")
-    .description("Còn lại tháng này và ngân sách hôm nay.")
-    .supportedFamilies([.systemSmall, .systemMedium])
+    .description("Còn lại tháng này, ngân sách hôm nay, 7 ngày qua và các khoản sắp đến hạn.")
+    .supportedFamilies(families)
   }
 }

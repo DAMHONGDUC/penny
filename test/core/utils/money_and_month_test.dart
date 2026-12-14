@@ -11,16 +11,17 @@ void main() {
     expect(MoneyUtils.signed(85000, isIncome: false), '−85.000');
   });
 
-  test('the amount field groups as the user types and stops at 50 million', () {
+  test('the amount field groups as the user types and stops at 999.999.999', () {
     final AmountInputFormatter formatter = AmountInputFormatter();
     final TextEditingValue grouped = formatter.formatEditUpdate(TextEditingValue.empty, const TextEditingValue(text: '85000'));
-    final TextEditingValue atCap = formatter.formatEditUpdate(grouped, const TextEditingValue(text: '50000000'));
-    final TextEditingValue overCap = formatter.formatEditUpdate(atCap, const TextEditingValue(text: '50000001'));
+    final TextEditingValue atCap = formatter.formatEditUpdate(grouped, const TextEditingValue(text: '999999999'));
+    final TextEditingValue overCap = formatter.formatEditUpdate(atCap, const TextEditingValue(text: '1000000000'));
     final TextEditingValue huge = formatter.formatEditUpdate(grouped, const TextEditingValue(text: '123456789012345678901234'));
 
+    expect(AmountInputFormatter.maxAmount, 999999999);
     expect(grouped.text, '85.000');
-    expect(atCap.text, '50.000.000');
-    expect(overCap.text, '50.000.000');
+    expect(atCap.text, '999.999.999');
+    expect(overCap.text, '999.999.999');
     expect(huge.text, '85.000');
   });
 

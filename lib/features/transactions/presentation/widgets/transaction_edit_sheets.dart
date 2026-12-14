@@ -74,41 +74,6 @@ abstract final class TransactionEditSheets {
   }
 }
 
-/// Title, the editor, then Cancel and Save pinned under it.
-class _EditFrame extends StatelessWidget {
-  const _EditFrame({required this.title, required this.child, required this.onSave});
-
-  final String title;
-  final Widget child;
-  final VoidCallback? onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * AppSheet.maxHeightFactor),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(title, style: AppTypography.title(palette)),
-          SizedBox(height: AppSpacing.h16),
-          Flexible(child: SingleChildScrollView(child: child)),
-          AppBottomActions(
-            inset: false,
-            actions: <Widget>[
-              AppButton(label: l10n.commonCancel, variant: AppButtonVariant.secondary, onPressed: () => Navigator.of(context).pop()),
-              AppButton(label: l10n.commonSave, onPressed: onSave),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Expense or income on top, that kind's categories below; switching kind moves the transaction too.
 class _CategoryEditor extends ConsumerStatefulWidget {
   const _CategoryEditor({required this.kind, required this.at, this.selectedId});
@@ -125,7 +90,6 @@ class _CategoryEditor extends ConsumerStatefulWidget {
 
 class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
   late CategoryKind _kind = widget.kind;
-  Category? _picked;
 
   @override
   Widget build(BuildContext context) {
@@ -136,46 +100,48 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
       for (final CategoryKind kind in <CategoryKind>[CategoryKind.expense, CategoryKind.income])
         kind: ref.watch(monthCategoriesProvider((monthKey, kind))).value ?? const <Category>[],
     };
-    final List<Category> categories = byKind[_kind]!;
-    final String? selectedId = _picked?.id ?? (_kind == widget.kind ? widget.selectedId : null);
-    final Category? chosen = _picked ?? categories.where((Category c) => c.id == selectedId).firstOrNull;
+    final String? selectedId = _kind == widget.kind ? widget.selectedId : null;
 
-    return _EditFrame(
-      title: l10n.editCategoryTitle,
-      onSave: chosen == null ? null : () => Navigator.of(context).pop(chosen),
+    // A single choice, like the source sheet: a tap closes the sheet with the pick, the screen saves it.
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * AppSheet.maxHeightFactor),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          Text(l10n.editCategoryTitle, style: AppTypography.title(context.palette)),
+          SizedBox(height: AppSpacing.h16),
           AppSegmented<CategoryKind>(
             segments: <AppSegment<CategoryKind>>[
               AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
               AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
             ],
             selected: _kind,
-            onChanged: (CategoryKind kind) => setState(() {
-              _kind = kind;
-              _picked = null;
-            }),
+            onChanged: (CategoryKind kind) => setState(() => _kind = kind),
           ),
           SizedBox(height: AppSpacing.h16),
-          AppSwitchViews<CategoryKind>(
-            selected: _kind,
-            views: <CategoryKind, Widget>{
-              for (final CategoryKind kind in byKind.keys)
-                kind: CategoryGrid(
-                  categories: byKind[kind]!,
-                  selectedId: kind == _kind ? selectedId : null,
-                  addLabel: l10n.addNewCategory,
-                  onSelected: (Category category) => setState(() => _picked = category),
-                  onAdd: () {
-                    // The router is looked up before the sheet closes and its context goes away.
-                    final GoRouter router = GoRouter.of(context);
+          Flexible(
+            child: SingleChildScrollView(
+              child: AppSwitchViews<CategoryKind>(
+                selected: _kind,
+                views: <CategoryKind, Widget>{
+                  for (final CategoryKind kind in byKind.keys)
+                    kind: CategoryGrid(
+                      categories: byKind[kind]!,
+                      selectedId: kind == _kind ? selectedId : null,
+                      addLabel: l10n.addNewCategory,
+                      onSelected: (Category category) => Navigator.of(context).pop(category),
+                      onAdd: () {
+                        // The router is looked up before the sheet closes and its context goes away.
+                        final GoRouter router = GoRouter.of(context);
 
-                    Navigator.of(context).pop();
-                    router.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}');
-                  },
-                ),
-            },
+                        Navigator.of(context).pop();
+                        router.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}');
+                      },
+                    ),
+                },
+              ),
+            ),
           ),
         ],
       ),
@@ -237,7 +203,8 @@ class _WalletEditorState extends ConsumerState<_WalletEditor> {
               child: AppSwitchViews<WalletTab>(
                 selected: _tab,
                 views: <WalletTab, Widget>{
-                  for (final WalletTab tab in WalletTab.values) tab: _list(context, offered.where((Wallet w) => WalletTab.of(w) == tab).toList(), credit: tab == WalletTab.credit),
+                  for (final WalletTab tab in WalletTab.values)
+                    tab: _list(context, offered.where((Wallet w) => WalletTab.of(w) == tab).toList(), credit: tab == WalletTab.credit),
                 },
               ),
             ),
@@ -291,7 +258,10 @@ class _WalletEditorState extends ConsumerState<_WalletEditor> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: <Widget>[
                                       if (wallet.id == defaultId) AppTagPill(label: l10n.walletDefault),
-                                      if (wallet.id == widget.current) ...<Widget>[SizedBox(width: AppSpacing.w8), AppIcon(AppIcons.check, color: palette.primary)],
+                                      if (wallet.id == widget.current) ...<Widget>[
+                                        SizedBox(width: AppSpacing.w8),
+                                        AppIcon(AppIcons.check, color: palette.primary),
+                                      ],
                                     ],
                                   ),
                                 ),

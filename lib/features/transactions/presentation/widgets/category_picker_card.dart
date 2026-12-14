@@ -6,7 +6,10 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/month_utils.dart';
-import '../../../../core/widgets/app_card_section.dart';
+import '../../../../core/theme/app_icons.dart';
+import '../../../../core/widgets/app_controls.dart';
+import '../../../../core/widgets/app_primitives.dart';
+import '../../../../core/widgets/app_tag_pill.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/enums/category_enums.dart';
@@ -15,10 +18,11 @@ import '../../../categories/providers.dart';
 import '../../domain/category_suggest.dart';
 import '../../domain/entities/transaction_record.dart';
 import '../../providers.dart';
+import 'row_value.dart';
 import 'transaction_edit_sheets.dart';
 
-/// The one category picker: a card of its own with two rows of tiles, most used first, the rest behind "See all".
-/// A tile picks in place; [suggested] marks a pick the app made, beside the title.
+/// The one category picker, a card of its own: the pick row, then two rows of tiles, most used first.
+/// A tile picks in place; the row and "See all" open every category; [suggested] tags a pick the app made.
 class CategoryPickerCard extends ConsumerWidget {
   const CategoryPickerCard({
     super.key,
@@ -44,27 +48,47 @@ class CategoryPickerCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final AppPalette palette = context.palette;
     final List<Category> categories = ref.watch(monthCategoriesProvider((MonthUtils.keyOf(at), kind))).value ?? const <Category>[];
     // Whole days, so the range stays one provider all day long.
     final DateTime today = DateUtils.dateOnly(DateTime.now());
     final List<TransactionRecord> history =
         ref.watch(rangeTransactionsProvider((today.subtract(CategorySuggest.lookBack), today.add(const Duration(days: 1))))).value ?? const <TransactionRecord>[];
 
-    return AppCardSection(
-      title: l10n.detailCategory,
-      caption: suggested && selectedId != null ? l10n.confirmSuggested : null,
-      captionColor: context.palette.primary,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-        child: CategoryGrid(
-          categories: CategorySuggest.byUse(history, categories),
-          selectedId: selectedId,
-          addLabel: l10n.addNewCategory,
-          visible: CategoryGrid.twoRows,
-          onSelected: onSelected,
-          onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${kind.name}'),
-          onMore: switchKind ? () => _openSheet(context) : null,
-        ),
+    final Category? selected = categories.where((Category c) => c.id == selectedId).firstOrNull;
+    final CategoryGrid grid = CategoryGrid(
+      categories: CategorySuggest.byUse(history, categories),
+      selectedId: selectedId,
+      addLabel: l10n.addNewCategory,
+      visible: CategoryGrid.twoRows,
+      onSelected: onSelected,
+      onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${kind.name}'),
+      onMore: switchKind ? () => _openSheet(context) : null,
+    );
+
+    // The pick row on top, a full-width divider, then the suggestions.
+    return AppCard(
+      child: Column(
+        children: <Widget>[
+          AppRow(
+            label: l10n.detailCategory,
+            onTap: () => switchKind ? _openSheet(context) : grid.showAll(context),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (suggested && selected != null) ...<Widget>[AppTagPill(label: l10n.confirmSuggested), SizedBox(width: AppSpacing.w8)],
+                RowValue(
+                  selected?.name ?? l10n.fixedBillPick,
+                  placeholder: selected == null,
+                  icon: selected == null ? null : AppIcons.forCategory(selected.iconKey),
+                  iconColor: selected == null ? null : palette.categoryColor(selected.iconKey, tone: selected.tone),
+                ),
+              ],
+            ),
+          ),
+          const AppDivider(),
+          Padding(padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12), child: grid),
+        ],
       ),
     );
   }

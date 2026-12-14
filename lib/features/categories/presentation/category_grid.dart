@@ -78,12 +78,13 @@ class CategoryGrid extends StatelessWidget {
     return _TileGrid(
       children: <Widget>[
         for (final Category category in shown) _CategoryTile(category: category, selectedId: selectedId, onSelected: onSelected),
-        _Tile(label: AppLocalizations.of(context).categoryMore, selected: false, onTap: onMore ?? () => _openAll(context), badge: const _IconBadge(AppIcons.categories)),
+        _Tile(label: AppLocalizations.of(context).categoryMore, selected: false, onTap: onMore ?? () => showAll(context), badge: const _IconBadge(AppIcons.categories)),
       ],
     );
   }
 
-  Future<void> _openAll(BuildContext context) async {
+  /// Every category in a sheet; a pick goes to [onSelected], "+ Add" to [onAdd].
+  Future<void> showAll(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppPalette palette = context.palette;
 

@@ -42,7 +42,7 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
 
   bool _editing = false;
 
-  WalletTab _tab = WalletTab.bank;
+  WalletTab _tab = WalletTab.account;
 
   @override
   Widget build(BuildContext context) {
@@ -72,8 +72,7 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
               sliver: SliverToBoxAdapter(
                 child: AppSegmented<WalletTab>(
                   segments: <AppSegment<WalletTab>>[
-                    AppSegment<WalletTab>(WalletTab.bank, l10n.walletsTabBank),
-                    AppSegment<WalletTab>(WalletTab.wallet, l10n.walletsTabWallet),
+                    AppSegment<WalletTab>(WalletTab.account, l10n.walletsTabAccounts),
                     AppSegment<WalletTab>(WalletTab.credit, l10n.walletsTabCredit),
                   ],
                   selected: _tab,
@@ -81,7 +80,7 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
                 ),
               ),
             ),
-            // The shown sources in one titled card (cash apart from the e-wallets by a full-width line), then the hidden ones.
+            // The shown sources in one titled card (cash, the e-wallets and the banks apart by full-width lines), then the hidden ones.
             SliverPadding(
               padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.sectionGap, AppSpacing.gutter, 0),
               sliver: SliverMainAxisGroup(
@@ -89,8 +88,7 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
                   SliverToBoxAdapter(
                     child: AppSectionHeader(
                       switch (_tab) {
-                        WalletTab.wallet => l10n.walletsWalletHeader,
-                        WalletTab.bank => l10n.walletsBankHeader,
+                        WalletTab.account => l10n.walletsAccountsHeader,
                         WalletTab.credit => l10n.walletsCreditHeader,
                       },
                       // How the list works, for the mode it is in, behind the info icon.

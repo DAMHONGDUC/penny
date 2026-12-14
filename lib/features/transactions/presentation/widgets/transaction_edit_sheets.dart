@@ -168,7 +168,7 @@ class _WalletEditor extends ConsumerStatefulWidget {
 class _WalletEditorState extends ConsumerState<_WalletEditor> {
   late WalletTab _tab = switch (widget.wallets.where((Wallet w) => w.id == widget.current).firstOrNull) {
     final Wallet current => WalletTab.of(current),
-    null => WalletTab.wallet,
+    null => WalletTab.account,
   };
 
   bool get _credit => _tab == WalletTab.credit;
@@ -189,8 +189,7 @@ class _WalletEditorState extends ConsumerState<_WalletEditor> {
           SizedBox(height: AppSpacing.h16),
           AppSegmented<WalletTab>(
             segments: <AppSegment<WalletTab>>[
-              AppSegment<WalletTab>(WalletTab.bank, l10n.walletsTabBank),
-              AppSegment<WalletTab>(WalletTab.wallet, l10n.walletsTabWallet),
+              AppSegment<WalletTab>(WalletTab.account, l10n.walletsTabAccounts),
               AppSegment<WalletTab>(WalletTab.credit, l10n.walletsTabCredit),
             ],
             selected: _tab,

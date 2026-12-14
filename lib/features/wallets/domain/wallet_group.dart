@@ -2,22 +2,15 @@ import '../../qr/domain/bank_directory.dart';
 import '../../transactions/data/default_wallets.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 
-/// The three tabs a list of sources is switched between, in this order.
+/// The two tabs a list of sources is switched between, in this order.
 enum WalletTab {
-  /// The bank accounts Penny seeds.
-  bank,
-
-  /// Cash, the e-wallets, and any ordinary source the user adds.
-  wallet,
+  /// Every source money is paid from: cash, the e-wallets, the sources the user adds and the bank accounts.
+  account,
 
   /// The credit lines.
   credit;
 
-  static WalletTab of(Wallet wallet) => switch (WalletGroup.of(wallet)) {
-        WalletGroup.cash || WalletGroup.wallet => WalletTab.wallet,
-        WalletGroup.bank => WalletTab.bank,
-        WalletGroup.credit => WalletTab.credit,
-      };
+  static WalletTab of(Wallet wallet) => wallet.isCredit ? credit : account;
 }
 
 /// The parts a list of sources is shown in, in this order: cash, then the e-wallets and the sources the user adds,

@@ -11,7 +11,7 @@ abstract final class HomeWidgetBridge {
     try {
       await _channel.invokeMethod<void>('update', values);
     } on MissingPluginException {
-      // No widget on this platform (Android, tests): nothing to update.
+      // No widget channel (tests, desktop): nothing to update.
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.startup, 'home widget update failed', error, stackTrace, <String, Object?>{'keys': values.keys.toList()});
     }

@@ -42,12 +42,12 @@ void main() {
     expect(find.descendant(of: find.widgetWithText(AppButton, 'Thêm danh mục'), matching: find.byType(AppGlass)), findsOneWidget);
     await tester.tap(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable());
     await TestApp.settle(tester);
-    await tester.enterText(find.byType(EditableText).first, 'Du lịch');
+    await tester.enterText(find.byType(EditableText).first, 'Thú cưng');
     await TestApp.settle(tester);
     await tester.tap(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable());
     await TestApp.settle(tester);
-    await TestApp.scrollTo(tester, find.text('Du lịch'));
-    expect(find.text('Du lịch'), findsOneWidget);
+    await TestApp.scrollTo(tester, find.text('Thú cưng'));
+    expect(find.text('Thú cưng'), findsOneWidget);
     await app.close(tester);
   });
 

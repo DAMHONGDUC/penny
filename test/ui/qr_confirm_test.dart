@@ -1,8 +1,8 @@
+import 'package:flutter_svg/flutter_svg.dart' show SvgPicture;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/features/payment_methods/presentation/wallet_mark.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/router/app_routes.dart';
-import 'package:penny/core/theme/app_icons.dart';
 import 'package:penny/features/qr/domain/payment_qr.dart';
 
 import '../helpers/qr_codes.dart';
@@ -55,21 +55,19 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('picking where to pay from applies at once: no Save, the sheet closes', (WidgetTester tester) async {
+  testWidgets('where to pay from is picked in place, no sheet, and Đã trả sits beside the bank button', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     final PaymentQr qr = PaymentQrReader.read(QrCodes.bankTransfer(bankBin: '970436', accountNumber: '0123456789'));
 
     await app.open(tester, AppRoutes.qrConfirm, extra: qr);
     expect(find.text('Lưu & mở Vietcombank'), findsOneWidget);
-    // The last one: the payee card above also names the bank.
-    await tester.tap(find.text('Vietcombank').last);
-    await TestApp.settle(tester);
-    expect(find.text('Đổi nguồn tiền'), findsOneWidget);
-    expect(find.text('Lưu'), findsNothing);
-    // Cash keeps its notes icon; each bank and e-wallet wears its own brand mark.
-    expect(find.byIcon(AppIcons.cash), findsOneWidget);
+    expect(find.text('Đã trả'), findsOneWidget);
+    // Every source is a chip on the screen; cash shows its stack of notes, each bank and e-wallet its own mark.
+    expect(find.byType(SvgPicture), findsOneWidget);
     expect(find.byType(WalletMark), findsWidgets);
+    expect(find.text('Thêm nguồn'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('MoMo'));
     await tester.tap(find.text('MoMo'));
     await TestApp.settle(tester);
     expect(find.text('Đổi nguồn tiền'), findsNothing);

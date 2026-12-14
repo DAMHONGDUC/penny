@@ -34,7 +34,7 @@ void main() {
   testWidgets('"Chụp hoá đơn" on Home opens the camera screen on Hoá đơn', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, preferences: noCamera);
     await app.open(tester, AppRoutes.home);
-    await tester.tap(find.text('Chụp hoá đơn'));
+    await tester.tap(find.bySemanticsLabel('Chụp hoá đơn'));
     await TestApp.settle(tester);
 
     expect(mode(tester), ScanMode.receipt);

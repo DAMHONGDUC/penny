@@ -19,17 +19,16 @@ import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_info_sheet.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_card_section.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Apple Pay → Penny in two taps' worth of setup. iOS lets no app create a Shortcuts automation, so the screen does
-/// what it can: "Thêm phím tắt" adds Penny's ready-made shortcut from iCloud, then "Bật tự chạy" says the one thing
-/// left (the automation that runs it after each tap to pay). The hand-made URL route stays under "Cài thủ công".
+/// Apple Pay to Penny setup: iOS lets no app create an automation, so "Add shortcut" installs the ready-made one,
+/// then "Turn on automation" says the step left. The hand-made URL route stays under "Manual setup".
 class ApplePayScreen extends StatefulWidget {
   const ApplePayScreen({super.key});
 
-  /// What "Thử ngay" fills in, as Wallet would hand it over.
+  /// What "Try it" fills in, as Wallet would hand it over.
   static const String sampleAmount = '₫314.000';
-  static const String sampleMerchant = 'Siêu thị';
 
   /// Opens the Shortcuts app itself, for the automation step.
   static final Uri shortcutsApp = Uri.parse('shortcuts://');
@@ -66,7 +65,7 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
           Text(l10n.applePayIntro, style: AppTypography.body(palette)),
           if (ready) ...<Widget>[
             SizedBox(height: AppSpacing.sectionGap),
-            AppCard(
+            AppCardSection(title: l10n.applePayQuickTitle,
               child: Padding(
                 padding: EdgeInsets.all(AppSpacing.w16),
                 child: Column(
@@ -118,7 +117,7 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
               ),
             ),
             SizedBox(height: AppSpacing.h12),
-            AppCard(
+            AppCardSection(title: l10n.applePayLinkTitle,
               child: Padding(
                 padding: EdgeInsets.all(AppSpacing.w16),
                 child: Row(
@@ -162,7 +161,7 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
   void _try(BuildContext context) {
     final Uri uri = Uri(
       path: AppRoutes.add,
-      queryParameters: <String, String>{AppRoutes.amountParam: ApplePayScreen.sampleAmount, AppRoutes.noteParam: ApplePayScreen.sampleMerchant, AppRoutes.sampleParam: '1'},
+      queryParameters: <String, String>{AppRoutes.amountParam: ApplePayScreen.sampleAmount, AppRoutes.noteParam: AppLocalizations.of(context).applePaySampleMerchant, AppRoutes.sampleParam: '1'},
     );
 
     unawaited(context.push(uri.toString()));

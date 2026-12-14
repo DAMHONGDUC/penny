@@ -13,6 +13,7 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_card_section.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
@@ -58,7 +59,7 @@ class _AddWalletScreenState extends ConsumerState<AddWalletScreen> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
-                  AppCard(
+                  AppCardSection(title: l10n.cardDetails,
                     child: Column(
                       children: <Widget>[
                         Padding(

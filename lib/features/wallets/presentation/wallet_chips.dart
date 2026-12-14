@@ -13,6 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
+import '../domain/wallet_group.dart';
 
 /// Sources as a sideways row of chips inside a card, so a pick never leaves the screen; the last chip adds a new
 /// source and picks it. [creditOnly] lists credit cards alone and adds a card.
@@ -27,7 +28,9 @@ class WalletChips extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<Wallet> wallets = (ref.watch(walletsProvider).value ?? const <Wallet>[]).where((Wallet w) => !creditOnly || w.isCredit).toList();
+    final List<Wallet> wallets = WalletGroup.offered(ref.watch(walletsProvider).value ?? const <Wallet>[], keep: <String?>[selectedId])
+        .where((Wallet w) => !creditOnly || w.isCredit)
+        .toList();
 
     return ChipStrip(
       children: <Widget>[

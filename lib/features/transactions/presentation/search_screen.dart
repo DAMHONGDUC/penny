@@ -14,6 +14,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_filter.dart';
 import '../providers.dart';
+import '../../wallets/domain/wallet_group.dart';
 import '../../../core/widgets/app_header.dart';
 import 'widgets/transaction_tile.dart';
 
@@ -78,7 +79,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       _FilterMenu(
                         label: wallets.where((Wallet w) => w.id == _walletId).firstOrNull?.name ?? l10n.searchAllWallets,
                         active: _walletId != null,
-                        options: <String?, String>{null: l10n.searchAllWallets, for (final Wallet w in wallets) w.id: w.name},
+                        options: <String?, String>{null: l10n.searchAllWallets, for (final Wallet w in WalletGroup.offered(wallets, keep: <String?>[_walletId])) w.id: w.name},
                         onSelected: (String? id) => setState(() => _walletId = id),
                       ),
                       _FilterMenu(

@@ -2077,6 +2077,16 @@
   "@widgetScan": {
     "description": "Home screen widget: button that opens the QR scanner"
   },
+  "widgetDaysLeft": "Còn {count} ngày",
+  "@widgetDaysLeft": {"description": "Home screen widget: days left in this month, today included", "placeholders": {"count": {"type": "int"}}},
+  "widgetPerDay": "{amount}/ngày",
+  "@widgetPerDay": {"description": "Home screen widget: what is left shared over the days left", "placeholders": {"amount": {"type": "String"}}},
+  "widgetWeekTitle": "7 ngày qua",
+  "@widgetWeekTitle": {"description": "Home screen widget: title over the bars of the last seven days' spending"},
+  "widgetDueTitle": "Sắp đến hạn",
+  "@widgetDueTitle": {"description": "Home screen widget: title over the fixed items due in the next days or overdue"},
+  "widgetNothingDue": "Không có khoản nào sắp đến hạn",
+  "@widgetNothingDue": {"description": "Home screen widget: shown when no fixed item is due soon"},
   "fixedBillNeedName": "Cần đặt tên",
   "@fixedBillNeedName": {
     "description": "Fixed bill form: error when the name is empty"
@@ -2371,15 +2381,6 @@
   "walletsReorderHint": "Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.",
   "@walletsReorderHint": {
     "description": "Payment sources: how to reorder them"
-  },
-  "transactionTodayAt": "Hôm nay · {time}",
-  "@transactionTodayAt": {
-    "description": "Time line of a transaction row made today, e.g. Hôm nay · 21:33; the dot parts them as it parts the date and time",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
   },
   "walletsEditHint": "Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.",
   "@walletsEditHint": {
@@ -2785,6 +2786,12 @@
   "@seedCategoryFreelance": {"description": "A default category name, stored when the app seeds its data"},
   "seedCategoryOtherIncome": "Khác",
   "@seedCategoryOtherIncome": {"description": "A default category name, stored when the app seeds its data"},
+  "seedBillSalary": "Tiền lương",
+  "@seedBillSalary": {"description": "The seeded fixed income"},
+  "seedBillRent": "Tiền nhà trọ",
+  "@seedBillRent": {"description": "The seeded fixed expense for rent"},
+  "seedBillRentUtilities": "Tiền điện nước nhà trọ",
+  "@seedBillRentUtilities": {"description": "The seeded fixed expense for the rented room's power and water"},
   "seedWalletCash": "Tiền mặt",
   "@seedWalletCash": {"description": "The seeded cash source"},
   "seedWalletMomoLater": "MoMo Ví Trả Sau",
@@ -2815,6 +2822,8 @@
   "@fixedTotalIncome": {"description": "Label of the total of every fixed income with a known amount"},
   "fixedTotalExpense": "Chi cố định",
   "@fixedTotalExpense": {"description": "Label of the total of every fixed expense with a known amount"},
+  "fixedTotalAvailable": "Khả dụng",
+  "@fixedTotalAvailable": {"description": "Label of fixed income minus fixed expenses: what is left each period"},
   "fixedTotalsNote": "Không tính khoản hỏi mỗi lần",
   "@fixedTotalsNote": {"description": "Caption under the fixed totals"},
   "detailPlatform": "Nền tảng",
@@ -2840,5 +2849,13 @@
   "fixedUndonePaid": "Đã hoàn tác, kỳ này chưa chi",
   "@fixedUndonePaid": {"description": "Notice after undoing a fixed expense's paid period"},
   "fixedUndoneReceived": "Đã hoàn tác, kỳ này chưa thu",
-  "@fixedUndoneReceived": {"description": "Notice after undoing a fixed income's received period"}
+  "@fixedUndoneReceived": {"description": "Notice after undoing a fixed income's received period"},
+  "fixedExpenseListTitle": "Khoản chi cố định",
+  "@fixedExpenseListTitle": {"description": "Title of the card listing fixed expenses"},
+  "fixedIncomeListTitle": "Khoản thu cố định",
+  "@fixedIncomeListTitle": {"description": "Title of the card listing fixed incomes"},
+  "fixedReorderHint": "Bấm Sửa hoặc giữ một khoản để đổi thứ tự.",
+  "@fixedReorderHint": {"description": "Fixed items list: how to reorder them"},
+  "fixedReorderEditHint": "Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.",
+  "@fixedReorderEditHint": {"description": "Fixed items list in edit mode: how dragging works"}
 }

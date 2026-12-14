@@ -41,7 +41,7 @@ final class MockScanController extends Notifier<bool> {
 
 /// The sample code a mock scan returns: a named payee with an amount, and no one-time reference, so it can become a fixed bill.
 abstract final class MockScan {
-  /// A bank transfer to NGUYEN VAN AN (Vietcombank 1023456789), 150.000 đ, "Thanh toan don hang".
+  /// A bank transfer to NGUYEN VAN AN (Vietcombank 1023456789), 150.000 VND, "Thanh toan don hang".
   static const String payload =
       '00020101021238540010A00000072701240006970436011010234567890208QRIBFTTA530370454061500005802VN5913NGUYEN VAN AN62230819Thanh toan don hang6304C052';
 }

@@ -15,7 +15,7 @@ final class InboxNotes {
   /// Replaced in tests.
   final DateTime Function()? clock;
 
-  /// A transaction was saved: "Đã chi", "Đã nhận", or "Chờ bạn xác nhận" for a QR payment not paid yet.
+  /// A transaction was saved: "Spent", "Received", or "Waiting for you" for a QR payment not paid yet.
   Future<void> saved(TransactionRecord record, AppLocalizations l10n) {
     final String name = record.displayTitle;
     final String body = record.isPending ? l10n.notifPendingNew(name) : (record.isIncome ? l10n.notifReceived(name) : l10n.notifSpent(name));

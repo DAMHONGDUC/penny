@@ -218,7 +218,8 @@ final class LocalCategoryRepository implements CategoryRepository {
         name: row.name,
         iconKey: row.iconKey,
         kind: CategoryKind.values.byName(row.kind),
-        role: CategoryRole.values.byName(row.role),
+        // An older backup or cloud copy may still name the removed card payment role: it reads as spending.
+        role: CategoryRole.values.asNameMap()[row.role] ?? CategoryRole.spending,
         sortOrder: row.sortOrder,
         inDailyBudget: row.inDailyBudget,
         hidden: row.hidden,

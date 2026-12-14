@@ -10,10 +10,8 @@ import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/local_budget_repository.dart';
 import 'cloud_rows.dart';
 
-/// Copies every record between the on-device database and the signed-in user's Firestore paths: the
-/// sync's upload, download and merge.
-/// Unlike everyday writes these are awaited: the mode only changes once the copy has landed.
-/// Bill photos follow after the records, file by file; a photo that fails never stops the move.
+/// Copies every record between the device database and the user's Firestore paths, awaited, before the mode changes.
+/// Bill photos follow file by file; a photo that fails never stops the move.
 final class DataCopier {
   const DataCopier(this._db, this._store, {this.photos, this.cloud});
 
@@ -25,10 +23,8 @@ final class DataCopier {
   final BillPhotoStore? photos;
   final BillCloud? cloud;
 
-  /// Device → cloud. Ids are kept, so the same record sent twice is one document.
-  ///
-  /// With [prune] (a sync upload) the cloud copy becomes exactly the device data: documents the
-  /// device no longer has, because they were deleted here, are deleted there too.
+  /// Device → cloud, ids kept. With [prune] the cloud copy becomes exactly the device data,
+  /// so documents deleted here are deleted there too.
   Future<int> toCloud({bool prune = false}) async {
     try {
       final List<TransactionRow> transactions = await _db.select(_db.ledgerTransactions).get();

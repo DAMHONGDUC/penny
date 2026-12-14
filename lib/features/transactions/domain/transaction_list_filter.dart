@@ -35,7 +35,7 @@ final class TransactionListFilter {
   final Set<String> categoryIds;
   final Set<String> walletIds;
 
-  /// Whole đồng, both ends included.
+  /// Whole dong, both ends included.
   final int? minAmount;
   final int? maxAmount;
 

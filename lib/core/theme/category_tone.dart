@@ -91,6 +91,7 @@ abstract final class CategoryTones {
     'smoking': neutral,
     'work': brown,
     'flower': rose,
+    'ai': fuchsia,
     'other': neutral,
   };
 

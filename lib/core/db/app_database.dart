@@ -5,7 +5,9 @@ import '../../features/budget/data/tables/budget_tables.dart';
 import '../../features/categories/data/default_categories.dart';
 import '../../features/categories/domain/enums/category_enums.dart';
 import '../../features/categories/data/tables/category_tables.dart';
+import '../../features/fixed_bills/data/default_fixed_bills.dart';
 import '../../features/fixed_bills/data/tables/saved_qr_tables.dart';
+import '../../features/fixed_bills/domain/saved_qr.dart' show AmountMode, BillRepeat;
 import '../../features/notifications/data/tables/notification_tables.dart';
 import '../../features/qr/data/tables/merchant_tables.dart';
 import '../../features/receipt/data/tables/receipt_tables.dart';
@@ -43,13 +45,14 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (Migrator migrator) async {
           await migrator.createAll();
           await seedDefaults();
+          await seedFixedBills(DateTime.now());
         },
         onUpgrade: (Migrator migrator, int from, int to) async {
           // v2: QR payments, fixed bills, daily budget, bill photos, hidden categories.
@@ -82,7 +85,7 @@ class AppDatabase extends _$AppDatabase {
                 savedQrs,
                 columnTransformer: <GeneratedColumn<Object>, Expression<Object>>{savedQrs.payeeName: const CustomExpression<String>('account_name')},
                 // Added in v6; the rebuild makes the current shape, so it starts at its default here.
-                newColumns: <GeneratedColumn<Object>>[savedQrs.remindOn, savedQrs.kind, savedQrs.description],
+                newColumns: <GeneratedColumn<Object>>[savedQrs.remindOn, savedQrs.kind, savedQrs.description, savedQrs.sortOrder],
               ),
             );
           }
@@ -90,23 +93,22 @@ class AppDatabase extends _$AppDatabase {
           // From v2 to v4 the v5 rebuild above already gave saved_qrs its current shape, remind_on included.
           if (from >= 2 && from < 6) await migrator.addColumn(budgetSettingsRows, budgetSettingsRows.notify);
           if (from == 5) await migrator.addColumn(savedQrs, savedQrs.remindOn);
-          // v7: no new columns. Travel takes Health's place in the grid and Health moves behind "Khác"; Đầu tư joins the savings categories.
+          // v7: no new columns. Travel takes Health's place in the grid and Health moves behind "Other"; Investing joins the savings categories.
           if (from < 7) {
             await travelReplacesHealth(DateTime.now());
             await addInvest(DateTime.now());
           }
-          // v8: sources the user adds, a credit card kind with its debt, and the card a "Trả nợ thẻ" payment goes to.
+          // v8: sources the user adds and a credit card kind with its debt; the card a card payment went to, which v20
+          // takes away again, is not added.
           if (from < 8) {
             await migrator.addColumn(wallets, wallets.kind);
             await migrator.addColumn(wallets, wallets.creditOwed);
             await migrator.addColumn(wallets, wallets.creditOwedAt);
-            await migrator.addColumn(ledgerTransactions, ledgerTransactions.toWalletId);
           }
-          // v9: no new columns. The credit lines join the seeded sources, after the ones already there.
-          if (from < 9) await addDefaultWallets(DateTime.now());
-          // v10: a fixed bill is income or expense. Before v5 the rebuild above already added it; before v2 saved_qrs was created with it.
+          // v9: no new columns; the v14 step adds the seeded credit lines, which need v14's hidden column.
+          // v10: a fixed bill is income or expense (added by the v5 rebuild, or with saved_qrs before v2).
           if (from >= 5 && from < 10) await migrator.addColumn(savedQrs, savedQrs.kind);
-          // v10: Thể thao joins the expense categories and Freelancer the income ones, each before its Khác.
+          // v10: Sports joins the expense categories and Freelancer the income ones, each before its Other.
           if (from < 10) {
             await addDefaultCategory(DefaultCategories.sportId, DateTime.now());
             await addDefaultCategory(DefaultCategories.freelanceId, DateTime.now());
@@ -117,8 +119,56 @@ class AppDatabase extends _$AppDatabase {
           if (from < 12) await migrator.createTable(inboxEntries);
           // v13: a fixed bill has an optional description. Before v5 the rebuild above added it; before v2 saved_qrs was created with it.
           if (from >= 5 && from < 13) await migrator.addColumn(savedQrs, savedQrs.description);
+          // v14: a source can be hidden from the pickers. Every bank joins the seeded sources with its credit line,
+          // shown, after the ones already there.
+          if (from < 14) {
+            await migrator.addColumn(wallets, wallets.hidden);
+            await addDefaultWallets(DateTime.now());
+          }
+          // v15: no new columns. Penny ships fewer sources; a dropped one goes unless a transaction or fixed bill uses it.
+          if (from < 15) await dropRetiredWallets(cardColumn: from >= 8);
+          // v16 (card limit), v17 (card payment fee) and v18 (account balance) are taken away again by v19 and v20.
+          // v19: the card limit and account balance columns go.
+          if (from >= 16 && from < 19) await migrator.alterTable(TableMigration(wallets));
+          // v20: Penny has no card payments any more.
+          if (from < 20) {
+            await dropCardPayments();
+            // The card and fee columns came with v8 and v17. The rebuild makes the current shape, so v21's platform_id starts empty.
+            if (from >= 8) {
+              await migrator.alterTable(TableMigration(ledgerTransactions, newColumns: <GeneratedColumn<Object>>[ledgerTransactions.platformId]));
+            }
+          }
+          // v21: a transaction names the app it was bought on; AI and four everyday categories join the expense ones.
+          // From v8 to v19 the v20 rebuild above already gave ledger_transactions its current shape, platform_id included.
+          if (from < 8 || from == 20) await migrator.addColumn(ledgerTransactions, ledgerTransactions.platformId);
+          if (from < 21) {
+            for (final String id in DefaultCategories.addedV21) {
+              await addDefaultCategory(id, DateTime.now());
+            }
+          }
+          // v22: fixed items keep the order the user drags them into. Before v5 saved_qrs was created or rebuilt with it.
+          if (from >= 5 && from < 22) await migrator.addColumn(savedQrs, savedQrs.sortOrder);
         },
       );
+
+  /// Takes card payments out: what earlier versions put on a card for one goes, each payment stays as an expense in
+  /// Other (it already lowered what was left), and the category leaves every list.
+  Future<void> dropCardPayments() async {
+    await customStatement("DELETE FROM ledger_transactions WHERE kind = 'income' AND category_role = 'cardPayment'");
+    await customStatement('''
+UPDATE ledger_transactions SET
+  category_id = 'other',
+  category_name = COALESCE((SELECT name FROM category_templates WHERE id = 'other'), category_name),
+  category_icon = COALESCE((SELECT icon_key FROM category_templates WHERE id = 'other'), category_icon),
+  category_tone = NULL,
+  category_role = 'spending'
+WHERE category_role = 'cardPayment' ''');
+    await customStatement("UPDATE saved_qrs SET category_id = 'other' WHERE category_id = 'card_payment'");
+    await customStatement("DELETE FROM month_categories WHERE id = 'card_payment' OR role = 'cardPayment'");
+    await customStatement("DELETE FROM category_templates WHERE id = 'card_payment' OR role = 'cardPayment'");
+    await customStatement("DELETE FROM budget_excluded_categories WHERE category_id = 'card_payment'");
+  }
+
 
   /// Fixed ids, insert-or-ignore: safe to run on a database that already has them.
   Future<void> seedDefaults() async {
@@ -144,6 +194,32 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// The starter fixed items, insert-or-ignore. Only a new install and "delete all data" get them.
+  Future<void> seedFixedBills(DateTime now) async {
+    await batch((Batch batch) {
+      for (final DefaultFixedBill bill in DefaultFixedBills.all) {
+        batch.insert(
+          savedQrs,
+          SavedQrsCompanion.insert(
+            id: bill.id,
+            kind: Value<String>(bill.kind.name),
+            name: bill.name,
+            iconKey: bill.iconKey,
+            payload: '',
+            amountMode: AmountMode.ask.name,
+            categoryId: bill.categoryId,
+            walletId: DefaultWallets.cashId,
+            repeat: BillRepeat.monthly.name,
+            dueDay: Value<int?>(bill.dueDay),
+            lastPaidPeriod: Value<String?>(bill.paidThrough(now)),
+            createdAt: now,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+    });
+  }
+
   /// Adds each seeded source this database lacks after the sources it has, in [DefaultWallets.all]'s order.
   /// Safe to run twice.
   Future<void> addDefaultWallets(DateTime now) async {
@@ -157,6 +233,21 @@ class AppDatabase extends _$AppDatabase {
         await into(wallets).insert(_seededWallet(wallet, next++, now), mode: InsertMode.insertOrIgnore);
       }
     });
+  }
+
+  /// Deletes each source [DefaultWallets.retired] names that nothing points at. One still in use stays as the user's own.
+  /// [cardColumn]: the transactions still carry the card a card payment went to (v8 to v19), which also keeps one.
+  Future<void> dropRetiredWallets({required bool cardColumn}) async {
+    final List<String> ids = DefaultWallets.retired.toList();
+    final String marks = List<String>.filled(ids.length, '?').join(', ');
+
+    await customStatement(
+      'DELETE FROM wallets WHERE id IN ($marks) '
+      'AND id NOT IN (SELECT wallet_id FROM ledger_transactions WHERE wallet_id IS NOT NULL) '
+      '${cardColumn ? 'AND id NOT IN (SELECT to_wallet_id FROM ledger_transactions WHERE to_wallet_id IS NOT NULL) ' : ''}'
+      'AND id NOT IN (SELECT wallet_id FROM saved_qrs WHERE wallet_id IS NOT NULL)',
+      ids,
+    );
   }
 
   /// A seeded credit line starts owing nothing, from [now].
@@ -173,9 +264,8 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Puts a Travel category in Health's slot and moves Health after every other expense category, in the
-  /// template and in [now]'s month onwards; earlier months keep their list. A travel category the user
-  /// already made is the one moved up; otherwise the default one is added. Safe to run twice.
+  /// Puts Travel in Health's slot and moves Health after the other expense categories, from [now]'s month on.
+  /// A travel category the user made is moved up, else the default is added. Safe to run twice.
   Future<void> travelReplacesHealth(DateTime now) async {
     final String fromMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final DefaultCategory travel = DefaultCategories.all.firstWhere((DefaultCategory c) => c.id == DefaultCategories.travelId);
@@ -254,10 +344,10 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  /// Adds Đầu tư (a savings category, for the savings goal) just before the catch-all. Safe to run twice.
+  /// Adds Investing (a savings category, for the savings goal) just before the catch-all. Safe to run twice.
   Future<void> addInvest(DateTime now) => addDefaultCategory(DefaultCategories.investId, now);
 
-  /// Adds the seeded category [id] just before its kind's catch-all ("Khác"), in the template and in
+  /// Adds the seeded category [id] just before its kind's catch-all ("Other"), in the template and in
   /// [now]'s month onwards; earlier months keep the set they had. Safe to run twice.
   Future<void> addDefaultCategory(String id, DateTime now) async {
     final String fromMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
@@ -316,12 +406,14 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// Empties every table, then re-seeds; used by "delete all data" and before a restore.
-  Future<void> wipe({bool reseed = true}) async {
+  /// [fixedBills]: "delete all data" starts over like a new install, with the starter fixed items.
+  Future<void> wipe({bool reseed = true, bool fixedBills = false}) async {
     await transaction(() async {
       for (final TableInfo<Table, Object?> table in allTables) {
         await delete(table).go();
       }
       if (reseed) await seedDefaults();
+      if (reseed && fixedBills) await seedFixedBills(DateTime.now());
     });
   }
 }

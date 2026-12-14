@@ -17,18 +17,16 @@ void main() {
         occurredAt: DateTime(2026, 12, 9),
       );
 
-  test('savings and card payments stay out of spent but lower remaining', () {
+  test('savings stay out of spent but lower remaining', () {
     final MonthSummary summary = MonthSummary.of(<TransactionRecord>[
       record(10000000, CategoryKind.income, CategoryRole.spending),
       record(1000000, CategoryKind.expense, CategoryRole.spending),
       record(2000000, CategoryKind.expense, CategoryRole.savings),
-      record(500000, CategoryKind.expense, CategoryRole.cardPayment),
     ]);
 
     expect(summary.spent, 1000000);
     expect(summary.savings, 2000000);
-    expect(summary.cardPayments, 500000);
-    expect(summary.remaining, 6500000);
+    expect(summary.remaining, 7000000);
   });
 
   test('Đầu tư is counted apart from the rest of savings; remaining is unchanged', () {

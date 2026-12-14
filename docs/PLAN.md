@@ -301,9 +301,10 @@ Bills paid to the same QR every month — rent, electricity, water, internet, sc
 
 **Paying** (the confirm screen for a fixed bill): the QR is optional; category and wallet are chips on the screen, never a sheet; the amount is this period's and always editable (a `fixed` bill keeps its own amount, a `last` bill remembers the new one). Two bottom actions: "Đã trả" records the payment as paid now and closes the bill's next unpaid period with no bank app, and "Lưu & mở {bank}" saves it pending and opens the bank app as before. With no bank behind the wallet, "Đã trả" is the only action.
 
-**Sources** (Settings → Nguồn tiền): eleven are seeded, in this first order: Tiền mặt (a stack-of-notes mark), Vietcombank, VietinBank, BIDV, Techcombank, MoMo, then the credit lines Vietcombank Credit, VietinBank Credit, BIDV Credit, Techcombank Credit and MoMo Ví Trả Sau, each with its bank's mark and a card badge, owing nothing (v9 adds the missing ones to an existing install, after its sources). Lists show them in three parts, split by a full-width line: cash, the accounts (with any ordinary source the user adds), the credit lines; a source moves only within its part. Holding a source and dragging it sets the order every source list and chip row follows.
+**Sources** (Settings → Nguồn tiền): six are seeded, in this first order: Tiền mặt (a stack-of-notes mark), Vietcombank, VietinBank, MoMo, then the credit lines VietinBank Credit and MoMo Ví Trả Sau, each with its bank's mark and a card badge, owing nothing (an existing install gets the missing ones after its sources). Schema v15 drops the other banks earlier versions seeded, unless a transaction or fixed bill uses one; that one stays as the user's own. Lists and the source sheet switch between two tabs: Tài khoản (cash, the e-wallets with any ordinary source the user adds, and the banks, each part split by a full-width line) and Tín dụng (the credit lines); a source moves only within its part. Holding a source and dragging it sets the order every source list and chip row follows.
 
-**Credit cards** (Settings → Nguồn tiền): the user adds sources; a credit card keeps its debt. Owed = `creditOwed` as last set + paid transactions on the card since `creditOwedAt` (income on it is a refund) − paid "Trả nợ thẻ" transactions whose `toWalletId` is the card. "Cập nhật số dư" sets the figure and restarts the count; "Trả thẻ" opens the add screen on the Trả nợ thẻ category with the card picked. A card payment stays out of spending (§3), so the purchases are not counted twice.
+**Credit cards** (Settings → Nguồn tiền): the user adds sources; a credit card keeps its debt. Owed = `creditOwed` as last set + paid transactions on the card since `creditOwedAt` (income on it is a refund). "Cập nhật số dư" sets the figure and restarts the count; paying the card off is not recorded in Penny, so the user updates the figure after paying. Penny has no card payment category (schema v20 turned earlier card payments into expenses in Khác and removed the money they had put on the card).
+
 
 ```text
 "+ Thêm" ──▶ Thêm hoá đơn cố định ──(1) QR: Quét / Từ ảnh ──▶ read the payment QR (static only)
@@ -402,7 +403,6 @@ users/{uid}
     occurredAt  ← NEW, monthKey derived from it
     createdAt, updatedAt, paidAt
     billPhoto   ← NEW: {storagePath, sha256, source: camera|share|library, inAlbum} (§2.6)
-    toWalletId  ← v8: for a Trả nợ thẻ payment, the credit card it pays off
     ...other fields as in spec
   receipts/{bankKey_txId}       ← NEW: transactionId, amount, occurredAt, source
   saved_qrs/{id}                ← NEW: kind (v10; missing = expense), name, description (v13), icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
@@ -415,16 +415,16 @@ users/{uid}
 | Firestore rules | Own `users/{uid}` only; every path except `devices` requires the `deviceId` + `unlockedAt` ≤ 30 days claims (§2.1); `challenges/` denied to clients. Field checks: `amount` int > 0, `type` ∈ {expense, income}, `monthKey` matches `^\d{4}-\d{2}$` |
 | Storage rules | `users/{uid}/**` only, same claims as Firestore, `image/*`, < 2 MB |
 
-**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 16: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Du lịch `travel` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Sức khoẻ `health` · Thể thao `sport` · Tiết kiệm `savings` · Đầu tư `invest` (stocks, gold; kept out of spending like Tiết kiệm, with its own monthly goal) · Trả nợ thẻ `card_payment` · Khác `other`. Income, 5: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Freelancer `freelance` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. The add screen's grid shows the first nine and a "Khác" tile that opens the rest in a sheet, Sức khoẻ among them. Schema v7 moves an existing device the same way: Travel takes Health's slot from the current month on, earlier months keep their list. Schema v10 adds Thể thao and Freelancer the same way, each before its kind's Khác. Nhà cửa, Hoá đơn, Tiết kiệm and Trả nợ thẻ start excluded from the daily budget (§2.4).
+**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 15: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Du lịch `travel` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Sức khoẻ `health` · Thể thao `sport` · Tiết kiệm `savings` · Đầu tư `invest` (stocks, gold; kept out of spending like Tiết kiệm, with its own monthly goal) · Khác `other`. Income, 5: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Freelancer `freelance` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. The add screen's grid shows the first nine and a "Khác" tile that opens the rest in a sheet, Sức khoẻ among them. Schema v7 moves an existing device the same way: Travel takes Health's slot from the current month on, earlier months keep their list. Schema v10 adds Thể thao and Freelancer the same way, each before its kind's Khác. Nhà cửa, Hoá đơn and Tiết kiệm start excluded from the daily budget (§2.4).
 
-Two categories move money rather than spend it, so stats treat them apart:
+One category moves money rather than spend it, so stats treat it apart:
 
 | Category | Counted in "Đã chi" and the charts | Why |
 |---|---|---|
 | Tiết kiệm | No; its own "Để dành" line under the month total | Money set aside, not spent; counting it would make a saving month look expensive |
-| Trả nợ thẻ | No; its own "Trả thẻ" line | The card purchases are already recorded as expenses; counting the card bill too would count them twice |
 
-Both still lower "Còn lại tháng này", since the money has left the wallet.
+It still lowers "Còn lại tháng này", since the money has left the wallet.
+
 
 **Custom categories.** The Add category screen asks for name, icon, type (expense / income), whether it counts toward the daily budget, and a scope (§1.2 #15):
 

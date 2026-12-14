@@ -35,9 +35,8 @@ final Provider<CloudUnlockGate?> cloudUnlockGateProvider = Provider<CloudUnlockG
 
 final NotifierProvider<SyncController, SyncState> syncProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
 
-/// Offline first: the app always reads and writes the device database. Signed in, the data syncs with
-/// the account's cloud copy every [every] (checked while the app is open and when it comes back) and
-/// whenever the user taps "Sync now".
+/// Offline first: the app always reads and writes the device database.
+/// Signed in, it syncs every [every] while open and on return, and on "Sync now".
 class SyncController extends Notifier<SyncState> {
   static const Duration every = Duration(hours: 6);
   static const Duration checkEvery = Duration(minutes: 15);

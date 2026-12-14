@@ -7,10 +7,8 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-/// Bottom actions: a screen's buttons pinned under its scrolling body, never inside it (owner's rule).
-/// It ends [AppSpacing.bottomEdge] above the safe area. Buttons in a row share the width; rows and buttons sit [AppSpacing.actionGap] apart.
-/// Use as the last child of a `Column` whose body is `Expanded`. On a screen it stays behind an open keyboard and the body takes
-/// the space (owner's rule); inside a sheet ([inset] off) it rises with the keyboard.
+/// A screen's buttons pinned under its scrolling body, [AppSpacing.bottomEdge] above the safe area, [AppSpacing.actionGap] apart.
+/// Last child of a Column with an Expanded body; stays behind the keyboard on a screen, rises with it in a sheet ([inset] off).
 class AppBottomActions extends StatelessWidget {
   const AppBottomActions({super.key, required this.actions, this.above = const <Widget>[], this.footer, this.inset = true});
 

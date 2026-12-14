@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4x4: the month, totals and today; the week; what is due; the latest rows. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/penny_widget_bg" android:orientation="vertical" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+    <TextView android:id="@+id/left_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
+    <TextView android:id="@+id/left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="26sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:fontFamily="sans-serif-medium" android:autoSizeTextType="none"/>
+    <TextView android:id="@+id/per_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+        <ImageView android:id="@+id/scan" android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/penny_widget_round_filled" android:src="@drawable/penny_widget_ic_scan" android:scaleType="center" />
+        <ImageView android:id="@+id/add" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="8dp" android:background="@drawable/penny_widget_round_soft" android:src="@drawable/penny_widget_ic_plus" android:scaleType="center" />
+    </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="10dp" />
+    <LinearLayout android:id="@+id/totals" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/spent_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
+        <TextView android:id="@+id/spent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_expense" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="4dp"/>
+        <TextView android:id="@+id/income_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="12dp"/>
+        <TextView android:id="@+id/income" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_income" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="4dp"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="10dp" />
+    <LinearLayout android:id="@+id/today_block" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/today_title" android:layout_width="0dp" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_weight="1"/>
+            <TextView android:id="@+id/today" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <ImageView android:id="@+id/today_bar" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="10dp" />
+    <LinearLayout android:id="@+id/week_block" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <ImageView android:id="@+id/week" android:layout_width="match_parent" android:layout_height="36dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
+            <TextView android:id="@+id/week_title" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_width="0dp" android:layout_weight="1"/>
+            <TextView android:id="@+id/week_total" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/due_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
+        <TextView android:id="@+id/due_empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="5dp"/>
+        <LinearLayout android:id="@+id/due0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/due0_dot" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/penny_widget_dot" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/due0_title" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="8dp" android:layout_width="0dp" android:layout_weight="1"/>
+            <TextView android:id="@+id/due0_detail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="6dp"/>
+            <TextView android:id="@+id/due0_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="8dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/due1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/due1_dot" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/penny_widget_dot" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/due1_title" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="8dp" android:layout_width="0dp" android:layout_weight="1"/>
+            <TextView android:id="@+id/due1_detail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="6dp"/>
+            <TextView android:id="@+id/due1_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="8dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/recent_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" />
+        <TextView android:id="@+id/recent_empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="5dp"/>
+        <LinearLayout android:id="@+id/recent0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/recent0_dot" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/penny_widget_dot" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/recent0_title" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="8dp" android:layout_width="0dp" android:layout_weight="1"/>
+            <TextView android:id="@+id/recent0_detail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="6dp"/>
+            <TextView android:id="@+id/recent0_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="8dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/recent1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/recent1_dot" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/penny_widget_dot" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/recent1_title" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="8dp" android:layout_width="0dp" android:layout_weight="1"/>
+            <TextView android:id="@+id/recent1_detail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="6dp"/>
+            <TextView android:id="@+id/recent1_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="8dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/recent2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/recent2_dot" android:layout_width="6dp" android:layout_height="6dp" android:src="@drawable/penny_widget_dot" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/recent2_title" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="8dp" android:layout_width="0dp" android:layout_weight="1"/>
+            <TextView android:id="@+id/recent2_detail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="6dp"/>
+            <TextView android:id="@+id/recent2_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/penny_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginStart="8dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

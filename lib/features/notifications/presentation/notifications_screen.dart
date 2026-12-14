@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/providers.dart';
 import '../../../core/theme/app_icons.dart';
@@ -13,6 +13,7 @@ import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_day_header.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/inbox_entry.dart';
@@ -50,16 +51,20 @@ class NotificationsScreen extends ConsumerWidget {
               child: entries.isEmpty
                   ? AppEmptyState(kind: AppEmptyKind.page, icon: AppIcons.bell, title: l10n.notifEmpty)
                   : ListView.builder(
-                      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h24),
+                      // No side gutter: the day bands span the width; the entries pad themselves.
+                      padding: EdgeInsets.fromLTRB(0, AppSpacing.h8, 0, AppSpacing.h24),
                       itemCount: rows.length,
                       itemBuilder: (BuildContext _, int index) {
                         final Object row = rows[index];
 
                         return row is InboxEntry
-                            ? Padding(padding: EdgeInsets.only(bottom: AppSpacing.listItemGap), child: _EntryTile(entry: row))
+                            ? Padding(
+                                padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.listItemGap),
+                                child: _EntryTile(entry: row),
+                              )
                             : Padding(
                                 padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.h12, bottom: AppSpacing.h8),
-                                child: Text(_dayLabel(context, row as DateTime), style: AppTypography.captionStrong(palette).copyWith(color: palette.muted)),
+                                child: AppDayHeader(day: row as DateTime),
                               );
                       },
                     ),
@@ -79,16 +84,6 @@ class NotificationsScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  static String _dayLabel(BuildContext context, DateTime day) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final DateTime now = DateTime.now();
-
-    if (DateUtils.isSameDay(day, now)) return l10n.addToday;
-    if (DateUtils.isSameDay(day, now.subtract(const Duration(days: 1)))) return l10n.notifYesterday;
-
-    return DateFormat('dd/MM/yyyy').format(day);
   }
 
   /// A day (a [DateTime]) before each run of entries, which arrive newest first.
@@ -114,8 +109,6 @@ class _EntryTile extends ConsumerWidget {
   const _EntryTile({required this.entry});
 
   final InboxEntry entry;
-
-  static final DateFormat _time = DateFormat('HH:mm');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,7 +155,7 @@ class _EntryTile extends ConsumerWidget {
                 children: <Widget>[
                   Text(entry.body, style: text),
                   SizedBox(height: AppSpacing.h2),
-                  Text(_time.format(entry.fireAt), style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                  Text(AppDateFormats.time.format(entry.fireAt), style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
                 ],
               ),
             ),

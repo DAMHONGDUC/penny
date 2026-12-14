@@ -4,8 +4,8 @@ import 'money_utils.dart';
 
 /// Keeps an amount field grouped as the user types ("85000" → "85.000"), cursor at the end, and at most [maxAmount].
 final class AmountInputFormatter extends TextInputFormatter {
-  /// 50 triệu: the most any amount field accepts (owner's rule); a keystroke past it is refused.
-  static const int maxAmount = 50000000;
+  /// 999.999.999 VND: the most any amount field accepts (owner's rule); a keystroke past it is refused.
+  static const int maxAmount = 999999999;
 
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
@@ -18,6 +18,9 @@ final class AmountInputFormatter extends TextInputFormatter {
     if (amount == null || amount > maxAmount) return oldValue;
     final String text = MoneyUtils.format(amount);
 
-    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 }

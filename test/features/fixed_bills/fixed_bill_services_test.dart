@@ -32,8 +32,9 @@ void main() {
         createdAt: DateTime(2026, 11, 1),
       );
 
-  setUp(() {
+  setUp(() async {
     db = TestDatabase.open();
+    await TestDatabase.dropStarterBills(db);
     repository = LocalSavedQrRepository(db);
     gateway = FakeNotificationGateway();
   });

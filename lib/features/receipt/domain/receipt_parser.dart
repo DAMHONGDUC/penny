@@ -1,20 +1,22 @@
+import '../../../core/constants/vietnamese_text.dart';
 import 'parsed_receipt.dart';
 
 /// Reads amount, time and transaction code out of a bank receipt's text lines (Vietcombank, Techcombank, MB and alike).
 abstract final class ReceiptParser {
-  static final RegExp _money = RegExp(r'(\d{1,3}(?:[.,]\d{3})+|\d{4,12})\s*(?:VND|VNĐ|đ|₫)', caseSensitive: false);
+  static final RegExp _money = RegExp('$_figure\\s*(?:${VietnameseText.receiptCurrency})', caseSensitive: false);
+  static const String _figure = r'(\d{1,3}(?:[.,]\d{3})+|\d{4,12})';
   static final RegExp _grouped = RegExp(r'\d{1,3}(?:[.,]\d{3})+');
-  static final RegExp _amountLabel = RegExp(r'số tiền|amount', caseSensitive: false);
+  static final RegExp _amountLabel = RegExp(VietnameseText.receiptAmountLabel, caseSensitive: false);
   static final RegExp _date = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})');
   static final RegExp _time = RegExp(r'(\d{1,2}):(\d{2})(?::(\d{2}))?');
-  static final RegExp _codeLabel = RegExp(r'mã giao dịch|mã gd|số tham chiếu|mã tham chiếu|transaction id|reference', caseSensitive: false);
+  static final RegExp _codeLabel = RegExp(VietnameseText.receiptCodeLabel, caseSensitive: false);
   static final RegExp _code = RegExp(r'[A-Z0-9]{6,}');
   static final RegExp _separators = RegExp(r'[.,]');
 
   static const Map<String, List<String>> _banks = <String, List<String>>{
     'vcb': <String>['vietcombank', 'vcb'],
     'tcb': <String>['techcombank'],
-    'mb': <String>['mb bank', 'mbbank', 'quân đội'],
+    'mb': VietnameseText.receiptMbBank,
   };
 
   static ParsedReceipt parse(List<String> lines) {
@@ -24,7 +26,7 @@ abstract final class ReceiptParser {
     return ParsedReceipt(bank: bank, amount: _amount(lines), time: _when(lines), code: _transactionCode(lines));
   }
 
-  /// A labelled amount first ("Số tiền"), else the first figure followed by VND or đ.
+  /// A labelled amount first ("Amount"), else the first figure followed by VND or the dong sign.
   static int? _amount(List<String> lines) {
     for (final (int index, String line) in lines.indexed) {
       if (!_amountLabel.hasMatch(line)) continue;

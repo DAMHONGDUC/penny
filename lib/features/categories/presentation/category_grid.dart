@@ -11,8 +11,8 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/entities/category.dart';
 import 'category_badge.dart';
 
-/// Five per row, the month's order, ending in a "+ Thêm" tile.
-/// With [visible] set, it shows that many tiles, the last one "Khác" opening every category in a sheet.
+/// Five per row, the month's order, ending in a "+ Add" tile.
+/// With [visible] set, it shows that many tiles, the last one "See all" opening every category in a sheet.
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({
     super.key,
@@ -22,15 +22,28 @@ class CategoryGrid extends StatelessWidget {
     required this.onSelected,
     required this.onAdd,
     this.visible,
+    this.onMore,
   });
 
   static const int columns = 5;
 
-  /// Tile height over width: circle, gap and two short lines of label.
-  static const double tileAspect = 0.72;
+  /// Two rows: what an inline picker shows before "See all".
+  static const int twoRows = columns * 2;
 
-  /// The catch-all category; it lives behind the "Khác" tile rather than beside it.
-  static const String otherIconKey = 'other';
+  /// A tile's height: circle, gap and two lines of label at the user's text size, however narrow the grid.
+  static double tileExtent(BuildContext context) {
+    final TextPainter label = TextPainter(
+      // Laid out as the tile's Text lays it out: on the inherited style.
+      text: TextSpan(text: 'A\nA', style: DefaultTextStyle.of(context).style.merge(AppTypography.captionStrong(context.palette))),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final double extent = AppSpacing.categoryCircle + AppSpacing.h4 + label.height;
+
+    label.dispose();
+
+    return extent;
+  }
 
   final List<Category> categories;
   final String? selectedId;
@@ -41,6 +54,9 @@ class CategoryGrid extends StatelessWidget {
   /// Tiles shown before the rest move into the sheet; null shows them all.
   final int? visible;
 
+  /// Opens a screen's own sheet from "See all"; null opens this grid's sheet of every category.
+  final VoidCallback? onMore;
+
   @override
   Widget build(BuildContext context) {
     final int? limit = visible;
@@ -49,35 +65,30 @@ class CategoryGrid extends StatelessWidget {
       return _TileGrid(
         children: <Widget>[
           for (final Category category in categories) _CategoryTile(category: category, selectedId: selectedId, onSelected: onSelected),
-          _Tile(label: addLabel, selected: false, onTap: onAdd, badge: const _AddBadge()),
+          _Tile(label: addLabel, selected: false, onTap: onAdd, badge: const _IconBadge(AppIcons.add)),
         ],
       );
     }
     final Category? selected = categories.where((Category category) => category.id == selectedId).firstOrNull;
-    final bool otherSelected = selected?.iconKey == otherIconKey;
-    final List<Category> shown = categories.where((Category category) => category.iconKey != otherIconKey).take(limit - 1).toList();
+    final List<Category> shown = categories.take(limit - 1).toList();
 
     // A pick made in the sheet stays in sight, in the last slot.
-    if (selected != null && !otherSelected && !shown.contains(selected)) shown[shown.length - 1] = selected;
+    if (selected != null && !shown.contains(selected)) shown[shown.length - 1] = selected;
 
     return _TileGrid(
       children: <Widget>[
         for (final Category category in shown) _CategoryTile(category: category, selectedId: selectedId, onSelected: onSelected),
-        _Tile(
-          label: AppLocalizations.of(context).categoryMore,
-          selected: otherSelected,
-          onTap: () => _openAll(context),
-          badge: CategoryBadge(iconKey: otherIconKey, selected: otherSelected),
-        ),
+        _Tile(label: AppLocalizations.of(context).categoryMore, selected: false, onTap: onMore ?? () => showAll(context), badge: const _IconBadge(AppIcons.categories)),
       ],
     );
   }
 
-  Future<void> _openAll(BuildContext context) async {
+  /// Every category in a sheet; a pick goes to [onSelected], "+ Add" to [onAdd].
+  Future<void> showAll(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppPalette palette = context.palette;
 
-    // The sheet returns the pick, or true for "+ Thêm"; the screen acts once it has closed.
+    // The sheet returns the pick, or true for "+ Add"; the screen acts once it has closed.
     final Object? picked = await AppSheet(
       child: Builder(
         builder: (BuildContext sheet) => Column(
@@ -114,13 +125,15 @@ class _TileGrid extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GridView.count(
-        crossAxisCount: CategoryGrid.columns,
+  Widget build(BuildContext context) => GridView(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: AppSpacing.h12,
-        crossAxisSpacing: AppSpacing.w4,
-        childAspectRatio: CategoryGrid.tileAspect,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: CategoryGrid.columns,
+          mainAxisSpacing: AppSpacing.h12,
+          crossAxisSpacing: AppSpacing.w4,
+          mainAxisExtent: CategoryGrid.tileExtent(context),
+        ),
         children: children,
       );
 }
@@ -183,8 +196,11 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _AddBadge extends StatelessWidget {
-  const _AddBadge();
+/// A dashed ring around an action's icon: "+ Add" and "See all".
+class _IconBadge extends StatelessWidget {
+  const _IconBadge(this.icon);
+
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +210,7 @@ class _AddBadge extends StatelessWidget {
       width: AppSpacing.categoryCircle,
       height: AppSpacing.categoryCircle,
       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: palette.dash)),
-      child: Center(child: AppIcon(AppIcons.add, color: palette.muted)),
+      child: Center(child: AppIcon(icon, color: palette.muted)),
     );
   }
 }

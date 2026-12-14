@@ -19,7 +19,7 @@ final class Notice {
   final String title;
   final String body;
 
-  /// A bill reminder carries the Trả ngay / Đã trả actions; a recurring income's reminder does not, they would not fit it.
+  /// A bill reminder carries the Pay now / Paid actions; a recurring income's reminder does not, they would not fit it.
   bool get isBill => !income && payload.startsWith('${NoticePayload.bill}${NoticePayload.separator}');
 
   /// A reminder for money coming in.
@@ -40,7 +40,7 @@ final class Notice {
 /// The OS notification centre, behind a contract so logic and widget tests run without it.
 abstract interface class NotificationGateway {
   /// Early setup, so a notice that launched the app is routed. [labels] name the bill actions;
-  /// [onBillPaid] gets the payload when "Đã trả" is tapped (a plain tap or "Trả ngay" goes to the router).
+  /// [onBillPaid] gets the payload when "Paid" is tapped (a plain tap or "Pay now" goes to the router).
   Future<void> start({BillActionLabels? labels, void Function(String payload)? onBillPaid});
 
   /// Asked when the user first turns on the budget or a deadline, never at launch.

@@ -1583,17 +1583,6 @@ class $LedgerTransactionsTable extends LedgerTransactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _toWalletIdMeta = const VerificationMeta(
-    'toWalletId',
-  );
-  @override
-  late final GeneratedColumn<String> toWalletId = GeneratedColumn<String>(
-    'to_wallet_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _billPhotoPathMeta = const VerificationMeta(
     'billPhotoPath',
   );
@@ -1611,6 +1600,17 @@ class $LedgerTransactionsTable extends LedgerTransactions
   @override
   late final GeneratedColumn<String> billThumbPath = GeneratedColumn<String>(
     'bill_thumb_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _platformIdMeta = const VerificationMeta(
+    'platformId',
+  );
+  @override
+  late final GeneratedColumn<String> platformId = GeneratedColumn<String>(
+    'platform_id',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -1635,9 +1635,9 @@ class $LedgerTransactionsTable extends LedgerTransactions
     updatedAt,
     status,
     savedQrId,
-    toWalletId,
     billPhotoPath,
     billThumbPath,
+    platformId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1786,15 +1786,6 @@ class $LedgerTransactionsTable extends LedgerTransactions
         savedQrId.isAcceptableOrUnknown(data['saved_qr_id']!, _savedQrIdMeta),
       );
     }
-    if (data.containsKey('to_wallet_id')) {
-      context.handle(
-        _toWalletIdMeta,
-        toWalletId.isAcceptableOrUnknown(
-          data['to_wallet_id']!,
-          _toWalletIdMeta,
-        ),
-      );
-    }
     if (data.containsKey('bill_photo_path')) {
       context.handle(
         _billPhotoPathMeta,
@@ -1811,6 +1802,12 @@ class $LedgerTransactionsTable extends LedgerTransactions
           data['bill_thumb_path']!,
           _billThumbPathMeta,
         ),
+      );
+    }
+    if (data.containsKey('platform_id')) {
+      context.handle(
+        _platformIdMeta,
+        platformId.isAcceptableOrUnknown(data['platform_id']!, _platformIdMeta),
       );
     }
     return context;
@@ -1890,10 +1887,6 @@ class $LedgerTransactionsTable extends LedgerTransactions
         DriftSqlType.string,
         data['${effectivePrefix}saved_qr_id'],
       ),
-      toWalletId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}to_wallet_id'],
-      ),
       billPhotoPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}bill_photo_path'],
@@ -1901,6 +1894,10 @@ class $LedgerTransactionsTable extends LedgerTransactions
       billThumbPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}bill_thumb_path'],
+      ),
+      platformId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}platform_id'],
       ),
     );
   }
@@ -1940,12 +1937,12 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   /// The fixed bill this paid, if any (v2).
   final String? savedQrId;
 
-  /// For a card payment ("Trả nợ thẻ"), the credit card it pays off; [walletId] is where the money came from (v8).
-  final String? toWalletId;
-
   /// Bill photo and its thumbnail, relative to the app documents folder (v2).
   final String? billPhotoPath;
   final String? billThumbPath;
+
+  /// The app it was bought on (Shopee, Grab...), by its id in TransactionPlatforms; null for none (v21).
+  final String? platformId;
   const TransactionRow({
     required this.id,
     required this.monthKey,
@@ -1964,9 +1961,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.updatedAt,
     required this.status,
     this.savedQrId,
-    this.toWalletId,
     this.billPhotoPath,
     this.billThumbPath,
+    this.platformId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1992,14 +1989,14 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     if (!nullToAbsent || savedQrId != null) {
       map['saved_qr_id'] = Variable<String>(savedQrId);
     }
-    if (!nullToAbsent || toWalletId != null) {
-      map['to_wallet_id'] = Variable<String>(toWalletId);
-    }
     if (!nullToAbsent || billPhotoPath != null) {
       map['bill_photo_path'] = Variable<String>(billPhotoPath);
     }
     if (!nullToAbsent || billThumbPath != null) {
       map['bill_thumb_path'] = Variable<String>(billThumbPath);
+    }
+    if (!nullToAbsent || platformId != null) {
+      map['platform_id'] = Variable<String>(platformId);
     }
     return map;
   }
@@ -2027,15 +2024,15 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       savedQrId: savedQrId == null && nullToAbsent
           ? const Value.absent()
           : Value(savedQrId),
-      toWalletId: toWalletId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(toWalletId),
       billPhotoPath: billPhotoPath == null && nullToAbsent
           ? const Value.absent()
           : Value(billPhotoPath),
       billThumbPath: billThumbPath == null && nullToAbsent
           ? const Value.absent()
           : Value(billThumbPath),
+      platformId: platformId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(platformId),
     );
   }
 
@@ -2062,9 +2059,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       status: serializer.fromJson<String>(json['status']),
       savedQrId: serializer.fromJson<String?>(json['savedQrId']),
-      toWalletId: serializer.fromJson<String?>(json['toWalletId']),
       billPhotoPath: serializer.fromJson<String?>(json['billPhotoPath']),
       billThumbPath: serializer.fromJson<String?>(json['billThumbPath']),
+      platformId: serializer.fromJson<String?>(json['platformId']),
     );
   }
   @override
@@ -2088,9 +2085,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'status': serializer.toJson<String>(status),
       'savedQrId': serializer.toJson<String?>(savedQrId),
-      'toWalletId': serializer.toJson<String?>(toWalletId),
       'billPhotoPath': serializer.toJson<String?>(billPhotoPath),
       'billThumbPath': serializer.toJson<String?>(billThumbPath),
+      'platformId': serializer.toJson<String?>(platformId),
     };
   }
 
@@ -2112,9 +2109,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     DateTime? updatedAt,
     String? status,
     Value<String?> savedQrId = const Value.absent(),
-    Value<String?> toWalletId = const Value.absent(),
     Value<String?> billPhotoPath = const Value.absent(),
     Value<String?> billThumbPath = const Value.absent(),
+    Value<String?> platformId = const Value.absent(),
   }) => TransactionRow(
     id: id ?? this.id,
     monthKey: monthKey ?? this.monthKey,
@@ -2133,13 +2130,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     updatedAt: updatedAt ?? this.updatedAt,
     status: status ?? this.status,
     savedQrId: savedQrId.present ? savedQrId.value : this.savedQrId,
-    toWalletId: toWalletId.present ? toWalletId.value : this.toWalletId,
     billPhotoPath: billPhotoPath.present
         ? billPhotoPath.value
         : this.billPhotoPath,
     billThumbPath: billThumbPath.present
         ? billThumbPath.value
         : this.billThumbPath,
+    platformId: platformId.present ? platformId.value : this.platformId,
   );
   TransactionRow copyWithCompanion(LedgerTransactionsCompanion data) {
     return TransactionRow(
@@ -2172,15 +2169,15 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       status: data.status.present ? data.status.value : this.status,
       savedQrId: data.savedQrId.present ? data.savedQrId.value : this.savedQrId,
-      toWalletId: data.toWalletId.present
-          ? data.toWalletId.value
-          : this.toWalletId,
       billPhotoPath: data.billPhotoPath.present
           ? data.billPhotoPath.value
           : this.billPhotoPath,
       billThumbPath: data.billThumbPath.present
           ? data.billThumbPath.value
           : this.billThumbPath,
+      platformId: data.platformId.present
+          ? data.platformId.value
+          : this.platformId,
     );
   }
 
@@ -2204,9 +2201,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('status: $status, ')
           ..write('savedQrId: $savedQrId, ')
-          ..write('toWalletId: $toWalletId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
-          ..write('billThumbPath: $billThumbPath')
+          ..write('billThumbPath: $billThumbPath, ')
+          ..write('platformId: $platformId')
           ..write(')'))
         .toString();
   }
@@ -2230,9 +2227,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     updatedAt,
     status,
     savedQrId,
-    toWalletId,
     billPhotoPath,
     billThumbPath,
+    platformId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2255,9 +2252,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.updatedAt == this.updatedAt &&
           other.status == this.status &&
           other.savedQrId == this.savedQrId &&
-          other.toWalletId == this.toWalletId &&
           other.billPhotoPath == this.billPhotoPath &&
-          other.billThumbPath == this.billThumbPath);
+          other.billThumbPath == this.billThumbPath &&
+          other.platformId == this.platformId);
 }
 
 class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -2278,9 +2275,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<DateTime> updatedAt;
   final Value<String> status;
   final Value<String?> savedQrId;
-  final Value<String?> toWalletId;
   final Value<String?> billPhotoPath;
   final Value<String?> billThumbPath;
+  final Value<String?> platformId;
   final Value<int> rowid;
   const LedgerTransactionsCompanion({
     this.id = const Value.absent(),
@@ -2300,9 +2297,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.updatedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.savedQrId = const Value.absent(),
-    this.toWalletId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
+    this.platformId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LedgerTransactionsCompanion.insert({
@@ -2323,9 +2320,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     required DateTime updatedAt,
     this.status = const Value.absent(),
     this.savedQrId = const Value.absent(),
-    this.toWalletId = const Value.absent(),
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
+    this.platformId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        monthKey = Value(monthKey),
@@ -2357,9 +2354,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<DateTime>? updatedAt,
     Expression<String>? status,
     Expression<String>? savedQrId,
-    Expression<String>? toWalletId,
     Expression<String>? billPhotoPath,
     Expression<String>? billThumbPath,
+    Expression<String>? platformId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2380,9 +2377,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (status != null) 'status': status,
       if (savedQrId != null) 'saved_qr_id': savedQrId,
-      if (toWalletId != null) 'to_wallet_id': toWalletId,
       if (billPhotoPath != null) 'bill_photo_path': billPhotoPath,
       if (billThumbPath != null) 'bill_thumb_path': billThumbPath,
+      if (platformId != null) 'platform_id': platformId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2405,9 +2402,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<DateTime>? updatedAt,
     Value<String>? status,
     Value<String?>? savedQrId,
-    Value<String?>? toWalletId,
     Value<String?>? billPhotoPath,
     Value<String?>? billThumbPath,
+    Value<String?>? platformId,
     Value<int>? rowid,
   }) {
     return LedgerTransactionsCompanion(
@@ -2428,9 +2425,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       updatedAt: updatedAt ?? this.updatedAt,
       status: status ?? this.status,
       savedQrId: savedQrId ?? this.savedQrId,
-      toWalletId: toWalletId ?? this.toWalletId,
       billPhotoPath: billPhotoPath ?? this.billPhotoPath,
       billThumbPath: billThumbPath ?? this.billThumbPath,
+      platformId: platformId ?? this.platformId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2489,14 +2486,14 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (savedQrId.present) {
       map['saved_qr_id'] = Variable<String>(savedQrId.value);
     }
-    if (toWalletId.present) {
-      map['to_wallet_id'] = Variable<String>(toWalletId.value);
-    }
     if (billPhotoPath.present) {
       map['bill_photo_path'] = Variable<String>(billPhotoPath.value);
     }
     if (billThumbPath.present) {
       map['bill_thumb_path'] = Variable<String>(billThumbPath.value);
+    }
+    if (platformId.present) {
+      map['platform_id'] = Variable<String>(platformId.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2524,9 +2521,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('status: $status, ')
           ..write('savedQrId: $savedQrId, ')
-          ..write('toWalletId: $toWalletId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath, ')
+          ..write('platformId: $platformId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2599,6 +2596,19 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _hiddenMeta = const VerificationMeta('hidden');
+  @override
+  late final GeneratedColumn<bool> hidden = GeneratedColumn<bool>(
+    'hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2607,6 +2617,7 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     kind,
     creditOwed,
     creditOwedAt,
+    hidden,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2662,6 +2673,12 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         ),
       );
     }
+    if (data.containsKey('hidden')) {
+      context.handle(
+        _hiddenMeta,
+        hidden.isAcceptableOrUnknown(data['hidden']!, _hiddenMeta),
+      );
+    }
     return context;
   }
 
@@ -2695,6 +2712,10 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}credit_owed_at'],
       ),
+      hidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hidden'],
+      )!,
     );
   }
 
@@ -2715,6 +2736,9 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
   /// A credit card's debt as the user last set it; spending and payments after [creditOwedAt] move it (v8).
   final int? creditOwed;
   final DateTime? creditOwedAt;
+
+  /// Left out of the pickers; it stays listed on Sources and on what already uses it (v14).
+  final bool hidden;
   const WalletRow({
     required this.id,
     required this.name,
@@ -2722,6 +2746,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     required this.kind,
     this.creditOwed,
     this.creditOwedAt,
+    required this.hidden,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2736,6 +2761,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     if (!nullToAbsent || creditOwedAt != null) {
       map['credit_owed_at'] = Variable<DateTime>(creditOwedAt);
     }
+    map['hidden'] = Variable<bool>(hidden);
     return map;
   }
 
@@ -2751,6 +2777,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       creditOwedAt: creditOwedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(creditOwedAt),
+      hidden: Value(hidden),
     );
   }
 
@@ -2766,6 +2793,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       kind: serializer.fromJson<String>(json['kind']),
       creditOwed: serializer.fromJson<int?>(json['creditOwed']),
       creditOwedAt: serializer.fromJson<DateTime?>(json['creditOwedAt']),
+      hidden: serializer.fromJson<bool>(json['hidden']),
     );
   }
   @override
@@ -2778,6 +2806,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       'kind': serializer.toJson<String>(kind),
       'creditOwed': serializer.toJson<int?>(creditOwed),
       'creditOwedAt': serializer.toJson<DateTime?>(creditOwedAt),
+      'hidden': serializer.toJson<bool>(hidden),
     };
   }
 
@@ -2788,6 +2817,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     String? kind,
     Value<int?> creditOwed = const Value.absent(),
     Value<DateTime?> creditOwedAt = const Value.absent(),
+    bool? hidden,
   }) => WalletRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -2795,6 +2825,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     kind: kind ?? this.kind,
     creditOwed: creditOwed.present ? creditOwed.value : this.creditOwed,
     creditOwedAt: creditOwedAt.present ? creditOwedAt.value : this.creditOwedAt,
+    hidden: hidden ?? this.hidden,
   );
   WalletRow copyWithCompanion(WalletsCompanion data) {
     return WalletRow(
@@ -2808,6 +2839,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       creditOwedAt: data.creditOwedAt.present
           ? data.creditOwedAt.value
           : this.creditOwedAt,
+      hidden: data.hidden.present ? data.hidden.value : this.hidden,
     );
   }
 
@@ -2819,14 +2851,15 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           ..write('sortOrder: $sortOrder, ')
           ..write('kind: $kind, ')
           ..write('creditOwed: $creditOwed, ')
-          ..write('creditOwedAt: $creditOwedAt')
+          ..write('creditOwedAt: $creditOwedAt, ')
+          ..write('hidden: $hidden')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, name, sortOrder, kind, creditOwed, creditOwedAt);
+      Object.hash(id, name, sortOrder, kind, creditOwed, creditOwedAt, hidden);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2836,7 +2869,8 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           other.sortOrder == this.sortOrder &&
           other.kind == this.kind &&
           other.creditOwed == this.creditOwed &&
-          other.creditOwedAt == this.creditOwedAt);
+          other.creditOwedAt == this.creditOwedAt &&
+          other.hidden == this.hidden);
 }
 
 class WalletsCompanion extends UpdateCompanion<WalletRow> {
@@ -2846,6 +2880,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
   final Value<String> kind;
   final Value<int?> creditOwed;
   final Value<DateTime?> creditOwedAt;
+  final Value<bool> hidden;
   final Value<int> rowid;
   const WalletsCompanion({
     this.id = const Value.absent(),
@@ -2854,6 +2889,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     this.kind = const Value.absent(),
     this.creditOwed = const Value.absent(),
     this.creditOwedAt = const Value.absent(),
+    this.hidden = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WalletsCompanion.insert({
@@ -2863,6 +2899,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     this.kind = const Value.absent(),
     this.creditOwed = const Value.absent(),
     this.creditOwedAt = const Value.absent(),
+    this.hidden = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -2874,6 +2911,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Expression<String>? kind,
     Expression<int>? creditOwed,
     Expression<DateTime>? creditOwedAt,
+    Expression<bool>? hidden,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2883,6 +2921,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       if (kind != null) 'kind': kind,
       if (creditOwed != null) 'credit_owed': creditOwed,
       if (creditOwedAt != null) 'credit_owed_at': creditOwedAt,
+      if (hidden != null) 'hidden': hidden,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2894,6 +2933,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Value<String>? kind,
     Value<int?>? creditOwed,
     Value<DateTime?>? creditOwedAt,
+    Value<bool>? hidden,
     Value<int>? rowid,
   }) {
     return WalletsCompanion(
@@ -2903,6 +2943,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       kind: kind ?? this.kind,
       creditOwed: creditOwed ?? this.creditOwed,
       creditOwedAt: creditOwedAt ?? this.creditOwedAt,
+      hidden: hidden ?? this.hidden,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2928,6 +2969,9 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     if (creditOwedAt.present) {
       map['credit_owed_at'] = Variable<DateTime>(creditOwedAt.value);
     }
+    if (hidden.present) {
+      map['hidden'] = Variable<bool>(hidden.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2943,6 +2987,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
           ..write('kind: $kind, ')
           ..write('creditOwed: $creditOwed, ')
           ..write('creditOwedAt: $creditOwedAt, ')
+          ..write('hidden: $hidden, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3177,6 +3222,17 @@ class $SavedQrsTable extends SavedQrs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3210,6 +3266,7 @@ class $SavedQrsTable extends SavedQrs
     remindOverdue,
     lastPaidPeriod,
     useCount,
+    sortOrder,
     createdAt,
   ];
   @override
@@ -3372,6 +3429,12 @@ class $SavedQrsTable extends SavedQrs
         useCount.isAcceptableOrUnknown(data['use_count']!, _useCountMeta),
       );
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3469,6 +3532,10 @@ class $SavedQrsTable extends SavedQrs
         DriftSqlType.int,
         data['${effectivePrefix}use_count'],
       )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3521,6 +3588,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
   /// Period key (yyyy-MM of the due date) last marked paid.
   final String? lastPaidPeriod;
   final int useCount;
+
+  /// Place in its kind's list once the user has reordered it; added in v22. Null rows follow, most used first.
+  final int? sortOrder;
   final DateTime createdAt;
   const SavedQrRow({
     required this.id,
@@ -3543,6 +3613,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     required this.remindOverdue,
     this.lastPaidPeriod,
     required this.useCount,
+    this.sortOrder,
     required this.createdAt,
   });
   @override
@@ -3576,6 +3647,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       map['last_paid_period'] = Variable<String>(lastPaidPeriod);
     }
     map['use_count'] = Variable<int>(useCount);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3610,6 +3684,9 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ? const Value.absent()
           : Value(lastPaidPeriod),
       useCount: Value(useCount),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
       createdAt: Value(createdAt),
     );
   }
@@ -3640,6 +3717,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       remindOverdue: serializer.fromJson<bool>(json['remindOverdue']),
       lastPaidPeriod: serializer.fromJson<String?>(json['lastPaidPeriod']),
       useCount: serializer.fromJson<int>(json['useCount']),
+      sortOrder: serializer.fromJson<int?>(json['sortOrder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3667,6 +3745,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
       'remindOverdue': serializer.toJson<bool>(remindOverdue),
       'lastPaidPeriod': serializer.toJson<String?>(lastPaidPeriod),
       'useCount': serializer.toJson<int>(useCount),
+      'sortOrder': serializer.toJson<int?>(sortOrder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3692,6 +3771,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     bool? remindOverdue,
     Value<String?> lastPaidPeriod = const Value.absent(),
     int? useCount,
+    Value<int?> sortOrder = const Value.absent(),
     DateTime? createdAt,
   }) => SavedQrRow(
     id: id ?? this.id,
@@ -3716,6 +3796,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
         ? lastPaidPeriod.value
         : this.lastPaidPeriod,
     useCount: useCount ?? this.useCount,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
   );
   SavedQrRow copyWithCompanion(SavedQrsCompanion data) {
@@ -3754,6 +3835,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ? data.lastPaidPeriod.value
           : this.lastPaidPeriod,
       useCount: data.useCount.present ? data.useCount.value : this.useCount,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3781,6 +3863,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           ..write('remindOverdue: $remindOverdue, ')
           ..write('lastPaidPeriod: $lastPaidPeriod, ')
           ..write('useCount: $useCount, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3808,6 +3891,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
     remindOverdue,
     lastPaidPeriod,
     useCount,
+    sortOrder,
     createdAt,
   ]);
   @override
@@ -3834,6 +3918,7 @@ class SavedQrRow extends DataClass implements Insertable<SavedQrRow> {
           other.remindOverdue == this.remindOverdue &&
           other.lastPaidPeriod == this.lastPaidPeriod &&
           other.useCount == this.useCount &&
+          other.sortOrder == this.sortOrder &&
           other.createdAt == this.createdAt);
 }
 
@@ -3858,6 +3943,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
   final Value<bool> remindOverdue;
   final Value<String?> lastPaidPeriod;
   final Value<int> useCount;
+  final Value<int?> sortOrder;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const SavedQrsCompanion({
@@ -3881,6 +3967,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     this.remindOverdue = const Value.absent(),
     this.lastPaidPeriod = const Value.absent(),
     this.useCount = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3905,6 +3992,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     this.remindOverdue = const Value.absent(),
     this.lastPaidPeriod = const Value.absent(),
     this.useCount = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3937,6 +4025,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Expression<bool>? remindOverdue,
     Expression<String>? lastPaidPeriod,
     Expression<int>? useCount,
+    Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -3961,6 +4050,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       if (remindOverdue != null) 'remind_overdue': remindOverdue,
       if (lastPaidPeriod != null) 'last_paid_period': lastPaidPeriod,
       if (useCount != null) 'use_count': useCount,
+      if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3987,6 +4077,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     Value<bool>? remindOverdue,
     Value<String?>? lastPaidPeriod,
     Value<int>? useCount,
+    Value<int?>? sortOrder,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -4011,6 +4102,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
       remindOverdue: remindOverdue ?? this.remindOverdue,
       lastPaidPeriod: lastPaidPeriod ?? this.lastPaidPeriod,
       useCount: useCount ?? this.useCount,
+      sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4079,6 +4171,9 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
     if (useCount.present) {
       map['use_count'] = Variable<int>(useCount.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4111,6 +4206,7 @@ class SavedQrsCompanion extends UpdateCompanion<SavedQrRow> {
           ..write('remindOverdue: $remindOverdue, ')
           ..write('lastPaidPeriod: $lastPaidPeriod, ')
           ..write('useCount: $useCount, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7051,9 +7147,9 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder =
       required DateTime updatedAt,
       Value<String> status,
       Value<String?> savedQrId,
-      Value<String?> toWalletId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
+      Value<String?> platformId,
       Value<int> rowid,
     });
 typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
@@ -7075,9 +7171,9 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
       Value<DateTime> updatedAt,
       Value<String> status,
       Value<String?> savedQrId,
-      Value<String?> toWalletId,
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
+      Value<String?> platformId,
       Value<int> rowid,
     });
 
@@ -7175,11 +7271,6 @@ class $$LedgerTransactionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get toWalletId => $composableBuilder(
-    column: $table.toWalletId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get billPhotoPath => $composableBuilder(
     column: $table.billPhotoPath,
     builder: (column) => ColumnFilters(column),
@@ -7187,6 +7278,11 @@ class $$LedgerTransactionsTableFilterComposer
 
   ColumnFilters<String> get billThumbPath => $composableBuilder(
     column: $table.billThumbPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get platformId => $composableBuilder(
+    column: $table.platformId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7285,11 +7381,6 @@ class $$LedgerTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get toWalletId => $composableBuilder(
-    column: $table.toWalletId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get billPhotoPath => $composableBuilder(
     column: $table.billPhotoPath,
     builder: (column) => ColumnOrderings(column),
@@ -7297,6 +7388,11 @@ class $$LedgerTransactionsTableOrderingComposer
 
   ColumnOrderings<String> get billThumbPath => $composableBuilder(
     column: $table.billThumbPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get platformId => $composableBuilder(
+    column: $table.platformId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -7373,11 +7469,6 @@ class $$LedgerTransactionsTableAnnotationComposer
   GeneratedColumn<String> get savedQrId =>
       $composableBuilder(column: $table.savedQrId, builder: (column) => column);
 
-  GeneratedColumn<String> get toWalletId => $composableBuilder(
-    column: $table.toWalletId,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get billPhotoPath => $composableBuilder(
     column: $table.billPhotoPath,
     builder: (column) => column,
@@ -7385,6 +7476,11 @@ class $$LedgerTransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get billThumbPath => $composableBuilder(
     column: $table.billThumbPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get platformId => $composableBuilder(
+    column: $table.platformId,
     builder: (column) => column,
   );
 }
@@ -7446,9 +7542,9 @@ class $$LedgerTransactionsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> savedQrId = const Value.absent(),
-                Value<String?> toWalletId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
+                Value<String?> platformId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerTransactionsCompanion(
                 id: id,
@@ -7468,9 +7564,9 @@ class $$LedgerTransactionsTableTableManager
                 updatedAt: updatedAt,
                 status: status,
                 savedQrId: savedQrId,
-                toWalletId: toWalletId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
+                platformId: platformId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7492,9 +7588,9 @@ class $$LedgerTransactionsTableTableManager
                 required DateTime updatedAt,
                 Value<String> status = const Value.absent(),
                 Value<String?> savedQrId = const Value.absent(),
-                Value<String?> toWalletId = const Value.absent(),
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
+                Value<String?> platformId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerTransactionsCompanion.insert(
                 id: id,
@@ -7514,9 +7610,9 @@ class $$LedgerTransactionsTableTableManager
                 updatedAt: updatedAt,
                 status: status,
                 savedQrId: savedQrId,
-                toWalletId: toWalletId,
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
+                platformId: platformId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7560,6 +7656,7 @@ typedef $$WalletsTableCreateCompanionBuilder = WalletsCompanion Function({
   Value<String> kind,
   Value<int?> creditOwed,
   Value<DateTime?> creditOwedAt,
+  Value<bool> hidden,
   Value<int> rowid,
 });
 typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
@@ -7569,6 +7666,7 @@ typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
   Value<String> kind,
   Value<int?> creditOwed,
   Value<DateTime?> creditOwedAt,
+  Value<bool> hidden,
   Value<int> rowid,
 });
 
@@ -7608,6 +7706,11 @@ class $$WalletsTableFilterComposer
 
   ColumnFilters<DateTime> get creditOwedAt => $composableBuilder(
     column: $table.creditOwedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7650,6 +7753,11 @@ class $$WalletsTableOrderingComposer
     column: $table.creditOwedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WalletsTableAnnotationComposer
@@ -7682,6 +7790,9 @@ class $$WalletsTableAnnotationComposer
     column: $table.creditOwedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get hidden =>
+      $composableBuilder(column: $table.hidden, builder: (column) => column);
 }
 
 class $$WalletsTableTableManager
@@ -7718,6 +7829,7 @@ class $$WalletsTableTableManager
                 Value<String> kind = const Value.absent(),
                 Value<int?> creditOwed = const Value.absent(),
                 Value<DateTime?> creditOwedAt = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion(
                 id: id,
@@ -7726,6 +7838,7 @@ class $$WalletsTableTableManager
                 kind: kind,
                 creditOwed: creditOwed,
                 creditOwedAt: creditOwedAt,
+                hidden: hidden,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7736,6 +7849,7 @@ class $$WalletsTableTableManager
                 Value<String> kind = const Value.absent(),
                 Value<int?> creditOwed = const Value.absent(),
                 Value<DateTime?> creditOwedAt = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion.insert(
                 id: id,
@@ -7744,6 +7858,7 @@ class $$WalletsTableTableManager
                 kind: kind,
                 creditOwed: creditOwed,
                 creditOwedAt: creditOwedAt,
+                hidden: hidden,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7798,6 +7913,7 @@ typedef $$SavedQrsTableCreateCompanionBuilder = SavedQrsCompanion Function({
   Value<bool> remindOverdue,
   Value<String?> lastPaidPeriod,
   Value<int> useCount,
+  Value<int?> sortOrder,
   required DateTime createdAt,
   Value<int> rowid,
 });
@@ -7822,6 +7938,7 @@ typedef $$SavedQrsTableUpdateCompanionBuilder = SavedQrsCompanion Function({
   Value<bool> remindOverdue,
   Value<String?> lastPaidPeriod,
   Value<int> useCount,
+  Value<int?> sortOrder,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
@@ -7932,6 +8049,11 @@ class $$SavedQrsTableFilterComposer
 
   ColumnFilters<int> get useCount => $composableBuilder(
     column: $table.useCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8050,6 +8172,11 @@ class $$SavedQrsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -8139,6 +8266,9 @@ class $$SavedQrsTableAnnotationComposer
   GeneratedColumn<int> get useCount =>
       $composableBuilder(column: $table.useCount, builder: (column) => column);
 
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -8194,6 +8324,7 @@ class $$SavedQrsTableTableManager
                 Value<bool> remindOverdue = const Value.absent(),
                 Value<String?> lastPaidPeriod = const Value.absent(),
                 Value<int> useCount = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SavedQrsCompanion(
@@ -8217,6 +8348,7 @@ class $$SavedQrsTableTableManager
                 remindOverdue: remindOverdue,
                 lastPaidPeriod: lastPaidPeriod,
                 useCount: useCount,
+                sortOrder: sortOrder,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -8242,6 +8374,7 @@ class $$SavedQrsTableTableManager
                 Value<bool> remindOverdue = const Value.absent(),
                 Value<String?> lastPaidPeriod = const Value.absent(),
                 Value<int> useCount = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => SavedQrsCompanion.insert(
@@ -8265,6 +8398,7 @@ class $$SavedQrsTableTableManager
                 remindOverdue: remindOverdue,
                 lastPaidPeriod: lastPaidPeriod,
                 useCount: useCount,
+                sortOrder: sortOrder,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

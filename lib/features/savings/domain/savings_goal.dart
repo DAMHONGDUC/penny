@@ -1,7 +1,7 @@
 import '../../categories/domain/savings_kinds.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 
-/// The two pots with a monthly goal. Only the Tiết kiệm category counts as savings; Đầu tư has its own goal.
+/// The two pots with a monthly goal. Only the Savings category counts as savings; Investing has its own goal.
 enum SavingsPot {
   savings,
   invest;

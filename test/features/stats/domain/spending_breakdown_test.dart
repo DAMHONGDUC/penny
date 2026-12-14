@@ -30,11 +30,10 @@ void main() {
     expect(breakdown.slices.first.share, 0.75);
   });
 
-  test('income, savings and card payments are not spending', () {
+  test('income and savings are not spending', () {
     final SpendingBreakdown breakdown = SpendingBreakdown.of(<TransactionRecord>[
       record('salary', 9000000, kind: CategoryKind.income),
       record('savings', 1000000, role: CategoryRole.savings),
-      record('card_payment', 2000000, role: CategoryRole.cardPayment),
     ]);
 
     expect(breakdown.total, 0);

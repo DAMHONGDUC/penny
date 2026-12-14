@@ -23,9 +23,10 @@ class AppIcon extends StatelessWidget {
   Widget build(BuildContext context) => Icon(icon, size: size.value.r, color: color ?? context.palette.ink, semanticLabel: semanticLabel);
 }
 
-/// Surface + radius + soft shadow. No padding and no margin: the content and the parent own those.
+/// Surface + radius, flat: no shadow ever (owner's rule: nothing hovers), a hairline edge where the card matches the page.
+/// No padding and no margin: the content and the parent own those.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius, this.flat = false});
+  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius, this.outline});
 
   final Widget child;
   final Color? color;
@@ -34,8 +35,8 @@ class AppCard extends StatelessWidget {
   /// Corner radius; cards are 24, single rows 20.
   final double? radius;
 
-  /// No shadow: for a card that sits on another surface, such as a field inside a sheet.
-  final bool flat;
+  /// A stroke in this colour around the card, marking it out, such as an amount input in its amount's colour.
+  final Color? outline;
 
   @override
   Widget build(BuildContext context) {
@@ -46,9 +47,11 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: corners,
-        boxShadow: flat ? null : palette.cardShadow,
-        // A white card on the white light page needs an edge besides its shadow.
-        border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
+        // A white card on the white light page needs an edge.
+        border: switch (outline) {
+          final Color edge => Border.all(color: edge, width: AppSpacing.stroke),
+          null => palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
+        },
       ),
       // Clipped, so a pressed row inside (its first or last) keeps the card's rounded corners.
       child: ClipRRect(
@@ -62,9 +65,8 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// The pencil inside a card, at the end of a field typed with the keyboard (text, amount). A picked field (category,
-/// wallet, date) keeps its chevron instead. [active] while its editor is open.
-/// Read by its row, never on its own: the row's label already says what is edited.
+/// The pencil inside a card at the end of a typed field (text, amount); picked fields keep their chevron.
+/// [active] while its editor is open. Read by its row, never on its own.
 class AppEditIcon extends StatelessWidget {
   const AppEditIcon({super.key, this.active = false});
 
@@ -77,14 +79,20 @@ class AppEditIcon extends StatelessWidget {
 }
 
 /// A hairline across the card's whole width, between rows or parts of one card. It takes exactly the space it draws.
+/// [indent] starts it later, as under a list row's text rather than its icon.
 class AppDivider extends StatelessWidget {
-  const AppDivider({super.key});
+  const AppDivider({super.key, this.indent = 0});
+
+  final double indent;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: AppSpacing.hairline,
-        width: double.infinity,
-        child: ColoredBox(color: context.palette.line),
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsetsDirectional.only(start: indent),
+        child: SizedBox(
+          height: AppSpacing.hairline,
+          width: double.infinity,
+          child: ColoredBox(color: context.palette.line),
+        ),
       );
 }
 
@@ -108,7 +116,7 @@ class AppErrorLine extends StatelessWidget {
   }
 }
 
-/// A big amount with a smaller, muted "đ" after it (02, 04, 06, 07): the figure is what the eye lands on.
+/// A big amount with a smaller, muted currency sign after it (02, 04, 06, 07): the figure is what the eye lands on.
 class AmountText extends StatelessWidget {
   const AmountText({super.key, required this.amount, required this.style, this.negative = false, this.sign = ''});
 
@@ -138,9 +146,9 @@ class AmountText extends StatelessWidget {
   }
 }
 
-/// 40 round surface button with the card's soft shadow: back, close, search in the designs. The tap area is 44.
+/// 40 round surface button, flat like a card: back, close, search in the designs. The tap area is 44.
 class AppRoundButton extends StatelessWidget {
-  const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap, this.badge = 0});
+  const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap, this.badge = 0, this.iconColor});
 
   final IconData icon;
   final String label;
@@ -148,6 +156,9 @@ class AppRoundButton extends StatelessWidget {
 
   /// A count worn on the button's top-right corner; 0 shows none, above 9 reads "9+".
   final int badge;
+
+  /// The icon's colour, such as red for Delete; null is the ink.
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -170,18 +181,21 @@ class AppRoundButton extends StatelessWidget {
             child: context.look.glass
                 ? AppGlass(
                     borderRadius: BorderRadius.circular(AppSpacing.rowIcon / 2),
-                    shadow: GlassShadow.card,
                     shine: false,
                     child: SizedBox.square(
                       dimension: AppSpacing.rowIcon,
-                      child: Center(child: AppIcon(icon, size: AppIconSize.small)),
+                      child: Center(child: AppIcon(icon, size: AppIconSize.small, color: iconColor)),
                     ),
                   )
                 : Container(
                     width: AppSpacing.rowIcon,
                     height: AppSpacing.rowIcon,
-                    decoration: BoxDecoration(color: palette.surface, shape: BoxShape.circle, boxShadow: palette.cardShadow),
-                    child: Center(child: AppIcon(icon, size: AppIconSize.small)),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      shape: BoxShape.circle,
+                      border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
+                    ),
+                    child: Center(child: AppIcon(icon, size: AppIconSize.small, color: iconColor)),
                   ),
               ),
               if (badge > 0)

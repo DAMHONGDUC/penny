@@ -147,6 +147,7 @@ final class AppIcons {
     'smoking': Icons.smoking_rooms_outlined,
     'work': Icons.work_outline_rounded,
     'flower': Icons.local_florist_outlined,
+    'ai': Icons.auto_awesome_outlined,
     'other': Icons.widgets_rounded,
   };
 
@@ -160,7 +161,7 @@ final class AppIcons {
     'parking', 'taxi', 'bus', 'bike', 'clothes', 'cosmetics', 'haircut', 'medicine', 'hospital', 'insurance', 'internet', 'water',
     'electric', 'repair', 'furniture', 'laundry', 'movie', 'music', 'game', 'book', 'course', 'charity', 'party', 'baby', 'subscription',
     'cloud', 'tax', 'loan', 'invest', 'stock', 'crypto', 'gold', 'interest', 'freelance', 'rent', 'refund', 'allowance', 'garden',
-    'camera', 'hotel', 'beer', 'tea', 'cake', 'smoking', 'work', 'flower',
+    'camera', 'hotel', 'beer', 'tea', 'cake', 'smoking', 'work', 'flower', 'ai',
   ];
 
   static IconData forCategory(String key) => category[key] ?? category['other']!;

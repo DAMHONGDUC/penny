@@ -17,6 +17,7 @@ final class LocalSavedQrRepository implements SavedQrRepository {
   @override
   Stream<List<SavedQr>> watchAll() => (_db.select(_db.savedQrs)
         ..orderBy(<OrderClauseGenerator<$SavedQrsTable>>[
+          ($SavedQrsTable q) => OrderingTerm(expression: q.sortOrder, nulls: NullsOrder.last),
           ($SavedQrsTable q) => OrderingTerm.desc(q.useCount),
           ($SavedQrsTable q) => OrderingTerm.asc(q.createdAt),
         ]))
@@ -59,6 +60,23 @@ final class LocalSavedQrRepository implements SavedQrRepository {
       AppLogger.info(LogFlow.fixedBills, 'delete', <String, Object?>{'id': id, 'deleted': deleted});
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.fixedBills, 'delete failed', error, stackTrace, <String, Object?>{'id': id});
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> reorder(List<String> orderedIds) async {
+    final Map<String, Object?> logData = <String, Object?>{'count': orderedIds.length};
+
+    try {
+      await _db.transaction(() async {
+        for (final (int index, String id) in orderedIds.indexed) {
+          await (_db.update(_db.savedQrs)..where(($SavedQrsTable q) => q.id.equals(id))).write(SavedQrsCompanion(sortOrder: Value<int?>(index)));
+        }
+      });
+      AppLogger.info(LogFlow.fixedBills, 'reorder', logData);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.fixedBills, 'reorder failed', error, stackTrace, logData);
       rethrow;
     }
   }

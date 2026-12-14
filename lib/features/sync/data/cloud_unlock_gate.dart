@@ -15,9 +15,8 @@ import '../../../core/platform/secure_enclave.dart';
 import '../../../core/utils/id_utils.dart';
 import '../domain/cloud_unlock_outcome.dart';
 
-/// The server unlock the sync needs (PLAN.md §2.1): Face ID signs a server nonce with the Secure Enclave
-/// key and the server answers with a custom token whose claims open the Firestore rules for 30 days.
-/// The sync asks for it only when those claims are missing or about to run out.
+/// The server unlock the sync needs: Face ID signs a server nonce, the server returns a token opening the rules for 30 days.
+/// Asked for only when those claims are missing or about to run out.
 final class CloudUnlockGate {
   CloudUnlockGate({required this._auth, required this._functions, required this._firestore, required this._preferences});
 

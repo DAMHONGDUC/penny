@@ -22,13 +22,13 @@ final class TransactionRecord {
     this.categoryTone,
     this.billPhotoPath,
     this.billThumbPath,
-    this.toWalletId,
+    this.platformId,
   });
 
   final String id;
   final CategoryKind kind;
 
-  /// Whole đồng, always positive; [kind] gives the sign.
+  /// Whole dong, always positive; [kind] gives the sign.
   final int amount;
   final String categoryId;
   final String categoryName;
@@ -54,8 +54,8 @@ final class TransactionRecord {
   final String? billPhotoPath;
   final String? billThumbPath;
 
-  /// For a card payment, the credit card it pays off.
-  final String? toWalletId;
+  /// The app it was bought on, by its id in TransactionPlatforms; null for none.
+  final String? platformId;
 
   bool get isIncome => kind == CategoryKind.income;
 
@@ -86,7 +86,7 @@ final class TransactionRecord {
         status: status,
         savedQrId: savedQrId,
         categoryTone: categoryTone,
-        toWalletId: toWalletId,
+        platformId: platformId,
       );
 }
 
@@ -106,7 +106,7 @@ final class TransactionDraft {
     this.status = TransactionStatus.paid,
     this.savedQrId,
     this.categoryTone,
-    this.toWalletId,
+    this.platformId,
   });
 
   final CategoryKind kind;
@@ -122,12 +122,18 @@ final class TransactionDraft {
   final TransactionStatus status;
   final String? savedQrId;
   final int? categoryTone;
+  final String? platformId;
 
-  /// For a card payment, the credit card it pays off; only kept while the category is a card payment.
-  final String? toWalletId;
-
-  /// [toWalletId] as a function so it can be cleared: `copyWith(toWalletId: () => null)`.
-  TransactionDraft copyWith({CategoryKind? kind, int? amount, String? walletId, String? note, String? title, DateTime? occurredAt, String? Function()? toWalletId}) => TransactionDraft(
+  /// [platformId] is a record, so null can be set: `(id: null)` clears it, leaving it out keeps it.
+  TransactionDraft copyWith({
+    CategoryKind? kind,
+    int? amount,
+    String? walletId,
+    String? note,
+    String? title,
+    DateTime? occurredAt,
+    ({String? id})? platform,
+  }) => TransactionDraft(
         kind: kind ?? this.kind,
         amount: amount ?? this.amount,
         categoryId: categoryId,
@@ -141,7 +147,7 @@ final class TransactionDraft {
         status: status,
         savedQrId: savedQrId,
         categoryTone: categoryTone,
-        toWalletId: toWalletId == null ? this.toWalletId : toWalletId(),
+        platformId: platform == null ? platformId : platform.id,
       );
 
   /// The draft moved to another category, taking that category's kind with it.
@@ -159,7 +165,7 @@ final class TransactionDraft {
         status: status,
         savedQrId: savedQrId,
         categoryTone: tone,
-        toWalletId: role == CategoryRole.cardPayment ? toWalletId : null,
+        platformId: platformId,
       );
 }
 
@@ -168,7 +174,15 @@ final class TransactionDraft {
 enum WalletKind { standard, credit }
 
 final class Wallet {
-  const Wallet({required this.id, required this.name, this.kind = WalletKind.standard, this.sortOrder = 0, this.creditOwed, this.creditOwedAt});
+  const Wallet({
+    required this.id,
+    required this.name,
+    this.kind = WalletKind.standard,
+    this.sortOrder = 0,
+    this.creditOwed,
+    this.creditOwedAt,
+    this.hidden = false,
+  });
 
   final String id;
   final String name;
@@ -178,6 +192,10 @@ final class Wallet {
   /// A credit card's debt as the user last set it, and when; null until it is set.
   final int? creditOwed;
   final DateTime? creditOwedAt;
+
+  /// Not offered when picking a source; a record that already uses it still shows it.
+  final bool hidden;
+
 
   bool get isCredit => kind == WalletKind.credit;
 }

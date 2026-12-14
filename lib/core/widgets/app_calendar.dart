@@ -10,7 +10,7 @@ import 'app_primitives.dart';
 // The one calendar of the app, first drawn for the date filter: the month header, the month grid and its day cells.
 // Every sheet that picks a day uses these, so a day looks and answers the same everywhere.
 
-/// "Tháng 12, 2026" between back and next; a null callback greys its arrow out.
+/// The month and year between back and next; a null callback greys its arrow out.
 class AppMonthHeader extends StatelessWidget {
   const AppMonthHeader({super.key, required this.month, this.onPrevious, this.onNext});
 

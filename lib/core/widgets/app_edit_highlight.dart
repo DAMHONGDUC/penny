@@ -6,11 +6,14 @@ import '../theme/app_palette.dart';
 /// A typed field (an amount card, a text line in a card): a tap anywhere on [child] starts the edit with the cursor
 /// at the end, and the whole area tints while [focusNode] has focus, so the user sees what is being edited.
 class AppEditHighlight extends StatelessWidget {
-  const AppEditHighlight({super.key, required this.focusNode, required this.controller, required this.child});
+  const AppEditHighlight({super.key, required this.focusNode, required this.controller, required this.child, this.tone});
 
   final FocusNode focusNode;
   final TextEditingController controller;
   final Widget child;
+
+  /// An amount's colour: while typed the area deepens in it rather than in the neutral shade.
+  final Color? tone;
 
   void _edit() {
     focusNode.requestFocus();
@@ -28,8 +31,11 @@ class AppEditHighlight extends StatelessWidget {
         onTap: _edit,
         child: AnimatedContainer(
           duration: AppMotion.of(context, AppMotion.fast),
-          // A neutral shade one step off the card's surface, in both themes: it marks the field without a brand colour.
-          color: focusNode.hasFocus ? palette.chip : palette.chip.withValues(alpha: 0),
+          // A neutral shade one step off the card's surface marks a text field; an amount deepens in its own colour.
+          color: switch (tone) {
+            final Color amount => amount.withValues(alpha: focusNode.hasFocus ? AppPalette.amountFocusOpacity : 0),
+            null => focusNode.hasFocus ? palette.chip : palette.chip.withValues(alpha: 0),
+          },
           child: field,
         ),
       ),

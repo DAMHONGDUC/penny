@@ -46,8 +46,11 @@ final class AppTypography {
         color: palette.muted,
       );
 
+  /// A note under a card title (such as the amount cap): a step smaller than the title, so it reads as an aside.
+  static TextStyle note(AppPalette palette) => caption(palette).copyWith(fontSize: AppSpacing.sp10);
+
   static TextStyle captionStrong(AppPalette palette) => caption(palette).copyWith(fontWeight: semibold);
 
-  /// Section headers ("BẢO MẬT", "ÁP DỤNG").
-  static TextStyle overline(AppPalette palette) => caption(palette).copyWith(letterSpacing: 0.4);
+  /// Section and card titles, in sentence case ("Security"), never all caps.
+  static TextStyle overline(AppPalette palette) => captionStrong(palette);
 }

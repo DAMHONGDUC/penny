@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_icons.dart';
@@ -8,9 +7,8 @@ import '../../../core/widgets/app_primitives.dart';
 import '../../qr/domain/bank_directory.dart';
 import '../../transactions/data/default_wallets.dart';
 
-/// A payment source's square mark, drawn wherever its name is shown: a bank's or e-wallet's own app icon, the way
-/// it looks on the home screen. Apple Pay keeps its black mark; cash, a wallet with no bank behind it and a bank
-/// with no app keep the plain icon on a soft tile. Every mark is the same square, so names beside them line up.
+/// A source's square mark wherever its name shows: the bank's or e-wallet's app icon, Apple Pay's black mark,
+/// or a plain icon on a soft tile for cash and sources with no app. Every mark is one size.
 class WalletMark extends StatelessWidget {
   /// A wallet by id: a seeded bank or e-wallet shows its bank's app icon.
   const WalletMark({super.key, required this.walletId, this.size, this.credit = false}) : bin = null;
@@ -21,8 +19,8 @@ class WalletMark extends StatelessWidget {
   /// Apple Pay is a way to log, not a seeded wallet; it shares the mark.
   static const String applePay = 'applepay';
 
-  /// Cash's mark: a stack of notes.
-  static const String cashAsset = 'assets/wallets/cash_stack.svg';
+  /// Cash's mark: a full-colour 3D money bag (Microsoft Fluent Emoji, MIT; see assets/wallets/LICENSE-fluentui-emoji.txt).
+  static const String cashAsset = 'assets/wallets/cash_money_bag.png';
 
   /// Corner radius as a share of the side, close to the home screen's app icon shape.
   static const double cornerRatio = 0.24;
@@ -56,7 +54,7 @@ class WalletMark extends StatelessWidget {
         side: side,
         radius: radius,
         color: palette.accentSoft,
-        child: SvgPicture.asset(cashAsset, width: side * 0.6, height: side * 0.6, colorFilter: ColorFilter.mode(palette.primary, BlendMode.srcIn)),
+        child: Image.asset(cashAsset, width: side * 0.8, height: side * 0.8, filterQuality: FilterQuality.medium),
       );
     }
 

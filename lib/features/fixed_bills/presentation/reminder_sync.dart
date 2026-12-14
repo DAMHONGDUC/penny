@@ -52,7 +52,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync> {
     await ref.read(billReminderServiceProvider).reschedule(l10n);
   }
 
-  /// "Đã trả" on a reminder (`bill:<id>:<period>`): records it here, or opens the detail when the amount is asked each time.
+  /// "Paid" on a reminder (`bill:<id>:<period>`): records it here, or opens the detail when the amount is asked each time.
   Future<void> _paid(String payload) async {
     final List<String> parts = payload.split(NoticePayload.separator);
     final AppLocalizations? l10n = _l10n;

@@ -117,14 +117,18 @@ void main() {
   });
 
   test('wallets, credit cards, merchants, receipts and months come back the same', () {
-    const WalletRow wallet = WalletRow(id: 'cash', name: 'Tiền mặt', sortOrder: 0, kind: 'standard');
-    final WalletRow card = WalletRow(id: 'visa', name: 'Visa', sortOrder: 4, kind: 'credit', creditOwed: 3200000, creditOwedAt: at);
+    const WalletRow wallet = WalletRow(id: 'cash', name: 'Tiền mặt', sortOrder: 0, kind: 'standard', hidden: false);
+    const WalletRow hiddenBank = WalletRow(id: 'mbbank', name: 'MB Bank', sortOrder: 12, kind: 'standard', hidden: true);
+    final WalletRow card = WalletRow(id: 'visa', name: 'Visa', sortOrder: 4, kind: 'credit', creditOwed: 3200000, creditOwedAt: at, hidden: false);
     final MerchantCategoryRow merchant = MerchantCategoryRow(merchantKey: '970436_0123', categoryId: 'food', displayName: 'Phở', updatedAt: at);
     final ReceiptRow receipt = ReceiptRow(id: 'vcb_1', transactionId: 't1', amount: 620000, occurredAt: at, source: 'photo', createdAt: at);
     final MonthRow month = MonthRow(monthKey: '2026-12', initializedAt: at);
 
     expect(CloudRows.walletRow(wallet.id, CloudRows.wallet(wallet)), wallet);
     expect(CloudRows.walletRow(card.id, CloudRows.wallet(card)), card);
+    expect(CloudRows.walletRow(hiddenBank.id, CloudRows.wallet(hiddenBank)), hiddenBank);
+    // A source written before v14 has no hidden field: it stays shown.
+    expect(CloudRows.walletRow('cash', <String, Object?>{'name': 'Tiền mặt', 'sortOrder': 0, 'kind': 'standard'}).hidden, isFalse);
     expect(CloudRows.merchantRow(merchant.merchantKey, CloudRows.merchant(merchant)), merchant);
     expect(CloudRows.receiptRow(receipt.id, CloudRows.receipt(receipt)), receipt);
     expect(CloudRows.monthRow(month.monthKey, CloudRows.month(month)), month);

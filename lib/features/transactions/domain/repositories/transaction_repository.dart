@@ -10,8 +10,6 @@ abstract interface class TransactionRepository {
 
   Stream<List<TransactionRecord>> watchPending();
 
-  /// Payments onto the credit card [cardId], newest first.
-  Stream<List<TransactionRecord>> watchCardPayments(String cardId);
 
   /// Transactions that carry a bill photo, newest first.
   Stream<List<TransactionRecord>> watchWithBills();
@@ -20,6 +18,9 @@ abstract interface class TransactionRepository {
   Future<List<TransactionRecord>> listBetween(DateTime start, DateTime end);
 
   Future<TransactionRecord?> get(String id);
+
+  /// The newest transaction recorded for the fixed bill [savedQrId], if any.
+  Future<TransactionRecord?> latestForBill(String savedQrId);
 
   Stream<List<Wallet>> watchWallets();
 

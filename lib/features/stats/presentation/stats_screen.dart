@@ -14,6 +14,7 @@ import '../../../core/utils/date_spans.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_card_section.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../transactions/presentation/widgets/date_filter_chip.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
@@ -77,7 +78,7 @@ class StatsScreen extends ConsumerWidget {
               onChanged: (StatsChart value) => ref.read(statsChartProvider.notifier).select(value),
             ),
             SizedBox(height: AppSpacing.h16),
-            AppCard(
+            AppCardSection(title: l10n.statsChartTitle,
               child: Padding(
                 padding: EdgeInsets.all(AppSpacing.w20),
                 // With nothing recorded, every chart shows the same empty state; the picker stays so the tab never looks broken.

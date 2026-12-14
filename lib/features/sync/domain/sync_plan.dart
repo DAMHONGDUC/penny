@@ -1,6 +1,5 @@
-/// What one sync does, decided from two counters and one flag (no per-record clocks):
-/// the cloud's revision (bumped by every device that uploads), the revision this device last saw,
-/// and whether this device changed anything since.
+/// What one sync does, from the cloud's revision, the revision this device last saw,
+/// and whether this device changed anything since (no per-record clocks).
 enum SyncAction {
   /// Nothing changed on either side.
   nothing,

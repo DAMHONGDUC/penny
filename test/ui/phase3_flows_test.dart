@@ -69,22 +69,21 @@ void main() {
     await tester.tap(find.textContaining('Phở bò'));
     await TestApp.settle(tester);
     expect(find.text('Chi tiết'), findsOneWidget);
-    expect(find.text('Thêm ảnh hoá đơn'), findsOneWidget);
+    // Adding a photo is a row in the body's bill card, not a bottom button.
+    await TestApp.scrollTo(tester, find.text('Thêm ảnh'));
+    expect(find.text('Thêm ảnh'), findsOneWidget);
     await app.close(tester);
   });
 
-  testWidgets('deleting from the detail screen asks first, then removes it', (WidgetTester tester) async {
+  testWidgets('the bar\'s delete button removes it at once, with no confirm dialog', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     final String id = await addExpense(app, tester);
 
     await app.open(tester, '${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
-    // Delete sits in the bottom actions row, always on screen.
-    await tester.tap(find.text('Xoá'));
+    // Delete is the bar's own button; one tap deletes.
+    await tester.tap(find.bySemanticsLabel('Xoá'));
     await TestApp.settle(tester);
-    expect(find.text('Xoá giao dịch?'), findsOneWidget);
-
-    await tester.tap(find.text('Xoá').last);
-    await TestApp.settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
     final TransactionRecord? gone = await tester.runAsync<TransactionRecord?>(() => LocalTransactionRepository(app.db).get(id));
 
     expect(gone, isNull);

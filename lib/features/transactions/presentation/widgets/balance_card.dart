@@ -8,18 +8,16 @@ import '../../../../core/utils/money_utils.dart';
 import '../../../../core/utils/month_utils.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../privacy/presentation/salary_masked.dart';
-import '../../../privacy/providers.dart';
 import '../../domain/entities/month_summary.dart';
 import 'range_label.dart';
 
-/// "Còn lại tháng này" card (02), naming the month when another is on show: what is left big, the used bar, then in and out on one line.
+/// The left-this-month card (02), naming the month when another is on show: what is left big, the used bar, then in and out on one line.
 class BalanceCard extends StatelessWidget {
   const BalanceCard({super.key, required this.summary, required this.monthKey});
 
   final MonthSummary summary;
 
-  /// The month on show; only this month reads "tháng này".
+  /// The month on show; only this month reads as this month.
   final String monthKey;
 
   @override
@@ -27,7 +25,7 @@ class BalanceCard extends StatelessWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool negative = summary.remaining < 0;
-    final String label = monthKey == MonthUtils.currentKey() ? l10n.homeRemaining : l10n.homeRemainingIn(RangeLabel.month(l10n, monthKey).toUpperCase());
+    final String label = monthKey == MonthUtils.currentKey() ? l10n.homeRemaining : l10n.homeRemainingIn(RangeLabel.month(l10n, monthKey));
 
     return AppCard(
       child: Padding(
@@ -74,16 +72,11 @@ class BalanceCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                // Income is mostly salary, so it hides with it; what is left stays, it is what the day is planned by.
-                SalaryMasked(
-                  salary: summary.income > 0,
-                  hidden: _Figure(label: l10n.homeIncome, value: '+${SalaryPrivacyController.dots}', color: palette.income),
-                  child: _Figure(label: l10n.homeIncome, value: _signed(summary.income, isIncome: true), color: palette.income),
-                ),
+                _Figure(label: l10n.homeIncome, value: _signed(summary.income, isIncome: true), color: palette.income),
                 _Figure(label: l10n.homeSpent, value: _signed(summary.spent, isIncome: false), color: palette.expense),
               ],
             ),
-            if (summary.savings > 0 || summary.cardPayments > 0) ...<Widget>[
+            if (summary.savings > 0) ...<Widget>[
               SizedBox(height: AppSpacing.h4),
               // Savings and investing apart, and only what this month has; a long line wraps rather than clips.
               Wrap(
@@ -93,7 +86,6 @@ class BalanceCard extends StatelessWidget {
                 children: <Widget>[
                   if (summary.saved > 0) _Figure(label: l10n.homeSaved, value: MoneyUtils.format(summary.saved), color: palette.muted),
                   if (summary.invested > 0) _Figure(label: l10n.homeInvested, value: MoneyUtils.format(summary.invested), color: palette.muted),
-                  if (summary.cardPayments > 0) _Figure(label: l10n.homeCard, value: MoneyUtils.format(summary.cardPayments), color: palette.muted),
                 ],
               ),
             ],

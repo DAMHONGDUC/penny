@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_round_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +9,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
 import '../../../core/permissions/permission_guard.dart';
@@ -101,12 +101,7 @@ class _Page extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Container(
-            width: AppSpacing.donutSize / 2,
-            height: AppSpacing.donutSize / 2,
-            decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
-            child: Center(child: AppIcon(icon, size: AppIconSize.hero, color: palette.primary)),
-          ),
+          AppRoundIcon(icon, size: AppIconSize.hero),
           SizedBox(height: AppSpacing.h32),
           Text(title, textAlign: TextAlign.center, style: AppTypography.display(palette)),
           SizedBox(height: AppSpacing.h12),

@@ -6,8 +6,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'app_primitives.dart';
 
-/// A row's leading icon wearing a small bell in its bottom-right corner: notifications on (primary bell) or off
-/// (muted, struck bell). The same corner a paid transaction wears its verified mark, so the info line stays text only.
+/// A row's leading icon with a small bell in its corner: notifications on (primary) or off (muted, struck).
 /// Read out as words, so the state never rests on colour alone.
 class AppNotifyBadge extends StatelessWidget {
   const AppNotifyBadge({super.key, required this.on, required this.child});

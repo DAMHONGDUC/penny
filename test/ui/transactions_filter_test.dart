@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show EditableText, FocusManager, Widget;
+import 'package:penny/core/widgets/app_primitives.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
@@ -56,6 +57,21 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('a day is one section under its title, its rows parted by a short divider', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
+    await add(app, tester, note: 'Lương tháng', kind: CategoryKind.income, amount: 9000000);
+    await app.open(tester, AppRoutes.transactions);
+
+    // One title for the day; the rows still give their date and time.
+    expect(find.text('Hôm nay'), findsOneWidget);
+    final Iterable<AppDivider> dividers = tester.widgetList<AppDivider>(find.byType(AppDivider));
+    expect(dividers.length, 1);
+    expect(dividers.single.indent, greaterThan(0));
+    await app.close(tester);
+  });
+
   testWidgets('a group chip opens only its own section', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
@@ -97,7 +113,7 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('a detail row opens its sheet and saves the category', (WidgetTester tester) async {
+  testWidgets('the category card opens every category from "Xem tất cả"', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
@@ -105,10 +121,18 @@ void main() {
     await tester.tap(find.text('Phở bò'));
     await TestApp.settle(tester);
 
-    await TestApp.scrollTo(tester, find.text('Danh mục'));
-    await tester.tap(find.text('Danh mục'));
+    await TestApp.scrollTo(tester, find.text('Xem tất cả'));
+    await tester.tap(find.text('Xem tất cả'));
     await TestApp.settle(tester);
     expect(find.text('Đổi danh mục'), findsOneWidget);
+    expect(find.text('Lưu'), findsNothing);
+    // A tap picks: the sheet closes and the pick is saved, with no Save button.
+    await tester.tap(find.text('Khác').last);
+    await TestApp.settle(tester);
+    expect(find.text('Đổi danh mục'), findsNothing);
+    final List<TransactionRow> rows = (await tester.runAsync(() => app.db.select(app.db.ledgerTransactions).get()))!;
+
+    expect(rows.single.categoryId, 'other');
     await app.close(tester);
   });
 }

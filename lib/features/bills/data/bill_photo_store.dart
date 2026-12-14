@@ -26,9 +26,8 @@ final class BillPhotoPaths {
   final String thumbPath;
 }
 
-/// Compresses bill photos and keeps them in `documents/bills/`; in cloud mode [cloud] also holds a
-/// copy, so another phone signed in to the same account fetches what it is missing. An upload that
-/// fails waits in [queue] until [retryPending] sends it.
+/// Compresses bill photos into `documents/bills/`; in cloud mode [cloud] keeps a copy for the user's other phones.
+/// A failed upload waits in [queue] until [retryPending] sends it.
 final class BillPhotoStore {
   BillPhotoStore({Future<Directory> Function()? root, this.cloud, this.queue}) : _root = root ?? getApplicationDocumentsDirectory;
 

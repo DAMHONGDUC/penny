@@ -11,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/presentation/widgets/transaction_cards.dart';
 import '../../transactions/presentation/widgets/wallet_picker.dart';
+import '../../../core/widgets/app_amount_input.dart';
 
 /// What the add sheet hands back: how much went into the pot, and from which wallet.
 typedef SavingsEntry = ({int amount, String walletId});
@@ -55,7 +56,7 @@ class _SavingsAddSheetState extends State<SavingsAddSheet> {
           title: l10n.savingsAmountLabel,
           amount: _amount,
           autofocus: true,
-          color: palette.amountColor(income: false),
+          amountKind: AmountKind.expense,
           onChanged: (int amount) => setState(() => _amount = amount),
         ),
         SizedBox(height: AppSpacing.h12),

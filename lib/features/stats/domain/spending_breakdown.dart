@@ -17,7 +17,7 @@ final class CategorySpend {
   final double share;
 }
 
-/// Spending by category, largest first. Savings and card payments are not spending (PLAN.md §2.2).
+/// Spending by category, largest first. Savings are not spending (PLAN.md §2.2).
 final class SpendingBreakdown {
   const SpendingBreakdown({required this.total, required this.slices});
 

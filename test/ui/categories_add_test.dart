@@ -17,7 +17,7 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.categories);
-    await tester.tap(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable());
+    await tester.tap(find.widgetWithText(AppButton, 'Thêm').hitTestable());
     await TestApp.settle(tester);
 
     await tester.enterText(find.byType(EditableText).first, 'Du lịch Đà Lạt');
@@ -25,7 +25,8 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable());
     await TestApp.settle(tester);
 
-    expect(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable(), findsOneWidget);
+    // Back on Categories, whose add button is the short "Thêm".
+    expect(find.widgetWithText(AppButton, 'Thêm').hitTestable(), findsOneWidget);
     await TestApp.scrollTo(tester, find.text('Du lịch Đà Lạt'));
     expect(find.text('Du lịch Đà Lạt'), findsOneWidget);
     await app.close(tester);
@@ -38,18 +39,18 @@ void main() {
     final ProviderContainer c = app.container(tester);
     expect(find.byIcon(AppIcons.forCategory(AppIcons.defaultKey)), findsWidgets);
 
-    await tester.tap(find.bySemanticsLabel('Cà phê'));
+    await tester.tap(find.bySemanticsLabel('Nhà hàng'));
     await tester.pumpAndSettle();
-    expect(tester.widget<EditableText>(find.byType(EditableText).first).controller.text, 'Cà phê');
+    expect(tester.widget<EditableText>(find.byType(EditableText).first).controller.text, 'Nhà hàng');
     await tester.tap(find.text('Ngẫu nhiên'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable());
     await TestApp.settle(tester);
 
     final List<Category> month = (await tester.runAsync(() => c.read(categoryRepositoryProvider).watchMonth(MonthUtils.currentKey(), CategoryKind.expense).first))!;
-    final Category pets = month.firstWhere((Category x) => x.name == 'Cà phê');
-    expect(pets.iconKey, 'coffee');
-    expect(pets.tone, isNot(CategoryTones.indexOf('coffee')));
+    final Category restaurant = month.firstWhere((Category x) => x.name == 'Nhà hàng');
+    expect(restaurant.iconKey, 'restaurant');
+    expect(restaurant.tone, isNot(CategoryTones.indexOf('restaurant')));
     await app.close(tester);
   });
 }

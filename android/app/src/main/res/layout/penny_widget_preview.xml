@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget picker's preview (Android 12+): the medium widget with sample numbers, drawn without the app. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/penny_widget_bg" android:orientation="horizontal" android:padding="16dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/penny_widget_preview_left_title" android:textSize="12sp" android:textColor="@color/penny_muted" android:maxLines="1" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/penny_widget_preview_left" android:textSize="24sp" android:textColor="@color/penny_ink" android:maxLines="1" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/penny_widget_preview_caption" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:layout_marginTop="2dp"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/penny_widget_preview_today_title" android:textSize="12sp" android:textColor="@color/penny_ink" android:maxLines="1" android:textStyle="bold" android:layout_weight="1"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/penny_widget_preview_today" android:textSize="12sp" android:textColor="@color/penny_muted" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="6dp" android:background="@drawable/penny_widget_bar_track" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.4" android:background="@drawable/penny_widget_bar_fill" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.6" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="120dp" android:layout_height="match_parent" android:layout_marginStart="16dp" android:gravity="end" android:orientation="vertical">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:background="@drawable/penny_widget_round_filled" android:src="@drawable/penny_widget_ic_scan" android:scaleType="center" android:importantForAccessibility="no" />
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="8dp" android:background="@drawable/penny_widget_round_soft" android:src="@drawable/penny_widget_ic_plus" android:scaleType="center" android:importantForAccessibility="no" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="bottom" android:orientation="horizontal">
+                <FrameLayout android:layout_width="0dp" android:layout_height="12dp" android:layout_weight="1" android:background="@drawable/penny_widget_bar_faded" android:alpha="0.3" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/penny_widget_bar_faded" android:alpha="0.3" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="8dp" android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/penny_widget_bar_faded" android:alpha="0.3" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/penny_widget_bar_faded" android:alpha="0.3" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="18dp" android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/penny_widget_bar_faded" android:alpha="0.3" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="4dp" android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/penny_widget_bar_faded" android:alpha="0.3" />
+                <FrameLayout android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/penny_widget_bar_fill" />
+        </LinearLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/penny_widget_preview_week" android:textSize="11sp" android:textColor="@color/penny_muted" android:maxLines="1" android:layout_marginTop="4dp" android:layout_gravity="start"/>
+    </LinearLayout>
+</LinearLayout>

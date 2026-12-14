@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-/// Amounts are whole đồng stored as int; formatting uses Vietnamese grouping ("1.250.000").
+/// Amounts are whole dong stored as int; formatting uses Vietnamese grouping ("1.250.000").
 final class MoneyUtils {
   static final NumberFormat _grouped = NumberFormat.decimalPattern('vi_VN');
 

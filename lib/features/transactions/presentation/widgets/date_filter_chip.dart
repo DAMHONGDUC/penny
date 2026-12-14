@@ -15,7 +15,7 @@ class DateFilterChip extends StatelessWidget {
   final (DateTime, DateTime)? range;
   final String monthKey;
 
-  /// The picked span, or null after Đặt lại.
+  /// The picked span, or null after Reset.
   final ValueChanged<(DateTime, DateTime)?> onChanged;
 
   /// The ways to pick on offer; Home takes whole months only, as its budget is monthly.

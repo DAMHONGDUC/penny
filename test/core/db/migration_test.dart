@@ -13,6 +13,9 @@ import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
+import 'generated/schema_v13.dart' as v13;
+import 'generated/schema_v14.dart' as v14;
+import 'generated/schema_v19.dart' as v19;
 
 void main() {
   late SchemaVerifier verifier;
@@ -20,7 +23,7 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   // The app always migrates to its current version, so every older schema is checked against it.
-  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21]) {
     test('v$from upgrades to exactly the current schema', () async {
       final InitializedSchema schema = await verifier.schemaAt(from);
       final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
@@ -165,13 +168,13 @@ void main() {
       return rows.map((MonthCategoryRow r) => r.id).toList();
     }
 
-    expect(await order(thisMonth), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'other']);
+    expect(await order(thisMonth), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', 'other']);
     expect(await order(pastMonth), <String>['food', 'health', 'gifts', 'other']);
     final List<CategoryTemplateRow> templates = await (db.select(db.categoryTemplates)
           ..where(($CategoryTemplatesTable c) => c.kind.equals('expense'))
           ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)]))
         .get();
-    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'other']);
+    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', 'other']);
     await db.close();
   });
 
@@ -192,7 +195,7 @@ void main() {
           ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)]))
         .get();
 
-    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'my-trip', 'health', 'invest', 'sport']);
+    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'my-trip', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids']);
     await db.close();
   });
 
@@ -211,7 +214,7 @@ void main() {
     await db.close();
   });
 
-  test('v8 to v9: the new accounts and the credit lines join after the sources already there, the credit lines owing nothing', () async {
+  test('v8 on: the shipped credit lines join after the sources already there, owing nothing', () async {
     final InitializedSchema schema = await verifier.schemaAt(8);
     final v8.DatabaseAtV8 old = v8.DatabaseAtV8(schema.newConnection());
 
@@ -223,8 +226,9 @@ void main() {
     final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
     final List<WalletRow> rows = await (db.select(db.wallets)..orderBy(<OrderClauseGenerator<$WalletsTable>>[($WalletsTable w) => OrderingTerm.asc(w.sortOrder)])).get();
 
-    expect(rows.map((WalletRow w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'momo', 'mine', 'bidv', 'tcb', 'vcb_credit', 'vietinbank_credit', 'bidv_credit', 'tcb_credit', 'momo_later']);
-    expect(rows.skip(7).map((WalletRow w) => (w.kind, w.creditOwed)), everyElement(('credit', 0)));
+    expect(rows.map((WalletRow w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'momo', 'mine', 'vietinbank_credit', 'momo_later']);
+    expect(rows.skip(5).map((WalletRow w) => (w.kind, w.creditOwed)), everyElement(('credit', 0)));
+    expect(rows.map((WalletRow w) => w.hidden), everyElement(isFalse));
     await db.close();
   });
 
@@ -254,6 +258,114 @@ void main() {
     expect(bill.name, 'Tiền điện');
     expect(await (db.select(db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals('sport'))).getSingleOrNull(), isNotNull);
     expect(await (db.select(db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals('freelance'))).getSingleOrNull(), isNotNull);
+    await db.close();
+  });
+
+  test('v13 on: the shipped sources join, shown, after the sources already there', () async {
+    final InitializedSchema schema = await verifier.schemaAt(13);
+    final v13.DatabaseAtV13 old = v13.DatabaseAtV13(schema.newConnection());
+
+    for (final (int index, String id) in <String>['cash', 'vcb', 'mine'].indexed) {
+      await old.into(old.wallets).insert(v13.WalletsCompanion.insert(id: id, name: id, sortOrder: index));
+    }
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final List<WalletRow> rows = await (db.select(db.wallets)..orderBy(<OrderClauseGenerator<$WalletsTable>>[($WalletsTable w) => OrderingTerm.asc(w.sortOrder)])).get();
+
+    expect(rows.map((WalletRow w) => w.id), <String>['cash', 'vcb', 'mine', 'vietinbank', 'momo', 'vietinbank_credit', 'momo_later']);
+    expect(rows.map((WalletRow w) => w.hidden), everyElement(isFalse));
+    await db.close();
+  });
+
+  test('v14 to v15: the dropped sources go unless a transaction or fixed bill uses them; the user\'s own stay', () async {
+    final InitializedSchema schema = await verifier.schemaAt(14);
+    final v14.DatabaseAtV14 old = v14.DatabaseAtV14(schema.newConnection());
+    final int seconds = DateTime(2026, 12, 1).millisecondsSinceEpoch ~/ 1000;
+
+    for (final (int index, String id) in <String>['cash', 'vcb', 'bidv', 'bidv_credit', 'tcb', 'tcb_credit', 'mbbank', 'mbbank_credit', 'mine'].indexed) {
+      await old.into(old.wallets).insert(v14.WalletsCompanion.insert(id: id, name: id, sortOrder: index));
+    }
+    // BIDV paid a card payment onto Techcombank Credit; MB Bank pays a fixed bill.
+    await old.into(old.ledgerTransactions).insert(
+          v14.LedgerTransactionsCompanion.insert(
+            id: 't1',
+            monthKey: '2026-12',
+            kind: 'expense',
+            amount: 85000,
+            categoryId: 'card_payment',
+            categoryName: 'Trả thẻ',
+            categoryIcon: 'card',
+            categoryRole: 'cardPayment',
+            walletId: 'bidv',
+            toWalletId: const Value<String?>('tcb_credit'),
+            occurredAt: seconds,
+            createdAt: seconds,
+            updatedAt: seconds,
+          ),
+        );
+    await old.into(old.savedQrs).insert(
+          v14.SavedQrsCompanion.insert(
+            id: 'b1',
+            name: 'Internet',
+            iconKey: 'bills',
+            payload: '',
+            amountMode: 'last',
+            categoryId: 'bills',
+            walletId: 'mbbank',
+            repeat: 'monthly',
+            createdAt: seconds,
+          ),
+        );
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final Set<String> ids = (await db.select(db.wallets).get()).map((WalletRow w) => w.id).toSet();
+
+    expect(ids, <String>{'cash', 'vcb', 'bidv', 'tcb_credit', 'mbbank', 'mine'});
+    await db.close();
+  });
+
+
+  test('v19 to v20: card payments become expenses in Other, their card incomes go, the category leaves', () async {
+    final InitializedSchema schema = await verifier.schemaAt(19);
+    final v19.DatabaseAtV19 old = v19.DatabaseAtV19(schema.newConnection());
+    final int at = DateTime(2026, 12, 1).millisecondsSinceEpoch ~/ 1000;
+
+    await old.into(old.categoryTemplates).insert(
+          v19.CategoryTemplatesCompanion.insert(id: 'other', name: 'Khác', iconKey: 'other', kind: 'expense', role: 'spending', sortOrder: 9, inDailyBudget: 1),
+        );
+    await old.into(old.categoryTemplates).insert(
+          v19.CategoryTemplatesCompanion.insert(id: 'card_payment', name: 'Trả nợ thẻ', iconKey: 'card', kind: 'expense', role: 'cardPayment', sortOrder: 8, inDailyBudget: 0),
+        );
+    for (final (String id, String kind, String wallet) in <(String, String, String)>[('pay', 'expense', 'vcb'), ('pay:card', 'income', 'visa')]) {
+      await old.into(old.ledgerTransactions).insert(
+            v19.LedgerTransactionsCompanion.insert(
+              id: id,
+              monthKey: '2026-12',
+              kind: kind,
+              amount: 10000000,
+              categoryId: 'card_payment',
+              categoryName: 'Trả nợ thẻ',
+              categoryIcon: 'card',
+              categoryRole: 'cardPayment',
+              walletId: wallet,
+              occurredAt: at,
+              createdAt: at,
+              updatedAt: at,
+              toWalletId: Value<String?>(kind == 'expense' ? 'visa' : null),
+            ),
+          );
+    }
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final List<TransactionRow> rows = await db.select(db.ledgerTransactions).get();
+
+    expect(rows.map((TransactionRow r) => (r.id, r.kind, r.categoryId, r.categoryName, r.categoryRole, r.walletId)), <(String, String, String, String, String, String)>[
+      ('pay', 'expense', 'other', 'Khác', 'spending', 'vcb'),
+    ]);
+    expect((await db.select(db.categoryTemplates).get()).map((CategoryTemplateRow c) => c.id), isNot(contains('card_payment')));
     await db.close();
   });
 }

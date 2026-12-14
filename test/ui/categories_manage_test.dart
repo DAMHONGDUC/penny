@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/utils/month_utils.dart';
+import 'package:penny/core/widgets/app_bottom_actions.dart';
+import 'package:penny/core/widgets/app_button.dart';
 
 import '../helpers/test_app.dart';
 
@@ -152,6 +154,28 @@ void main() {
     await _pumpFor(tester);
     expect((await _shown(tester, app)).take(3).map((MonthCategoryRow r) => r.id), <String>[before[0].id, before[1].id, before[2].id]);
 
+    await tester.tap(find.text('Xong'));
+    await TestApp.settle(tester);
+    await app.close(tester);
+  });
+
+  testWidgets('"Khôi phục" sits in the bottom actions beside "Thêm", and leaves while editing', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, AppRoutes.categories);
+    final Finder restore = find.descendant(of: find.byType(AppBottomActions), matching: find.widgetWithText(AppButton, 'Khôi phục'));
+    expect(restore, findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBottomActions), matching: find.widgetWithText(AppButton, 'Thêm')), findsOneWidget);
+
+    await tester.tap(restore);
+    await TestApp.settle(tester);
+    expect(find.text('Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.'), findsOneWidget);
+    await tester.tap(find.text('Huỷ').hitTestable());
+    await TestApp.settle(tester);
+
+    await tester.tap(find.text('Sửa'));
+    await _pumpFor(tester);
+    expect(restore, findsNothing);
     await tester.tap(find.text('Xong'));
     await TestApp.settle(tester);
     await app.close(tester);

@@ -5,5 +5,6 @@ abstract final class WalletDoc {
   static const String kind = 'kind';
   static const String creditOwed = 'creditOwed';
   static const String creditOwedAt = 'creditOwedAt';
+  static const String hidden = 'hidden';
 }
 

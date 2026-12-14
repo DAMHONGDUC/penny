@@ -1,4 +1,4 @@
-import 'package:flutter_svg/flutter_svg.dart' show SvgPicture;
+import 'package:material_ui/material_ui.dart' show AssetImage, Image, Widget;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/features/payment_methods/presentation/wallet_mark.dart';
 import 'package:penny/core/constants/preference_keys.dart';
@@ -14,7 +14,8 @@ void main() {
     final PaymentQr qr = PaymentQrReader.read(QrCodes.bankTransfer(bankBin: '970432', accountNumber: '0987654321', payeeName: 'TRAN THI BINH', amount: 85000));
 
     await app.open(tester, AppRoutes.qrConfirm, extra: qr);
-    expect(find.text('VPBank'), findsOneWidget);
+    // The bank names the payee and, as a source of its own now, is also picked to pay from.
+    expect(find.text('VPBank'), findsWidgets);
     expect(find.text('0987654321'), findsOneWidget);
     expect(find.text('TRAN THI BINH'), findsWidgets);
     expect(find.text('85.000'), findsOneWidget);
@@ -61,10 +62,13 @@ void main() {
     final PaymentQr qr = PaymentQrReader.read(QrCodes.bankTransfer(bankBin: '970436', accountNumber: '0123456789'));
 
     await app.open(tester, AppRoutes.qrConfirm, extra: qr);
-    expect(find.text('Lưu & mở Vietcombank'), findsOneWidget);
+    expect(find.text('Trả ngay'), findsOneWidget);
     expect(find.text('Đã trả'), findsOneWidget);
     // Every source is a chip on the screen; cash shows its stack of notes, each bank and e-wallet its own mark.
-    expect(find.byType(SvgPicture), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((Widget w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName == WalletMark.cashAsset),
+      findsOneWidget,
+    );
     expect(find.byType(WalletMark), findsWidgets);
     expect(find.text('Thêm nguồn'), findsOneWidget);
 
@@ -72,7 +76,7 @@ void main() {
     await tester.tap(find.text('MoMo'));
     await TestApp.settle(tester);
     expect(find.text('Đổi nguồn tiền'), findsNothing);
-    expect(find.text('Lưu & mở MoMo'), findsOneWidget);
+    expect(find.text('Trả ngay'), findsOneWidget);
     await app.close(tester);
   });
 

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_day_header.dart';
 import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/app_floating_button.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
@@ -44,61 +46,74 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return SafeArea(
-      bottom: false,
-      child: AppRefresh(
-        screen: 'transactions',
-        providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
-        child: CustomScrollView(
-          physics: AppRefresh.physics,
-          slivers: <Widget>[
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  children: <Widget>[
-                    Row(
+    // A plus floating at the bottom right opens manual entry, the same screen as Home's "Manual".
+    return Stack(
+      children: <Widget>[
+        SafeArea(
+          bottom: false,
+          child: AppRefresh(
+            screen: 'transactions',
+            providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
+            child: CustomScrollView(
+              physics: AppRefresh.physics,
+              slivers: <Widget>[
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
                       children: <Widget>[
-                        Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
-                        AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
+                        Row(
+                          children: <Widget>[
+                            Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
+                            AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-            // The list / bills switch, then the filter button with one chip per filter group, stay on top while the month scrolls under them.
-            PinnedHeaderSliver(
-              child: ColoredBox(
-                color: palette.background,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      AppSegmented<TransactionsView>(
-                        segments: <AppSegment<TransactionsView>>[
-                          AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
-                          AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
-                        ],
-                        selected: _view,
-                        onChanged: (TransactionsView view) => setState(() => _view = view),
-                      ),
-                      SizedBox(height: AppSpacing.h8),
-                      const _FilterRow(),
-                    ],
                   ),
                 ),
-              ),
+                // The list / bills switch, then the filter button with one chip per filter group, stay on top while the month scrolls under them.
+                PinnedHeaderSliver(
+                  child: ColoredBox(
+                    color: palette.background,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          AppSegmented<TransactionsView>(
+                            segments: <AppSegment<TransactionsView>>[
+                              AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
+                              AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
+                            ],
+                            selected: _view,
+                            onChanged: (TransactionsView view) => setState(() => _view = view),
+                          ),
+                          SizedBox(height: AppSpacing.h8),
+                          const _FilterRow(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                // No month title: the Date chip names the month or the range on show.
+                // The list keeps no side gutter here: its day bands span the width, and its rows pad themselves.
+                SliverPadding(
+                  padding: _view == TransactionsView.list
+                      ? EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context))
+                      : EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppFloatingButton.clearance(context)),
+                  sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
+                ),
+              ],
             ),
-            // No month title: the Ngày chip names the month or the range on show.
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppSpacing.navClearance(context)),
-              sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
-            ),
-          ],
+          ),
         ),
-      ),
+        Positioned(
+          right: AppSpacing.navInset,
+          bottom: AppFloatingButton.bottom(context),
+          child: AppFloatingButton(icon: AppIcons.add, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add)),
+        ),
+      ],
     );
   }
 }
@@ -115,28 +130,78 @@ class _MonthList extends ConsumerWidget {
     final List<TransactionRecord> all = records.value ?? const <TransactionRecord>[];
     final List<TransactionRecord> items = filter.apply(all);
 
-    if (records.hasValue && all.isNotEmpty && items.isEmpty) return const SliverToBoxAdapter(child: _NoMatch());
+    final EdgeInsets gutter = EdgeInsets.symmetric(horizontal: AppSpacing.gutter);
+
+    if (records.hasValue && all.isNotEmpty && items.isEmpty) return SliverToBoxAdapter(child: Padding(padding: gutter, child: const _NoMatch()));
     if (records.hasValue && items.isEmpty) {
-      return SliverToBoxAdapter(child: AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody));
+      return SliverToBoxAdapter(child: Padding(padding: gutter, child: AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody)));
     }
 
+    // Sorted by date, each day is a section under its own title; sorted by amount, days interleave, so the rows stay one run.
+    final bool byDay = filter.sort == TxSort.newest || filter.sort == TxSort.oldest;
+    final List<Object> rows = byDay ? _rows(items) : items;
+
     return SliverList.builder(
-      itemCount: items.length,
-      itemBuilder: (BuildContext context, int index) => Dismissible(
-        key: ValueKey<String>(items[index].id),
-        direction: DismissDirection.endToStart,
-        background: ColoredBox(
-          color: palette.danger,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
-          ),
-        ),
-        // The row goes only once the delete landed; on failure it stays where it was.
-        confirmDismiss: (DismissDirection _) => _delete(context, ref, items[index]),
-        child: TransactionTile(record: items[index], onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${items[index].id}')),
-      ),
+      itemCount: rows.length,
+      itemBuilder: (BuildContext context, int index) {
+        final Object row = rows[index];
+
+        if (row is DateTime) {
+          return Padding(
+            padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.h8),
+            child: AppDayHeader(day: row),
+          );
+        }
+
+        final TransactionRecord record = row as TransactionRecord;
+
+        return Column(
+          children: <Widget>[
+            // A short hairline under the text, never under the icon, parts rows of one day.
+            if (index > 0 && rows[index - 1] is TransactionRecord)
+              Padding(padding: EdgeInsets.only(right: AppSpacing.gutter), child: AppDivider(indent: AppSpacing.gutter + TransactionTile.textIndent)),
+            Dismissible(
+              key: ValueKey<String>(record.id),
+              direction: DismissDirection.endToStart,
+              background: ColoredBox(
+                color: palette.danger,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
+                ),
+              ),
+              // The row goes only once the delete landed; on failure it stays where it was.
+              confirmDismiss: (DismissDirection _) => _delete(context, ref, record),
+              child: Padding(
+                padding: gutter,
+                child: TransactionTile(
+                  record: record,
+                  onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
+  }
+
+  /// A day (a [DateTime]) before each run of records that share it; the records come already sorted by date.
+  static List<Object> _rows(List<TransactionRecord> records) {
+    final List<Object> rows = <Object>[];
+    DateTime? day;
+
+    for (final TransactionRecord record in records) {
+      final DateTime at = record.occurredAt;
+
+      if (day == null || !DateUtils.isSameDay(day, at)) {
+        day = DateUtils.dateOnly(at);
+        rows.add(day);
+      }
+      rows.add(record);
+    }
+
+    return rows;
   }
 
   Future<bool> _delete(BuildContext context, WidgetRef ref, TransactionRecord record) async {

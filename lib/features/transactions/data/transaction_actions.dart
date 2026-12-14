@@ -55,7 +55,7 @@ final class TransactionActions {
     if (saved != null) await _budget.afterSave(saved, categories: categories, l10n: l10n);
   }
 
-  /// "Đã trả": the pending payment becomes paid and its fixed bill period is done.
+  /// "Paid": the pending payment becomes paid and its fixed bill period is done.
   Future<void> confirmPending(TransactionRecord record, {required AppLocalizations l10n}) async {
     await _transactions.confirm(record.id);
     await inbox?.confirmed(record, l10n);
@@ -68,7 +68,7 @@ final class TransactionActions {
     AppLogger.info(LogFlow.qr, 'pending confirmed', <String, Object?>{'id': record.id, 'savedQr': savedQrId});
   }
 
-  /// "Đã trả" on a bill reminder: records the saved amount as paid today and closes [period].
+  /// "Paid" on a bill reminder: records the saved amount as paid today and closes [period].
   /// False when the bill asks for its amount each time, or its category is gone: the app opens the QR confirm instead.
   Future<bool> payBillFromNotice(String savedQrId, String period, {required List<Category> categories, required AppLocalizations l10n}) async {
     final SavedQr? bill = await _savedQrs.get(savedQrId);
@@ -112,7 +112,7 @@ final class TransactionActions {
     return true;
   }
 
-  /// "Đã trả" on the pay screen: the payment is recorded as made, no bank app, and [bill]'s next unpaid period is closed.
+  /// "Paid" on the pay screen: the payment is recorded as made, no bank app, and [bill]'s next unpaid period is closed.
   /// The amount is this period's: a `last`-mode bill remembers it, a `fixed` one keeps its own.
   Future<String> payBillNow(TransactionDraft draft, SavedQr bill, {required List<Category> categories, required AppLocalizations l10n}) async {
     final String id = await add(draft, categories: categories, l10n: l10n);
@@ -126,7 +126,25 @@ final class TransactionActions {
     return id;
   }
 
-  /// "Không phải": the pending payment never happened.
+  /// Takes back the last period marked paid: its transaction goes and the bill is unpaid again, reminders planned anew.
+  Future<SavedQr> undoBillPaid(SavedQr bill, {required AppLocalizations l10n}) async {
+    final TransactionRecord? last = await _transactions.latestForBill(bill.id);
+    final SavedQr undone = bill.unpaidLast();
+
+    if (last != null) await delete(last);
+    await _savedQrs.save(undone);
+    await _reminders.reschedule(l10n);
+    AppLogger.info(LogFlow.fixedBills, 'undo paid', <String, Object?>{
+      'id': bill.id,
+      'period': bill.lastPaidPeriod,
+      'now': undone.lastPaidPeriod,
+      'transaction': last?.id,
+    });
+
+    return undone;
+  }
+
+  /// "Not me": the pending payment never happened.
   Future<void> rejectPending(TransactionRecord record) async {
     await delete(record);
     AppLogger.info(LogFlow.qr, 'pending rejected', <String, Object?>{'id': record.id});

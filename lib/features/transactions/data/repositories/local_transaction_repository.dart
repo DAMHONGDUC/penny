@@ -26,9 +26,6 @@ final class LocalTransactionRepository implements TransactionRepository {
       _newestFirst(($LedgerTransactionsTable t) => t.status.equals(TransactionStatus.pending.name)).watch().map(_toDomainList);
 
   @override
-  Stream<List<TransactionRecord>> watchCardPayments(String cardId) => _newestFirst(($LedgerTransactionsTable t) => t.toWalletId.equals(cardId)).watch().map(_toDomainList);
-
-  @override
   Stream<List<TransactionRecord>> watchWithBills() => _newestFirst(($LedgerTransactionsTable t) => t.billPhotoPath.isNotNull()).watch().map(_toDomainList);
 
   @override
@@ -48,6 +45,13 @@ final class LocalTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Future<TransactionRecord?> latestForBill(String savedQrId) async {
+    final TransactionRow? row = await (_newestFirst(($LedgerTransactionsTable t) => t.savedQrId.equals(savedQrId))..limit(1)).getSingleOrNull();
+
+    return row == null ? null : _toDomain(row);
+  }
+
+  @override
   Stream<List<Wallet>> watchWallets() {
     final SimpleSelectStatement<$WalletsTable, WalletRow> query = _db.select(_db.wallets)
       ..orderBy(<OrderClauseGenerator<$WalletsTable>>[($WalletsTable w) => OrderingTerm.asc(w.sortOrder)]);
@@ -62,6 +66,7 @@ final class LocalTransactionRepository implements TransactionRepository {
         kind: WalletKind.values.asNameMap()[row.kind] ?? WalletKind.standard,
         creditOwed: row.creditOwed,
         creditOwedAt: row.creditOwedAt,
+        hidden: row.hidden,
       );
 
   @override
@@ -75,7 +80,6 @@ final class LocalTransactionRepository implements TransactionRepository {
       'wallet': draft.walletId,
       'status': draft.status.name,
       'savedQr': draft.savedQrId,
-      'toWallet': draft.toWalletId,
     };
 
     try {
@@ -98,7 +102,7 @@ final class LocalTransactionRepository implements TransactionRepository {
               updatedAt: now,
               status: Value<String>(draft.status.name),
               savedQrId: Value<String?>(draft.savedQrId),
-              toWalletId: Value<String?>(draft.toWalletId),
+              platformId: Value<String?>(draft.platformId),
             ),
           );
       AppLogger.info(LogFlow.transactions, 'add transaction', <String, Object?>{...logData, 'id': id});
@@ -124,9 +128,9 @@ final class LocalTransactionRepository implements TransactionRepository {
           categoryRole: Value<String>(draft.categoryRole.name),
           categoryTone: Value<int?>(draft.categoryTone),
           walletId: Value<String>(draft.walletId),
-          toWalletId: Value<String?>(draft.toWalletId),
           note: Value<String>(draft.note),
           title: Value<String>(draft.title),
+          platformId: Value<String?>(draft.platformId),
           occurredAt: Value<DateTime>(draft.occurredAt),
           updatedAt: Value<DateTime>(DateTime.now()),
         ),
@@ -190,7 +194,8 @@ final class LocalTransactionRepository implements TransactionRepository {
         categoryId: row.categoryId,
         categoryName: row.categoryName,
         categoryIcon: row.categoryIcon,
-        categoryRole: CategoryRole.values.byName(row.categoryRole),
+        // An older backup or cloud copy may still name the removed card payment role: it reads as spending.
+        categoryRole: CategoryRole.values.asNameMap()[row.categoryRole] ?? CategoryRole.spending,
         walletId: row.walletId,
         note: row.note,
         title: row.title,
@@ -200,6 +205,6 @@ final class LocalTransactionRepository implements TransactionRepository {
         categoryTone: row.categoryTone,
         billPhotoPath: row.billPhotoPath,
         billThumbPath: row.billThumbPath,
-        toWalletId: row.toWalletId,
+        platformId: row.platformId,
       );
 }

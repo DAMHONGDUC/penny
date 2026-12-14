@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../utils/first_letter_formatter.dart';
 
 /// Filled text field in the app's colours; the error line is text, never colour alone.
 class AppTextField extends StatelessWidget {
@@ -25,6 +26,7 @@ class AppTextField extends StatelessWidget {
     this.focusNode,
     this.minLines,
     this.maxLines = 1,
+    this.capitalize = false,
   });
 
   final TextEditingController controller;
@@ -50,6 +52,9 @@ class AppTextField extends StatelessWidget {
   final int? minLines;
   final int? maxLines;
 
+  /// A title or description: each sentence starts with a capital, the first letter always.
+  final bool capitalize;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
@@ -63,7 +68,8 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       obscureText: obscureText,
       autofocus: autofocus,
-      inputFormatters: inputFormatters,
+      inputFormatters: capitalize ? <TextInputFormatter>[...?inputFormatters, const FirstLetterUpperFormatter()] : inputFormatters,
+      textCapitalization: capitalize ? TextCapitalization.sentences : TextCapitalization.none,
       textInputAction: textInputAction,
       onSubmitted: onSubmitted,
       onChanged: onChanged,

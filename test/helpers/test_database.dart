@@ -9,4 +9,7 @@ final class TestDatabase {
 
     return AppDatabase.forTesting(NativeDatabase.memory());
   }
+
+  /// Takes out the starter fixed items, for tests that build their fixed items list from empty.
+  static Future<void> dropStarterBills(AppDatabase db) => db.delete(db.savedQrs).go();
 }

@@ -1,36 +1,33 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/utils/date_formats.dart';
 import '../../../payment_methods/presentation/wallet_mark.dart';
+import '../../../wallets/domain/wallet_group.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/amount_input_formatter.dart';
 import '../../../../core/utils/money_utils.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_primitives.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/transaction_record.dart';
 import '../../domain/transaction_list_filter.dart';
 import '../../providers.dart';
 import 'date_filter_chip.dart';
+import '../../../../core/widgets/app_amount_input.dart';
 
-/// Every way to narrow the month (sort, type, status, photo, amount, days, categories, wallets).
-/// Edits a draft; Show results applies it, Reset clears and applies at once.
-/// With [only], it is the small sheet behind one filter chip: that section alone, and Reset clears just that group.
+/// Every way to narrow the month; edits a draft that Show results applies and Reset clears at once.
+/// With [only], the small sheet behind one filter chip: that section alone, and Reset clears just it.
 class TransactionFilterSheet extends ConsumerStatefulWidget {
   const TransactionFilterSheet({super.key, this.only});
 
   final TxFilterGroup? only;
 
-  static final DateFormat dayFormat = DateFormat('dd/MM/yy');
 
   /// How far back the day range reaches.
   static const int yearsBack = 5;
@@ -65,7 +62,11 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String monthKey = ref.watch(selectedMonthProvider);
     final List<TransactionRecord> records = ref.watch(listedTransactionsProvider).value ?? const <TransactionRecord>[];
-    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
+    // Hidden sources only when they are already picked or the month used them.
+    final List<Wallet> wallets = WalletGroup.offered(
+      ref.watch(walletsProvider).value ?? const <Wallet>[],
+      keep: <String?>{..._draft.walletIds, for (final TransactionRecord r in records) r.walletId},
+    );
     final Map<String, String> categories = <String, String>{for (final TransactionRecord r in records) r.categoryId: r.categoryName};
     final TransactionListFilter draft = _withAmounts(_draft);
     final TxFilterGroup? only = widget.only;
@@ -153,15 +154,13 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                 _Section(
                   group: TxFilterGroup.days,
                   title: l10n.filterDays,
-                  // Flat like the amount fields above: the sheet is already a raised surface.
                   child: AppCard(
-                    flat: true,
                     child: AppRow(
                       label: _draft.from == null
                           ? l10n.filterWholeMonth
                           : (_draft.to ?? _draft.from) == _draft.from
-                              ? TransactionFilterSheet.dayFormat.format(_draft.from!)
-                              : '${TransactionFilterSheet.dayFormat.format(_draft.from!)} – ${TransactionFilterSheet.dayFormat.format(_draft.to!)}',
+                              ? AppDateFormats.dayCompact.format(_draft.from!)
+                              : '${AppDateFormats.dayCompact.format(_draft.from!)} – ${AppDateFormats.dayCompact.format(_draft.to!)}',
                       emphasized: true,
                       onTap: () => _pickDays(monthKey),
                       trailing: _draft.from == null
@@ -263,7 +262,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
   Future<void> _pickDays(String monthKey) async {
     final DateTime? from = _draft.from;
 
-    // The same picker as the date chip; the pick lands in the draft until Xem kết quả.
+    // The same picker as the date chip; the pick lands in the draft until Show results.
     await DateFilterChip.pick(
       context,
       range: from == null ? null : (from, _draft.to ?? from),
@@ -318,7 +317,7 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (showTitle) ...<Widget>[Text(title.toUpperCase(), style: AppTypography.overline(context.palette)), SizedBox(height: AppSpacing.h8)],
+            if (showTitle) ...<Widget>[Text(title, style: AppTypography.overline(context.palette)), SizedBox(height: AppSpacing.h8)],
             child,
           ],
         ),
@@ -354,12 +353,13 @@ class _AmountField extends StatelessWidget {
   final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context) => AppTextField(
+  Widget build(BuildContext context) => AppAmountField(
         controller: controller,
+        // A bound of a range, not money in or out: no sign.
+        kind: AmountKind.plain,
+        size: AmountFieldSize.box,
+        textAlign: TextAlign.start,
         hint: hint,
-        keyboardType: TextInputType.number,
-        inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-        textInputAction: TextInputAction.done,
         onChanged: (String _) => onChanged(),
       );
 }

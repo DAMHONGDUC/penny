@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../wallets/providers.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
+import '../../wallets/domain/wallet_group.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
 import '../../../core/platform/photo_library.dart';
@@ -19,12 +21,10 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
-import '../../../core/widgets/app_chip_strip.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_edit_highlight.dart';
@@ -35,6 +35,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
+import '../../transactions/presentation/widgets/category_picker_card.dart';
 import '../../categories/providers.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../../fixed_bills/providers.dart';
@@ -45,6 +46,8 @@ import '../domain/bank_directory.dart';
 import '../domain/merchant_repository.dart';
 import '../domain/payment_qr.dart';
 import '../providers.dart';
+import '../../../core/widgets/app_amount_input.dart';
+import '../../../core/widgets/app_card_section.dart';
 
 /// Confirm payment (04): payee, amount, category, wallet, the fixed bill switch, then save as pending and open the bank app.
 class QrConfirmScreen extends ConsumerStatefulWidget {
@@ -66,6 +69,9 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   SavedQr? _bill;
   String? _categoryId;
   String? _walletId;
+
+  /// The fixed bill's source or the user's pick, rather than the code's bank.
+  bool _walletPicked = false;
   bool _showErrors = false;
   bool _saving = false;
 
@@ -85,6 +91,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     _note.text = _qr.purpose ?? '';
     _categoryId = bill?.categoryId;
     _walletId = bill?.walletId ?? BankDirectory.byBin(_qr.bankBin)?.walletId;
+    _walletPicked = bill?.walletId != null;
     if (_categoryId == null) _suggestCategory();
   }
 
@@ -111,7 +118,12 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   }
 
   /// The amount card's content: the whole card starts the edit and tints while typed, unless the code fixed the amount.
-  Widget _amountTap(Widget child) => _amountLocked ? child : AppEditHighlight(focusNode: _amountFocus, controller: _amount, child: child);
+  Widget _amountTap(Widget child) => _amountLocked ? child : AppEditHighlight(
+        focusNode: _amountFocus,
+        controller: _amount,
+        tone: (_bill == null ? AmountKind.expense : AmountKind.fixedExpense).color(context.palette),
+        child: child,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -119,11 +131,11 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String monthKey = MonthUtils.currentKey();
     final List<Category> categories = ref.watch(monthCategoriesProvider((monthKey, CategoryKind.expense))).value ?? const <Category>[];
-    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = wallets.any((Wallet w) => w.id == _walletId) ? _walletId! : (wallets.isEmpty ? '' : wallets.first.id);
+    // The code's own bank is only a guess at the source: a hidden one is not picked for the user.
+    final List<Wallet> wallets = WalletGroup.offered(ref.watch(walletsProvider).value ?? const <Wallet>[], keep: <String?>[if (_walletPicked) _walletId]);
+    final String walletId = WalletGroup.pickDefault(wallets, wallets.any((Wallet w) => w.id == _walletId) ? _walletId : ref.watch(defaultWalletProvider));
     final BankApp? payBank = BankDirectory.byWallet(walletId);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
-    final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
     final String payee = _bill?.name ?? _qr.payeeName ?? BankDirectory.byBin(_qr.bankBin)?.name ?? l10n.confirmPayeeUnknown;
 
     return Scaffold(
@@ -140,112 +152,63 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
-                  _Payee(name: payee, qr: _qr),
-                  SizedBox(height: AppSpacing.h12),
-                  // The amount in a card of its own: label, the figure, and where it came from.
+                  // The amount first, in a card of its own with its title and cap above it; the payee under it.
                   // A tap anywhere on the card types the amount and tints it, unless the code fixed it.
-                  AppCard(
+                  AppCardSection(
+                    title: l10n.detailAmount,
+                    caption: AppAmountField.maxCaption(context),
+                    captionColor: palette.warning,
+                    // The amount input stands out: a stroke and a faint wash in its amount's colour.
+                    tone: (_bill == null ? AmountKind.expense : AmountKind.fixedExpense).color(palette),
                     child: _amountTap(
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20, vertical: AppSpacing.h16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(l10n.detailAmount, style: AppTypography.caption(palette)),
-                            SizedBox(height: AppSpacing.h4),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: <Widget>[
-                                // A long figure shrinks to the card instead of running past it.
-                                Flexible(
-                                  child: _amountLocked
-                                      ? FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(_amount.text, style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular)),
-                                        )
-                                      : IntrinsicWidth(
-                                          child: AppTextField(
-                                            controller: _amount,
-                                            focusNode: _amountFocus,
-                                            autofocus: _amount.text.isEmpty,
-                                            plain: true,
-                                            hint: '0',
-                                            keyboardType: TextInputType.number,
-                                            inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                                            style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular),
-                                            onChanged: (String _) => setState(() {}),
-                                          ),
-                                        ),
-                                ),
-                                SizedBox(width: AppSpacing.w4),
-                                Text(l10n.currencySuffix, style: AppTypography.title(palette).copyWith(color: palette.muted)),
-                              ],
-                            ),
-                          ],
+                        // A QR payment is money out; one saved as a fixed bill is a fixed expense.
+                        child: AppAmountField(
+                          controller: _amount,
+                          kind: _bill == null ? AmountKind.expense : AmountKind.fixedExpense,
+                          focusNode: _amountFocus,
+                          autofocus: _amount.text.isEmpty,
+                          readOnly: _amountLocked,
+                          textAlign: TextAlign.start,
+                          onChanged: (String _) => setState(() {}),
                         ),
                       ),
                     ),
                   ),
                   if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
                   SizedBox(height: AppSpacing.h12),
-                  AppCard(
+                  _Payee(name: payee, qr: _qr),
+                  SizedBox(height: AppSpacing.h12),
+                  // The category in a card of its own; a pick replaces any suggestion. A QR payment is always money out.
+                  CategoryPickerCard(
+                    kind: CategoryKind.expense,
+                    at: DateTime.now(),
+                    selectedId: _categoryId,
+                    suggested: _suggested,
+                    switchKind: false,
+                    onSelected: (Category c) => setState(() {
+                      _categoryId = c.id;
+                      _suggested = false;
+                    }),
+                  ),
+                  if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
+                  SizedBox(height: AppSpacing.h12),
+                  AppCardSection(
+                    title: l10n.cardDetails,
                     child: Column(
                       children: <Widget>[
-                        AppRow(
-                          label: l10n.detailCategory,
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              if (_suggested && category != null) ...<Widget>[
-                                DecoratedBox(
-                                  decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8, vertical: AppSpacing.h2),
-                                    child: Text(l10n.confirmSuggested, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
-                                  ),
-                                ),
-                                SizedBox(width: AppSpacing.w8),
-                              ],
-                              if (category == null)
-                                Text(l10n.confirmPickCategory, style: AppTypography.bodyStrong(palette).copyWith(color: palette.muted))
-                              else
-                                _CategoryValue(category: category),
-                            ],
-                          ),
-                        ),
-                        // Picked in place, never in a sheet; a pick replaces any suggestion.
-                        ChipStrip(
-                          children: <Widget>[
-                            for (final Category c in categories)
-                              AppChoiceChip(
-                                label: c.name,
-                                leading: AppIcon(
-                                  AppIcons.forCategory(c.iconKey),
-                                  size: AppIconSize.small,
-                                  color: palette.categoryColor(c.iconKey, tone: c.tone),
-                                ),
-                                selected: c.id == _categoryId,
-                                onTap: () => setState(() {
-                                  _categoryId = c.id;
-                                  _suggested = false;
-                                }),
-                              ),
-                            AppChoiceChip(
-                              label: l10n.addNewCategory,
-                              leading: AppIcon(AppIcons.add, size: AppIconSize.small, color: palette.muted),
-                              selected: false,
-                              onTap: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${CategoryKind.expense.name}'),
-                            ),
-                          ],
-                        ),
-                        const AppDivider(),
                         AppRow(
                           label: l10n.confirmPayFrom,
                           trailing: Text(wallets.where((Wallet w) => w.id == walletId).firstOrNull?.name ?? '', style: AppTypography.bodyStrong(palette)),
                         ),
-                        WalletChips(selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
+                        WalletChips(
+                          selectedId: walletId,
+                          onChanged: (String id) => setState(() {
+                            _walletId = id;
+                            _walletPicked = true;
+                          }),
+                        ),
                         const AppDivider(),
                         AppRow(
                           label: l10n.addNote,
@@ -256,12 +219,13 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                               plain: true,
                               textAlign: TextAlign.end,
                               hint: l10n.addNoteHint,
+                              capitalize: true,
                               textInputAction: TextInputAction.done,
                             ),
                           ),
                         ),
                         const AppDivider(),
-                        // The switch; Sửa sits in the app bar once the bill exists. A one-time code only says why it cannot be one.
+                        // The switch; Edit sits in the app bar once the bill exists. A one-time code only says why it cannot be one.
                         AppRow(
                           label: l10n.confirmFixedSwitch,
                           subtitle: _qr.isOneTime ? l10n.qrOneTime : null,
@@ -272,11 +236,10 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                       ],
                     ),
                   ),
-                  if (_showErrors && _categoryId == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                 ],
               ),
             ),
-            // "Đã trả" records the payment as made, with no bank app; it is the main action when there is no bank to open.
+            // "Paid" records the payment as made, with no bank app; it is the main action when there is no bank to open.
             AppBottomActions(
               actions: <Widget>[
                 AppButton(
@@ -286,7 +249,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                   onPressed: _saving ? null : () => _markPaid(walletId, categories),
                 ),
                 if (payBank != null)
-                  AppButton(label: l10n.confirmPayButton(payBank.name), icon: AppIcons.bank, onPressed: _saving ? null : () => _pay(walletId, categories)),
+                  AppButton(label: l10n.confirmPayButton, icon: AppIcons.bank, onPressed: _saving ? null : () => _pay(walletId, categories)),
               ],
             ),
           ],
@@ -405,7 +368,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     }
   }
 
-  /// "Đã trả": saved as paid now, no bank app and no "did you pay?" afterwards. A fixed bill's period is closed with it.
+  /// "Paid": saved as paid now, no bank app and no "did you pay?" afterwards. A fixed bill's period is closed with it.
   Future<void> _markPaid(String walletId, List<Category> categories) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = MoneyUtils.parse(_amount.text) ?? 0;
@@ -456,9 +419,8 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     }
   }
 
-  /// No bank app takes a transfer through a public link (Zalo's autofill is a private partner deal), but every one reads
-  /// a VietQR from Photos. So the code, with the amount the user settled on, goes to Recents first; in the bank app
-  /// Quét QR → Ảnh fills in bank, account, holder and amount. Add-only Photos access, asked here the first time.
+  /// No bank app takes a transfer link, but every one reads a VietQR from Photos, so the code with its amount goes there.
+  /// In the bank app Scan QR → Photo fills in the rest. Add-only Photos access is asked here the first time.
   Future<bool> _qrToPhotos(int amount) async {
     final String? payload = VietQrBuilder.forPayment(_qr, amount);
 
@@ -592,47 +554,6 @@ class _PayeeValue extends StatelessWidget {
         text,
         textAlign: TextAlign.end,
         style: AppTypography.bodyStrong(palette).copyWith(color: muted ? palette.muted : palette.ink, fontFeatures: tabular ? AppTypography.tabular : null),
-      ),
-    );
-  }
-}
-
-/// The picked category as the grid shows it: its icon in its colour, on a wash of that colour, then its name.
-class _CategoryValue extends StatelessWidget {
-  const _CategoryValue({required this.category});
-
-  final Category category;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final Color colour = palette.categoryColor(category.iconKey, tone: category.tone);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colour.withValues(alpha: AppPalette.washOpacity),
-          borderRadius: BorderRadius.circular(AppSpacing.rPill),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12, vertical: AppSpacing.h4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              AppIcon(AppIcons.forCategory(category.iconKey), size: AppIconSize.small, color: colour),
-              SizedBox(width: AppSpacing.w4),
-              Flexible(
-                child: Text(
-                  category.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodyStrong(palette).copyWith(color: palette.ink),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

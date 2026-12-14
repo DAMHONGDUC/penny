@@ -12,6 +12,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/widgets/app_bottom_actions.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
@@ -20,6 +22,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
+import '../../transactions/presentation/widgets/transaction_cards.dart';
 import '../domain/budget.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
@@ -35,29 +38,14 @@ class BudgetScreen extends ConsumerStatefulWidget {
 }
 
 class _BudgetScreenState extends ConsumerState<BudgetScreen> {
-  final TextEditingController _custom = TextEditingController();
-
   /// How long after the last digit a typed amount is saved.
   static const Duration typingPause = Duration(milliseconds: 700);
 
   Timer? _pause;
 
   @override
-  void initState() {
-    super.initState();
-    // The big field shows the saved limit in ink, not as a grey hint.
-    ref.listenManual<AsyncValue<BudgetSettings>>(budgetSettingsProvider, (AsyncValue<BudgetSettings>? _, AsyncValue<BudgetSettings> next) {
-      final int? amount = next.value?.dailyAmount;
-      final String text = amount == null ? '' : MoneyUtils.format(amount);
-
-      if (_custom.text != text) _custom.text = text;
-    }, fireImmediately: true);
-  }
-
-  @override
   void dispose() {
     _pause?.cancel();
-    _custom.dispose();
     super.dispose();
   }
 
@@ -76,6 +64,12 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppHeaderBar(title: l10n.budgetTitle, large: true),
+      // Removing the budget is a delete: a red button in the bottom actions, shown while a budget is set.
+      bottomNavigationBar: settings.isOn
+          ? AppBottomActions(
+              actions: <Widget>[AppButton(label: l10n.budgetOff, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: () => _turnOff(settings))],
+            )
+          : null,
       body: SafeArea(
         top: false,
         child: AppRefresh(
@@ -85,21 +79,20 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             physics: AppRefresh.physics,
             padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
             children: <Widget>[
-              // Saves a moment after the last digit: the number keyboard has no Return key to submit with.
-              AppAmountInput(controller: _custom, label: l10n.budgetDailyMax, onChanged: (String _) => _typed()),
-              SizedBox(height: AppSpacing.h16),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: AppSpacing.w8,
-                runSpacing: AppSpacing.h8,
-                children: <Widget>[
-                  for (final int amount in BudgetMath.quickPicks)
-                    Semantics(
-                      label: '${MoneyUtils.format(amount)}${l10n.currencySuffix}',
-                      excludeSemantics: true,
-                      child: AppChoiceChip(label: _short(l10n, amount), selected: settings.dailyAmount == amount, onTap: () => _setAmount(settings, amount)),
-                    ),
-                ],
+              // The shared amount card, with the daily budget's ready amounts as chips under the figure. A typed amount
+              // saves a moment after the last digit (the number keyboard has no Return key), or when the field is left.
+              TransactionAmountCard(
+                title: l10n.budgetDailyMax,
+                amount: settings.dailyAmount ?? 0,
+                amountKind: AmountKind.plain,
+                showEditIcon: settings.isOn,
+                onChanged: _typed,
+                onCommit: (int amount) {
+                  _pause?.cancel();
+                  unawaited(_saveTyped(amount));
+                },
+                suggestions: BudgetMath.quickPicks,
+                onSuggestion: (int amount) => _setAmount(settings, amount),
               ),
               if (today != null) ...<Widget>[SizedBox(height: AppSpacing.h20), _TodayCard(today: today)],
               SizedBox(height: AppSpacing.sectionGap),
@@ -169,28 +162,12 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                   ],
                 ),
               ),
-              if (settings.isOn) ...<Widget>[
-                SizedBox(height: AppSpacing.h24),
-                Center(
-                  child: TextButton(
-                    onPressed: () => _turnOff(settings),
-                    child: Text(l10n.budgetOff, style: AppTypography.caption(palette).copyWith(color: palette.danger)),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
   }
-
-  /// "300k", "1 tr": the chips stay on one line.
-  String _short(AppLocalizations l10n, int amount) =>
-      amount >= _million ? l10n.budgetChipMillion(amount ~/ _million) : l10n.budgetChipThousand(amount ~/ _thousand);
-
-  static const int _thousand = 1000;
-  static const int _million = 1000000;
 
   /// Categories left out, as chips in a sheet; each tap saves.
   Future<void> _pickExcluded(List<Category> categories) => AppSheet(
@@ -224,24 +201,25 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         ),
       ).show<void>(context);
 
-  void _typed() {
+  void _typed(int amount) {
     _pause?.cancel();
-    _pause = Timer(typingPause, () async {
-      final BudgetSettings settings = ref.read(budgetSettingsProvider).value ?? const BudgetSettings();
-      final int? amount = MoneyUtils.parse(_custom.text);
+    _pause = Timer(typingPause, () => _saveTyped(amount));
+  }
 
-      if (amount == null || amount <= 0 || amount == settings.dailyAmount) return;
+  /// A typed amount, once the typing pauses or the field is left; 0 and the saved amount change nothing.
+  Future<void> _saveTyped(int amount) async {
+      final BudgetSettings settings = ref.read(budgetSettingsProvider).value ?? const BudgetSettings();
+
+    if (amount <= 0 || amount == settings.dailyAmount) return;
       await _save(settings.copyWith(dailyAmount: amount));
       if (!settings.isOn && settings.notify && mounted) await PermissionGuard.ensure(context, ref, AppPermission.notifications);
-    });
   }
 
   Future<void> _setAmount(BudgetSettings settings, int amount) async {
     _pause?.cancel();
     final bool wasOff = !settings.isOn;
 
-    FocusManager.instance.primaryFocus?.unfocus();
-    _custom.text = MoneyUtils.format(amount);
+    if (amount == settings.dailyAmount) return;
     await _save(settings.copyWith(dailyAmount: amount));
     if (wasOff && settings.notify && mounted) await PermissionGuard.ensure(context, ref, AppPermission.notifications);
   }

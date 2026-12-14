@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_style.dart';
 import '../theme/app_typography.dart';
 import 'app_glass.dart';
+import 'app_info_sheet.dart';
 import 'app_primitives.dart';
 
 /// One option of an [AppSegmented]: a short label, no icon, so every segmented control reads the same.
@@ -19,9 +21,8 @@ final class AppSegment<T> {
   final String label;
 }
 
-/// The one segmented control (Chi / Thu, chart picker, theme mode): the same track, pill size, text and feedback everywhere.
-/// Tap a segment, or slide a finger along the track: the white thumb follows the finger, the segment under it is picked
-/// as it passes, and on release the thumb settles on that segment — like a switch.
+/// The one segmented control: the same track, pill size, text and feedback everywhere.
+/// Tap a segment or slide along the track; the thumb follows the finger and settles on release, like a switch.
 class AppSegmented<T> extends StatefulWidget {
   const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.shrinkWrap = false});
 
@@ -133,8 +134,8 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
     final List<Rect>? rects = _rects;
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
 
-    // Every label of the control at one size: each pill gets its label's natural width plus an equal share of what is
-    // left, and only a control too narrow for its labels shrinks them, all by the same factor.
+    // Every pill at one width and every label at one size; full width splits evenly, shrink-wrapped fits the widest label.
+    // Only a control too narrow for its widest label shrinks the labels, all by one factor.
     final Widget labels = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final TextStyle style = AppTypography.bodyStrong(palette);
@@ -144,10 +145,13 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
           for (final AppSegment<T> segment in widget.segments)
             (TextPainter(text: TextSpan(text: segment.label, style: style), textDirection: Directionality.of(context), textScaler: scaler, maxLines: 1)..layout()).width,
         ];
-        final double natural = textWidths.fold<double>(0, (double sum, double w) => sum + w) + inset * textWidths.length;
+        final int count = textWidths.length;
+        final double widest = textWidths.fold<double>(0, math.max);
         final double available = constraints.maxWidth;
-        final double scale = available.isFinite && natural > available ? ((available - inset * textWidths.length) / (natural - inset * textWidths.length)).clamp(0.5, 1) : 1;
-        final double extra = !widget.shrinkWrap && available.isFinite && natural < available ? (available - natural) / textWidths.length : 0;
+        final double scale = available.isFinite && (widest + inset) * count > available ? ((available / count - inset) / widest).clamp(0.5, 1) : 1;
+        final double natural = widest * scale + inset;
+        // Never wider than the track: a full-width control always splits it evenly.
+        final double pill = !available.isFinite ? natural : (widget.shrinkWrap ? math.min(natural, available / count) : available / count);
 
         return Row(
           mainAxisSize: widget.shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
@@ -158,7 +162,7 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
                 segment: segment,
                 selected: segment.value == widget.selected,
                 paintBackground: rects == null,
-                width: textWidths[index] * scale + inset + extra,
+                width: pill,
                 fontScale: scale,
                 onTap: () => widget.onChanged(segment.value),
               ),
@@ -200,7 +204,7 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
       ),
     );
 
-    if (context.look.glass) return AppGlass(borderRadius: radius, tint: palette.glassTrack, shadow: GlassShadow.none, child: track);
+    if (context.look.glass) return AppGlass(borderRadius: radius, tint: palette.glassTrack, child: track);
 
     return DecoratedBox(decoration: BoxDecoration(color: palette.segment, borderRadius: radius), child: track);
   }
@@ -306,17 +310,47 @@ class AppRow extends StatelessWidget {
   }
 }
 
-/// Small caps header above a group ("BẢO MẬT").
+/// Sentence-case header above a group ("Security").
 class AppSectionHeader extends StatelessWidget {
-  const AppSectionHeader(this.text, {super.key});
+  const AppSectionHeader(this.text, {super.key, this.info, this.action});
 
   final String text;
 
+  /// The group's explanation, behind an info icon right after the header; never a paragraph under the group.
+  final AppInfoButton? info;
+
+  /// A control for the whole group, such as Edit, at the header's far end.
+  final Widget? action;
+
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
-        child: Text(text, style: AppTypography.overline(context.palette)),
-      );
+  Widget build(BuildContext context) {
+    final Widget label = Text(text, style: AppTypography.overline(context.palette));
+
+    final Widget title = switch (info) {
+      final AppInfoButton button => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(child: label),
+          button,
+        ],
+      ),
+      null => label,
+    };
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
+      child: switch (action) {
+        final Widget control => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Flexible(child: title),
+            control,
+          ],
+        ),
+        null => title,
+      },
+    );
+  }
 }
 
 /// Platform switch in the app's colours.
@@ -358,9 +392,13 @@ class AppDimmed extends StatelessWidget {
 
 /// A pill that toggles on its own, for multi-select choices; the check icon marks it on.
 class AppChoiceChip extends StatelessWidget {
-  const AppChoiceChip({super.key, required this.label, required this.selected, required this.onTap, this.leading});
+  const AppChoiceChip({super.key, required this.label, required this.selected, required this.onTap, this.leading, this.fill = false});
 
   final String label;
+
+  /// Takes the width it is given and centres its content in tighter padding: for equal chips across a row, where the
+  /// check a picked chip gains must not change the row.
+  final bool fill;
 
   /// Drawn before the label, such as a wallet's logo.
   final Widget? leading;
@@ -388,13 +426,23 @@ class AppChoiceChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16),
+              padding: EdgeInsets.symmetric(horizontal: fill ? AppSpacing.w8 : AppSpacing.w16),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   if (selected) ...<Widget>[AppIcon(AppIcons.check, size: AppIconSize.small, color: palette.primary), SizedBox(width: AppSpacing.w4)],
                   if (leading case final Widget mark) ...<Widget>[mark, SizedBox(width: AppSpacing.w8)],
-                  Text(label, style: AppTypography.captionStrong(palette).copyWith(color: selected ? palette.ink : palette.muted)),
+                  // A filled chip shrinks a label that cannot fit (large text sizes) instead of wrapping the row.
+                  if (fill)
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label, maxLines: 1, style: AppTypography.captionStrong(palette).copyWith(color: selected ? palette.ink : palette.muted)),
+                      ),
+                    )
+                  else
+                    Text(label, style: AppTypography.captionStrong(palette).copyWith(color: selected ? palette.ink : palette.muted)),
                 ],
               ),
             ),

@@ -14,9 +14,8 @@ final class GlassTab {
   final String label;
 }
 
-/// The iOS 26 tab bar: a clear glass capsule, the selected tab under a lighter lens that slides between
-/// tabs. Dragging across the bar carries the lens; lifting the finger opens that tab. [center] sits in the
-/// middle slot (the scan button); the lens passes over it and never stops there.
+/// The iOS 26 tab bar: a glass capsule with a lens over the selected tab; dragging carries the lens, lifting opens that tab.
+/// [center] (the scan button) sits in the middle slot; the lens passes over it and never stops there.
 class GlassTabBar extends StatefulWidget {
   const GlassTabBar({super.key, required this.tabs, required this.selected, required this.onSelect, required this.center});
 

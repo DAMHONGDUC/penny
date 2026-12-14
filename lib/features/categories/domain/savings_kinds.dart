@@ -1,4 +1,4 @@
-/// Which categories are Tiết kiệm and which are Đầu tư: the default category, or any with its icon. Only these
+/// Which categories are Savings and which are Investing: the default category, or any with its icon. Only these
 /// feed the savings and investing goals, and the balance card shows them apart.
 abstract final class SavingsKinds {
   static const String savingsKey = 'savings';

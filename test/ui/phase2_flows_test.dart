@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/theme/app_icons.dart';
+import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import 'package:penny/features/fixed_bills/domain/saved_qr.dart';
@@ -45,6 +46,11 @@ void main() {
     await TestApp.settle(tester);
     expect(find.textContaining('Hôm nay'), findsOneWidget);
     expect(find.textContaining('còn 300.000 đ'), findsOneWidget);
+    // The amounts sit on their own line under "Hôm nay", above the line that says what is left.
+    final double title = tester.getTopLeft(find.text('Hôm nay')).dy;
+    final double amounts = tester.getTopLeft(find.textContaining('/ 300.000', findRichText: true)).dy;
+    expect(amounts, greaterThan(title));
+    expect(amounts, lessThan(tester.getTopLeft(find.textContaining('còn 300.000 đ')).dy));
     await app.close(tester);
   });
 
@@ -53,7 +59,7 @@ void main() {
 
     await tester.tap(find.text('Đặt ngân sách ngày'));
     await TestApp.settle(tester);
-    await tester.tap(find.text('MỖI NGÀY TỐI ĐA'));
+    await tester.tap(find.text('Số tiền mỗi ngày'));
     await tester.enterText(find.byType(EditableText), '250000');
     await tester.pump(const Duration(seconds: 1));
     await TestApp.settle(tester);
@@ -159,23 +165,24 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('a fixed bill saves without a QR code, its day picked on the screen', (WidgetTester tester) async {
+  testWidgets('a new fixed bill has the detail\'s cards and no QR, its day picked in a sheet', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.fixedBill);
+    expect(find.text('Chưa có mã QR'), findsNothing);
     await tester.enterText(find.widgetWithText(TextField, 'Ví dụ: Tiền nhà'), 'Internet');
     await tester.pumpAndSettle();
-    // The day opens a wheel sheet: the wheel moves to 3 and Lưu keeps it.
-    await TestApp.scrollTo(tester, find.text('Ngày'));
-    await tester.tap(find.text('Ngày'));
+    // The due row opens a wheel sheet: the wheel moves to 3 and Lưu keeps it.
+    await TestApp.scrollTo(tester, find.text('Hạn'));
+    await tester.tap(find.text('Hạn'));
     await tester.pumpAndSettle();
     final ListWheelScrollView wheel = tester.widget<ListWheelScrollView>(find.byType(ListWheelScrollView));
     (wheel.controller! as FixedExtentScrollController).jumpToItem(2);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu').last);
     await tester.pumpAndSettle();
-    expect(find.text('Ngày 3'), findsOneWidget);
-    await tester.tap(find.text('Lưu khoản cố định'));
+    expect(find.text('Ngày 3 mỗi tháng'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Lưu'));
     await TestApp.settle(tester);
 
     final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
@@ -223,6 +230,45 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('Hoàn tác takes back the period: its transaction goes and the item is unreceived again', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+    final DateTime now = DateTime.now();
+    final String month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary().paidFor(month, amount: 25000000)));
+    await tester.runAsync(
+      () => LocalTransactionRepository(app.db).add(
+        TransactionDraft(
+          kind: CategoryKind.income,
+          amount: 25000000,
+          categoryId: 'salary',
+          categoryName: 'Lương',
+          categoryIcon: 'salary',
+          categoryRole: CategoryRole.spending,
+          walletId: 'cash',
+          note: '',
+          occurredAt: now,
+          savedQrId: 's1',
+        ),
+      ),
+    );
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    // Both actions while the period is paid: undo beside "received".
+    expect(find.text('Đã thu'), findsOneWidget);
+    await tester.tap(find.text('Hoàn tác'));
+    await TestApp.settle(tester);
+
+    final List<TransactionRecord> left = (await tester.runAsync(() => LocalTransactionRepository(app.db).watchMonth(month).first))!;
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(left, isEmpty);
+    expect(bill!.lastPaidPeriod, isNull);
+    expect(bill.useCount, 0);
+    // Nothing left to take back, so the undo goes; the screen stays open.
+    expect(find.text('Hoàn tác'), findsNothing);
+    expect(find.text('Đã thu'), findsOneWidget);
+    await app.close(tester);
+  });
+
   testWidgets('a fixed income saved from the form keeps its kind and no code', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
@@ -232,7 +278,7 @@ void main() {
     expect(find.text('Nhận vào'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Ví dụ: Tiền nhà'), 'Lương');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lưu khoản cố định'));
+    await tester.tap(find.widgetWithText(AppButton, 'Lưu'));
     await TestApp.settle(tester);
 
     final List<SavedQr> saved = (await tester.runAsync(() => LocalSavedQrRepository(app.db).all()))!;
@@ -256,15 +302,15 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the detail edits a field in place, with no sheet, and saves it at once', (WidgetTester tester) async {
+  testWidgets('the source is picked in a sheet and saved at once', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
     await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
     await tester.tap(find.text('Nhận vào'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
-    await tester.tap(find.text('Vietcombank'));
+    await TestApp.settle(tester);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Vietcombank')));
     await TestApp.settle(tester);
 
     final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
@@ -285,12 +331,13 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the name, description, amount and per-period amount carry a pencil, and the description is saved when left', (WidgetTester tester) async {
+  testWidgets('the name, description and amount card carry a pencil, and the description is saved when left', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
     await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
-    expect(find.byIcon(AppIcons.edit), findsNWidgets(4));
+    // The per-period amount in the info card is shown only; the amount card is where it is typed.
+    expect(find.byIcon(AppIcons.edit), findsNWidgets(3));
     await tester.enterText(find.widgetWithText(TextField, 'Mô tả (không bắt buộc)'), 'Công ty A');
     FocusManager.instance.primaryFocus?.unfocus();
     await TestApp.settle(tester);
@@ -300,17 +347,27 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the category is picked in a sheet', (WidgetTester tester) async {
+  testWidgets('the amount typed on the amount card is the saved per-period amount', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
     await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
-    await tester.tap(find.text('Danh mục'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    await tester.tap(find.text('Freelancer').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Lưu').last);
+    await tester.enterText(find.byType(EditableText).first, '30000000');
+    await tester.pump(const Duration(seconds: 1));
+    await TestApp.settle(tester);
+
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(bill!.amount, 30000000);
+    await app.close(tester);
+  });
+
+  testWidgets('the category is picked in place, in its own card', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    await TestApp.scrollTo(tester, find.text('Freelancer'));
+    await tester.tap(find.text('Freelancer'));
     await TestApp.settle(tester);
 
     final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));

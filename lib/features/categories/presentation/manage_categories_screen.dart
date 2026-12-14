@@ -22,6 +22,7 @@ import '../domain/entities/category.dart';
 import '../domain/enums/category_enums.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_info_sheet.dart';
 import 'category_badge.dart';
 import 'category_grid.dart';
 import 'category_tone_picker.dart';
@@ -38,7 +39,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   CategoryKind _kind = CategoryKind.expense;
 
   /// Edit mode, as on the iOS home screen: tiles wiggle, each has a hide (or show) button, and a tile moves as soon
-  /// as it is dragged. Entered with "Sửa" or by holding a tile; left with "Xong".
+  /// as it is dragged. Entered with "Edit" or by holding a tile; left with "Done".
   bool _editing = false;
 
   String get _monthKey => MonthUtils.currentKey();
@@ -55,7 +56,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         title: l10n.categoriesTitle,
         large: true,
         actions: <Widget>[
-          if (!_editing) IconButton(tooltip: l10n.categoriesRestore, onPressed: _restore, icon: AppIcon(AppIcons.restore, color: palette.muted)),
+          // The grid has no section title: how it works sits behind the info icon beside the screen's title.
+          AppInfoButton(title: l10n.categoriesTitle, message: _editing ? l10n.categoriesEditHint : l10n.categoriesHint),
           TextButton(
             onPressed: () => setState(() => _editing = !_editing),
             child: Text(_editing ? l10n.categoriesDone : l10n.commonEdit, style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
@@ -64,8 +66,11 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
       ),
       bottomNavigationBar: AppBottomActions(
         actions: <Widget>[
+          // Restoring is off while editing, as the grid's own controls are in use then.
+          if (!_editing) AppButton(label: l10n.categoriesRestore, variant: AppButtonVariant.secondary, icon: AppIcons.restore, onPressed: _restore),
+          // Short labels: the pair shares the row, and the screen already says these are categories.
           AppButton(
-            label: l10n.catAdd,
+            label: l10n.addNewCategory,
             icon: AppIcons.add,
             onPressed: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
           ),
@@ -170,9 +175,8 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   }
 }
 
-/// The shown categories five per row as in the picker, then the hidden ones under "Đã ẩn". A tap opens a tile's
-/// actions. Holding a tile enters edit mode and lifts it; in edit mode the tiles wiggle, carry a hide (or show)
-/// button, and move as soon as they are dragged. The new order is saved once a tile is dropped.
+/// Shown categories five per row, then the hidden ones. A tap opens a tile's actions; holding one enters edit mode.
+/// In edit mode tiles wiggle, carry a hide or show button and move as soon as dragged; the order saves on drop.
 class _ReorderGrid extends StatefulWidget {
   const _ReorderGrid({
     required this.categories,
@@ -290,9 +294,8 @@ class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderSta
     }
   }
 
-  /// In edit mode a tile moves as soon as it is dragged, as on the iOS home screen; otherwise it has to be held
-  /// first, and holding it is what enters edit mode. A draggable builds its gesture recognizer once, so the two
-  /// kinds are told apart by key: switching modes builds a new one rather than keeping the old timing.
+  /// In edit mode a tile moves as soon as dragged; otherwise holding it enters edit mode.
+  /// The key differs per mode, so switching builds a new gesture recognizer with the right timing.
   Widget _draggable({required Category category, required BoxConstraints box, required Widget child}) {
     final Widget feedback = SizedBox(
       width: box.maxWidth,
@@ -326,7 +329,6 @@ class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderSta
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     final Map<String, Category> byId = <String, Category>{for (final Category c in widget.categories) c.id: c};
@@ -384,7 +386,6 @@ class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderSta
             ),
           ],
           SizedBox(height: AppSpacing.h16),
-          Text(widget.editing ? l10n.categoriesEditHint : l10n.categoriesHint, style: AppTypography.caption(palette)),
         ],
       ),
     );
@@ -398,15 +399,17 @@ class _Grid extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GridView.count(
+  Widget build(BuildContext context) => GridView(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         // The corner buttons reach past the first row's top edge.
         clipBehavior: Clip.none,
-        crossAxisCount: CategoryGrid.columns,
-        mainAxisSpacing: AppSpacing.h12,
-        crossAxisSpacing: AppSpacing.w4,
-        childAspectRatio: CategoryGrid.tileAspect,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: CategoryGrid.columns,
+          mainAxisSpacing: AppSpacing.h12,
+          crossAxisSpacing: AppSpacing.w4,
+          mainAxisExtent: CategoryGrid.tileExtent(context),
+        ),
         children: children,
       );
 }

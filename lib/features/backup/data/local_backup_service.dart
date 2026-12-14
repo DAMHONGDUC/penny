@@ -30,7 +30,8 @@ final class LocalBackupService implements BackupService {
   /// Values for columns a v1 backup does not carry.
   static const Map<String, Object?> transactionDefaultsV1 = <String, Object?>{'status': 'paid'};
   static const Map<String, Object?> categoryDefaultsV1 = <String, Object?>{'hidden': false};
-  static const Map<String, Object?> walletDefaultsV8 = <String, Object?>{'kind': 'standard'};
+  /// Before v8 a source had no kind; before v14 none was hidden.
+  static const Map<String, Object?> walletDefaultsV8 = <String, Object?>{'kind': 'standard', 'hidden': false};
 
   /// Before v10 a fixed bill had no kind (it was an expense); before v13 no description.
   static const Map<String, Object?> savedQrDefaults = <String, Object?>{'kind': 'expense', 'description': ''};

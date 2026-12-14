@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_round_icon.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -383,12 +384,7 @@ class _StoragePanel extends ConsumerWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Container(
-                  width: AppSpacing.rowIcon,
-                  height: AppSpacing.rowIcon,
-                  decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
-                  child: Center(child: AppIcon(AppIcons.phone, size: AppIconSize.small, color: palette.primary)),
-                ),
+                const AppRoundIcon(AppIcons.phone),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(
                   child: Column(

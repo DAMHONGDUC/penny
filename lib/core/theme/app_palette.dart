@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app_spacing.dart';
 import 'category_tone.dart';
 
 /// Every colour the app paints, one instance per brightness.
@@ -39,6 +38,12 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// A soft wash of a category's colour behind its icon in a list row.
   static const double washOpacity = 0.12;
 
+  /// The faint tint of an amount input's card in its amount's colour: enough to tell Chi from Thu, never read as colour.
+  static const double amountWashOpacity = 0.04;
+
+  /// The deeper tint of an amount card while its amount is typed, over its resting wash.
+  static const double amountFocusOpacity = 0.12;
+
   /// QR codes stay dark on white in both themes so every scanner reads them.
   static const Color qrPaper = Color(0xFFFFFFFF);
 
@@ -47,7 +52,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   static const Color onBrand = Color(0xFFFFFFFF);
   static const Color qrInk = Color(0xFF000000);
 
-  // A pure white page; cards (also white) read through their soft shadow and a hairline (see AppCard).
+  // A pure white page; cards (also white) read through a hairline (see AppCard); nothing casts a shadow.
   static const AppPalette light = AppPalette(
     background: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
@@ -161,20 +166,18 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// [tone] is the colour the user picked for the category; null follows [iconKey].
   Color categoryColor(String iconKey, {int? tone}) => categoryColors[CategoryTones.resolve(iconKey, tone)];
 
-  /// Shadow tint under cards, matched to ink rather than pure black.
   /// The colour of an amount; the sign and the fixed bill icon say the same without colour.
   Color amountColor({required bool income, bool fixedBill = false}) => income ? this.income : (fixedBill ? this.fixedBill : expense);
 
-  Color get shadow => ink.withValues(alpha: 0.06);
+  /// A card's surface faintly washed with [tone], such as an amount input's card in its amount's colour.
+  Color amountWash(Color tone) => Color.alphaBlend(tone.withValues(alpha: amountWashOpacity), surface);
 
-  /// The one soft shadow under cards and the round header buttons alike.
-  List<BoxShadow> get cardShadow => <BoxShadow>[BoxShadow(color: shadow, blurRadius: AppSpacing.r24, offset: Offset(0, AppSpacing.h8))];
+  /// The warning yellow, such as the amount cap under an amount's title: the fixed-bill yellow, so the app keeps one yellow.
+  Color get warning => fixedBill;
 
   /// The faint wash over a card, row or tile while it is pressed (AppTheme turns the ripple off).
   Color get pressed => ink.withValues(alpha: 0.04);
 
-  /// Deeper shadow under the floating bottom bar.
-  Color get floatShadow => ink.withValues(alpha: 0.10);
 
   bool get _light => background.computeLuminance() > 0.5;
 

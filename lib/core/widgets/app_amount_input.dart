@@ -12,9 +12,8 @@ import 'app_edit_highlight.dart';
 import 'app_primitives.dart';
 import 'app_text_field.dart';
 
-/// What an amount is, which sets its sign and colour (owner's rule): money out is red with "−", money in green with
-/// "+", a fixed expense yellow with "−", a fixed income green with "+". [plain] is a figure that is not a flow
-/// (a limit, a target, a debt, a filter bound): no sign, the ink.
+/// What an amount is, which sets its sign and colour: out red with −, in green with +, fixed expense yellow with −.
+/// [plain] is a figure that is not a flow (a limit, target, debt or filter bound): no sign, in ink.
 enum AmountKind {
   expense,
   income,
@@ -59,9 +58,8 @@ enum AmountFieldSize {
   box,
 }
 
-/// The one amount input every screen goes through: the sign and colour of its [kind] up front, the figure grouped
-/// as it is typed, the currency after it, and at most [AmountInputFormatter.maxAmount]: a keystroke past that cap is
-/// refused. The cap is told by [maxCaption], always shown under the amount's title outside its card.
+/// The one amount input: the sign and colour of its [kind], the figure grouped as typed, then the currency.
+/// Capped at [AmountInputFormatter.maxAmount]; [maxCaption] states the cap beside the title.
 class AppAmountField extends StatefulWidget {
   const AppAmountField({
     super.key,
@@ -91,7 +89,7 @@ class AppAmountField extends StatefulWidget {
 
   final ValueChanged<String>? onChanged;
 
-  /// "Tối đa 999.999.999đ": the cap, in the warning yellow, under the amount's title outside its card.
+  /// The max caption: the cap, in the warning yellow, under the amount's title outside its card.
   static String maxCaption(BuildContext context) =>
       AppLocalizations.of(context).amountMax(MoneyUtils.format(AmountInputFormatter.maxAmount));
 
@@ -112,7 +110,7 @@ class _AppAmountFieldState extends State<AppAmountField> {
       ? style
       : style.copyWith(fontSize: (style.fontSize ?? 14) * scale);
 
-  /// How much the display type shrinks so "−999.999.999đ" fits [maxWidth]; 1 when it already fits.
+  /// How much the display type shrinks so the largest signed amount fits [maxWidth]; 1 when it already fits.
   double _fitScale(
     BuildContext context,
     TextStyle figure,
@@ -237,7 +235,7 @@ class _AppAmountFieldState extends State<AppAmountField> {
         ? AppTypography.title(palette).copyWith(color: color ?? palette.muted)
         : AppTypography.body(palette).copyWith(color: palette.muted);
 
-    // The display figure is sized so the largest amount allowed, sign and "đ" included, fits the room in full.
+    // The display figure is sized so the largest amount allowed, sign and currency sign included, fits the room in full.
     final Widget figureRow = display
         ? LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
@@ -263,9 +261,8 @@ class _AppAmountFieldState extends State<AppAmountField> {
   }
 }
 
-/// The big amount entry: an optional overline label, the signed amount in display type, the currency suffix.
-/// The whole block, label and suffix included and full width, is one tap target that opens the keyboard on the amount:
-/// the number alone is a small target while it still reads 0.
+/// The big amount entry: an optional label, the signed amount in display type, the currency suffix.
+/// The whole full-width block is one tap target that opens the keyboard on the amount.
 class AppAmountInput extends StatefulWidget {
   const AppAmountInput({
     super.key,
@@ -367,9 +364,8 @@ class _AppAmountInputState extends State<AppAmountInput> {
   }
 }
 
-/// A money row: the label on the left, the signed figure and "đ" at the end.
-/// A tap anywhere on the row opens the keyboard with the cursor after the last digit, so the small figure is never
-/// the only target.
+/// A money row: the label on the left, the signed figure and the currency sign at the end.
+/// A tap anywhere on the row opens the keyboard with the cursor after the last digit.
 class AppAmountRow extends StatefulWidget {
   const AppAmountRow({
     super.key,

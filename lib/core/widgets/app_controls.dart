@@ -21,9 +21,8 @@ final class AppSegment<T> {
   final String label;
 }
 
-/// The one segmented control (Chi / Thu, chart picker, theme mode): the same track, pill size, text and feedback everywhere.
-/// Tap a segment, or slide a finger along the track: the white thumb follows the finger, the segment under it is picked
-/// as it passes, and on release the thumb settles on that segment — like a switch.
+/// The one segmented control: the same track, pill size, text and feedback everywhere.
+/// Tap a segment or slide along the track; the thumb follows the finger and settles on release, like a switch.
 class AppSegmented<T> extends StatefulWidget {
   const AppSegmented({super.key, required this.segments, required this.selected, required this.onChanged, this.shrinkWrap = false});
 
@@ -135,9 +134,8 @@ class _AppSegmentedState<T> extends State<AppSegmented<T>> {
     final List<Rect>? rects = _rects;
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
 
-    // Every pill of the control at one width and every label at one size: a full-width control splits its width
-    // evenly; a shrink-wrapped one makes each pill as wide as the widest label. Only a control too narrow for its
-    // widest label shrinks the labels, all by the same factor.
+    // Every pill at one width and every label at one size; full width splits evenly, shrink-wrapped fits the widest label.
+    // Only a control too narrow for its widest label shrinks the labels, all by one factor.
     final Widget labels = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final TextStyle style = AppTypography.bodyStrong(palette);
@@ -312,7 +310,7 @@ class AppRow extends StatelessWidget {
   }
 }
 
-/// Small caps header above a group ("BẢO MẬT").
+/// Sentence-case header above a group ("Security").
 class AppSectionHeader extends StatelessWidget {
   const AppSectionHeader(this.text, {super.key, this.info});
 

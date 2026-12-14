@@ -66,13 +66,6 @@ class HomeScreen extends ConsumerWidget {
                 const Spacer(),
                 // The bell opens the Notifications screen and counts the unread ones.
                 const InboxBell(),
-                SizedBox(width: AppSpacing.w8),
-                // Search lives on Transactions; Home keeps the one action worth a shortcut, the camera alone (its label is for screen readers).
-                AppRoundButton(
-                  icon: AppIcons.camera,
-                  label: l10n.homeQuickBill,
-                  onTap: () => context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'),
-                ),
               ],
             ),
             if (ref.watch(demoDataProvider)) ...<Widget>[

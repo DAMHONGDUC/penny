@@ -2795,6 +2795,36 @@ abstract class AppLocalizations {
   /// **'Quét QR'**
   String get widgetScan;
 
+  /// Home screen widget: days left in this month, today included
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} ngày'**
+  String widgetDaysLeft(int count);
+
+  /// Home screen widget: what is left shared over the days left
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount}/ngày'**
+  String widgetPerDay(String amount);
+
+  /// Home screen widget: title over the bars of the last seven days' spending
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày qua'**
+  String get widgetWeekTitle;
+
+  /// Home screen widget: title over the fixed items due in the next days or overdue
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp đến hạn'**
+  String get widgetDueTitle;
+
+  /// Home screen widget: shown when no fixed item is due soon
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản nào sắp đến hạn'**
+  String get widgetNothingDue;
+
   /// Fixed bill form: error when the name is empty
   ///
   /// In vi, this message translates to:
@@ -3172,12 +3202,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.'**
   String get walletsReorderHint;
-
-  /// Time line of a transaction row made today, e.g. Hôm nay · 21:33; the dot parts them as it parts the date and time
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay · {time}'**
-  String transactionTodayAt(String time);
 
   /// Payment sources: hint in edit mode
   ///
@@ -3947,6 +3971,24 @@ abstract class AppLocalizations {
   /// **'Khác'**
   String get seedCategoryOtherIncome;
 
+  /// The seeded fixed income
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền lương'**
+  String get seedBillSalary;
+
+  /// The seeded fixed expense for rent
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền nhà trọ'**
+  String get seedBillRent;
+
+  /// The seeded fixed expense for the rented room's power and water
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền điện nước nhà trọ'**
+  String get seedBillRentUtilities;
+
   /// The seeded cash source
   ///
   /// In vi, this message translates to:
@@ -4037,6 +4079,12 @@ abstract class AppLocalizations {
   /// **'Chi cố định'**
   String get fixedTotalExpense;
 
+  /// Label of fixed income minus fixed expenses: what is left each period
+  ///
+  /// In vi, this message translates to:
+  /// **'Khả dụng'**
+  String get fixedTotalAvailable;
+
   /// Caption under the fixed totals
   ///
   /// In vi, this message translates to:
@@ -4114,6 +4162,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã hoàn tác, kỳ này chưa thu'**
   String get fixedUndoneReceived;
+
+  /// Title of the card listing fixed expenses
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản chi cố định'**
+  String get fixedExpenseListTitle;
+
+  /// Title of the card listing fixed incomes
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản thu cố định'**
+  String get fixedIncomeListTitle;
+
+  /// Fixed items list: how to reorder them
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Sửa hoặc giữ một khoản để đổi thứ tự.'**
+  String get fixedReorderHint;
+
+  /// Fixed items list in edit mode: how dragging works
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.'**
+  String get fixedReorderEditHint;
 }
 
 class _AppLocalizationsDelegate

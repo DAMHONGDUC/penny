@@ -1513,6 +1513,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get widgetScan => 'Quét QR';
 
   @override
+  String widgetDaysLeft(int count) {
+    return 'Còn $count ngày';
+  }
+
+  @override
+  String widgetPerDay(String amount) {
+    return '$amount/ngày';
+  }
+
+  @override
+  String get widgetWeekTitle => '7 ngày qua';
+
+  @override
+  String get widgetDueTitle => 'Sắp đến hạn';
+
+  @override
+  String get widgetNothingDue => 'Không có khoản nào sắp đến hạn';
+
+  @override
   String get fixedBillNeedName => 'Cần đặt tên';
 
   @override
@@ -1722,11 +1741,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get walletsReorderHint =>
       'Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.';
-
-  @override
-  String transactionTodayAt(String time) {
-    return 'Hôm nay · $time';
-  }
 
   @override
   String get walletsEditHint =>
@@ -2130,6 +2144,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seedCategoryOtherIncome => 'Khác';
 
   @override
+  String get seedBillSalary => 'Tiền lương';
+
+  @override
+  String get seedBillRent => 'Tiền nhà trọ';
+
+  @override
+  String get seedBillRentUtilities => 'Tiền điện nước nhà trọ';
+
+  @override
   String get seedWalletCash => 'Tiền mặt';
 
   @override
@@ -2175,6 +2198,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedTotalExpense => 'Chi cố định';
 
   @override
+  String get fixedTotalAvailable => 'Khả dụng';
+
+  @override
   String get fixedTotalsNote => 'Không tính khoản hỏi mỗi lần';
 
   @override
@@ -2213,4 +2239,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get fixedUndoneReceived => 'Đã hoàn tác, kỳ này chưa thu';
+
+  @override
+  String get fixedExpenseListTitle => 'Khoản chi cố định';
+
+  @override
+  String get fixedIncomeListTitle => 'Khoản thu cố định';
+
+  @override
+  String get fixedReorderHint => 'Bấm Sửa hoặc giữ một khoản để đổi thứ tự.';
+
+  @override
+  String get fixedReorderEditHint =>
+      'Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.';
 }

@@ -1520,6 +1520,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetScan => 'Scan QR';
 
   @override
+  String widgetDaysLeft(int count) {
+    return '$count days left';
+  }
+
+  @override
+  String widgetPerDay(String amount) {
+    return '$amount/day';
+  }
+
+  @override
+  String get widgetWeekTitle => 'Last 7 days';
+
+  @override
+  String get widgetDueTitle => 'Coming up';
+
+  @override
+  String get widgetNothingDue => 'Nothing due soon';
+
+  @override
   String get fixedBillNeedName => 'It needs a name';
 
   @override
@@ -1730,11 +1749,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get walletsReorderHint =>
       'Tap Edit or hold a source to change the order.';
-
-  @override
-  String transactionTodayAt(String time) {
-    return 'Today · $time';
-  }
 
   @override
   String get walletsEditHint =>
@@ -2139,6 +2153,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seedCategoryOtherIncome => 'Other';
 
   @override
+  String get seedBillSalary => 'Salary';
+
+  @override
+  String get seedBillRent => 'Rent';
+
+  @override
+  String get seedBillRentUtilities => 'Rent utilities';
+
+  @override
   String get seedWalletCash => 'Cash';
 
   @override
@@ -2184,6 +2207,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedTotalExpense => 'Fixed expenses';
 
   @override
+  String get fixedTotalAvailable => 'Available';
+
+  @override
   String get fixedTotalsNote => 'Items asked each time are left out';
 
   @override
@@ -2222,4 +2248,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fixedUndoneReceived => 'Undone: not received this period';
+
+  @override
+  String get fixedExpenseListTitle => 'Fixed expenses';
+
+  @override
+  String get fixedIncomeListTitle => 'Fixed income';
+
+  @override
+  String get fixedReorderHint =>
+      'Tap Edit or hold an item to change the order.';
+
+  @override
+  String get fixedReorderEditHint =>
+      'Drag to change the order. New items go to the end.';
 }

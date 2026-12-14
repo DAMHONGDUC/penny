@@ -75,18 +75,21 @@ class _AppAmountInputState extends State<AppAmountInput> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: <Widget>[
-                IntrinsicWidth(
-                  child: AppTextField(
-                    controller: widget.controller,
-                    focusNode: _focus,
-                    autofocus: widget.autofocus,
-                    plain: true,
-                    textAlign: TextAlign.center,
-                    hint: '0',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                    style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular, color: widget.color),
-                    onChanged: widget.onChanged,
+                // A figure wider than the room scrolls inside its field instead of pushing "đ" off the card.
+                Flexible(
+                  child: IntrinsicWidth(
+                    child: AppTextField(
+                      controller: widget.controller,
+                      focusNode: _focus,
+                      autofocus: widget.autofocus,
+                      plain: true,
+                      textAlign: TextAlign.center,
+                      hint: '0',
+                      keyboardType: TextInputType.number,
+                      inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
+                      style: AppTypography.display(palette).copyWith(fontFeatures: AppTypography.tabular, color: widget.color),
+                      onChanged: widget.onChanged,
+                    ),
                   ),
                 ),
                 SizedBox(width: AppSpacing.w4),

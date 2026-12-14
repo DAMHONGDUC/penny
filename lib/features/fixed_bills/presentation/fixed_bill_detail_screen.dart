@@ -13,6 +13,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_amount_input.dart';
@@ -29,13 +30,16 @@ import '../../../core/widgets/app_wheel_picker_sheet.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
+import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/presentation/category_badge.dart';
 import '../../categories/providers.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
+import '../../transactions/data/default_wallets.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
+import '../../transactions/presentation/widgets/category_picker_card.dart';
 import '../../transactions/presentation/widgets/transaction_edit_sheets.dart';
-import '../../wallets/presentation/wallet_chips.dart';
+import '../../wallets/providers.dart';
 import '../domain/reminder_planner.dart';
 import '../domain/saved_qr.dart';
 import '../providers.dart';
@@ -43,18 +47,16 @@ import 'due_date_sheets.dart';
 import 'fixed_bill_tile.dart';
 
 /// One recurring income or expense, every field edited in place and saved as soon as it changes.
-/// "Spent" / "Received" records this period.
+/// Without an [id] it adds a new one of [kind]: the same cards, kept as a draft until Save.
 class FixedBillDetailScreen extends ConsumerStatefulWidget {
-  const FixedBillDetailScreen({super.key, required this.id});
+  const FixedBillDetailScreen({super.key, this.id, this.kind = CategoryKind.expense});
 
-  final String id;
+  final String? id;
+  final CategoryKind kind;
 
   @override
   ConsumerState<FixedBillDetailScreen> createState() => _FixedBillDetailScreenState();
 }
-
-/// The one editor open under its row, if any.
-enum _Open { none, wallet }
 
 class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
@@ -71,7 +73,9 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
   /// The bill the fields were filled from; a newer one fills them again, except what the user is typing.
   SavedQr? _filledFrom;
-  _Open _open = _Open.none;
+
+  /// The new item being added; null on a saved one's detail.
+  late SavedQr? _draft = widget.id == null ? _newDraft() : null;
   Timer? _perPeriodSave;
   bool _showErrors = false;
   bool _saving = false;
@@ -100,7 +104,21 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     super.dispose();
   }
 
-  SavedQr? get _bill => (ref.read(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr b) => b.id == widget.id).firstOrNull;
+  SavedQr? get _bill => _draft ?? (ref.read(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr b) => b.id == widget.id).firstOrNull;
+
+  SavedQr _newDraft() => SavedQr(
+    id: IdUtils.newId(),
+    kind: widget.kind,
+    name: '',
+    iconKey: 'bills',
+    payload: '',
+    payeeName: '',
+    amountMode: AmountMode.last,
+    categoryId: '',
+    walletId: ref.read(defaultWalletProvider) ?? DefaultWallets.cashId,
+    repeat: BillRepeat.monthly,
+    createdAt: DateTime.now(),
+  );
 
   void _fill(SavedQr bill) {
     final SavedQr? before = _filledFrom;
@@ -117,13 +135,12 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     _amount.text = amount == null ? '' : MoneyUtils.format(amount);
   }
 
-  void _toggle(_Open open) => setState(() => _open = _open == open ? _Open.none : open);
-
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final SavedQr? bill = (ref.watch(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr b) => b.id == widget.id).firstOrNull;
+    final SavedQr? bill = _draft ?? (ref.watch(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr b) => b.id == widget.id).firstOrNull;
+    final bool adding = _draft != null;
 
     if (bill == null) {
       return Scaffold(
@@ -139,31 +156,39 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppHeaderBar(title: l10n.detailTitle),
+      appBar: AppHeaderBar(title: adding ? (bill.isIncome ? l10n.fixedIncomeAdd : l10n.fixedBillAdd) : l10n.detailTitle, close: adding),
       bottomNavigationBar: AppBottomActions(
         actions: <Widget>[
-          AppButton(label: l10n.commonDelete, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: _saving ? null : () => _delete(bill)),
+          if (adding)
+            AppButton(label: l10n.commonSave, onPressed: _saving ? null : () => _add(bill, categories))
+          else ...<Widget>[
+            AppButton(label: l10n.commonDelete, variant: AppButtonVariant.danger, icon: AppIcons.delete, onPressed: _saving ? null : () => _delete(bill)),
           AppButton(
             label: bill.isIncome ? l10n.fixedMarkReceived : l10n.fixedMarkSpent,
             icon: AppIcons.check,
             onPressed: _saving ? null : () => _record(bill, category, categories),
           ),
+          ],
         ],
       ),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
           children: <Widget>[
-            _AmountCard(bill: bill, controller: _amount, focusNode: _amountFocus, onChanged: () => setState(() {})),
-            if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
+            _AmountCard(bill: bill, controller: _amount, focusNode: _amountFocus, autofocus: adding, onChanged: () => setState(() {})),
+            if (_showErrors && missingAmount && !adding) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
             SizedBox(height: AppSpacing.h12),
-            _Summary(bill: bill, name: _name, nameFocus: _nameFocus, description: _description, descriptionFocus: _descriptionFocus),
+            _Summary(bill: bill, draft: adding, name: _name, nameFocus: _nameFocus, description: _description, descriptionFocus: _descriptionFocus),
+            SizedBox(height: AppSpacing.h12),
+            // The category in a card of its own; a tile saves the pick at once, the sheet can move the item to the other kind.
+            CategoryPickerCard(kind: bill.kind, at: DateTime.now(), selectedId: bill.categoryId, onSelected: (Category picked) => _pickCategory(bill, picked)),
+            if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
             SizedBox(height: AppSpacing.h12),
             AppCardSection(
               title: l10n.transactionInfoHeader,
-              child: Column(children: _infoRows(context, l10n, bill, category, categories, wallets)),
+              child: Column(children: _infoRows(context, l10n, bill, wallets)),
             ),
-            if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
+            if (_showErrors && adding && _name.text.trim().isEmpty) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.fixedBillNeedName)],
             // Only an item with a due date has reminders; they get a card of their own, always shown in full.
             if (bill.hasDeadline) ...<Widget>[
               SizedBox(height: AppSpacing.h12),
@@ -179,42 +204,20 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
   }
 
   /// Card 3: each row shows its value; a tap opens its editor right under it, and a choice there is saved at once.
-  List<Widget> _infoRows(BuildContext context, AppLocalizations l10n, SavedQr bill, Category? category, List<Category> categories, List<Wallet> wallets) {
-    final AppPalette palette = context.palette;
-
+  List<Widget> _infoRows(BuildContext context, AppLocalizations l10n, SavedQr bill, List<Wallet> wallets) {
     return <Widget>[
-      // The category is the one field picked in a sheet: the grid of the month's categories does not fit under a row.
-      _InfoRow(
-        label: l10n.detailCategory,
-        open: false,
-        onTap: () => _pickCategory(bill),
-        leading: category == null
-            ? null
-            : AppIcon(
-                AppIcons.forCategory(category.iconKey),
-                size: AppIconSize.small,
-                color: palette.categoryColor(category.iconKey, tone: category.tone),
-              ),
-        value: '${bill.isIncome ? l10n.addIncome : l10n.addExpense} · ${category?.name ?? l10n.confirmPickCategory}',
-        muted: category == null,
-      ),
-      const AppDivider(),
+      // The source is picked in a sheet, the same one the transaction detail uses.
       _InfoRow(
         label: bill.isIncome ? l10n.fixedReceiveInto : l10n.detailWallet,
-        open: _open == _Open.wallet,
-        onTap: () => _toggle(_Open.wallet),
+        open: false,
+        onTap: () => _pickWallet(bill, wallets),
         leading: WalletMark(walletId: bill.walletId, size: AppSpacing.walletMarkRow),
         value: wallets.where((Wallet w) => w.id == bill.walletId).firstOrNull?.name ?? bill.walletId,
       ),
-      if (_open == _Open.wallet)
-        WalletChips(
-          selectedId: bill.walletId,
-          onChanged: (String id) => _save(bill.copyWith(walletId: id)),
-        ),
       const AppDivider(),
       // Amount mode and repeat are picked in a sheet; the per-period amount is typed right on its row.
       _InfoRow(label: l10n.fixedAmountRow, open: false, onTap: () => _pickAmountMode(bill), value: _amountModeLabel(l10n, bill.amountMode)),
-      if (bill.amountMode != AmountMode.ask) ...<Widget>[
+      if (bill.amountMode != AmountMode.ask && _draft == null) ...<Widget>[
         const AppDivider(),
         AppAmountRow(label: l10n.fixedBillPerPeriod, controller: _perPeriod, kind: AmountKind.of(income: bill.isIncome, fixed: true), editable: true, onChanged: (String _) => _schedulePerPeriod()),
       ],
@@ -379,9 +382,15 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     alwaysUse24HourFormat: true,
   );
 
-  /// Every edit lands here: saved, reminders planned again. The list provider redraws the screen.
+  /// Every edit lands here: saved, reminders planned again; a new item's draft only changes until Save.
   Future<void> _save(SavedQr updated) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
+
+    if (_draft != null) {
+      setState(() => _draft = updated);
+
+      return;
+    }
 
     try {
       await ref.read(savedQrRepositoryProvider).save(updated);
@@ -403,7 +412,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     final SavedQr? bill = _bill;
     final String name = _name.text.trim();
 
-    if (bill == null) return;
+    if (bill == null || _draft != null) return;
     if (name.isEmpty) {
       _name.text = bill.name;
 
@@ -417,7 +426,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     final SavedQr? bill = _bill;
     final String description = _description.text.trim();
 
-    if (bill != null && description != bill.description) await _save(bill.copyWith(description: description));
+    if (bill != null && _draft == null && description != bill.description) await _save(bill.copyWith(description: description));
   }
 
   /// Typed amounts are saved once the user pauses, not on every digit.
@@ -431,12 +440,52 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     });
   }
 
-  /// The category sheet of the transaction screens; picking the other kind there moves the item to it.
-  Future<void> _pickCategory(SavedQr bill) async {
-    final Category? picked = await TransactionEditSheets.categoryFor(context, kind: bill.kind, at: DateTime.now(), selectedId: bill.categoryId);
+  /// The source sheet of the transaction screens.
+  Future<void> _pickWallet(SavedQr bill, List<Wallet> wallets) async {
+    final String? picked = await TransactionEditSheets.wallet(context, wallets, bill.walletId);
 
-    if (picked == null || !mounted || (picked.id == bill.categoryId && picked.kind == bill.kind)) return;
+    if (picked != null && picked != bill.walletId && mounted) await _save(bill.copyWith(walletId: picked));
+  }
+
+  /// A pick from the category card; one of the other kind moves the item to it.
+  Future<void> _pickCategory(SavedQr bill, Category picked) async {
+    if (picked.id == bill.categoryId && picked.kind == bill.kind) return;
     await _save(bill.copyWith(categoryId: picked.id, iconKey: picked.iconKey, kind: picked.kind));
+  }
+
+  /// Save on a new item: its name is needed; the first category of its kind stands in when none is picked.
+  Future<void> _add(SavedQr draft, List<Category> categories) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String name = _name.text.trim();
+    final Category? category = categories.where((Category c) => c.id == draft.categoryId).firstOrNull ?? categories.firstOrNull;
+
+    if (name.isEmpty || category == null) {
+      setState(() => _showErrors = true);
+      await AppMotion.failure();
+
+      return;
+    }
+    final DateTime now = DateTime.now();
+    final SavedQr bill = draft
+        .copyWith(name: name, description: _description.text.trim(), amount: MoneyUtils.parse(_amount.text), categoryId: category.id, iconKey: category.iconKey)
+        // Quarterly items count their cycle from the month they were set up in.
+        .withSchedule(draft.repeat, dueDay: draft.dueDay, dueDate: draft.repeat == BillRepeat.quarterly ? DateTime(now.year, now.month) : draft.dueDate);
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(savedQrRepositoryProvider).save(bill);
+      if (bill.hasDeadline && bill.remindOn && mounted) await PermissionGuard.ensure(context, ref, AppPermission.notifications);
+      await ref.read(billReminderServiceProvider).reschedule(l10n);
+      await AppMotion.success();
+      if (!mounted) return;
+      AppNotice(message: l10n.fixedBillSaved).show(context);
+      context.pop();
+    } catch (error) {
+      // Logged with its stack by the repository.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
   }
 
   Future<void> _delete(SavedQr bill) async {
@@ -503,9 +552,12 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
 /// Card 2, under the amount: the item's name and, under it, its optional description, each typed in place behind a pencil; then where it stands this period.
 class _Summary extends StatelessWidget {
-  const _Summary({required this.bill, required this.name, required this.nameFocus, required this.description, required this.descriptionFocus});
+  const _Summary({required this.bill, required this.draft, required this.name, required this.nameFocus, required this.description, required this.descriptionFocus});
 
   final SavedQr bill;
+
+  /// A new item: it has no period yet, so only its kind is shown under the name.
+  final bool draft;
   final TextEditingController name;
   final FocusNode nameFocus;
   final TextEditingController description;
@@ -516,10 +568,10 @@ class _Summary extends StatelessWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DateTime now = DateTime.now();
-    final bool paid = ReminderPlanner.paidThisPeriod(bill, now);
-    final DateTime? due = ReminderPlanner.nextUnpaidDue(bill, now);
+    final bool paid = !draft && ReminderPlanner.paidThisPeriod(bill, now);
+    final DateTime? due = draft ? null : ReminderPlanner.nextUnpaidDue(bill, now);
     final bool overdue = !paid && due != null && due.isBefore(DateTime(now.year, now.month, now.day));
-    final String? status = FixedBillTile.status(l10n, bill, now);
+    final String? status = draft ? null : FixedBillTile.status(l10n, bill, now);
 
     return AppCardSection(
       title: l10n.transactionTextHeader,
@@ -624,9 +676,10 @@ class _EditButton extends StatelessWidget {
 
 /// Card 1, first on the screen: this period's amount, titled above the card and typed in place behind a pencil inside it; a tap anywhere on the card puts the cursor in it.
 class _AmountCard extends StatelessWidget {
-  const _AmountCard({required this.bill, required this.controller, required this.focusNode, required this.onChanged});
+  const _AmountCard({required this.bill, required this.controller, required this.focusNode, required this.onChanged, this.autofocus = false});
 
   final SavedQr bill;
+  final bool autofocus;
   final TextEditingController controller;
   final FocusNode focusNode;
   final VoidCallback onChanged;
@@ -652,6 +705,7 @@ class _AmountCard extends StatelessWidget {
                 controller: controller,
                 kind: AmountKind.of(income: bill.isIncome, fixed: true),
                 focusNode: focusNode,
+                autofocus: autofocus,
                 textAlign: TextAlign.start,
                 onChanged: (String _) => onChanged(),
               ),

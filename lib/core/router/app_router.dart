@@ -20,7 +20,6 @@ import '../../features/categories/presentation/manage_categories_screen.dart';
 import '../../features/export/presentation/export_screen.dart';
 import '../../features/payment_methods/presentation/apple_pay_screen.dart';
 import '../../features/payment_methods/presentation/payment_methods_screen.dart';
-import '../../features/fixed_bills/presentation/fixed_bill_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bills_screen.dart';
 import '../../features/fixed_bills/presentation/fixed_bill_detail_screen.dart';
 import '../../features/lock/presentation/lock_screen.dart';
@@ -113,7 +112,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
             MaterialPage<void>(
           key: state.pageKey,
           fullscreenDialog: true,
-          child: FixedBillScreen(
+          child: FixedBillDetailScreen(
             id: state.uri.queryParameters[AppRoutes.idParam],
             kind: CategoryKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? CategoryKind.expense,
           ),

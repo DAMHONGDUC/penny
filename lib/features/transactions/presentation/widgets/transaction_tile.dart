@@ -9,26 +9,32 @@ import '../../../../core/utils/money_utils.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../payment_methods/presentation/wallet_mark.dart';
-import '../../../privacy/presentation/salary_masked.dart';
-import '../../../privacy/providers.dart';
 import '../../domain/entities/transaction_record.dart';
 
 /// One transaction (02): its title, a muted line with its source's mark and category, then the time with the photo mark.
 /// The amount ends the row; + and − carry the meaning, not colour alone. A fixed bill wears its repeat mark on the row icon.
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.record, this.onTap});
+  const TransactionTile({super.key, required this.record, this.onTap, this.showDay = true});
 
   final TransactionRecord record;
   final VoidCallback? onTap;
+
+  /// False under a day header, which already names the day: the row shows the time alone.
+  final bool showDay;
+
+  /// Where the row's text starts, past its icon: a divider between rows starts here.
+  static double get textIndent => AppSpacing.rowIcon + AppSpacing.w12;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     // Today says so before the time; any other day gives its date.
-    final String when = DateUtils.isSameDay(record.occurredAt, DateTime.now())
-        ? l10n.transactionTodayAt(AppDateFormats.time.format(record.occurredAt))
-        : AppDateFormats.dayTime.format(record.occurredAt);
+    final String when = !showDay
+        ? AppDateFormats.time.format(record.occurredAt)
+        : DateUtils.isSameDay(record.occurredAt, DateTime.now())
+            ? l10n.transactionTodayAt(AppDateFormats.time.format(record.occurredAt))
+            : AppDateFormats.dayTime.format(record.occurredAt);
 
     return InkWell(
       onTap: onTap,
@@ -52,7 +58,7 @@ class TransactionTile extends StatelessWidget {
                         ? null
                         : (icon: AppIcons.paid, colour: palette.income, label: l10n.statusPaid),
               ),
-              SizedBox(width: AppSpacing.w12),
+              SizedBox(width: textIndent - AppSpacing.rowIcon),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,13 +87,9 @@ class TransactionTile extends StatelessWidget {
                 ),
               ),
               SizedBox(width: AppSpacing.w8),
-              SalaryMasked(
-                salary: SalaryPrivacyController.isSalary(record),
-                hidden: Text('+${SalaryPrivacyController.dots}', style: AppTypography.amount(palette).copyWith(color: palette.income)),
-                child: Text(
-                  MoneyUtils.signed(record.amount, isIncome: record.isIncome),
-                  style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill)),
-                ),
+              Text(
+                MoneyUtils.signed(record.amount, isIncome: record.isIncome),
+                style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill)),
               ),
             ],
           ),

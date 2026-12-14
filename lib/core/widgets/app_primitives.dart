@@ -79,14 +79,20 @@ class AppEditIcon extends StatelessWidget {
 }
 
 /// A hairline across the card's whole width, between rows or parts of one card. It takes exactly the space it draws.
+/// [indent] starts it later, as under a list row's text rather than its icon.
 class AppDivider extends StatelessWidget {
-  const AppDivider({super.key});
+  const AppDivider({super.key, this.indent = 0});
+
+  final double indent;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: AppSpacing.hairline,
-        width: double.infinity,
-        child: ColoredBox(color: context.palette.line),
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsetsDirectional.only(start: indent),
+        child: SizedBox(
+          height: AppSpacing.hairline,
+          width: double.infinity,
+          child: ColoredBox(color: context.palette.line),
+        ),
       );
 }
 

@@ -1239,7 +1239,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.';
 
   @override
-  String get categoryMore => 'Khác';
+  String get categoryMore => 'Xem tất cả';
 
   @override
   String get categoryAllTitle => 'Tất cả danh mục';

@@ -2330,7 +2330,7 @@ abstract class AppLocalizations {
   /// Grid tile that opens every category in a sheet
   ///
   /// In vi, this message translates to:
-  /// **'Khác'**
+  /// **'Xem tất cả'**
   String get categoryMore;
 
   /// Title of the sheet listing every category

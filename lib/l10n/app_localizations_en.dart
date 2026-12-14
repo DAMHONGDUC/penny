@@ -1246,7 +1246,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till.';
 
   @override
-  String get categoryMore => 'More';
+  String get categoryMore => 'See all';
 
   @override
   String get categoryAllTitle => 'All categories';

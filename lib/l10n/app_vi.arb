@@ -1702,7 +1702,7 @@
   "@applePayLimits": {
     "description": "Apple Pay guide: limits"
   },
-  "categoryMore": "Khác",
+  "categoryMore": "Xem tất cả",
   "@categoryMore": {
     "description": "Grid tile that opens every category in a sheet"
   },

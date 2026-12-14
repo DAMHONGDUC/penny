@@ -126,6 +126,7 @@ abstract final class CloudRows {
         WalletDoc.kind: row.kind,
         WalletDoc.creditOwed: row.creditOwed,
         WalletDoc.creditOwedAt: CloudTime.write(row.creditOwedAt),
+        WalletDoc.hidden: row.hidden,
       };
 
   static WalletRow walletRow(String id, Map<String, Object?> data) => WalletRow(
@@ -135,6 +136,7 @@ abstract final class CloudRows {
         kind: data[WalletDoc.kind] as String? ?? 'standard',
         creditOwed: (data[WalletDoc.creditOwed] as num?)?.toInt(),
         creditOwedAt: CloudTime.read(data[WalletDoc.creditOwedAt]),
+        hidden: data[WalletDoc.hidden] as bool? ?? false,
       );
 
   static Map<String, Object?> savedQr(SavedQrRow row) => <String, Object?>{

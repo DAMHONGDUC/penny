@@ -62,6 +62,7 @@ final class LocalTransactionRepository implements TransactionRepository {
         kind: WalletKind.values.asNameMap()[row.kind] ?? WalletKind.standard,
         creditOwed: row.creditOwed,
         creditOwedAt: row.creditOwedAt,
+        hidden: row.hidden,
       );
 
   @override

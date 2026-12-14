@@ -96,6 +96,19 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
   }
 
   @override
+  Future<void> setHidden(String id, {required bool hidden}) async {
+    final Map<String, Object?> logData = <String, Object?>{'id': id, 'hidden': hidden};
+
+    try {
+      await (_db.update(_db.wallets)..where(($WalletsTable w) => w.id.equals(id))).write(WalletsCompanion(hidden: Value<bool>(hidden)));
+      AppLogger.info(LogFlow.wallets, 'set hidden', logData);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.wallets, 'set hidden failed', error, stackTrace, logData);
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> reorder(List<String> orderedIds) async {
     final Map<String, Object?> logData = <String, Object?>{'count': orderedIds.length};
 

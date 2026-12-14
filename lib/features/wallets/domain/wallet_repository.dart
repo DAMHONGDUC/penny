@@ -16,6 +16,9 @@ abstract interface class WalletRepository {
   /// "Cập nhật số dư": the card's debt is [owed] from now on; earlier spending and payments no longer move it.
   Future<void> setOwed(String cardId, int owed);
 
+  /// Takes a source out of the pickers, or puts it back; it stays listed on Nguồn tiền either way.
+  Future<void> setHidden(String id, {required bool hidden});
+
   /// Puts the sources in [orderedIds]' order everywhere they are listed or offered.
   Future<void> reorder(List<String> orderedIds);
 

@@ -45,6 +45,8 @@ final class TestApp {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final TestApp app = TestApp._(TestDatabase.open(), FakeNotificationGateway(), prefs);
 
+    await TestDatabase.dropStarterBills(app.db);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: <Override>[

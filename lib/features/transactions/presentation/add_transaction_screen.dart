@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/date_formats.dart';
+import 'widgets/category_picker_card.dart';
+import '../domain/category_suggest.dart';
 import '../../wallets/domain/wallet_group.dart';
 import '../../wallets/providers.dart';
 import '../../../core/logging/app_logger.dart';
@@ -63,7 +65,6 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
 }
 
 class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
-
   int _amount = 0;
   String _title = '';
   String _note = '';
@@ -78,6 +79,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   /// The credit card a card payment goes to.
   late String? _toWalletId = widget.toWalletId;
 
+  /// Recent transactions, read once: they rank the category chips and suggest one for the title.
+  List<TransactionRecord> _history = const <TransactionRecord>[];
+
+  /// The category came from a past transaction with the same title, not from the user; the row says so.
+  bool _suggested = false;
+
   @override
   void initState() {
     super.initState();
@@ -90,7 +97,44 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
     }
     if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
+    unawaited(_loadHistory());
   }
+
+  Future<void> _loadHistory() async {
+    final DateTime now = DateTime.now();
+
+    try {
+      final List<TransactionRecord> history = await ref.read(transactionRepositoryProvider).listBetween(now.subtract(CategorySuggest.lookBack), now);
+
+      if (!mounted) return;
+      setState(() => _history = history);
+      await _suggest();
+    } catch (error, stackTrace) {
+      // Only the hints are lost; the screen still works without them.
+      AppLogger.error(LogFlow.transactions, 'category hints not loaded', error, stackTrace);
+    }
+  }
+
+  /// Picks the category last used for this title, unless the user picked one.
+  Future<void> _suggest() async {
+    if (_category != null && !_suggested) return;
+    final (String title, String month, CategoryKind kind) = (_title, MonthUtils.keyOf(_date), _kind);
+    final List<Category> categories = await ref.read(monthCategoriesProvider((month, kind)).future);
+    final Category? hint = CategorySuggest.forTitle(_history, title, categories);
+
+    // The user may have picked or typed on while the list loaded.
+    if (!mounted || (title, month, kind) != (_title, MonthUtils.keyOf(_date), _kind) || (_category != null && !_suggested)) return;
+    setState(() {
+      _category = hint;
+      _suggested = hint != null;
+    });
+  }
+
+  void _pick(Category picked) => setState(() {
+    _kind = picked.kind;
+    _category = picked;
+    _suggested = false;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -122,16 +166,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h16),
                 children: <Widget>[
-                  TransactionTextCard(
-                    showEditIcon: false,
-                    title: _title,
-                    note: _note,
-                    onChanged: (String title, String note) => setState(() {
-                      _title = title;
-                      _note = note;
-                    }),
-                  ),
-                  SizedBox(height: AppSpacing.h12),
+                  // The amount first on every screen, the title and description under it.
                   TransactionAmountCard(
                     showEditIcon: false,
                     title: l10n.detailAmount,
@@ -140,26 +175,37 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     amountKind: AmountKind.of(income: _kind == CategoryKind.income),
                     autofocus: widget.photo == null,
                     onChanged: (int amount) => setState(() => _amount = amount),
-                    onKindChanged: (CategoryKind kind) => setState(() {
-                      _kind = kind;
-                      _category = null;
-                    }),
+                    onKindChanged: (CategoryKind kind) {
+                      setState(() {
+                        _kind = kind;
+                        _category = null;
+                        _suggested = false;
+                      });
+                      unawaited(_suggest());
+                    },
                   ),
                   if (_showErrors && missingAmount) ...<Widget>[SizedBox(height: AppSpacing.h4), Center(child: AppErrorLine(text: l10n.addAmountMissing))],
+                  SizedBox(height: AppSpacing.h12),
+                  TransactionTextCard(
+                    showEditIcon: false,
+                    title: _title,
+                    note: _note,
+                    onChanged: (String title, String note) {
+                      setState(() {
+                        _title = title;
+                        _note = note;
+                      });
+                      unawaited(_suggest());
+                    },
+                  ),
+                  SizedBox(height: AppSpacing.h12),
+                  // The category in a card of its own, above the other details.
+                  CategoryPickerCard(kind: _kind, at: _date, selectedId: category?.id, suggested: _suggested, onSelected: _pick),
+                  if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                   SizedBox(height: AppSpacing.h12),
                   TransactionInfoCard(
                     title: l10n.transactionInfoHeader,
                     rows: <Widget>[
-                      AppRow(
-                        label: l10n.detailCategory,
-                        onTap: () => _pickCategory(category),
-                        trailing: RowValue(
-                          category?.name ?? l10n.fixedBillPick,
-                          placeholder: category == null,
-                          icon: category == null ? null : AppIcons.forCategory(category.iconKey),
-                          iconColor: category == null ? null : palette.categoryColor(category.iconKey, tone: category.tone),
-                        ),
-                      ),
                       AppRow(
                         label: l10n.addWallet,
                         trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
@@ -193,7 +239,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         ),
                     ],
                   ),
-                  if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                 ],
               ),
             ),
@@ -245,19 +290,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     // Another month has its own category list, so the earlier pick may not exist there.
     setState(() {
       _date = picked;
-      if (otherMonth) _category = null;
+      if (otherMonth) {
+        _category = null;
+        _suggested = false;
+      }
     });
-  }
-
-  /// The category sheet the detail screen uses; its expense / income switch can change the kind too.
-  Future<void> _pickCategory(Category? current) async {
-    final Category? picked = await TransactionEditSheets.categoryFor(context, kind: _kind, at: _date, selectedId: current?.id);
-
-    if (picked == null || !mounted) return;
-    setState(() {
-      _kind = picked.kind;
-      _category = picked;
-    });
+    if (otherMonth) unawaited(_suggest());
   }
 
   Future<void> _save(String walletId, Category? category) async {

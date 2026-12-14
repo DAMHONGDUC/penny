@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -17,6 +16,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
+import '../../../core/utils/date_formats.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_amount_input.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
@@ -24,6 +24,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_card_section.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/app_wheel_picker_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -57,7 +58,6 @@ class FixedBillScreen extends ConsumerStatefulWidget {
 }
 
 class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
-  static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
 
   /// Reminder chips, in days before the due day.
   static const List<int> offsetChoices = <int>[3, 1, 0];
@@ -82,7 +82,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
   bool _saving = false;
   bool _showErrors = false;
 
-  /// Set by the first change to a saved bill; Lưu shows only then, so an untouched bill reads as a display.
+  /// Set by the first change to a saved bill; Save shows only then, so an untouched bill reads as a display.
   bool _dirty = false;
 
   /// The wheel open under its row, if any.
@@ -175,7 +175,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                           _QrCard(qr: _qr, onScan: _scan, onSave: _saveQr, onRemove: () => _change(() => _qr = null)),
                           SizedBox(height: AppSpacing.h12),
                         ],
-                        AppCard(
+                        AppCardSection(title: l10n.cardDetails,
                           child: Column(
                             children: <Widget>[
                               AppRow(
@@ -307,7 +307,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                                     trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: <Widget>[
-                                        Text(_dueDate == null ? l10n.fixedBillPick : _dateFormat.format(_dueDate!), style: AppTypography.bodyStrong(palette)),
+                                        Text(_dueDate == null ? l10n.fixedBillPick : AppDateFormats.day.format(_dueDate!), style: AppTypography.bodyStrong(palette)),
                                         SizedBox(width: AppSpacing.w4),
                                         AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
                                       ],

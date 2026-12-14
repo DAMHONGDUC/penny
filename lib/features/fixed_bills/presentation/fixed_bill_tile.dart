@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -21,8 +21,6 @@ import '../domain/saved_qr.dart';
 class FixedBillTile extends ConsumerWidget {
   const FixedBillTile({super.key, required this.bill, required this.onTap});
 
-  static final DateFormat _dueFormat = DateFormat('dd/MM');
-
   /// "Paid this period", "Due 05/01" or "Overdue since 05/01", in the bill's own words; null when it has no deadline.
   static String? status(AppLocalizations l10n, SavedQr bill, DateTime now) {
     final DateTime? due = ReminderPlanner.nextUnpaidDue(bill, now);
@@ -30,7 +28,7 @@ class FixedBillTile extends ConsumerWidget {
     if (ReminderPlanner.paidThisPeriod(bill, now)) return bill.isIncome ? l10n.fixedIncomeReceivedThisPeriod : l10n.fixedBillPaidThisPeriod;
     if (due == null) return null;
 
-    return due.isBefore(DateTime(now.year, now.month, now.day)) ? l10n.fixedOverdue(_dueFormat.format(due)) : l10n.fixedBillDueIn(_dueFormat.format(due));
+    return due.isBefore(DateTime(now.year, now.month, now.day)) ? l10n.fixedOverdue(AppDateFormats.dayShort.format(due)) : l10n.fixedBillDueIn(AppDateFormats.dayShort.format(due));
   }
 
   final SavedQr bill;
@@ -53,7 +51,7 @@ class FixedBillTile extends ConsumerWidget {
         ? (l10n.fixedOverdueStatus, AppStatusKind.danger)
         : (bill.isIncome ? l10n.fixedIncomeUnreceived : l10n.fixedBillUnpaid, AppStatusKind.neutral);
     // The due date always sits beside the source's mark: the next one after paying, the missed one while overdue.
-    final String? dueText = due == null ? null : l10n.fixedBillDueIn(_dueFormat.format(due));
+    final String? dueText = due == null ? null : l10n.fixedBillDueIn(AppDateFormats.dayShort.format(due));
 
     return InkWell(
       onTap: onTap,

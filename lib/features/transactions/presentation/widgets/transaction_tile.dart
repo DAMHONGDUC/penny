@@ -1,6 +1,6 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/utils/date_formats.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -18,9 +18,6 @@ import '../../domain/entities/transaction_record.dart';
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.record, this.onTap});
 
-  static final DateFormat _time = DateFormat('HH:mm');
-  static final DateFormat _dayTime = DateFormat('dd/MM · HH:mm');
-
   final TransactionRecord record;
   final VoidCallback? onTap;
 
@@ -30,8 +27,8 @@ class TransactionTile extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     // Today says so before the time; any other day gives its date.
     final String when = DateUtils.isSameDay(record.occurredAt, DateTime.now())
-        ? l10n.transactionTodayAt(_time.format(record.occurredAt))
-        : _dayTime.format(record.occurredAt);
+        ? l10n.transactionTodayAt(AppDateFormats.time.format(record.occurredAt))
+        : AppDateFormats.dayTime.format(record.occurredAt);
 
     return InkWell(
       onTap: onTap,
@@ -119,9 +116,8 @@ class _Mark extends StatelessWidget {
 /// The status badge on a row icon: what it shows, in which colour, and what screen readers say.
 typedef _Badge = ({IconData icon, Color colour, String label});
 
-/// 40 round on one neutral fill shared by every category; only the icon takes the category's colour, and money in
-/// stays green. A badge on its corner gives the status:
-/// verified when paid, a clock while waiting for confirmation.
+/// A 40 round neutral fill; only the icon takes the category's colour, and money in stays green.
+/// A corner badge gives the status: verified when paid, a clock while waiting for confirmation.
 class _RowIcon extends StatelessWidget {
   const _RowIcon({required this.iconKey, required this.tone, required this.income, this.badge});
 

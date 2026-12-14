@@ -60,6 +60,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       onboarded: ref.read(onboardedProvider),
       locked: ref.read(lockProvider).locked,
     ),
+    // No route is a full-screen dialog: iOS takes the back swipe away from those, and every screen keeps it.
     routes: <RouteBase>[
       GoRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) => const OnboardingScreen()),
       GoRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) => const LockScreen()),
@@ -78,7 +79,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.add,
-        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, fullscreenDialog: true, child: AddTransactionScreen(
+        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, child: AddTransactionScreen(
             photo: state.extra is Uint8List ? state.extra! as Uint8List : null,
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
             title: state.uri.queryParameters[AppRoutes.noteParam],
@@ -90,7 +91,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.scan,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
-          fullscreenDialog: true,
           child: ScanScreen(
             pick: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.pickMode,
             receipt: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.receiptMode,
@@ -101,7 +101,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.qrConfirm,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
-          fullscreenDialog: true,
           child: QrConfirmRoute(qr: state.extra is PaymentQr ? state.extra! as PaymentQr : null, savedQrId: state.uri.queryParameters[AppRoutes.idParam]),
         ),
       ),
@@ -110,7 +109,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         pageBuilder: (BuildContext _, GoRouterState state) =>
             MaterialPage<void>(
           key: state.pageKey,
-          fullscreenDialog: true,
           child: FixedBillDetailScreen(
             id: state.uri.queryParameters[AppRoutes.idParam],
             kind: CategoryKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? CategoryKind.expense,
@@ -147,7 +145,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         path: AppRoutes.addWallet,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
-          fullscreenDialog: true,
           child: AddWalletScreen(kind: WalletKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? WalletKind.standard),
         ),
       ),

@@ -346,22 +346,219 @@ class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderSta
                   builder: (BuildContext _, BoxConstraints box) => DragTarget<String>(
                     onWillAcceptWithDetails: (DragTargetDetails<String> _) {
                       _hover(category.id);
+
+                      return true;
+                    },
+                    builder: (BuildContext _, List<String?> _, List<dynamic> _) => _draggable(
+                      category: category,
+                      box: box,
+                      child: _Wiggle(
+                        animation: _wiggle,
+                        // Neighbours tilt opposite ways, as on iOS.
+                        direction: index.isEven ? 1 : -1,
+                        child: _ManageTile(
+                          category: category,
+                          onTap: () => widget.onTap(category),
+                          corner: widget.editing ? _CornerButton(hide: true, label: l10n.categoriesHide, onTap: () => widget.onToggleHidden(category)) : null,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              IconButton(
-                tooltip: category.hidden ? l10n.categoriesShow : l10n.categoriesHide,
-                onPressed: onToggleHidden,
-                icon: AppIcon(category.hidden ? AppIcons.hidden : AppIcons.visible, color: palette.muted),
-              ),
-              ReorderableDragStartListener(
-                index: index,
-                child: Padding(padding: EdgeInsets.all(AppSpacing.w12), child: AppIcon(AppIcons.drag, color: palette.faint)),
-              ),
             ],
           ),
+          if (hidden.isNotEmpty) ...<Widget>[
+            SizedBox(height: AppSpacing.sectionGap),
+            AppSectionHeader(l10n.categoriesHiddenHeader),
+            SizedBox(height: AppSpacing.h12),
+            _Grid(
+              children: <Widget>[
+                for (final Category category in hidden)
+                  _ManageTile(
+                    key: ValueKey<String>(category.id),
+                    category: category,
+                    onTap: () => widget.onTap(category),
+                    corner: widget.editing ? _CornerButton(hide: false, label: l10n.categoriesShow, onTap: () => widget.onToggleHidden(category)) : null,
+                  ),
+              ],
+            ),
+          ],
+          SizedBox(height: AppSpacing.h16),
+          Text(widget.editing ? l10n.categoriesEditHint : l10n.categoriesHint, style: AppTypography.caption(palette)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Five per row, with the picker's spacing and tile shape.
+class _Grid extends StatelessWidget {
+  const _Grid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => GridView.count(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        // The corner buttons reach past the first row's top edge.
+        clipBehavior: Clip.none,
+        crossAxisCount: CategoryGrid.columns,
+        mainAxisSpacing: AppSpacing.h12,
+        crossAxisSpacing: AppSpacing.w4,
+        childAspectRatio: CategoryGrid.tileAspect,
+        children: children,
+      );
+}
+
+/// Tilts [child] back and forth with [animation], which runs from -1 to 1 only in edit mode.
+class _Wiggle extends StatelessWidget {
+  const _Wiggle({required this.animation, required this.direction, required this.child});
+
+  final Animation<double> animation;
+  final int direction;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: animation,
+        child: child,
+        builder: (BuildContext _, Widget? tile) => RotationTransition(
+          turns: AlwaysStoppedAnimation<double>(animation.value * direction * _ReorderGrid.wiggleTurns),
+          child: tile,
         ),
+      );
+}
+
+/// A category as in the picker: its badge and name, with [corner] on the badge's top-left in edit mode.
+/// A hidden one is faded.
+class _ManageTile extends StatelessWidget {
+  const _ManageTile({super.key, required this.category, this.onTap, this.corner});
+
+  final Category category;
+  final VoidCallback? onTap;
+  final Widget? corner;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        Semantics(
+          button: true,
+          label: category.hidden ? '${category.name}, ${l10n.categoriesHidden}' : category.name,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Opacity(
+              opacity: category.hidden ? AppPalette.disabledOpacity : 1,
+              child: Column(
+                children: <Widget>[
+                  CategoryBadge(iconKey: category.iconKey, tone: category.tone),
+                  SizedBox(height: AppSpacing.h4),
+                  Text(category.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // Outside the badge's top-left corner, as on the iOS home screen.
+        if (corner case final Widget button) Positioned(top: -AppSpacing.h12, left: -AppSpacing.w8, child: button),
+      ],
+    );
+  }
+}
+
+/// The round button on a tile in edit mode: minus hides the category, plus shows it again.
+class _CornerButton extends StatelessWidget {
+  const _CornerButton({required this.hide, required this.label, required this.onTap});
+
+  final bool hide;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          AppMotion.selection();
+          onTap();
+        },
+        // The visible circle is small; the padding keeps the target finger-sized.
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.w4),
+          child: Container(
+            width: AppSpacing.w24,
+            height: AppSpacing.w24,
+            decoration: BoxDecoration(color: hide ? palette.muted : palette.income, shape: BoxShape.circle, border: Border.all(color: palette.surface, width: 2)),
+            child: Center(child: AppIcon(hide ? AppIcons.remove : AppIcons.add, size: AppIconSize.small, color: palette.surface)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _Action { rename, look, toggleHidden, earlier, later }
+
+/// What can be done to one category, under its badge and name.
+class _ActionSheet extends StatelessWidget {
+  const _ActionSheet({required this.category, required this.first, required this.last});
+
+  final Category category;
+  final bool first;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    Widget item(_Action action, IconData icon, String label) => InkWell(
+          onTap: () => context.pop(action),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: AppSpacing.rowHeight),
+            child: Row(
+              children: <Widget>[
+                AppIcon(icon, color: palette.muted),
+                SizedBox(width: AppSpacing.w16),
+                Expanded(child: Text(label, style: AppTypography.body(palette))),
+              ],
+            ),
+          ),
+        );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              CategoryBadge(iconKey: category.iconKey, tone: category.tone),
+              SizedBox(width: AppSpacing.w12),
+              Expanded(child: Text(category.name, style: AppTypography.title(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          SizedBox(height: AppSpacing.h8),
+          item(_Action.rename, AppIcons.edit, l10n.categoriesRename),
+          item(_Action.look, AppIcons.forCategory(category.iconKey), l10n.categoriesLook),
+          item(_Action.toggleHidden, category.hidden ? AppIcons.visible : AppIcons.hidden, category.hidden ? l10n.categoriesShow : l10n.categoriesHide),
+          if (!first) item(_Action.earlier, AppIcons.moveEarlier, l10n.categoriesMoveEarlier),
+          if (!last) item(_Action.later, AppIcons.moveLater, l10n.categoriesMoveLater),
+        ],
       ),
     );
   }

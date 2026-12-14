@@ -14,7 +14,7 @@ import '../../../privacy/providers.dart';
 import '../../domain/entities/transaction_record.dart';
 
 /// One transaction (02): its title, a muted line with its source's mark and category, then the time with the photo mark.
-/// The amount ends the row, a lock after it when it is a fixed bill; + and − carry the meaning, not colour alone.
+/// The amount ends the row; + and − carry the meaning, not colour alone. A fixed bill wears its repeat mark on the row icon.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.record, this.onTap});
 
@@ -38,12 +38,15 @@ class TransactionTile extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.h8),
           child: Row(
             children: <Widget>[
-              // An expense says on its icon whether it is paid (verified) or still waiting for confirmation.
+              // A fixed bill shows its repeat mark: it is neither pending nor verified.
+              // Any other expense says whether it is paid (verified) or still waiting for confirmation.
               _RowIcon(
                 iconKey: record.categoryIcon,
                 tone: record.categoryTone,
                 income: record.isIncome,
-                badge: record.isPending
+                badge: record.isFixedBill
+                    ? (icon: AppIcons.fixedBill, colour: palette.fixedBill, label: l10n.fixedBillsTitle)
+                    : record.isPending
                     ? (icon: AppIcons.pending, colour: palette.muted, label: l10n.pendingTitle)
                     : record.isIncome
                         ? null
@@ -56,13 +59,11 @@ class TransactionTile extends StatelessWidget {
                   children: <Widget>[
                     Text(record.displayTitle, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                     SizedBox(height: AppSpacing.h2),
-                    // Where the money came from, then the category.
+                    // Where the money came from, a dot, then the category, as the date and time are parted.
                     Row(
                       children: <Widget>[
-                        Padding(
-                          padding: EdgeInsets.only(right: AppSpacing.w4),
-                          child: WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkSmall),
-                        ),
+                        WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkSmall),
+                        ExcludeSemantics(child: Text(' · ', style: AppTypography.caption(palette))),
                         Flexible(child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                     ),
@@ -88,11 +89,6 @@ class TransactionTile extends StatelessWidget {
                   style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill)),
                 ),
               ),
-              // A fixed bill's lock right after its amount.
-              if (record.isFixedBill) ...<Widget>[
-                SizedBox(width: AppSpacing.w4),
-                Semantics(label: l10n.fixedBillsTitle, child: AppIcon(AppIcons.lock, size: AppIconSize.small, color: palette.muted)),
-              ],
             ],
           ),
         ),
@@ -121,7 +117,7 @@ class _Mark extends StatelessWidget {
 typedef _Badge = ({IconData icon, Color colour, String label});
 
 /// A 40 round neutral fill; only the icon takes the category's colour, and money in stays green.
-/// A corner badge gives the status: verified when paid, a clock while waiting for confirmation.
+/// A corner badge: verified when paid, a clock while waiting, the repeat mark on a fixed bill.
 class _RowIcon extends StatelessWidget {
   const _RowIcon({required this.iconKey, required this.tone, required this.income, this.badge});
 
@@ -129,7 +125,7 @@ class _RowIcon extends StatelessWidget {
   final int? tone;
   final bool income;
 
-  /// Null on money in: it has no status to show.
+  /// Null on money in that is not a fixed bill: it has no status to show.
   final _Badge? badge;
 
   /// How far the badge hangs past the circle's edge.
@@ -157,16 +153,27 @@ class _RowIcon extends StatelessWidget {
         Positioned(
           right: -badgeOverhang,
           bottom: -badgeOverhang,
-          // A ring of the page colour cuts the badge out of the circle under it.
-          child: DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, color: palette.background),
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.h2 / 2),
-              child: AppIcon(mark.icon, size: AppIconSize.small, color: mark.colour, semanticLabel: mark.label),
-            ),
-          ),
+          child: _Corner(icon: mark.icon, colour: mark.colour, label: mark.label),
         ),
       ],
     );
   }
+}
+
+/// The corner badge of a row icon; a ring of the page colour cuts it out of the circle under it.
+class _Corner extends StatelessWidget {
+  const _Corner({required this.icon, required this.colour, required this.label});
+
+  final IconData icon;
+  final Color colour;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(shape: BoxShape.circle, color: context.palette.background),
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.h2 / 2),
+          child: AppIcon(icon, size: AppIconSize.small, color: colour, semanticLabel: label),
+        ),
+      );
 }

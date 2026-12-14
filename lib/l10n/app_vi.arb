@@ -743,10 +743,6 @@
   "@fixedBillOverdueBody": {
     "description": "Overdue switch description"
   },
-  "fixedBillDeleteTitle": "Xoá khoản cố định này?",
-  "@fixedBillDeleteTitle": {
-    "description": "Delete confirm title"
-  },
   "fixedBillDeleteBody": "Các giao dịch đã ghi vẫn giữ nguyên.",
   "@fixedBillDeleteBody": {
     "description": "Delete confirm body"
@@ -1127,14 +1123,6 @@
   "detailRemovePhoto": "Bỏ ảnh",
   "@detailRemovePhoto": {
     "description": "Remove photo"
-  },
-  "detailDeleteTitle": "Xoá giao dịch?",
-  "@detailDeleteTitle": {
-    "description": "Delete confirm title"
-  },
-  "detailDeleteBody": "Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.",
-  "@detailDeleteBody": {
-    "description": "Delete confirm body"
   },
   "detailWallet": "Nguồn tiền",
   "@detailWallet": {
@@ -2326,14 +2314,6 @@
   "@walletSaved": {
     "description": "Notice after a source is added"
   },
-  "walletDeleteTitle": "Xoá nguồn tiền này?",
-  "@walletDeleteTitle": {
-    "description": "Delete source dialog title"
-  },
-  "walletDeleteBody": "Không hoàn tác được.",
-  "@walletDeleteBody": {
-    "description": "Delete source dialog body"
-  },
   "walletInUse": "Nguồn này đã có giao dịch hoặc khoản thu chi cố định nên không xoá được",
   "@walletInUse": {
     "description": "Error when a source in use is deleted"
@@ -2428,9 +2408,9 @@
   "@walletsReorderHint": {
     "description": "Payment sources: how to reorder them"
   },
-  "transactionTodayAt": "Hôm nay {time}",
+  "transactionTodayAt": "Hôm nay · {time}",
   "@transactionTodayAt": {
-    "description": "Time line of a transaction row made today, e.g. Hôm nay 21:33",
+    "description": "Time line of a transaction row made today, e.g. Hôm nay · 21:33; the dot parts them as it parts the date and time",
     "placeholders": {
       "time": {
         "type": "String"

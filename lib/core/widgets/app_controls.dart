@@ -312,28 +312,42 @@ class AppRow extends StatelessWidget {
 
 /// Sentence-case header above a group ("Security").
 class AppSectionHeader extends StatelessWidget {
-  const AppSectionHeader(this.text, {super.key, this.info});
+  const AppSectionHeader(this.text, {super.key, this.info, this.action});
 
   final String text;
 
   /// The group's explanation, behind an info icon right after the header; never a paragraph under the group.
   final AppInfoButton? info;
 
+  /// A control for the whole group, such as Edit, at the header's far end.
+  final Widget? action;
+
   @override
   Widget build(BuildContext context) {
     final Widget label = Text(text, style: AppTypography.overline(context.palette));
 
+    final Widget title = switch (info) {
+      final AppInfoButton button => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(child: label),
+          button,
+        ],
+      ),
+      null => label,
+    };
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
-      child: switch (info) {
-        final AppInfoButton button => Row(
-          mainAxisSize: MainAxisSize.min,
+      child: switch (action) {
+        final Widget control => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Flexible(child: label),
-            button,
+            Flexible(child: title),
+            control,
           ],
         ),
-        null => label,
+        null => title,
       },
     );
   }

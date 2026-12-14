@@ -10,6 +10,8 @@ import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../payment_methods/presentation/wallet_mark.dart';
 import '../../domain/entities/transaction_record.dart';
+import '../../domain/transaction_platform.dart';
+import 'platform_picker.dart';
 
 /// One transaction (02): its title, a muted line with its source's mark and category, then the time with the photo mark.
 /// The amount ends the row; + and − carry the meaning, not colour alone. A fixed bill wears its repeat mark on the row icon.
@@ -29,6 +31,7 @@ class TransactionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final TransactionPlatform? platform = TransactionPlatforms.byId(record.platformId);
     // Today says so before the time; any other day gives its date.
     final String when = !showDay
         ? AppDateFormats.time.format(record.occurredAt)
@@ -65,10 +68,14 @@ class TransactionTile extends StatelessWidget {
                   children: <Widget>[
                     Text(record.displayTitle, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                     SizedBox(height: AppSpacing.h2),
-                    // Where the money came from, a dot, then the category, as the date and time are parted.
+                    // Where the money came from and the app it was bought on, a dot, then the category, as the date and time are parted.
                     Row(
                       children: <Widget>[
                         WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkSmall),
+                        if (platform != null) ...<Widget>[
+                          SizedBox(width: AppSpacing.w4),
+                          Semantics(label: platform.name, child: PlatformMark(platform: platform, size: AppSpacing.walletMarkSmall)),
+                        ],
                         ExcludeSemantics(child: Text(' · ', style: AppTypography.caption(palette))),
                         Flexible(child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],

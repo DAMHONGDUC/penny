@@ -13,7 +13,7 @@ import '../../domain/entities/transaction_record.dart';
 import '../../domain/transaction_platform.dart';
 import 'platform_picker.dart';
 
-/// One transaction (02): its title, a muted line with its source's mark and category, then the time with the photo mark.
+/// One transaction (02): its title, its category · time, then its source's mark with the photo mark.
 /// The amount ends the row; + and − carry the meaning, not colour alone. A fixed bill wears its repeat mark on the row icon.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.record, this.onTap, this.showDay = true});
@@ -68,7 +68,20 @@ class TransactionTile extends StatelessWidget {
                   children: <Widget>[
                     Text(record.displayTitle, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                     SizedBox(height: AppSpacing.h2),
-                    // Where the money came from and the app it was bought on, a dot, then the category, as the date and time are parted.
+                    // The category, a dot, then the time, right under the title.
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                        ExcludeSemantics(child: Text(' · ', style: AppTypography.caption(palette))),
+                        Flexible(
+                          child: Text(when, style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: AppSpacing.h2),
+                    // Where the money came from, the app it was bought on, then the bill photo mark.
                     Row(
                       children: <Widget>[
                         WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkSmall),
@@ -76,18 +89,10 @@ class TransactionTile extends StatelessWidget {
                           SizedBox(width: AppSpacing.w4),
                           Semantics(label: platform.name, child: PlatformMark(platform: platform, size: AppSpacing.walletMarkSmall)),
                         ],
-                        ExcludeSemantics(child: Text(' · ', style: AppTypography.caption(palette))),
-                        Flexible(child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      ],
-                    ),
-                    SizedBox(height: AppSpacing.h2),
-                    // The time on a line of its own, with the bill photo mark before it, so every title starts the same way.
-                    Row(
-                      children: <Widget>[
-                        if (record.hasBill) _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
-                        Flexible(
-                          child: Text(when, style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ),
+                        if (record.hasBill) ...<Widget>[
+                          SizedBox(width: AppSpacing.w4),
+                          _Mark(icon: AppIcons.receipt, label: l10n.detailBill),
+                        ],
                       ],
                     ),
                   ],

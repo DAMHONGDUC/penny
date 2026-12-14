@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../wallets/domain/wallet_group.dart';
+import '../../wallets/providers.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -36,6 +38,7 @@ import 'widgets/transaction_filter_sheet.dart';
 import 'widgets/wallet_picker.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
+import '../../../core/widgets/app_amount_input.dart';
 
 /// Add transaction (03) in three cards: title and description, the amount with its Chi / Thu switch,
 /// then the category, source, date and photo rows.
@@ -100,7 +103,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final String monthKey = MonthUtils.keyOf(_date);
     final List<Category> categories = ref.watch(monthCategoriesProvider((monthKey, _kind))).value ?? const <Category>[];
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = _walletId ?? (wallets.isEmpty ? '' : wallets.first.id);
+    final String walletId = _walletId ?? WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider));
     final bool missingAmount = _amount == 0;
     // From "Trả thẻ" the card payment category is picked until the user picks another.
     final Category? category =
@@ -138,6 +141,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     title: l10n.detailAmount,
                     amount: _amount,
                     kind: _kind,
+                    amountKind: AmountKind.of(income: _kind == CategoryKind.income),
                     autofocus: widget.photo == null,
                     onChanged: (int amount) => setState(() => _amount = amount),
                     onKindChanged: (CategoryKind kind) => setState(() {

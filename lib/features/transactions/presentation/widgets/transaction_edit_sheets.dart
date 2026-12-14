@@ -14,6 +14,7 @@ import '../../../../core/utils/month_utils.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_controls.dart';
+import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_switch_views.dart';
 import '../../../../core/widgets/app_primitives.dart';
@@ -35,15 +36,21 @@ abstract final class TransactionEditSheets {
     child: _CategoryEditor(kind: kind, at: at, selectedId: selectedId),
   ).show<Category>(context);
 
-  /// Its last row adds a source: the new one is returned as picked.
+  /// Its button adds a source (a card on the credit tab): the new one is returned as picked.
   static Future<String?> wallet(BuildContext context, List<Wallet> wallets, String current) async {
     final String? picked = await AppSheet(
       child: _WalletEditor(wallets: wallets, current: current),
     ).show<String>(context);
 
-    if (picked != _WalletEditor.addNew || !context.mounted) return picked;
+    final bool adds = picked == _WalletEditor.addNew || picked == _WalletEditor.addNewCard;
 
-    return context.push<String>(AppRoutes.addWallet);
+    if (!adds || !context.mounted) return adds ? null : picked;
+
+    return switch (picked) {
+      _WalletEditor.addNew => context.push<String>(AppRoutes.addWallet),
+      _WalletEditor.addNewCard => context.push<String>('${AppRoutes.addWallet}?${AppRoutes.kindParam}=${WalletKind.credit.name}'),
+      _ => picked,
+    };
   }
 
   static Future<DateTime?> when(BuildContext context, DateTime current) => AppSheet(child: _WhenEditor(current: current)).show<DateTime>(context);
@@ -158,26 +165,35 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
   }
 }
 
-/// A single choice, so a tap applies it and closes the sheet; there is nothing to save.
-class _WalletEditor extends StatelessWidget {
+/// A single choice, so a tap applies it and closes the sheet; there is nothing to save. A switch moves between the
+/// banks, Ví and the credit lines, opening on the tab the source in use is on. Hidden sources are left out.
+class _WalletEditor extends StatefulWidget {
   const _WalletEditor({required this.wallets, required this.current});
 
-  /// Popped by the "Thêm nguồn" button; never a wallet id.
+  /// Popped by the "Thêm nguồn" button; never a wallet id. The credit tab pops [addNewCard].
   static const String addNew = '+';
+  static const String addNewCard = '+card';
 
   final List<Wallet> wallets;
   final String current;
 
   @override
+  State<_WalletEditor> createState() => _WalletEditorState();
+}
+
+class _WalletEditorState extends State<_WalletEditor> {
+  late WalletTab _tab = switch (widget.wallets.where((Wallet w) => w.id == widget.current).firstOrNull) {
+    final Wallet current => WalletTab.of(current),
+    null => WalletTab.wallet,
+  };
+
+  bool get _credit => _tab == WalletTab.credit;
+
+  @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<List<Wallet>> parts = WalletGroup.split(wallets);
-    // Two titled cards, as on Nguồn tiền: cash and the accounts, then the credit lines.
-    final List<(String, List<List<Wallet>>)> cards = <(String, List<List<Wallet>>)>[
-      (l10n.walletsAccountsHeader, parts.where((List<Wallet> p) => WalletGroup.of(p.first) != WalletGroup.credit).toList()),
-      (l10n.walletsCreditHeader, parts.where((List<Wallet> p) => WalletGroup.of(p.first) == WalletGroup.credit).toList()),
-    ].where(((String, List<List<Wallet>>) card) => card.$2.isNotEmpty).toList();
+    final List<Wallet> offered = WalletGroup.offered(widget.wallets, keep: <String>[widget.current]);
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * AppSheet.maxHeightFactor),
@@ -187,60 +203,82 @@ class _WalletEditor extends StatelessWidget {
         children: <Widget>[
           Text(l10n.editWalletTitle, style: AppTypography.title(palette)),
           SizedBox(height: AppSpacing.h16),
+          AppSegmented<WalletTab>(
+            segments: <AppSegment<WalletTab>>[
+              AppSegment<WalletTab>(WalletTab.bank, l10n.walletsTabBank),
+              AppSegment<WalletTab>(WalletTab.wallet, l10n.walletsTabWallet),
+              AppSegment<WalletTab>(WalletTab.credit, l10n.walletsTabCredit),
+            ],
+            selected: _tab,
+            onChanged: (WalletTab tab) => setState(() => _tab = tab),
+          ),
+          SizedBox(height: AppSpacing.h16),
           Flexible(
             child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  for (final (int index, (String title, List<List<Wallet>> cardParts)) in cards.indexed) ...<Widget>[
-                    if (index > 0) SizedBox(height: AppSpacing.sectionGap),
-                    AppSectionHeader(title),
-                    SizedBox(height: AppSpacing.h12),
-                    AppCard(
-                      child: Column(
-                        children: <Widget>[
-                          // Parts apart by a full-width line; rows within a part by an inset one.
-                          for (final (int partIndex, List<Wallet> part) in cardParts.indexed)
-                            for (final (int rowIndex, Wallet wallet) in part.indexed) ...<Widget>[
-                              if (rowIndex > 0) const AppDivider() else if (partIndex > 0) const AppDivider(),
-                              // Its icon before the name, the way Settings lists its links; the whole row is the tap target.
-                              Semantics(
-                                selected: wallet.id == current,
-                                child: InkWell(
-                                  onTap: () => Navigator.of(context).pop(wallet.id),
-                                  child: Padding(
-                                    padding: EdgeInsets.only(left: AppSpacing.w16),
-                                    child: Row(
-                                      children: <Widget>[
-                                        WalletMark(walletId: wallet.id, credit: wallet.isCredit),
-                                        Expanded(
-                                          child: AppRow(
-                                            label: wallet.name,
-                                            emphasized: true,
-                                            trailing: wallet.id == current ? AppIcon(AppIcons.check, color: palette.primary) : null,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
+              // Both tabs are laid out, so the sheet keeps the taller one's height while switching.
+              child: AppSwitchViews<WalletTab>(
+                selected: _tab,
+                views: <WalletTab, Widget>{
+                  for (final WalletTab tab in WalletTab.values) tab: _list(context, offered.where((Wallet w) => WalletTab.of(w) == tab).toList(), credit: tab == WalletTab.credit),
+                },
               ),
             ),
           ),
           // Pinned under the list, the way the Nguồn tiền screen pins it.
           AppBottomActions(
             inset: false,
-            actions: <Widget>[AppButton(label: l10n.walletAdd, icon: AppIcons.add, onPressed: () => Navigator.of(context).pop(addNew))],
+            actions: <Widget>[
+              AppButton(
+                label: _credit ? l10n.walletAddCard : l10n.walletAdd,
+                icon: AppIcons.add,
+                onPressed: () => Navigator.of(context).pop(_credit ? _WalletEditor.addNewCard : _WalletEditor.addNew),
+              ),
+            ],
           ),
         ],
       ),
+    );
+  }
+
+  /// One tab's sources in a card: parts apart by a full-width line, rows within a part by an inset one.
+  Widget _list(BuildContext context, List<Wallet> wallets, {required bool credit}) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<List<Wallet>> parts = WalletGroup.split(wallets);
+
+    return AppCard(
+      child: parts.isEmpty
+          ? AppEmptyState(kind: AppEmptyKind.inline, title: credit ? l10n.walletsNoCardShown : l10n.walletsNoneShown)
+          : Column(
+              children: <Widget>[
+                for (final (int partIndex, List<Wallet> part) in parts.indexed)
+                  for (final (int rowIndex, Wallet wallet) in part.indexed) ...<Widget>[
+                    if (rowIndex > 0) const AppDivider() else if (partIndex > 0) const AppDivider(),
+                    // Its icon before the name, the way Settings lists its links; the whole row is the tap target.
+                    Semantics(
+                      selected: wallet.id == widget.current,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).pop(wallet.id),
+                        child: Padding(
+                          padding: EdgeInsets.only(left: AppSpacing.w16),
+                          child: Row(
+                            children: <Widget>[
+                              WalletMark(walletId: wallet.id, credit: wallet.isCredit),
+                              Expanded(
+                                child: AppRow(
+                                  label: wallet.name,
+                                  emphasized: true,
+                                  trailing: wallet.id == widget.current ? AppIcon(AppIcons.check, color: palette.primary) : null,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+              ],
+            ),
     );
   }
 }

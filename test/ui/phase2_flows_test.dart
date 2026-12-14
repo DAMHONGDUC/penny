@@ -6,6 +6,7 @@ import 'package:penny/core/theme/app_icons.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
 import 'package:penny/features/fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import 'package:penny/features/fixed_bills/domain/saved_qr.dart';
+import 'package:penny/features/payment_methods/presentation/wallet_mark.dart';
 import 'package:penny/features/qr/domain/payment_qr.dart';
 import 'package:penny/features/transactions/data/repositories/local_transaction_repository.dart';
 import 'package:penny/features/transactions/domain/entities/transaction_record.dart';
@@ -164,8 +165,14 @@ void main() {
     await app.open(tester, AppRoutes.fixedBill);
     await tester.enterText(find.widgetWithText(TextField, 'Ví dụ: Tiền nhà'), 'Internet');
     await tester.pumpAndSettle();
-    await TestApp.scrollTo(tester, find.bySemanticsLabel('Ngày 3'));
-    await tester.tap(find.bySemanticsLabel('Ngày 3'));
+    // The day opens a wheel sheet: the wheel moves to 3 and Lưu keeps it.
+    await TestApp.scrollTo(tester, find.text('Ngày'));
+    await tester.tap(find.text('Ngày'));
+    await tester.pumpAndSettle();
+    final ListWheelScrollView wheel = tester.widget<ListWheelScrollView>(find.byType(ListWheelScrollView));
+    (wheel.controller! as FixedExtentScrollController).jumpToItem(2);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu').last);
     await tester.pumpAndSettle();
     expect(find.text('Ngày 3'), findsOneWidget);
     await tester.tap(find.text('Lưu khoản cố định'));
@@ -242,8 +249,10 @@ void main() {
     await app.open(tester, AppRoutes.fixedBills);
     await tester.tap(find.text('Thu'));
     await tester.pumpAndSettle();
-    expect(find.text('Tiền mặt'), findsOneWidget);
-    expect(find.textContaining(RegExp('[Hh]ạn')), findsOneWidget);
+    // A row names its source by its mark alone, the due date beside it.
+    expect(find.byWidgetPredicate((Widget w) => w is WalletMark && w.walletId == 'cash'), findsOneWidget);
+    // The due date itself, not the status pill (which reads "Quá hạn" once the day has passed).
+    expect(find.textContaining(RegExp(r'^Hạn \d\d/\d\d$')), findsOneWidget);
     await app.close(tester);
   });
 
@@ -276,12 +285,12 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the name, description and amount carry a pencil, and the description is saved when left', (WidgetTester tester) async {
+  testWidgets('the name, description, amount and per-period amount carry a pencil, and the description is saved when left', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
     await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
-    expect(find.byIcon(AppIcons.edit), findsNWidgets(3));
+    expect(find.byIcon(AppIcons.edit), findsNWidgets(4));
     await tester.enterText(find.widgetWithText(TextField, 'Mô tả (không bắt buộc)'), 'Công ty A');
     FocusManager.instance.primaryFocus?.unfocus();
     await TestApp.settle(tester);

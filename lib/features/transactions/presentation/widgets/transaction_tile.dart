@@ -13,8 +13,8 @@ import '../../../privacy/presentation/salary_masked.dart';
 import '../../../privacy/providers.dart';
 import '../../domain/entities/transaction_record.dart';
 
-/// One transaction (02): what it was (title, else category), then a muted line with its source's mark, a lock when it is a fixed bill
-/// and the category, then the time with the photo mark. + and − carry the meaning, not colour alone.
+/// One transaction (02): its title, a muted line with its source's mark and category, then the time with the photo mark.
+/// The amount ends the row, a lock after it when it is a fixed bill; + and − carry the meaning, not colour alone.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.record, this.onTap});
 
@@ -56,14 +56,13 @@ class TransactionTile extends StatelessWidget {
                   children: <Widget>[
                     Text(record.displayTitle, style: AppTypography.bodyStrong(palette), maxLines: 1, overflow: TextOverflow.ellipsis),
                     SizedBox(height: AppSpacing.h2),
-                    // Where the money came from, then the lock of a fixed bill (it pays a saved QR, so it is settled), then the category.
+                    // Where the money came from, then the category.
                     Row(
                       children: <Widget>[
                         Padding(
                           padding: EdgeInsets.only(right: AppSpacing.w4),
                           child: WalletMark(walletId: record.walletId, size: AppSpacing.walletMarkSmall),
                         ),
-                        if (record.isFixedBill) _Mark(icon: AppIcons.lock, label: l10n.fixedBillsTitle),
                         Flexible(child: Text(record.categoryName, style: AppTypography.caption(palette), maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ],
                     ),
@@ -89,6 +88,11 @@ class TransactionTile extends StatelessWidget {
                   style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill)),
                 ),
               ),
+              // A fixed bill's lock right after its amount.
+              if (record.isFixedBill) ...<Widget>[
+                SizedBox(width: AppSpacing.w4),
+                Semantics(label: l10n.fixedBillsTitle, child: AppIcon(AppIcons.lock, size: AppIconSize.small, color: palette.muted)),
+              ],
             ],
           ),
         ),

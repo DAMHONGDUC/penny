@@ -1,9 +1,10 @@
+import '../../../core/widgets/app_round_icon.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/firebase/firebase_boot.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_icons.dart';
@@ -13,7 +14,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_presenters.dart';
-import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../sync/domain/sync_state.dart';
 import '../../sync/providers.dart';
@@ -25,8 +25,6 @@ import 'account_sign_in_sheet.dart';
 /// cloud copy that syncs every 6 hours and on "Sync now". Before Firebase is set up the button says sign-in is coming.
 class AccountPanel extends ConsumerWidget {
   const AccountPanel({super.key});
-
-  static final DateFormat _lastAt = DateFormat('HH:mm · dd/MM');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,7 +38,7 @@ class AccountPanel extends ConsumerWidget {
       SyncStatus.running => l10n.syncRunning,
       SyncStatus.needsUnlock => l10n.syncNeedsUnlock,
       SyncStatus.failed => l10n.syncFailed,
-      SyncStatus.idle || SyncStatus.off => lastAt == null ? l10n.syncNever : l10n.syncLast(_lastAt.format(lastAt)),
+      SyncStatus.idle || SyncStatus.off => lastAt == null ? l10n.syncNever : l10n.syncLast(AppDateFormats.dayTime.format(lastAt)),
     };
 
     return Padding(
@@ -50,12 +48,7 @@ class AccountPanel extends ConsumerWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Container(
-                  width: AppSpacing.rowIcon,
-                  height: AppSpacing.rowIcon,
-                  decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
-                  child: Center(child: AppIcon(signedIn ? AppIcons.cloud : AppIcons.account, size: AppIconSize.small, color: palette.primary)),
-                ),
+                AppRoundIcon(signedIn ? AppIcons.cloud : AppIcons.account),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(
                   child: Column(

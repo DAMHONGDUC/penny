@@ -1,3 +1,4 @@
+import '../../../core/widgets/app_round_icon.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -110,12 +111,7 @@ class _MethodCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 mark ??
-                    Container(
-                      width: AppSpacing.rowIcon,
-                      height: AppSpacing.rowIcon,
-                      decoration: BoxDecoration(color: palette.accentSoft, shape: BoxShape.circle),
-                      child: Center(child: AppIcon(icon, size: AppIconSize.small, color: palette.primary)),
-                    ),
+                    AppRoundIcon(icon),
                 SizedBox(width: AppSpacing.w12),
                 Expanded(child: Text(title, style: AppTypography.bodyStrong(palette))),
                 _Badge(label: ready ? l10n.paymentReady : l10n.paymentNeedsSetup, done: ready),
@@ -137,7 +133,7 @@ class _MethodCard extends StatelessWidget {
   }
 }
 
-/// "Sẵn sàng" / "Cần cài đặt": an icon says it too, not the colour alone.
+/// "Ready" / "Needs setup": an icon says it too, not the colour alone.
 class _Badge extends StatelessWidget {
   const _Badge({required this.label, required this.done});
 

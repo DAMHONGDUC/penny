@@ -28,10 +28,10 @@ void main() {
     return categories.map((Category c) => c.name).toList();
   }
 
-  Future<String> addTravel(CategoryScope scope) => repository.add(
+  Future<String> addPets(CategoryScope scope) => repository.add(
         monthKey: december,
-        name: 'Du lịch',
-        iconKey: 'travel',
+        name: 'Thú cưng',
+        iconKey: 'pets',
         kind: CategoryKind.expense,
         inDailyBudget: true,
         scope: scope,
@@ -50,33 +50,33 @@ void main() {
 
   test('a category added for this month and later appears in the next month', () async {
     await repository.ensureMonth(december);
-    await addTravel(CategoryScope.thisMonthAndLater);
+    await addPets(CategoryScope.thisMonthAndLater);
     await repository.ensureMonth(january);
 
-    expect(await namesIn(december), contains('Du lịch'));
-    expect(await namesIn(january), contains('Du lịch'));
+    expect(await namesIn(december), contains('Thú cưng'));
+    expect(await namesIn(january), contains('Thú cưng'));
   });
 
   test('a category added for this month only is gone next month', () async {
     await repository.ensureMonth(december);
-    await addTravel(CategoryScope.thisMonthOnly);
+    await addPets(CategoryScope.thisMonthOnly);
     await repository.ensureMonth(january);
 
-    expect(await namesIn(december), contains('Du lịch'));
-    expect(await namesIn(january), isNot(contains('Du lịch')));
+    expect(await namesIn(december), contains('Thú cưng'));
+    expect(await namesIn(january), isNot(contains('Thú cưng')));
   });
 
   test('this month and later also reaches months already initialized after it', () async {
     await repository.ensureMonth(december);
     await repository.ensureMonth(february);
-    await addTravel(CategoryScope.thisMonthAndLater);
+    await addPets(CategoryScope.thisMonthAndLater);
 
-    expect(await namesIn(february), contains('Du lịch'));
+    expect(await namesIn(february), contains('Thú cưng'));
   });
 
   test('a new category goes to the end of its kind and keeps one id across months', () async {
     await repository.ensureMonth(december);
-    final String id = await addTravel(CategoryScope.thisMonthAndLater);
+    final String id = await addPets(CategoryScope.thisMonthAndLater);
     await repository.ensureMonth(january);
 
     final List<Category> december_ = await repository.watchMonth(december, CategoryKind.expense).first;

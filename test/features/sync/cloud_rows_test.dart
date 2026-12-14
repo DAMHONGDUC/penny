@@ -48,6 +48,7 @@ void main() {
       categoryIcon: 'bills',
       categoryRole: 'fixed',
       categoryTone: 3,
+      title: 'Tiền điện',
       walletId: 'bank',
       note: 'điện',
       occurredAt: at,
@@ -65,7 +66,9 @@ void main() {
   test('a fixed bill keeps its reminder offsets as the local comma text', () {
     final SavedQrRow row = SavedQrRow(
       id: 'q1',
+      kind: 'income',
       name: 'Điện',
+      description: 'Tiền điện nhà trọ',
       iconKey: 'bolt',
       payload: '000201',
       payeeName: 'EVN',
@@ -113,13 +116,15 @@ void main() {
     expect(<BudgetAlertRow>[for (final MapEntry<String, List<int>> day in days.entries) ...CloudRows.alertRows(day.key, CloudRows.alertDay(day.value))], rows);
   });
 
-  test('wallets, merchants, receipts and months come back the same', () {
-    const WalletRow wallet = WalletRow(id: 'cash', name: 'Tiền mặt', sortOrder: 0);
+  test('wallets, credit cards, merchants, receipts and months come back the same', () {
+    const WalletRow wallet = WalletRow(id: 'cash', name: 'Tiền mặt', sortOrder: 0, kind: 'standard');
+    final WalletRow card = WalletRow(id: 'visa', name: 'Visa', sortOrder: 4, kind: 'credit', creditOwed: 3200000, creditOwedAt: at);
     final MerchantCategoryRow merchant = MerchantCategoryRow(merchantKey: '970436_0123', categoryId: 'food', displayName: 'Phở', updatedAt: at);
     final ReceiptRow receipt = ReceiptRow(id: 'vcb_1', transactionId: 't1', amount: 620000, occurredAt: at, source: 'photo', createdAt: at);
     final MonthRow month = MonthRow(monthKey: '2026-12', initializedAt: at);
 
     expect(CloudRows.walletRow(wallet.id, CloudRows.wallet(wallet)), wallet);
+    expect(CloudRows.walletRow(card.id, CloudRows.wallet(card)), card);
     expect(CloudRows.merchantRow(merchant.merchantKey, CloudRows.merchant(merchant)), merchant);
     expect(CloudRows.receiptRow(receipt.id, CloudRows.receipt(receipt)), receipt);
     expect(CloudRows.monthRow(month.monthKey, CloudRows.month(month)), month);

@@ -69,14 +69,13 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
   final FocusNode _descriptionFocus = FocusNode();
   final TextEditingController _amount = TextEditingController();
   final FocusNode _amountFocus = FocusNode();
-  final TextEditingController _perPeriod = TextEditingController();
 
   /// The bill the fields were filled from; a newer one fills them again, except what the user is typing.
   SavedQr? _filledFrom;
 
   /// The new item being added; null on a saved one's detail.
   late SavedQr? _draft = widget.id == null ? _newDraft() : null;
-  Timer? _perPeriodSave;
+  Timer? _amountSave;
   bool _showErrors = false;
   bool _saving = false;
 
@@ -93,14 +92,13 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
 
   @override
   void dispose() {
-    _perPeriodSave?.cancel();
+    _amountSave?.cancel();
     _name.dispose();
     _nameFocus.dispose();
     _description.dispose();
     _descriptionFocus.dispose();
     _amount.dispose();
     _amountFocus.dispose();
-    _perPeriod.dispose();
     super.dispose();
   }
 
@@ -128,9 +126,8 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     // A draft's name and description live only in their fields until it is added, so a draft change leaves them be.
     if (!_nameFocus.hasFocus && _draft == null) _name.text = bill.name;
     if (!_descriptionFocus.hasFocus && _draft == null) _description.text = bill.description;
-    if (before == null || before.amount != bill.amount) _perPeriod.text = bill.amount == null ? '' : MoneyUtils.format(bill.amount!);
-    // This period's amount starts at the saved one; kept as typed while the saved one stays the same.
-    if (before != null && before.amount == bill.amount && before.amountMode == bill.amountMode) return;
+    // This period's amount starts at the saved one; kept as typed while the saved one stays the same or is being typed.
+    if (_amountFocus.hasFocus || (before != null && before.amount == bill.amount && before.amountMode == bill.amountMode)) return;
     final int? amount = bill.amountMode == AmountMode.ask ? null : bill.amount;
 
     _amount.text = amount == null ? '' : MoneyUtils.format(amount);
@@ -190,7 +187,16 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
         child: ListView(
           padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
           children: <Widget>[
-            _AmountCard(bill: bill, controller: _amount, focusNode: _amountFocus, autofocus: adding, onChanged: () => setState(() {})),
+            _AmountCard(
+              bill: bill,
+              controller: _amount,
+              focusNode: _amountFocus,
+              autofocus: adding,
+              onChanged: () {
+                setState(() {});
+                _scheduleAmountSave();
+              },
+            ),
             if (_showErrors && missingAmount && !adding) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
             SizedBox(height: AppSpacing.h12),
             _Summary(bill: bill, draft: adding, name: _name, nameFocus: _nameFocus, description: _description, descriptionFocus: _descriptionFocus),
@@ -230,11 +236,17 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
         value: wallets.where((Wallet w) => w.id == bill.walletId).firstOrNull?.name ?? bill.walletId,
       ),
       const AppDivider(),
-      // Amount mode and repeat are picked in a sheet; the per-period amount is typed right on its row.
+      // Amount mode and repeat are picked in a sheet. The saved amount is only shown here: it is typed on the amount card.
       _InfoRow(label: l10n.fixedAmountRow, open: false, onTap: () => _pickAmountMode(bill), value: _amountModeLabel(l10n, bill.amountMode)),
-      if (bill.amountMode != AmountMode.ask && _draft == null) ...<Widget>[
+      if (bill.amountMode != AmountMode.ask && _draft == null && bill.amount != null) ...<Widget>[
         const AppDivider(),
-        AppAmountRow(label: l10n.fixedBillPerPeriod, controller: _perPeriod, kind: AmountKind.of(income: bill.isIncome, fixed: true), editable: true, onChanged: (String _) => _schedulePerPeriod()),
+        AppRow(
+          label: l10n.fixedBillPerPeriod,
+          trailing: Text(
+            '${MoneyUtils.format(bill.amount!)}${l10n.currencySuffix}',
+            style: AppTypography.amount(context.palette).copyWith(color: context.palette.amountColor(income: bill.isIncome, fixedBill: true)),
+          ),
+        ),
       ],
       const AppDivider(),
       _InfoRow(label: l10n.fixedRepeat, open: false, onTap: () => _pickRepeat(bill), value: _repeatLabel(l10n, bill.repeat)),
@@ -444,14 +456,17 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     if (bill != null && _draft == null && description != bill.description) await _save(bill.copyWith(description: description));
   }
 
-  /// Typed amounts are saved once the user pauses, not on every digit.
-  void _schedulePerPeriod() {
-    _perPeriodSave?.cancel();
-    _perPeriodSave = Timer(const Duration(milliseconds: 600), () {
+  /// The amount card is the one place the amount is typed: a saved item keeps it once the user pauses, not on every digit.
+  /// An item asked each time has no amount to keep, so its card is only this period's figure.
+  void _scheduleAmountSave() {
+    _amountSave?.cancel();
+    if (_draft != null) return;
+    _amountSave = Timer(const Duration(milliseconds: 600), () {
       final SavedQr? bill = _bill;
-      final int? amount = MoneyUtils.parse(_perPeriod.text);
+      final int? amount = MoneyUtils.parse(_amount.text);
 
-      if (bill != null && amount != null && amount > 0 && amount != bill.amount) unawaited(_save(bill.copyWith(amount: amount)));
+      if (bill == null || bill.amountMode == AmountMode.ask || amount == null || amount <= 0 || amount == bill.amount) return;
+      unawaited(_save(bill.copyWith(amount: amount)));
     });
   }
 

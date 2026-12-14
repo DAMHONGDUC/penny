@@ -292,18 +292,33 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the name, description, amount and per-period amount carry a pencil, and the description is saved when left', (WidgetTester tester) async {
+  testWidgets('the name, description and amount card carry a pencil, and the description is saved when left', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
     await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
-    expect(find.byIcon(AppIcons.edit), findsNWidgets(4));
+    // The per-period amount in the info card is shown only; the amount card is where it is typed.
+    expect(find.byIcon(AppIcons.edit), findsNWidgets(3));
     await tester.enterText(find.widgetWithText(TextField, 'Mô tả (không bắt buộc)'), 'Công ty A');
     FocusManager.instance.primaryFocus?.unfocus();
     await TestApp.settle(tester);
 
     final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
     expect(bill!.description, 'Công ty A');
+    await app.close(tester);
+  });
+
+  testWidgets('the amount typed on the amount card is the saved per-period amount', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary()));
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    await tester.enterText(find.byType(EditableText).first, '30000000');
+    await tester.pump(const Duration(seconds: 1));
+    await TestApp.settle(tester);
+
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(bill!.amount, 30000000);
     await app.close(tester);
   });
 

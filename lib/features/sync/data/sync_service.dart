@@ -11,9 +11,8 @@ import '../../bills/data/bill_photo_store.dart';
 import 'data_copier.dart';
 import '../domain/sync_plan.dart';
 
-/// One sync between the device database (always the one the app reads) and the signed-in user's
-/// cloud copy. The cloud's user document carries a revision every upload bumps; [SyncPlan] picks
-/// upload, download, merge or nothing from it, this device's last revision and its dirty flag.
+/// One sync between the device database and the user's cloud copy, whose revision every upload bumps.
+/// [SyncPlan] picks upload, download, merge or nothing from it, the last seen revision and the dirty flag.
 final class SyncService {
   SyncService(AppDatabase db, this._store, this._preferences, {BillPhotoStore? photos, BillCloud? cloud})
       : _copier = DataCopier(db, _store, photos: photos, cloud: cloud);

@@ -1,3 +1,5 @@
+import '../../categories/domain/enums/category_enums.dart';
+
 /// How the confirm screen fills the amount (PLAN.md §2.8).
 enum AmountMode {
   /// Same every month (rent).
@@ -12,7 +14,7 @@ enum AmountMode {
 
 enum BillRepeat { monthly, quarterly, once, none }
 
-/// A fixed bill: a payment code paid again and again, with its deadline and reminders.
+/// A recurring income or expense: rent paid, a salary received. An expense may carry a payment code; each has its deadline and reminders.
 final class SavedQr {
   const SavedQr({
     required this.id,
@@ -25,6 +27,8 @@ final class SavedQr {
     required this.walletId,
     required this.repeat,
     required this.createdAt,
+    this.kind = CategoryKind.expense,
+    this.description = '',
     this.amount,
     this.dueDay,
     this.dueDate,
@@ -43,7 +47,13 @@ final class SavedQr {
   static const int defaultRemindMinutes = 9 * 60;
 
   final String id;
+
+  /// Money in or money out; its category is of the same kind.
+  final CategoryKind kind;
   final String name;
+
+  /// Optional words under the name; the recorded transaction takes it as its description.
+  final String description;
   final String iconKey;
   final String payload;
 
@@ -71,6 +81,8 @@ final class SavedQr {
   final int useCount;
   final DateTime createdAt;
 
+  bool get isIncome => kind == CategoryKind.income;
+
   bool get hasDeadline => switch (repeat) {
         BillRepeat.monthly || BillRepeat.quarterly => dueDay != null,
         BillRepeat.once => dueDate != null,
@@ -88,8 +100,44 @@ final class SavedQr {
     );
   }
 
+  /// The bill on a new schedule: only the day or date that [repeat] uses is kept, the other cleared.
+  /// A quarterly bill counts its cycle from [dueDate]'s month, else the month it was set up in.
+  SavedQr withSchedule(BillRepeat repeat, {int? dueDay, DateTime? dueDate, DateTime? now}) {
+    final DateTime today = now ?? DateTime.now();
+
+    return SavedQr(
+      id: id,
+      kind: kind,
+      name: name,
+      description: description,
+      iconKey: iconKey,
+      payload: payload,
+      payeeName: payeeName,
+      amountMode: amountMode,
+      amount: amount,
+      categoryId: categoryId,
+      walletId: walletId,
+      repeat: repeat,
+      dueDay: repeat == BillRepeat.monthly || repeat == BillRepeat.quarterly ? dueDay : null,
+      dueDate: switch (repeat) {
+        BillRepeat.once => dueDate,
+        BillRepeat.quarterly => dueDate ?? DateTime(today.year, today.month),
+        BillRepeat.monthly || BillRepeat.none => null,
+      },
+      remindOn: remindOn,
+      remindOffsets: remindOffsets,
+      remindMinutes: remindMinutes,
+      remindOverdue: remindOverdue,
+      lastPaidPeriod: lastPaidPeriod,
+      useCount: useCount,
+      createdAt: createdAt,
+    );
+  }
+
   SavedQr copyWith({
+    CategoryKind? kind,
     String? name,
+    String? description,
     String? iconKey,
     String? payload,
     String? payeeName,
@@ -109,7 +157,9 @@ final class SavedQr {
   }) =>
       SavedQr(
         id: id,
+        kind: kind ?? this.kind,
         name: name ?? this.name,
+        description: description ?? this.description,
         iconKey: iconKey ?? this.iconKey,
         payload: payload ?? this.payload,
         payeeName: payeeName ?? this.payeeName,

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/logging/app_logger.dart';
+import '../../../categories/domain/enums/category_enums.dart';
 import '../../domain/saved_qr.dart';
 import '../../domain/saved_qr_repository.dart';
 
@@ -80,7 +81,9 @@ final class LocalSavedQrRepository implements SavedQrRepository {
 
   SavedQrsCompanion _toRow(SavedQr bill) => SavedQrsCompanion.insert(
         id: bill.id,
+        kind: Value<String>(bill.kind.name),
         name: bill.name,
+        description: Value<String>(bill.description),
         iconKey: bill.iconKey,
         payload: bill.payload,
         payeeName: Value<String>(bill.payeeName),
@@ -102,7 +105,9 @@ final class LocalSavedQrRepository implements SavedQrRepository {
 
   SavedQr _toDomain(SavedQrRow row) => SavedQr(
         id: row.id,
+        kind: CategoryKind.values.asNameMap()[row.kind] ?? CategoryKind.expense,
         name: row.name,
+        description: row.description,
         iconKey: row.iconKey,
         payload: row.payload,
         payeeName: row.payeeName,

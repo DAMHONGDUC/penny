@@ -168,7 +168,15 @@ final class TransactionDraft {
 enum WalletKind { standard, credit }
 
 final class Wallet {
-  const Wallet({required this.id, required this.name, this.kind = WalletKind.standard, this.sortOrder = 0, this.creditOwed, this.creditOwedAt});
+  const Wallet({
+    required this.id,
+    required this.name,
+    this.kind = WalletKind.standard,
+    this.sortOrder = 0,
+    this.creditOwed,
+    this.creditOwedAt,
+    this.hidden = false,
+  });
 
   final String id;
   final String name;
@@ -178,6 +186,9 @@ final class Wallet {
   /// A credit card's debt as the user last set it, and when; null until it is set.
   final int? creditOwed;
   final DateTime? creditOwedAt;
+
+  /// Not offered when picking a source; a record that already uses it still shows it.
+  final bool hidden;
 
   bool get isCredit => kind == WalletKind.credit;
 }

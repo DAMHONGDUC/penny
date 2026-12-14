@@ -55,6 +55,9 @@ class Wallets extends Table {
   IntColumn get creditOwed => integer().nullable()();
   DateTimeColumn get creditOwedAt => dateTime().nullable()();
 
+  /// Left out of the pickers; it stays listed on Nguồn tiền and on what already uses it (v14).
+  BoolColumn get hidden => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }

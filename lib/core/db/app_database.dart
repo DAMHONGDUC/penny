@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -102,8 +102,8 @@ class AppDatabase extends _$AppDatabase {
             await migrator.addColumn(wallets, wallets.creditOwedAt);
             await migrator.addColumn(ledgerTransactions, ledgerTransactions.toWalletId);
           }
-          // v9: no new columns. The credit lines join the seeded sources, after the ones already there.
-          if (from < 9) await addDefaultWallets(DateTime.now());
+          // v9: no new columns. The credit lines joined the seeded sources; the v14 step below adds them now, since
+          // a seeded row needs v14's hidden column.
           // v10: a fixed bill is income or expense. Before v5 the rebuild above already added it; before v2 saved_qrs was created with it.
           if (from >= 5 && from < 10) await migrator.addColumn(savedQrs, savedQrs.kind);
           // v10: Thể thao joins the expense categories and Freelancer the income ones, each before its Khác.
@@ -117,6 +117,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 12) await migrator.createTable(inboxEntries);
           // v13: a fixed bill has an optional description. Before v5 the rebuild above added it; before v2 saved_qrs was created with it.
           if (from >= 5 && from < 13) await migrator.addColumn(savedQrs, savedQrs.description);
+          // v14: a source can be hidden from the pickers. Every bank joins the seeded sources with its credit line,
+          // shown, after the ones already there.
+          if (from < 14) {
+            await migrator.addColumn(wallets, wallets.hidden);
+            await addDefaultWallets(DateTime.now());
+          }
         },
       );
 

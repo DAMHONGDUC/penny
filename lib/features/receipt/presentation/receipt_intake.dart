@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/platform/share_inbox.dart';
 import '../../../core/platform/text_reader.dart';
@@ -99,8 +99,6 @@ abstract final class ReceiptIntake {
 class _PickSheet extends StatelessWidget {
   const _PickSheet({required this.records});
 
-  static final DateFormat _at = DateFormat('HH:mm · dd/MM');
-
   final List<TransactionRecord> records;
 
   @override
@@ -122,7 +120,7 @@ class _PickSheet extends StatelessWidget {
           for (final TransactionRecord record in records)
             AppRow(
               label: record.displayTitle,
-              subtitle: _at.format(record.occurredAt),
+              subtitle: AppDateFormats.dayTime.format(record.occurredAt),
               emphasized: true,
               trailing: Text(MoneyUtils.format(record.amount), style: AppTypography.amount(palette)),
               onTap: () => context.pop(record),

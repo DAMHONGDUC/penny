@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -31,7 +31,6 @@ class ExportScreen extends ConsumerStatefulWidget {
 }
 
 class _ExportScreenState extends ConsumerState<ExportScreen> {
-  static final DateFormat _day = DateFormat('dd/MM/yyyy');
 
   ExportRange _range = ExportRange.thisMonth;
   _Choice _choice = _Choice.csv;
@@ -155,7 +154,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               walletNames: <String, String>{for (final Wallet w in wallets) w.id: w.name},
             ),
             title: l10n.exportReportTitle,
-            rangeText: '${_day.format(span.start)} – ${_day.format(span.end.subtract(const Duration(days: 1)))}',
+            rangeText: '${AppDateFormats.day.format(span.start)} – ${AppDateFormats.day.format(span.end.subtract(const Duration(days: 1)))}',
             currencySuffix: l10n.currencySuffix,
           );
 

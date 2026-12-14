@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
@@ -42,9 +42,8 @@ import '../providers.dart';
 import 'due_date_sheets.dart';
 import 'fixed_bill_tile.dart';
 
-/// One recurring income or expense: what it is, this period's amount, its details and, for an expense, who it pays.
-/// Every field is edited in place, on this screen, and saved as soon as it changes; no sheet, no second screen.
-/// "Đã chi" / "Đã thu" records this period.
+/// One recurring income or expense, every field edited in place and saved as soon as it changes.
+/// "Spent" / "Received" records this period.
 class FixedBillDetailScreen extends ConsumerStatefulWidget {
   const FixedBillDetailScreen({super.key, required this.id});
 
@@ -58,7 +57,6 @@ class FixedBillDetailScreen extends ConsumerStatefulWidget {
 enum _Open { none, wallet }
 
 class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
-  static final DateFormat _dateFormat = DateFormat('dd/MM/yyyy');
 
   /// Reminder chips, in days before the due day.
   static const List<int> offsetChoices = <int>[3, 1, 0];
@@ -362,7 +360,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     return switch (bill.repeat) {
       BillRepeat.monthly => l10n.fixedDueMonthly(bill.dueDay!),
       BillRepeat.quarterly => l10n.fixedBillDueDayValue(bill.dueDay!),
-      BillRepeat.once => _dateFormat.format(bill.dueDate!),
+      BillRepeat.once => AppDateFormats.day.format(bill.dueDate!),
       BillRepeat.none => null,
     };
   }
@@ -461,7 +459,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     }
   }
 
-  /// "Đã chi" / "Đã thu": this period's transaction, recorded now, and the period closed.
+  /// "Spent" / "Received": this period's transaction, recorded now, and the period closed.
   Future<void> _record(SavedQr bill, Category? category, List<Category> categories) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = MoneyUtils.parse(_amount.text) ?? 0;

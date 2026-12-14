@@ -1,3 +1,4 @@
+import '../../../../core/utils/date_formats.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_icons.dart';
@@ -113,7 +114,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
         Text.rich(
           TextSpan(
             children: <InlineSpan>[
-              if (start != null) TextSpan(text: _end == null ? TransactionFilterSheet.dayFormat.format(start) : _summary(start, _end!)),
+              if (start != null) TextSpan(text: _end == null ? AppDateFormats.dayCompact.format(start) : _summary(start, _end!)),
               if (start != null && _end == null) const TextSpan(text: ' · '),
               if (_end == null) TextSpan(text: start == null ? l10n.rangePickStart : l10n.rangePickEnd, style: AppTypography.caption(palette)),
             ],
@@ -260,7 +261,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
     _month = DateTime(span.$1.year, span.$1.month);
   });
 
-  String _summary(DateTime start, DateTime end) => '${TransactionFilterSheet.dayFormat.format(start)} – ${TransactionFilterSheet.dayFormat.format(end)}';
+  String _summary(DateTime start, DateTime end) => '${AppDateFormats.dayCompact.format(start)} – ${AppDateFormats.dayCompact.format(end)}';
 
   /// One tap picks a day; a later day makes it a range; a tap after a full range, or before the start, starts again.
   void _tap(DateTime day) {

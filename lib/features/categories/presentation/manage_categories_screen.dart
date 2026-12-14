@@ -399,15 +399,17 @@ class _Grid extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GridView.count(
+  Widget build(BuildContext context) => GridView(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         // The corner buttons reach past the first row's top edge.
         clipBehavior: Clip.none,
-        crossAxisCount: CategoryGrid.columns,
-        mainAxisSpacing: AppSpacing.h12,
-        crossAxisSpacing: AppSpacing.w4,
-        childAspectRatio: CategoryGrid.tileAspect,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: CategoryGrid.columns,
+          mainAxisSpacing: AppSpacing.h12,
+          crossAxisSpacing: AppSpacing.w4,
+          mainAxisExtent: CategoryGrid.tileExtent(context),
+        ),
         children: children,
       );
 }

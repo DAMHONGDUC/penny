@@ -78,8 +78,8 @@ void main() {
     final String id = await addExpense(app, tester);
 
     await app.open(tester, '${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
-    await TestApp.scrollTo(tester, find.text('Xoá giao dịch'));
-    await tester.tap(find.text('Xoá giao dịch'));
+    // Delete sits in the bottom actions row, always on screen.
+    await tester.tap(find.text('Xoá'));
     await TestApp.settle(tester);
     expect(find.text('Xoá giao dịch?'), findsOneWidget);
 

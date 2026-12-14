@@ -9,7 +9,7 @@ import '../helpers/qr_codes.dart';
 import '../helpers/test_app.dart';
 
 void main() {
-  testWidgets('the confirm screen names the bank, the full account number, the holder and where the amount came from', (WidgetTester tester) async {
+  testWidgets('the confirm screen names the bank, the full account number, the holder and the amount', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     final PaymentQr qr = PaymentQrReader.read(QrCodes.bankTransfer(bankBin: '970432', accountNumber: '0987654321', payeeName: 'TRAN THI BINH', amount: 85000));
 
@@ -18,7 +18,8 @@ void main() {
     expect(find.text('0987654321'), findsOneWidget);
     expect(find.text('TRAN THI BINH'), findsWidgets);
     expect(find.text('85.000'), findsOneWidget);
-    expect(find.text('Số tiền có sẵn trong mã QR'), findsOneWidget);
+    // The amount card says nothing about where its figure came from.
+    expect(find.text('Số tiền có sẵn trong mã QR'), findsNothing);
     await app.close(tester);
   });
 

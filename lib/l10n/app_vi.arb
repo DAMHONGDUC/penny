@@ -2258,5 +2258,285 @@
   "@walletAddCard": {
     "description": "Chip that adds a credit card"
   },
+  "walletAddTitle": "Nguồn tiền mới",
+  "@walletAddTitle": {
+    "description": "Add source screen title"
+  },
+  "walletName": "Tên",
+  "@walletName": {
+    "description": "Add source: name row"
+  },
+  "walletNameHint": "Ví dụ: Ví Zalo",
+  "@walletNameHint": {
+    "description": "Add source: name hint"
+  },
+  "walletNameHintCredit": "Ví dụ: Visa Techcombank",
+  "@walletNameHintCredit": {
+    "description": "Add source: name hint for a credit card"
+  },
+  "walletNeedName": "Đặt tên cho nguồn tiền",
+  "@walletNeedName": {
+    "description": "Add source: error when the name is empty"
+  },
+  "walletKindStandard": "Tiền / tài khoản",
+  "@walletKindStandard": {
+    "description": "Source type segment: an ordinary source"
+  },
+  "walletKindCredit": "Thẻ tín dụng",
+  "@walletKindCredit": {
+    "description": "Source type segment and label: a credit card"
+  },
+  "walletOwed": "Dư nợ",
+  "@walletOwed": {
+    "description": "Credit card: the debt row"
+  },
+  "walletOwedNow": "Dư nợ hiện tại",
+  "@walletOwedNow": {
+    "description": "Credit card: debt section header and add-source row"
+  },
+  "walletOwedHint": "Theo sao kê hoặc app ngân hàng",
+  "@walletOwedHint": {
+    "description": "Add source: hint under the debt row"
+  },
+  "walletOwedExplain": "Dư nợ = số đã cập nhật + chi bằng thẻ − các lần trả thẻ. Sửa con số ở trên để cập nhật số dư theo sao kê.",
+  "@walletOwedExplain": {
+    "description": "Credit card: how the debt is worked out"
+  },
+  "walletUpdateOwed": "Cập nhật số dư",
+  "@walletUpdateOwed": {
+    "description": "Credit card: button saving the new debt"
+  },
+  "walletOwedSaved": "Đã cập nhật dư nợ",
+  "@walletOwedSaved": {
+    "description": "Notice after the debt is saved"
+  },
+  "walletPayCard": "Trả thẻ",
+  "@walletPayCard": {
+    "description": "Credit card: button opening a card payment"
+  },
+  "walletPayments": "Các lần trả thẻ",
+  "@walletPayments": {
+    "description": "Credit card: payments section header"
+  },
+  "walletNoPayments": "Chưa có lần trả thẻ nào",
+  "@walletNoPayments": {
+    "description": "Credit card: empty payments list"
+  },
+  "walletSaved": "Đã thêm nguồn tiền",
+  "@walletSaved": {
+    "description": "Notice after a source is added"
+  },
+  "walletDeleteTitle": "Xoá nguồn tiền này?",
+  "@walletDeleteTitle": {
+    "description": "Delete source dialog title"
+  },
+  "walletDeleteBody": "Không hoàn tác được.",
+  "@walletDeleteBody": {
+    "description": "Delete source dialog body"
+  },
+  "walletInUse": "Nguồn này đã có giao dịch hoặc khoản thu chi cố định nên không xoá được",
+  "@walletInUse": {
+    "description": "Error when a source in use is deleted"
+  },
+  "addPayInto": "Trả vào thẻ",
+  "@addPayInto": {
+    "description": "Card payment: row naming the credit card paid off"
+  },
+  "confirmMarkPaid": "Đã trả",
+  "@confirmMarkPaid": {
+    "description": "Pay screen: records the payment as made without opening a bank app"
+  },
+  "confirmMarkedPaid": "Đã ghi là đã trả",
+  "@confirmMarkedPaid": {
+    "description": "Notice after Đã trả on the pay screen"
+  },
+  "confirmBillAmountHint": "Số tiền kỳ này, sửa nếu tháng này khác",
+  "@confirmBillAmountHint": {
+    "description": "Pay screen: caption under a fixed bill's amount"
+  },
+  "savingsAddCard": "Ghi khoản tiết kiệm",
+  "investAddCard": "Ghi khoản đầu tư",
+  "@savingsAddCard": {
+    "description": "Savings screen: title of the card that records savings"
+  },
+  "@investAddCard": {
+    "description": "Investing screen: title of the card that records an investment"
+  },
+  "categoriesRename": "Đổi tên",
+  "@categoriesRename": {
+    "description": "Manage categories: rename action"
+  },
+  "categoriesLook": "Biểu tượng và màu",
+  "@categoriesLook": {
+    "description": "Manage categories: icon and colour action"
+  },
+  "categoriesMoveEarlier": "Chuyển lên trước",
+  "@categoriesMoveEarlier": {
+    "description": "Manage categories: move one place earlier"
+  },
+  "categoriesMoveLater": "Chuyển ra sau",
+  "@categoriesMoveLater": {
+    "description": "Manage categories: move one place later"
+  },
+  "budgetHomeValue": "{spent} / {limit}",
+  "@budgetHomeValue": {
+    "description": "Home row value",
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetHomeSet": "Đặt ngân sách ngày",
+  "@budgetHomeSet": {
+    "description": "Home row when off"
+  },
+  "budgetHomeLeft": "Ngân sách ngày · còn {amount}",
+  "@budgetHomeLeft": {
+    "description": "Home budget row subtitle",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetHomeOver": "Ngân sách ngày · vượt {amount}",
+  "@budgetHomeOver": {
+    "description": "Home budget row subtitle when over",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesDone": "Xong",
+  "@categoriesDone": {
+    "description": "Manage categories: leaves edit mode"
+  },
+  "categoriesEditHint": "Kéo để đổi thứ tự. Nút trừ ẩn danh mục, nút cộng hiện lại.",
+  "@categoriesEditHint": {
+    "description": "Manage categories: hint in edit mode"
+  },
+  "categoriesHiddenHeader": "ĐÃ ẨN",
+  "@categoriesHiddenHeader": {
+    "description": "Manage categories: header over hidden categories"
+  },
+  "walletsReorderHint": "Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.",
+  "@walletsReorderHint": {
+    "description": "Payment sources: how to reorder them"
+  },
+  "transactionTodayAt": "Hôm nay {time}",
+  "@transactionTodayAt": {
+    "description": "Time line of a transaction row made today, e.g. Hôm nay 21:33",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "walletsEditHint": "Kéo để đổi thứ tự xuất hiện. Nguồn đầu tiên được chọn sẵn khi ghi giao dịch.",
+  "@walletsEditHint": {
+    "description": "Payment sources: hint in edit mode"
+  },
+  "walletsDragHandle": "Kéo để đổi thứ tự",
+  "@walletsDragHandle": {
+    "description": "Payment sources: label of a row's drag handle"
+  },
+  "walletsAccountsHeader": "TIỀN MẶT & NGÂN HÀNG",
+  "@walletsAccountsHeader": {
+    "description": "Payment sources: header over cash and the bank and e-wallet accounts"
+  },
+  "walletsCreditHeader": "TÍN DỤNG",
+  "@walletsCreditHeader": {
+    "description": "Payment sources: header over the credit lines"
+  },
+  "fixedIncomeEmpty": "Lưu lương, tiền cho thuê để ghi nhanh mỗi kỳ",
+  "@fixedIncomeEmpty": {
+    "description": "Recurring list, income tab: empty"
+  },
+  "fixedIncomeAdd": "Thêm khoản thu cố định",
+  "@fixedIncomeAdd": {
+    "description": "Recurring list, income tab: add button and form title"
+  },
+  "fixedIncomeDeadline": "HẠN THU",
+  "@fixedIncomeDeadline": {
+    "description": "Recurring form, income: deadline section header"
+  },
+  "fixedIncomeNotify": "Thông báo nhắc thu",
+  "@fixedIncomeNotify": {
+    "description": "Recurring form, income: master reminder switch"
+  },
+  "fixedIncomeReceivedThisPeriod": "Đã thu kỳ này",
+  "@fixedIncomeReceivedThisPeriod": {
+    "description": "Recurring income row and detail: this period is recorded"
+  },
+  "fixedReceiveInto": "Nhận vào",
+  "@fixedReceiveInto": {
+    "description": "Recurring form, income: the source the money goes to"
+  },
+  "fixedMarkSpent": "Đã chi",
+  "@fixedMarkSpent": {
+    "description": "Recurring detail, expense: records this period as paid"
+  },
+  "fixedMarkReceived": "Đã thu",
+  "@fixedMarkReceived": {
+    "description": "Recurring detail, income: records this period as received"
+  },
+  "fixedMarkedSpent": "Đã ghi khoản chi",
+  "@fixedMarkedSpent": {
+    "description": "Recurring detail: notice after Đã chi"
+  },
+  "fixedMarkedReceived": "Đã ghi khoản thu",
+  "@fixedMarkedReceived": {
+    "description": "Recurring detail: notice after Đã thu"
+  },
+  "fixedRepeat": "Lặp lại",
+  "@fixedRepeat": {
+    "description": "Recurring detail: repeat row"
+  },
+  "fixedDue": "Hạn",
+  "@fixedDue": {
+    "description": "Recurring detail: due row"
+  },
+  "fixedDueMonthly": "Ngày {day} mỗi tháng",
+  "@fixedDueMonthly": {
+    "description": "Recurring detail: monthly due day",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "fixedRemind": "Nhắc nhở",
+  "@fixedRemind": {
+    "description": "Recurring detail: reminder row"
+  },
+  "fixedRemindOff": "Tắt",
+  "@fixedRemindOff": {
+    "description": "Recurring detail: reminders are off"
+  },
+  "fixedOverdue": "Quá hạn {date}",
+  "@fixedOverdue": {
+    "description": "Recurring row and detail: past due, not recorded yet",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedAmountAsk": "Nhập số tiền kỳ này",
+  "@fixedAmountAsk": {
+    "description": "Recurring detail: amount card caption when it is asked each time"
+  },
+  "scanFixedExpenses": "Chi cố định",
+  "@scanFixedExpenses": {
+    "description": "Scan screen: opens the list of fixed expenses to pay one"
+  },
+  "fixedAmountRow": "Số tiền mỗi kỳ",
+  "@fixedAmountRow": {
+    "description": "Recurring detail: amount mode row"
   }
 }

@@ -1476,9 +1476,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get confirmAmountFromCode => 'Amount set by the QR code';
-
-  @override
   String get settingsMockScan => 'Mock QR scan';
 
   @override

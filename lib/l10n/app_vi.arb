@@ -2019,10 +2019,6 @@
       }
     }
   },
-  "confirmAmountFromCode": "Số tiền có sẵn trong mã QR",
-  "@confirmAmountFromCode": {
-    "description": "Caption under an amount the QR code carries"
-  },
   "settingsMockScan": "Quét QR giả lập",
   "@settingsMockScan": {
     "description": "Developer switch: every scan succeeds with a sample code"

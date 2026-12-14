@@ -1470,9 +1470,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get confirmAmountFromCode => 'Số tiền có sẵn trong mã QR';
-
-  @override
   String get settingsMockScan => 'Quét QR giả lập';
 
   @override

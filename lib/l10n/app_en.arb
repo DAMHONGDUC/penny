@@ -438,7 +438,6 @@
   "confirmPayeeNotInCode": "Not in the code",
   "confirmPayeeUnknown": "Unknown payee",
   "confirmUnknownBank": "Bank code {bin}",
-  "confirmAmountFromCode": "Amount set by the QR code",
   "settingsMockScan": "Mock QR scan",
   "settingsMockScanBody": "Every scan succeeds at once with a sample code, to reach the payment confirm screen. Debug builds only.",
   "permissionNotifications": "Notifications",

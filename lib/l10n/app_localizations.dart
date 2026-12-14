@@ -2723,12 +2723,6 @@ abstract class AppLocalizations {
   /// **'Mã ngân hàng {bin}'**
   String confirmUnknownBank(String bin);
 
-  /// Caption under an amount the QR code carries
-  ///
-  /// In vi, this message translates to:
-  /// **'Số tiền có sẵn trong mã QR'**
-  String get confirmAmountFromCode;
-
   /// Developer switch: every scan succeeds with a sample code
   ///
   /// In vi, this message translates to:

@@ -21,9 +21,9 @@ import '../../providers.dart';
 import 'row_value.dart';
 import 'transaction_edit_sheets.dart';
 
-/// The one category picker, a card of its own: the pick row, then two rows of tiles, most used first.
-/// A tile picks in place; the row and "See all" open every category; [suggested] tags a pick the app made.
-class CategoryPickerCard extends ConsumerWidget {
+/// The one category picker, a card of its own: the pick row, then two rows of tiles, most used first when it opens.
+/// Tiles keep their slots: a tap only marks one, a pick from the sheet takes the last slot; [suggested] tags a pick the app made.
+class CategoryPickerCard extends ConsumerStatefulWidget {
   const CategoryPickerCard({
     super.key,
     required this.kind,
@@ -46,24 +46,53 @@ class CategoryPickerCard extends ConsumerWidget {
   final bool switchKind;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CategoryPickerCard> createState() => _CategoryPickerCardState();
+}
+
+class _CategoryPickerCardState extends ConsumerState<CategoryPickerCard> {
+  /// The tiles' ids, slot by slot, fixed once the list and history have loaded; another kind or month starts over.
+  List<String>? _slots;
+  (CategoryKind, String)? _slotsFor;
+
+  CategoryKind get kind => widget.kind;
+  String? get selectedId => widget.selectedId;
+  ValueChanged<Category> get onSelected => widget.onSelected;
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppPalette palette = context.palette;
-    final List<Category> categories = ref.watch(monthCategoriesProvider((MonthUtils.keyOf(at), kind))).value ?? const <Category>[];
+    final String month = MonthUtils.keyOf(widget.at);
+    final AsyncValue<List<Category>> listed = ref.watch(monthCategoriesProvider((month, kind)));
+    final List<Category> categories = listed.value ?? const <Category>[];
     // Whole days, so the range stays one provider all day long.
     final DateTime today = DateUtils.dateOnly(DateTime.now());
-    final List<TransactionRecord> history =
-        ref.watch(rangeTransactionsProvider((today.subtract(CategorySuggest.lookBack), today.add(const Duration(days: 1))))).value ?? const <TransactionRecord>[];
+    final AsyncValue<List<TransactionRecord>> past = ref.watch(rangeTransactionsProvider((today.subtract(CategorySuggest.lookBack), today.add(const Duration(days: 1)))));
+    final List<Category> ranked = CategorySuggest.byUse(past.value ?? const <TransactionRecord>[], categories);
 
-    final Category? selected = categories.where((Category c) => c.id == selectedId).firstOrNull;
+    if (_slotsFor != (kind, month)) {
+      _slotsFor = (kind, month);
+      _slots = null;
+    }
+    final List<String> slots = CategorySuggest.slots(previous: _slots, ranked: ranked, selectedId: selectedId, count: CategoryGrid.twoRows - 1);
+
+    // Ranked once both have loaded; until then the order may still change as they arrive.
+    if (listed.hasValue && past.hasValue) _slots = slots;
+    final Map<String, Category> byId = <String, Category>{for (final Category c in categories) c.id: c};
+    final List<Category> ordered = <Category>[
+      for (final String id in slots) ?byId[id],
+      for (final Category c in ranked) if (!slots.contains(c.id)) c,
+    ];
+
+    final Category? selected = byId[selectedId];
     final CategoryGrid grid = CategoryGrid(
-      categories: CategorySuggest.byUse(history, categories),
+      categories: ordered,
       selectedId: selectedId,
       addLabel: l10n.addNewCategory,
       visible: CategoryGrid.twoRows,
       onSelected: onSelected,
       onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${kind.name}'),
-      onMore: switchKind ? () => _openSheet(context) : null,
+      onMore: widget.switchKind ? () => _openSheet(context) : null,
     );
 
     // The pick row on top, a full-width divider, then the suggestions.
@@ -72,11 +101,11 @@ class CategoryPickerCard extends ConsumerWidget {
         children: <Widget>[
           AppRow(
             label: l10n.detailCategory,
-            onTap: () => switchKind ? _openSheet(context) : grid.showAll(context),
+            onTap: () => widget.switchKind ? _openSheet(context) : grid.showAll(context),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                if (suggested && selected != null) ...<Widget>[AppTagPill(label: l10n.confirmSuggested), SizedBox(width: AppSpacing.w8)],
+                if (widget.suggested && selected != null) ...<Widget>[AppTagPill(label: l10n.confirmSuggested), SizedBox(width: AppSpacing.w8)],
                 RowValue(
                   selected?.name ?? l10n.fixedBillPick,
                   placeholder: selected == null,
@@ -94,7 +123,7 @@ class CategoryPickerCard extends ConsumerWidget {
   }
 
   Future<void> _openSheet(BuildContext context) async {
-    final Category? picked = await TransactionEditSheets.categoryFor(context, kind: kind, at: at, selectedId: selectedId);
+    final Category? picked = await TransactionEditSheets.categoryFor(context, kind: kind, at: widget.at, selectedId: selectedId);
 
     if (picked != null) onSelected(picked);
   }

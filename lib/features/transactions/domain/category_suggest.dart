@@ -42,6 +42,21 @@ abstract final class CategorySuggest {
     return <Category>[for (final (int _, Category c) in indexed) c];
   }
 
+  /// The ids in a picker's [count] tile slots. The first call takes the [ranked] order; after that every tile keeps
+  /// its slot, a gone one is refilled in rank order, and a [selectedId] outside the slots takes the last one.
+  static List<String> slots({required List<String>? previous, required List<Category> ranked, required String? selectedId, required int count}) {
+    final Set<String> known = <String>{for (final Category c in ranked) c.id};
+    final List<String> kept = <String>[for (final String id in previous ?? const <String>[]) if (known.contains(id)) id];
+
+    for (final Category c in ranked) {
+      if (kept.length >= count) break;
+      if (!kept.contains(c.id)) kept.add(c.id);
+    }
+    if (selectedId != null && known.contains(selectedId) && !kept.contains(selectedId) && kept.isNotEmpty) kept[kept.length - 1] = selectedId;
+
+    return kept;
+  }
+
   /// A category keeps its id in every month, so a past one is found by id.
   static Category? _match(TransactionRecord past, List<Category> categories) => categories.where((Category c) => c.id == past.categoryId).firstOrNull;
 

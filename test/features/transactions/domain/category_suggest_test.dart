@@ -44,4 +44,33 @@ void main() {
 
     expect(CategorySuggest.byUse(history, categories).map((Category c) => c.id), <String>['rent', 'fuel', 'food']);
   });
+
+  group('slots', () {
+    final List<Category> ranked = <Category>[for (final String id in <String>['a', 'b', 'c', 'd', 'e']) _category(id)];
+
+    test('the first call takes the ranked order', () {
+      expect(CategorySuggest.slots(previous: null, ranked: ranked, selectedId: null, count: 3), <String>['a', 'b', 'c']);
+    });
+
+    test('a new ranking never moves a tile that has a slot', () {
+      final List<Category> reranked = <Category>[ranked[2], ranked[0], ranked[1], ranked[3], ranked[4]];
+
+      expect(CategorySuggest.slots(previous: <String>['a', 'b', 'c'], ranked: reranked, selectedId: 'b', count: 3), <String>['a', 'b', 'c']);
+    });
+
+    test('a pick outside the slots takes the last one, the others stay', () {
+      expect(CategorySuggest.slots(previous: <String>['a', 'b', 'c'], ranked: ranked, selectedId: 'e', count: 3), <String>['a', 'b', 'e']);
+      expect(CategorySuggest.slots(previous: <String>['a', 'b', 'e'], ranked: ranked, selectedId: 'd', count: 3), <String>['a', 'b', 'd']);
+    });
+
+    test('a category gone from the list is refilled in rank order', () {
+      final List<Category> without = <Category>[ranked[0], ranked[2], ranked[3], ranked[4]];
+
+      expect(CategorySuggest.slots(previous: <String>['a', 'b', 'c'], ranked: without, selectedId: null, count: 3), <String>['a', 'c', 'd']);
+    });
+
+    test('fewer categories than slots fills what there is', () {
+      expect(CategorySuggest.slots(previous: null, ranked: ranked.take(2).toList(), selectedId: 'b', count: 3), <String>['a', 'b']);
+    });
+  });
 }

@@ -39,8 +39,7 @@ import '../domain/savings_goal.dart';
 import 'savings_add_sheet.dart';
 import '../providers.dart';
 
-/// One pot, savings or investing: the monthly target typed first in the shared amount card, then the month against it
-/// with its entries, then the reminder shared by both pots.
+/// One pot, savings or investing: the monthly target in the shared amount card, the month against it, then the reminder.
 /// The bottom action opens [SavingsAddSheet] to record more into it.
 class SavingsGoalScreen extends ConsumerStatefulWidget {
   const SavingsGoalScreen({super.key, this.pot = SavingsPot.savings});

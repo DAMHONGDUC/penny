@@ -34,7 +34,7 @@ class LanguageController extends Notifier<AppLanguage?> {
 final NotifierProvider<ThemeModeController, ThemeMode> themeModeProvider =
     NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
 
-/// Tự động / Sáng / Tối, stored per device and read before the first frame.
+/// Auto / Light / Dark, stored per device and read before the first frame.
 class ThemeModeController extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {

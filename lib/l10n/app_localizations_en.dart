@@ -561,9 +561,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillOverdueBody => 'Up to 7 days';
 
   @override
-  String get fixedBillDeleteTitle => 'Delete this recurring item?';
-
-  @override
   String get fixedBillDeleteBody =>
       'Transactions already recorded stay as they are.';
 
@@ -814,12 +811,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailRemovePhoto => 'Remove';
-
-  @override
-  String get detailDeleteTitle => 'Delete transaction?';
-
-  @override
-  String get detailDeleteBody => 'Its bill photo is removed from Penny too.';
 
   @override
   String get detailWallet => 'Payment source';
@@ -1701,12 +1692,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletSaved => 'Source added';
 
   @override
-  String get walletDeleteTitle => 'Delete this source?';
-
-  @override
-  String get walletDeleteBody => 'This can\'t be undone.';
-
-  @override
   String get walletInUse =>
       'This source has transactions or recurring items, so it can\'t be deleted';
 
@@ -1775,7 +1760,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transactionTodayAt(String time) {
-    return 'Today $time';
+    return 'Today · $time';
   }
 
   @override

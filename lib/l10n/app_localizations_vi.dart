@@ -561,9 +561,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedBillOverdueBody => 'Tối đa 7 ngày';
 
   @override
-  String get fixedBillDeleteTitle => 'Xoá khoản cố định này?';
-
-  @override
   String get fixedBillDeleteBody => 'Các giao dịch đã ghi vẫn giữ nguyên.';
 
   @override
@@ -814,13 +811,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get detailRemovePhoto => 'Bỏ ảnh';
-
-  @override
-  String get detailDeleteTitle => 'Xoá giao dịch?';
-
-  @override
-  String get detailDeleteBody =>
-      'Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.';
 
   @override
   String get detailWallet => 'Nguồn tiền';
@@ -1695,12 +1685,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get walletSaved => 'Đã thêm nguồn tiền';
 
   @override
-  String get walletDeleteTitle => 'Xoá nguồn tiền này?';
-
-  @override
-  String get walletDeleteBody => 'Không hoàn tác được.';
-
-  @override
   String get walletInUse =>
       'Nguồn này đã có giao dịch hoặc khoản thu chi cố định nên không xoá được';
 
@@ -1768,7 +1752,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String transactionTodayAt(String time) {
-    return 'Hôm nay $time';
+    return 'Hôm nay · $time';
   }
 
   @override

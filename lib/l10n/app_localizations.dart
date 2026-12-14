@@ -1127,12 +1127,6 @@ abstract class AppLocalizations {
   /// **'Tối đa 7 ngày'**
   String get fixedBillOverdueBody;
 
-  /// Delete confirm title
-  ///
-  /// In vi, this message translates to:
-  /// **'Xoá khoản cố định này?'**
-  String get fixedBillDeleteTitle;
-
   /// Delete confirm body
   ///
   /// In vi, this message translates to:
@@ -1564,18 +1558,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ ảnh'**
   String get detailRemovePhoto;
-
-  /// Delete confirm title
-  ///
-  /// In vi, this message translates to:
-  /// **'Xoá giao dịch?'**
-  String get detailDeleteTitle;
-
-  /// Delete confirm body
-  ///
-  /// In vi, this message translates to:
-  /// **'Ảnh hoá đơn của giao dịch cũng bị xoá khỏi Penny.'**
-  String get detailDeleteBody;
 
   /// Row label
   ///
@@ -3131,18 +3113,6 @@ abstract class AppLocalizations {
   /// **'Đã thêm nguồn tiền'**
   String get walletSaved;
 
-  /// Delete source dialog title
-  ///
-  /// In vi, this message translates to:
-  /// **'Xoá nguồn tiền này?'**
-  String get walletDeleteTitle;
-
-  /// Delete source dialog body
-  ///
-  /// In vi, this message translates to:
-  /// **'Không hoàn tác được.'**
-  String get walletDeleteBody;
-
   /// Error when a source in use is deleted
   ///
   /// In vi, this message translates to:
@@ -3257,10 +3227,10 @@ abstract class AppLocalizations {
   /// **'Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.'**
   String get walletsReorderHint;
 
-  /// Time line of a transaction row made today, e.g. Hôm nay 21:33
+  /// Time line of a transaction row made today, e.g. Hôm nay · 21:33; the dot parts them as it parts the date and time
   ///
   /// In vi, this message translates to:
-  /// **'Hôm nay {time}'**
+  /// **'Hôm nay · {time}'**
   String transactionTodayAt(String time);
 
   /// Payment sources: hint in edit mode

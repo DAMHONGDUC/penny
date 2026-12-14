@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -14,40 +13,42 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/amount_input_formatter.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
-import '../../../core/widgets/app_wheel_picker_sheet.dart';
+import '../../../core/widgets/app_amount_input.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/app_wheel_picker_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
-import '../../categories/presentation/category_grid.dart';
 import '../../categories/providers.dart';
 import '../../qr/domain/bank_directory.dart';
 import '../../qr/domain/payment_qr.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
-import '../../transactions/presentation/widgets/wallet_picker.dart';
 import '../../transactions/providers.dart';
 import '../domain/saved_qr.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
-import 'due_day_sheet.dart';
+import '../../../core/widgets/app_chip_strip.dart';
+import 'due_date_sheets.dart';
 import 'qr_picture.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
 
-/// Add (21) or edit (19) a fixed bill: its QR, name, amount mode, category, wallet, deadline and reminders.
+/// Add (21) or edit (19) a recurring income or expense: an expense's QR, name, amount mode, category, wallet, deadline and reminders.
 class FixedBillScreen extends ConsumerStatefulWidget {
-  const FixedBillScreen({super.key, this.id});
+  const FixedBillScreen({super.key, this.id, this.kind = CategoryKind.expense});
 
   final String? id;
+
+  /// For a new one; an edited one keeps its own.
+  final CategoryKind kind;
 
   @override
   ConsumerState<FixedBillScreen> createState() => _FixedBillScreenState();
@@ -60,8 +61,10 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
   static const List<int> offsetChoices = <int>[3, 1, 0];
 
   final TextEditingController _name = TextEditingController();
+  final TextEditingController _description = TextEditingController();
   final TextEditingController _amount = TextEditingController();
   SavedQr? _original;
+  late CategoryKind _kind = widget.kind;
   PaymentQr? _qr;
   AmountMode _mode = AmountMode.last;
   String? _categoryId;
@@ -77,6 +80,11 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
   bool _saving = false;
   bool _showErrors = false;
 
+  /// Set by the first change to a saved bill; Lưu shows only then, so an untouched bill reads as a display.
+  bool _dirty = false;
+
+  /// The wheel open under its row, if any.
+
   @override
   void initState() {
     super.initState();
@@ -86,8 +94,28 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _description.dispose();
     _amount.dispose();
     super.dispose();
+  }
+
+  void _change(VoidCallback fn) => setState(() {
+    fn();
+    _dirty = true;
+  });
+
+  Future<void> _pickDueDate() async {
+    final DateTime? date = await DueDateSheet.show(context, initial: _dueDate);
+
+    if (date == null || !mounted) return;
+    _change(() => _dueDate = date);
+  }
+
+  Future<void> _pickDueDay() async {
+    final int? day = await DueDaySheet.show(context, selected: _dueDay);
+
+    if (day == null || !mounted) return;
+    _change(() => _dueDay = day);
   }
 
   Future<void> _load() async {
@@ -99,8 +127,10 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
       _loading = false;
       if (bill == null) return;
       _original = bill;
-      _qr = PaymentQrReader.read(bill.payload);
+      _kind = bill.kind;
+      _qr = bill.payload.isEmpty ? null : PaymentQrReader.read(bill.payload);
       _name.text = bill.name;
+      _description.text = bill.description;
       _amount.text = bill.amount == null ? '' : MoneyUtils.format(bill.amount!);
       _mode = bill.amountMode;
       _categoryId = bill.categoryId;
@@ -119,15 +149,16 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<Category> categories = ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), CategoryKind.expense))).value ?? const <Category>[];
+    final List<Category> categories = ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), _kind))).value ?? const <Category>[];
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final String walletId = wallets.any((Wallet w) => w.id == _walletId) ? _walletId! : (wallets.isEmpty ? '' : wallets.first.id);
     final bool editing = _original != null;
+    final bool income = _kind == CategoryKind.income;
     final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
 
     return Scaffold(
       backgroundColor: palette.background,
-      appBar: AppHeaderBar(title: editing ? l10n.fixedBillEditTitle : l10n.fixedBillAdd, close: true),
+      appBar: AppHeaderBar(title: editing ? l10n.fixedBillsTitle : (income ? l10n.fixedIncomeAdd : l10n.fixedBillAdd), close: true),
       body: _loading
           ? const SizedBox.shrink()
           : SafeArea(
@@ -137,8 +168,11 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                     child: ListView(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                       children: <Widget>[
-                        _QrCard(qr: _qr, onScan: _scan, onSave: _saveQr),
-                        SizedBox(height: AppSpacing.h12),
+                        // Money coming in has no code to pay.
+                        if (!income) ...<Widget>[
+                          _QrCard(qr: _qr, onScan: _scan, onSave: _saveQr, onRemove: () => _change(() => _qr = null)),
+                          SizedBox(height: AppSpacing.h12),
+                        ],
                         AppCard(
                           child: Column(
                             children: <Widget>[
@@ -151,34 +185,73 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                                     plain: true,
                                     textAlign: TextAlign.end,
                                     hint: l10n.fixedBillNameHint,
-                                    onChanged: (String _) => setState(() {}),
+                                    onChanged: (String _) => _change(() {}),
+                                  ),
+                                ),
+                              ),
+                              const AppDivider(),
+                              AppRow(
+                                label: l10n.fixedDescription,
+                                trailing: SizedBox(
+                                  width: AppSpacing.valueMaxWidth,
+                                  child: AppTextField(
+                                    controller: _description,
+                                    plain: true,
+                                    textAlign: TextAlign.end,
+                                    hint: l10n.fixedDescriptionHint,
+                                    onChanged: (String _) => _change(() {}),
                                   ),
                                 ),
                               ),
                               const AppDivider(),
                               AppRow(
                                 label: l10n.detailCategory,
-                                onTap: () => _pickCategory(categories),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    Text(category?.name ?? l10n.fixedBillPick, style: AppTypography.bodyStrong(palette).copyWith(color: category == null ? palette.muted : palette.ink)),
-                                    AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
-                                  ],
+                                trailing: Text(
+                                  category?.name ?? l10n.fixedBillPick,
+                                  style: AppTypography.bodyStrong(palette).copyWith(color: category == null ? palette.muted : palette.ink),
                                 ),
+                              ),
+                              ChipStrip(
+                                children: <Widget>[
+                                  for (final Category c in categories)
+                                    AppChoiceChip(
+                                      label: c.name,
+                                      leading: AppIcon(
+                                        AppIcons.forCategory(c.iconKey),
+                                        size: AppIconSize.small,
+                                        color: palette.categoryColor(c.iconKey, tone: c.tone),
+                                      ),
+                                      selected: c.id == _categoryId,
+                                      onTap: () => _change(() => _categoryId = c.id),
+                                    ),
+                                  AppChoiceChip(
+                                    label: l10n.addNewCategory,
+                                    leading: AppIcon(AppIcons.add, size: AppIconSize.small, color: palette.muted),
+                                    selected: false,
+                                    onTap: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
+                                  ),
+                                ],
                               ),
                               const AppDivider(),
                               AppRow(
-                                label: l10n.confirmPayFrom,
-                                trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
+                                label: income ? l10n.fixedReceiveInto : l10n.confirmPayFrom,
+                                trailing: Text(wallets.where((Wallet w) => w.id == walletId).firstOrNull?.name ?? '', style: AppTypography.bodyStrong(palette)),
+                              ),
+                              ChipStrip(
+                                children: <Widget>[
+                                  for (final Wallet w in wallets)
+                                    AppChoiceChip(
+                                      label: w.name,
+                                      leading: WalletMark(walletId: w.id, size: AppSpacing.walletMarkSmall),
+                                      selected: w.id == walletId,
+                                      onTap: () => _change(() => _walletId = w.id),
+                                    ),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                        if (_showErrors && (_qr == null || _name.text.trim().isEmpty)) ...<Widget>[
-                          SizedBox(height: AppSpacing.h8),
-                          AppErrorLine(text: l10n.fixedBillNeedQr),
-                        ],
+                        if (_showErrors && _name.text.trim().isEmpty) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.fixedBillNeedName)],
                         // Each setting is one card: its header above, its choice and the rows that follow from it inside.
                         SizedBox(height: AppSpacing.sectionGap),
                         AppSectionHeader(l10n.fixedBillAmountMode),
@@ -194,41 +267,18 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                                     AppSegment<AmountMode>(AmountMode.ask, l10n.amountAsk),
                                   ],
                                   selected: _mode,
-                                  onChanged: (AmountMode mode) => setState(() => _mode = mode),
+                                  onChanged: (AmountMode mode) => _change(() => _mode = mode),
                                 ),
                               ),
                               if (_mode != AmountMode.ask) ...<Widget>[
-                                const AppDivider.full(),
-                                AppRow(
-                                  label: l10n.fixedBillPerPeriod,
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                                    textBaseline: TextBaseline.alphabetic,
-                                    children: <Widget>[
-                                      SizedBox(
-                                        width: AppSpacing.valueMaxWidth,
-                                        child: AppTextField(
-                                          controller: _amount,
-                                          plain: true,
-                                          textAlign: TextAlign.end,
-                                          hint: '0',
-                                          keyboardType: TextInputType.number,
-                                          inputFormatters: <TextInputFormatter>[AmountInputFormatter()],
-                                          style: AppTypography.amount(palette),
-                                        ),
-                                      ),
-                                      SizedBox(width: AppSpacing.w4),
-                                      Text(l10n.currencySuffix, style: AppTypography.body(palette).copyWith(color: palette.muted)),
-                                    ],
-                                  ),
-                                ),
+                                const AppDivider(),
+                                AppAmountRow(label: l10n.fixedBillPerPeriod, controller: _amount, onChanged: (String _) => _change(() {})),
                               ],
                             ],
                           ),
                         ),
                         SizedBox(height: AppSpacing.sectionGap),
-                        AppSectionHeader(l10n.fixedBillDeadline),
+                        AppSectionHeader(income ? l10n.fixedIncomeDeadline : l10n.fixedBillDeadline),
                         SizedBox(height: AppSpacing.h8),
                         AppCard(
                           child: Column(
@@ -242,23 +292,39 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                                     AppSegment<BillRepeat>(BillRepeat.none, l10n.repeatNone),
                                   ],
                                   selected: _repeat,
-                                  onChanged: (BillRepeat repeat) => setState(() => _repeat = repeat),
+                                  onChanged: (BillRepeat repeat) => _change(() => _repeat = repeat),
                                 ),
                               ),
                               if (_repeat != BillRepeat.none) ...<Widget>[
-                                const AppDivider.full(),
-                                if (_repeat == BillRepeat.once)
+                                const AppDivider(),
+                                if (_repeat == BillRepeat.once) ...<Widget>[
+                                  // The due date or day is picked in a sheet, the same as on the detail screen.
                                   AppRow(
                                     label: l10n.fixedBillDueDate,
-                                    onTap: _pickDate,
-                                    trailing: Text(_dueDate == null ? l10n.fixedBillPick : _dateFormat.format(_dueDate!), style: AppTypography.bodyStrong(palette)),
-                                  )
-                                else
+                                    onTap: _pickDueDate,
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Text(_dueDate == null ? l10n.fixedBillPick : _dateFormat.format(_dueDate!), style: AppTypography.bodyStrong(palette)),
+                                        SizedBox(width: AppSpacing.w4),
+                                        AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                                      ],
+                                    ),
+                                  ),
+                                ] else ...<Widget>[
                                   AppRow(
                                     label: l10n.fixedBillDueDay,
-                                    onTap: _pickDay,
-                                    trailing: Text(_dueDay == null ? l10n.fixedBillPick : l10n.fixedBillDueDayValue(_dueDay!), style: AppTypography.bodyStrong(palette)),
+                                    onTap: _pickDueDay,
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Text(_dueDay == null ? l10n.fixedBillPick : l10n.fixedBillDueDayValue(_dueDay!), style: AppTypography.bodyStrong(palette)),
+                                        SizedBox(width: AppSpacing.w4),
+                                        AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                                      ],
+                                    ),
                                   ),
+                                ],
                               ],
                             ],
                           ),
@@ -272,11 +338,15 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                             child: Column(
                               children: <Widget>[
                                 AppRow(
-                                  label: l10n.fixedBillNotify,
+                                  label: income ? l10n.fixedIncomeNotify : l10n.fixedBillNotify,
                                   emphasized: true,
-                                  trailing: AppSwitch(value: _remindOn, semanticLabel: l10n.fixedBillNotify, onChanged: (bool on) => setState(() => _remindOn = on)),
+                                  trailing: AppSwitch(
+                                    value: _remindOn,
+                                    semanticLabel: income ? l10n.fixedIncomeNotify : l10n.fixedBillNotify,
+                                    onChanged: (bool on) => _change(() => _remindOn = on),
+                                  ),
                                 ),
-                                const AppDivider.full(),
+                                const AppDivider(),
                                 AppDimmed(
                                   enabled: _remindOn,
                                   child: Column(
@@ -294,18 +364,26 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                                                   _ => l10n.remind3Days,
                                                 },
                                                 selected: _offsets.contains(offset),
-                                                onTap: () => setState(() => _offsets.contains(offset) ? _offsets.remove(offset) : _offsets.add(offset)),
+                                                onTap: () => _change(() => _offsets.contains(offset) ? _offsets.remove(offset) : _offsets.add(offset)),
                                               ),
                                           ],
                                         ),
                                       ),
-                                      const AppDivider.full(),
+                                      const AppDivider(),
                                       AppRow(
                                         label: l10n.fixedBillRemindAt,
-                                        onTap: _pickTime,
-                                        trailing: Text(
-                                          MaterialLocalizations.of(context).formatTimeOfDay(_time, alwaysUse24HourFormat: true),
-                                          style: AppTypography.bodyStrong(palette).copyWith(fontFeatures: AppTypography.tabular),
+                                        // The time is picked in a sheet, like every reminder time.
+                                        onTap: _pickRemindTime,
+                                        trailing: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Text(
+                                              MaterialLocalizations.of(context).formatTimeOfDay(_time, alwaysUse24HourFormat: true),
+                                              style: AppTypography.bodyStrong(palette).copyWith(fontFeatures: AppTypography.tabular),
+                                            ),
+                                            SizedBox(width: AppSpacing.w4),
+                                            AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                                          ],
                                         ),
                                       ),
                                       const AppDivider(),
@@ -315,7 +393,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                                         trailing: AppSwitch(
                                           value: _remindOverdue,
                                           semanticLabel: l10n.fixedBillOverdue,
-                                          onChanged: (bool value) => setState(() => _remindOverdue = value),
+                                          onChanged: (bool value) => _change(() => _remindOverdue = value),
                                         ),
                                       ),
                                     ],
@@ -337,15 +415,23 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
                       ],
                     ),
                   ),
-                  AppBottomActions(
-                    actions: <Widget>[
-                      AppButton(label: editing ? l10n.commonSave : l10n.fixedBillSaveNew, onPressed: _saving ? null : () => _save(walletId, categories)),
-                    ],
-                  ),
+                  if (!editing || _dirty)
+                    AppBottomActions(
+                      actions: <Widget>[
+                        AppButton(label: editing ? l10n.commonSave : l10n.fixedBillSaveNew, onPressed: _saving ? null : () => _save(walletId, categories)),
+                      ],
+                    ),
                 ],
               ),
             ),
     );
+  }
+
+  Future<void> _pickRemindTime() async {
+    final TimeOfDay? picked = await AppWheelPickerSheet.time(context, title: AppLocalizations.of(context).fixedBillRemindAt, initial: _time);
+
+    if (picked == null || !mounted) return;
+    _change(() => _remindMinutes = picked.hour * Duration.minutesPerHour + picked.minute);
   }
 
   TimeOfDay get _time => TimeOfDay(hour: _remindMinutes ~/ Duration.minutesPerHour, minute: _remindMinutes % Duration.minutesPerHour);
@@ -361,7 +447,9 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
       final bool saved = result != PhotoSaveResult.denied;
 
       await (saved ? AppMotion.success() : AppMotion.failure());
-      if (mounted) AppNotice(message: saved ? l10n.fixedBillQrSaved : l10n.photosDenied, kind: saved ? AppNoticeKind.success : AppNoticeKind.error).show(context);
+      if (mounted) {
+        AppNotice(message: saved ? l10n.fixedBillQrSaved : l10n.photosDenied, kind: saved ? AppNoticeKind.success : AppNoticeKind.error).show(context);
+      }
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.fixedBills, 'qr picture failed', error, stackTrace);
       await AppMotion.failure();
@@ -380,7 +468,7 @@ class _FixedBillScreenState extends ConsumerState<FixedBillScreen> {
 
       return;
     }
-    setState(() {
+    _change(() {
       _qr = scanned;
       if (_name.text.trim().isEmpty) _name.text = scanned.payeeName ?? BankDirectory.byBin(scanned.bankBin)?.name ?? '';
       _walletId ??= BankDirectory.byBin(scanned.bankBin)?.walletId;

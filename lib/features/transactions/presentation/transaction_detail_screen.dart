@@ -32,6 +32,7 @@ import '../../bills/providers.dart';
 import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
+import 'widgets/category_picker_card.dart';
 import 'widgets/transaction_edit_sheets.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
@@ -125,18 +126,17 @@ class TransactionDetailScreen extends ConsumerWidget {
                     onCommit: (String title, String note) => _editText(context, ref, record, title, note),
                   ),
                   SizedBox(height: AppSpacing.h12),
+                  // The category in a card of its own; a tile saves the pick at once.
+                  CategoryPickerCard(
+                    kind: record.kind,
+                    at: record.occurredAt,
+                    selectedId: record.categoryId,
+                    onSelected: (Category category) => _editCategory(context, ref, record, category),
+                  ),
+                  SizedBox(height: AppSpacing.h12),
                   TransactionInfoCard(
                     title: l10n.transactionInfoHeader,
                     rows: <Widget>[
-                      AppRow(
-                        label: l10n.detailCategory,
-                        onTap: () => _editCategory(context, ref, record),
-                        trailing: RowValue(
-                          record.categoryName,
-                          icon: AppIcons.forCategory(record.categoryIcon),
-                          iconColor: palette.categoryColor(record.categoryIcon, tone: record.categoryTone),
-                        ),
-                      ),
                       AppRow(
                         label: l10n.detailWallet,
                         onTap: () => _editWallet(context, ref, record, wallets),
@@ -241,10 +241,8 @@ class TransactionDetailScreen extends ConsumerWidget {
     await _save(context, ref, record, record.toDraft().copyWith(amount: amount));
   }
 
-  Future<void> _editCategory(BuildContext context, WidgetRef ref, TransactionRecord record) async {
-    final Category? category = await TransactionEditSheets.category(context, record);
-
-    if (category == null || category.id == record.categoryId || !context.mounted) return;
+  Future<void> _editCategory(BuildContext context, WidgetRef ref, TransactionRecord record, Category category) async {
+    if (category.id == record.categoryId) return;
     await _save(
       context,
       ref,

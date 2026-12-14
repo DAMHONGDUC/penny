@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_wheel_picker_sheet.dart';
 import 'transaction_filter_sheet.dart';
 import '../../../../core/widgets/app_presenters.dart';
 import '../../../../core/widgets/app_switch_views.dart';
+import '../../../../core/widgets/app_tag_pill.dart';
 import '../../../../core/widgets/app_primitives.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../categories/domain/entities/category.dart';
@@ -25,12 +26,10 @@ import '../../../categories/presentation/category_grid.dart';
 import '../../../categories/providers.dart';
 import '../../domain/entities/transaction_record.dart';
 import '../../../wallets/domain/wallet_group.dart';
+import '../../../wallets/providers.dart';
 
 /// One sheet per editable field of a transaction; each returns the new value, or null when cancelled.
 abstract final class TransactionEditSheets {
-  static Future<Category?> category(BuildContext context, TransactionRecord record) =>
-      categoryFor(context, kind: record.kind, at: record.occurredAt, selectedId: record.categoryId);
-
   /// The month's categories of one kind; the sheet's own switch moves to the other kind, and the pick carries its kind.
   static Future<Category?> categoryFor(BuildContext context, {required CategoryKind kind, required DateTime at, String? selectedId}) => AppSheet(
     child: _CategoryEditor(kind: kind, at: at, selectedId: selectedId),
@@ -186,7 +185,7 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
 
 /// A single choice, so a tap applies it and closes the sheet; there is nothing to save. A switch moves between the
 /// banks, wallets and the credit lines, opening on the tab the source in use is on. Hidden sources are left out.
-class _WalletEditor extends StatefulWidget {
+class _WalletEditor extends ConsumerStatefulWidget {
   const _WalletEditor({required this.wallets, required this.current});
 
   /// Popped by the Add source button; never a wallet id. The credit tab pops [addNewCard].
@@ -197,10 +196,10 @@ class _WalletEditor extends StatefulWidget {
   final String current;
 
   @override
-  State<_WalletEditor> createState() => _WalletEditorState();
+  ConsumerState<_WalletEditor> createState() => _WalletEditorState();
 }
 
-class _WalletEditorState extends State<_WalletEditor> {
+class _WalletEditorState extends ConsumerState<_WalletEditor> {
   late WalletTab _tab = switch (widget.wallets.where((Wallet w) => w.id == widget.current).firstOrNull) {
     final Wallet current => WalletTab.of(current),
     null => WalletTab.wallet,
@@ -264,6 +263,7 @@ class _WalletEditorState extends State<_WalletEditor> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<List<Wallet>> parts = WalletGroup.split(wallets);
+    final String? defaultId = ref.watch(defaultWalletProvider);
 
     return AppCard(
       child: parts.isEmpty
@@ -287,7 +287,13 @@ class _WalletEditorState extends State<_WalletEditor> {
                                 child: AppRow(
                                   label: wallet.name,
                                   emphasized: true,
-                                  trailing: wallet.id == widget.current ? AppIcon(AppIcons.check, color: palette.primary) : null,
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      if (wallet.id == defaultId) AppTagPill(label: l10n.walletDefault),
+                                      if (wallet.id == widget.current) ...<Widget>[SizedBox(width: AppSpacing.w8), AppIcon(AppIcons.check, color: palette.primary)],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],

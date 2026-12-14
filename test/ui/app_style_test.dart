@@ -38,9 +38,9 @@ void main() {
 
     expect(find.byType(AppGlass), findsWidgets);
     await app.open(tester, AppRoutes.categories);
-    expect(find.ancestor(of: find.widgetWithText(AppButton, 'Thêm danh mục'), matching: find.byType(AppGlass)), findsNothing);
-    expect(find.descendant(of: find.widgetWithText(AppButton, 'Thêm danh mục'), matching: find.byType(AppGlass)), findsOneWidget);
-    await tester.tap(find.widgetWithText(AppButton, 'Thêm danh mục').hitTestable());
+    expect(find.ancestor(of: find.widgetWithText(AppButton, 'Thêm'), matching: find.byType(AppGlass)), findsNothing);
+    expect(find.descendant(of: find.widgetWithText(AppButton, 'Thêm'), matching: find.byType(AppGlass)), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Thêm').hitTestable());
     await TestApp.settle(tester);
     await tester.enterText(find.byType(EditableText).first, 'Thú cưng');
     await TestApp.settle(tester);

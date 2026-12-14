@@ -18,7 +18,6 @@ import 'features/sync/domain/sync_state.dart';
 import 'features/sync/providers.dart';
 import 'features/fixed_bills/presentation/reminder_sync.dart';
 import 'features/home_widget/home_widget_updater.dart';
-import 'features/privacy/providers.dart';
 import 'features/savings/presentation/savings_reminder_sync.dart';
 import 'l10n/app_localizations.dart';
 
@@ -51,10 +50,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onHide: () {
-        ref.read(lockProvider.notifier).appPaused();
-        ref.read(salaryPrivacyProvider.notifier).conceal();
-      },
+      onHide: () => ref.read(lockProvider.notifier).appPaused(),
       onShow: () {
         ref.read(lockProvider.notifier).appResumed();
         unawaited(ref.read(syncProvider.notifier).syncIfDue());

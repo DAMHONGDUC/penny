@@ -1,7 +1,11 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show EditableText;
+import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/widgets/app_button.dart';
+import 'package:penny/core/widgets/app_controls.dart';
+import 'package:penny/features/transactions/presentation/widgets/wallet_picker.dart';
 
 import '../helpers/test_app.dart';
 
@@ -21,7 +25,9 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Lưu').hitTestable());
     await TestApp.settle(tester);
 
-    // The new card joins the credit lines, at the bottom of the list.
+    // The new card joins the credit lines, at the bottom of the credit tab.
+    await tester.tap(find.text('Tín dụng'));
+    await TestApp.settle(tester);
     await TestApp.scrollTo(tester, find.text('Visa Techcombank'));
     expect(find.text('Visa Techcombank'), findsOneWidget);
     expect(find.textContaining('3.200.000'), findsOneWidget);
@@ -30,6 +36,54 @@ void main() {
     await TestApp.settle(tester);
     expect(find.widgetWithText(AppButton, 'Trả thẻ'), findsOneWidget);
     expect(find.text('Chưa có lần trả thẻ nào'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('every source starts shown; a hidden bank is shown again from its eye on Nguồn tiền', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, AppRoutes.wallets);
+    expect(find.text('ĐANG ẨN'), findsNothing);
+    await tester.runAsync(() => (app.db.update(app.db.wallets)..where(($WalletsTable w) => w.id.equals('mbbank'))).write(const WalletsCompanion(hidden: Value<bool>(true))));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Ngân hàng'));
+    await TestApp.settle(tester);
+    // The hidden card sits under every shown bank.
+    await TestApp.scrollTo(tester, find.text('ĐANG ẨN'));
+    await TestApp.scrollTo(tester, find.text('MB Bank'));
+    await tester.tap(find.byTooltip('Hiện nguồn này').first);
+    await TestApp.settle(tester);
+
+    final WalletRow mb = (await tester.runAsync(() => (app.db.select(app.db.wallets)..where(($WalletsTable w) => w.id.equals('mbbank'))).getSingle()))!;
+    expect(mb.hidden, isFalse);
+    await app.close(tester);
+  });
+
+  testWidgets('a source made Mặc định on its page is tagged on Nguồn tiền and picked first when recording', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, '${AppRoutes.wallet}?${AppRoutes.idParam}=mbbank');
+    // The pickers switch is labelled by its state, short: Hiện while shown.
+    expect(find.text('Hiện'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.widgetWithText(AppRow, 'Mặc định'), matching: find.byType(AppSwitch)));
+    await TestApp.settle(tester);
+    expect(app.preferences.getString('default_wallet'), 'mbbank');
+
+    await app.open(tester, AppRoutes.wallets);
+    await tester.tap(find.text('Ngân hàng'));
+    await TestApp.settle(tester);
+    await TestApp.scrollTo(tester, find.text('MB Bank'));
+    expect(find.text('Mặc định'), findsOneWidget);
+
+    await app.open(tester, AppRoutes.add);
+    expect(tester.widget<WalletPicker>(find.byType(WalletPicker)).selectedId, 'mbbank');
+
+    // Hiding it leaves the pickers, so it stops being the default; the switch then reads Ẩn.
+    await app.open(tester, '${AppRoutes.wallet}?${AppRoutes.idParam}=mbbank');
+    await tester.tap(find.descendant(of: find.widgetWithText(AppRow, 'Hiện'), matching: find.byType(AppSwitch)));
+    await TestApp.settle(tester);
+    expect(find.text('Ẩn'), findsOneWidget);
+    expect(app.preferences.getString('default_wallet'), isNull);
     await app.close(tester);
   });
 }

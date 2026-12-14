@@ -22,7 +22,6 @@ final class TransactionRecord {
     this.categoryTone,
     this.billPhotoPath,
     this.billThumbPath,
-    this.toWalletId,
   });
 
   final String id;
@@ -54,9 +53,6 @@ final class TransactionRecord {
   final String? billPhotoPath;
   final String? billThumbPath;
 
-  /// For a card payment, the credit card it pays off.
-  final String? toWalletId;
-
   bool get isIncome => kind == CategoryKind.income;
 
   bool get isPending => status == TransactionStatus.pending;
@@ -86,7 +82,6 @@ final class TransactionRecord {
         status: status,
         savedQrId: savedQrId,
         categoryTone: categoryTone,
-        toWalletId: toWalletId,
       );
 }
 
@@ -106,7 +101,6 @@ final class TransactionDraft {
     this.status = TransactionStatus.paid,
     this.savedQrId,
     this.categoryTone,
-    this.toWalletId,
   });
 
   final CategoryKind kind;
@@ -123,11 +117,7 @@ final class TransactionDraft {
   final String? savedQrId;
   final int? categoryTone;
 
-  /// For a card payment, the credit card it pays off; only kept while the category is a card payment.
-  final String? toWalletId;
-
-  /// [toWalletId] as a function so it can be cleared: `copyWith(toWalletId: () => null)`.
-  TransactionDraft copyWith({CategoryKind? kind, int? amount, String? walletId, String? note, String? title, DateTime? occurredAt, String? Function()? toWalletId}) => TransactionDraft(
+  TransactionDraft copyWith({CategoryKind? kind, int? amount, String? walletId, String? note, String? title, DateTime? occurredAt}) => TransactionDraft(
         kind: kind ?? this.kind,
         amount: amount ?? this.amount,
         categoryId: categoryId,
@@ -141,7 +131,6 @@ final class TransactionDraft {
         status: status,
         savedQrId: savedQrId,
         categoryTone: categoryTone,
-        toWalletId: toWalletId == null ? this.toWalletId : toWalletId(),
       );
 
   /// The draft moved to another category, taking that category's kind with it.
@@ -159,7 +148,6 @@ final class TransactionDraft {
         status: status,
         savedQrId: savedQrId,
         categoryTone: tone,
-        toWalletId: role == CategoryRole.cardPayment ? toWalletId : null,
       );
 }
 
@@ -189,6 +177,7 @@ final class Wallet {
 
   /// Not offered when picking a source; a record that already uses it still shows it.
   final bool hidden;
+
 
   bool get isCredit => kind == WalletKind.credit;
 }

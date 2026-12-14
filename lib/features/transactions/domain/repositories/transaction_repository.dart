@@ -10,8 +10,6 @@ abstract interface class TransactionRepository {
 
   Stream<List<TransactionRecord>> watchPending();
 
-  /// Payments onto the credit card [cardId], newest first.
-  Stream<List<TransactionRecord>> watchCardPayments(String cardId);
 
   /// Transactions that carry a bill photo, newest first.
   Stream<List<TransactionRecord>> watchWithBills();

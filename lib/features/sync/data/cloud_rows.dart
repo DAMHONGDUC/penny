@@ -94,7 +94,6 @@ abstract final class CloudRows {
         TransactionDoc.savedQrId: row.savedQrId,
         TransactionDoc.billPhotoPath: row.billPhotoPath,
         TransactionDoc.billThumbPath: row.billThumbPath,
-        TransactionDoc.toWalletId: row.toWalletId,
       };
 
   static TransactionRow transactionRow(String id, Map<String, Object?> data) => TransactionRow(
@@ -117,7 +116,6 @@ abstract final class CloudRows {
         savedQrId: data[TransactionDoc.savedQrId] as String?,
         billPhotoPath: data[TransactionDoc.billPhotoPath] as String?,
         billThumbPath: data[TransactionDoc.billThumbPath] as String?,
-        toWalletId: data[TransactionDoc.toWalletId] as String?,
       );
 
   static Map<String, Object?> wallet(WalletRow row) => <String, Object?>{

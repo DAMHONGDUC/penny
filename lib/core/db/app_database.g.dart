@@ -2599,6 +2599,19 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _hiddenMeta = const VerificationMeta('hidden');
+  @override
+  late final GeneratedColumn<bool> hidden = GeneratedColumn<bool>(
+    'hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2607,6 +2620,7 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
     kind,
     creditOwed,
     creditOwedAt,
+    hidden,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2662,6 +2676,12 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         ),
       );
     }
+    if (data.containsKey('hidden')) {
+      context.handle(
+        _hiddenMeta,
+        hidden.isAcceptableOrUnknown(data['hidden']!, _hiddenMeta),
+      );
+    }
     return context;
   }
 
@@ -2695,6 +2715,10 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, WalletRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}credit_owed_at'],
       ),
+      hidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hidden'],
+      )!,
     );
   }
 
@@ -2715,6 +2739,9 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
   /// A credit card's debt as the user last set it; spending and payments after [creditOwedAt] move it (v8).
   final int? creditOwed;
   final DateTime? creditOwedAt;
+
+  /// Left out of the pickers; it stays listed on Nguồn tiền and on what already uses it (v14).
+  final bool hidden;
   const WalletRow({
     required this.id,
     required this.name,
@@ -2722,6 +2749,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     required this.kind,
     this.creditOwed,
     this.creditOwedAt,
+    required this.hidden,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2736,6 +2764,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     if (!nullToAbsent || creditOwedAt != null) {
       map['credit_owed_at'] = Variable<DateTime>(creditOwedAt);
     }
+    map['hidden'] = Variable<bool>(hidden);
     return map;
   }
 
@@ -2751,6 +2780,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       creditOwedAt: creditOwedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(creditOwedAt),
+      hidden: Value(hidden),
     );
   }
 
@@ -2766,6 +2796,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       kind: serializer.fromJson<String>(json['kind']),
       creditOwed: serializer.fromJson<int?>(json['creditOwed']),
       creditOwedAt: serializer.fromJson<DateTime?>(json['creditOwedAt']),
+      hidden: serializer.fromJson<bool>(json['hidden']),
     );
   }
   @override
@@ -2778,6 +2809,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       'kind': serializer.toJson<String>(kind),
       'creditOwed': serializer.toJson<int?>(creditOwed),
       'creditOwedAt': serializer.toJson<DateTime?>(creditOwedAt),
+      'hidden': serializer.toJson<bool>(hidden),
     };
   }
 
@@ -2788,6 +2820,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     String? kind,
     Value<int?> creditOwed = const Value.absent(),
     Value<DateTime?> creditOwedAt = const Value.absent(),
+    bool? hidden,
   }) => WalletRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -2795,6 +2828,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
     kind: kind ?? this.kind,
     creditOwed: creditOwed.present ? creditOwed.value : this.creditOwed,
     creditOwedAt: creditOwedAt.present ? creditOwedAt.value : this.creditOwedAt,
+    hidden: hidden ?? this.hidden,
   );
   WalletRow copyWithCompanion(WalletsCompanion data) {
     return WalletRow(
@@ -2808,6 +2842,7 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
       creditOwedAt: data.creditOwedAt.present
           ? data.creditOwedAt.value
           : this.creditOwedAt,
+      hidden: data.hidden.present ? data.hidden.value : this.hidden,
     );
   }
 
@@ -2819,14 +2854,15 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           ..write('sortOrder: $sortOrder, ')
           ..write('kind: $kind, ')
           ..write('creditOwed: $creditOwed, ')
-          ..write('creditOwedAt: $creditOwedAt')
+          ..write('creditOwedAt: $creditOwedAt, ')
+          ..write('hidden: $hidden')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, name, sortOrder, kind, creditOwed, creditOwedAt);
+      Object.hash(id, name, sortOrder, kind, creditOwed, creditOwedAt, hidden);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2836,7 +2872,8 @@ class WalletRow extends DataClass implements Insertable<WalletRow> {
           other.sortOrder == this.sortOrder &&
           other.kind == this.kind &&
           other.creditOwed == this.creditOwed &&
-          other.creditOwedAt == this.creditOwedAt);
+          other.creditOwedAt == this.creditOwedAt &&
+          other.hidden == this.hidden);
 }
 
 class WalletsCompanion extends UpdateCompanion<WalletRow> {
@@ -2846,6 +2883,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
   final Value<String> kind;
   final Value<int?> creditOwed;
   final Value<DateTime?> creditOwedAt;
+  final Value<bool> hidden;
   final Value<int> rowid;
   const WalletsCompanion({
     this.id = const Value.absent(),
@@ -2854,6 +2892,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     this.kind = const Value.absent(),
     this.creditOwed = const Value.absent(),
     this.creditOwedAt = const Value.absent(),
+    this.hidden = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WalletsCompanion.insert({
@@ -2863,6 +2902,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     this.kind = const Value.absent(),
     this.creditOwed = const Value.absent(),
     this.creditOwedAt = const Value.absent(),
+    this.hidden = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -2874,6 +2914,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Expression<String>? kind,
     Expression<int>? creditOwed,
     Expression<DateTime>? creditOwedAt,
+    Expression<bool>? hidden,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2883,6 +2924,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       if (kind != null) 'kind': kind,
       if (creditOwed != null) 'credit_owed': creditOwed,
       if (creditOwedAt != null) 'credit_owed_at': creditOwedAt,
+      if (hidden != null) 'hidden': hidden,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2894,6 +2936,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     Value<String>? kind,
     Value<int?>? creditOwed,
     Value<DateTime?>? creditOwedAt,
+    Value<bool>? hidden,
     Value<int>? rowid,
   }) {
     return WalletsCompanion(
@@ -2903,6 +2946,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
       kind: kind ?? this.kind,
       creditOwed: creditOwed ?? this.creditOwed,
       creditOwedAt: creditOwedAt ?? this.creditOwedAt,
+      hidden: hidden ?? this.hidden,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2928,6 +2972,9 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
     if (creditOwedAt.present) {
       map['credit_owed_at'] = Variable<DateTime>(creditOwedAt.value);
     }
+    if (hidden.present) {
+      map['hidden'] = Variable<bool>(hidden.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2943,6 +2990,7 @@ class WalletsCompanion extends UpdateCompanion<WalletRow> {
           ..write('kind: $kind, ')
           ..write('creditOwed: $creditOwed, ')
           ..write('creditOwedAt: $creditOwedAt, ')
+          ..write('hidden: $hidden, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7560,6 +7608,7 @@ typedef $$WalletsTableCreateCompanionBuilder = WalletsCompanion Function({
   Value<String> kind,
   Value<int?> creditOwed,
   Value<DateTime?> creditOwedAt,
+  Value<bool> hidden,
   Value<int> rowid,
 });
 typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
@@ -7569,6 +7618,7 @@ typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
   Value<String> kind,
   Value<int?> creditOwed,
   Value<DateTime?> creditOwedAt,
+  Value<bool> hidden,
   Value<int> rowid,
 });
 
@@ -7608,6 +7658,11 @@ class $$WalletsTableFilterComposer
 
   ColumnFilters<DateTime> get creditOwedAt => $composableBuilder(
     column: $table.creditOwedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7650,6 +7705,11 @@ class $$WalletsTableOrderingComposer
     column: $table.creditOwedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WalletsTableAnnotationComposer
@@ -7682,6 +7742,9 @@ class $$WalletsTableAnnotationComposer
     column: $table.creditOwedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get hidden =>
+      $composableBuilder(column: $table.hidden, builder: (column) => column);
 }
 
 class $$WalletsTableTableManager
@@ -7718,6 +7781,7 @@ class $$WalletsTableTableManager
                 Value<String> kind = const Value.absent(),
                 Value<int?> creditOwed = const Value.absent(),
                 Value<DateTime?> creditOwedAt = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion(
                 id: id,
@@ -7726,6 +7790,7 @@ class $$WalletsTableTableManager
                 kind: kind,
                 creditOwed: creditOwed,
                 creditOwedAt: creditOwedAt,
+                hidden: hidden,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7736,6 +7801,7 @@ class $$WalletsTableTableManager
                 Value<String> kind = const Value.absent(),
                 Value<int?> creditOwed = const Value.absent(),
                 Value<DateTime?> creditOwedAt = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion.insert(
                 id: id,
@@ -7744,6 +7810,7 @@ class $$WalletsTableTableManager
                 kind: kind,
                 creditOwed: creditOwed,
                 creditOwedAt: creditOwedAt,
+                hidden: hidden,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

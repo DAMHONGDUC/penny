@@ -10,7 +10,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// The live back camera for the camera screen's Hoá đơn mode; [ReceiptCameraState.capture] takes the bill photo.
+/// The live back camera for the camera screen's bill mode; [ReceiptCameraState.capture] takes the bill photo.
 /// Started when the mode opens and released when it closes, so it never holds the camera the QR scanner needs.
 class ReceiptCamera extends StatefulWidget {
   const ReceiptCamera({super.key});

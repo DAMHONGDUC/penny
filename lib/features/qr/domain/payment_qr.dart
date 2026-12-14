@@ -1,6 +1,5 @@
-/// Any scanned payment code. Penny never refuses a code: an EMVCo merchant-presented code gives up
-/// what it carries (payee, amount, reference), a bank transfer code also its bank and account, and
-/// any other text is still a payment the user fills in by hand.
+/// Any scanned payment code, never refused: EMVCo gives payee, amount and reference, a bank transfer also its account,
+/// and any other text is still a payment the user fills in by hand.
 final class PaymentQr {
   const PaymentQr({
     required this.payload,
@@ -26,7 +25,7 @@ final class PaymentQr {
   /// EMVCo tag 59; many shop codes leave it out.
   final String? payeeName;
 
-  /// EMVCo tag 54, whole đồng.
+  /// EMVCo tag 54, whole dong.
   final int? amount;
 
   /// EMVCo tag 62 / 08.

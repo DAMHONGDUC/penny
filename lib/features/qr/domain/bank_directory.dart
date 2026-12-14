@@ -24,7 +24,7 @@ final class BankDirectory {
   /// Banks with no app of their own on the App Store (Ubank closed its app). Penny offers no source for them.
   static const Set<String> noApp = <String>{'546035'};
 
-  /// E-wallets rather than banks: they have no credit card of their own (MoMo's Ví Trả Sau is seeded by hand).
+  /// E-wallets rather than banks: they have no credit card of their own (MoMo's pay-later line is seeded by hand).
   static const Set<String> eWallets = <String>{'971025', '971005', '971011'};
 
   static const List<BankApp> all = <BankApp>[

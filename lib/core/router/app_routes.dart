@@ -40,14 +40,14 @@ final class AppRoutes {
   static const String modeParam = 'mode';
   static const String pickMode = 'pick';
 
-  /// The camera screen opened on its Hoá đơn (bill photo) mode instead of QR.
+  /// The camera screen opened on its bill photo mode instead of QR.
   static const String receiptMode = 'receipt';
 
   /// Query parameters of [add] from a `penny://app/add` link (the Apple Pay shortcut): amount as Wallet writes it, and the merchant.
   static const String amountParam = 'amount';
   static const String noteParam = 'note';
 
-  /// Set by the guide's "Thử ngay", so a test run does not count as the shortcut being set up.
+  /// Set by the guide's "Try it", so a test run does not count as the shortcut being set up.
   static const String sampleParam = 'sample';
 
   /// The link the Apple Pay shortcut opens; AMOUNT and MERCHANT are replaced by Shortcuts variables.
@@ -59,7 +59,7 @@ final class AppRoutes {
   /// Query parameter of [addCategory]: `expense` or `income`; of [addWallet]: `credit` opens it on a credit card.
   static const String kindParam = 'kind';
 
-  /// Query parameter of [add]: the credit card a "Trả nợ thẻ" payment goes to.
+  /// Query parameter of [add]: the credit card a card payment goes to.
   static const String toWalletParam = 'toWallet';
 
   /// Gate screens; once past them the redirect sends the user home.

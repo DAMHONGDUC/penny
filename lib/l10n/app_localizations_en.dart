@@ -70,7 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNextMonth => 'Next month';
 
   @override
-  String get homeRemaining => 'LEFT THIS MONTH';
+  String get homeRemaining => 'Left this month';
 
   @override
   String get homeIncome => 'In';
@@ -118,7 +118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addIncome => 'Income';
 
   @override
-  String get addAmountLabel => 'AMOUNT';
+  String get addAmountLabel => 'Amount';
 
   @override
   String get addAmountMissing => 'Enter an amount';
@@ -173,7 +173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get catToneHeader => 'COLOUR';
+  String get catToneHeader => 'Colour';
 
   @override
   String catToneLabel(int index) {
@@ -181,7 +181,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get catScopeHeader => 'APPLIES TO';
+  String get catScopeHeader => 'Applies to';
 
   @override
   String get catScopeLater => 'This month and later';
@@ -213,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catAddFailed => 'Not added. Try again.';
 
   @override
-  String get statsSpent => 'SPENT';
+  String get statsSpent => 'Spent';
 
   @override
   String get statsEmpty => 'No spending this month yet';
@@ -239,10 +239,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRestore => 'Restore';
 
   @override
-  String get settingsPreferences => 'PREFERENCES';
+  String get settingsPreferences => 'Preferences';
 
   @override
-  String get settingsDeveloper => 'DEVELOPER OPTIONS';
+  String get settingsDeveloper => 'Developer options';
 
   @override
   String get settingsBiometric => 'Face ID / fingerprint';
@@ -287,7 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAllDone => 'All data deleted';
 
   @override
-  String get settingsAccount => 'ACCOUNT';
+  String get settingsAccount => 'Account';
 
   @override
   String get settingsDeleteAccount => 'Delete account';
@@ -478,7 +478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillAdd => 'Add fixed expense';
 
   @override
-  String get fixedBillQr => 'QR CODE';
+  String get fixedBillQr => 'QR code';
 
   @override
   String get fixedBillRescan => 'Scan again';
@@ -496,7 +496,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillNameHint => 'For example: Rent';
 
   @override
-  String get fixedBillAmountMode => 'AMOUNT';
+  String get fixedBillAmountMode => 'Amount';
 
   @override
   String get amountFixed => 'Fixed';
@@ -508,7 +508,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountAsk => 'Ask each time';
 
   @override
-  String get fixedBillDeadline => 'DUE DATE';
+  String get fixedBillDeadline => 'Due date';
 
   @override
   String get repeatMonthly => 'Monthly';
@@ -537,7 +537,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillPick => 'Pick';
 
   @override
-  String get fixedBillRemind => 'REMINDERS';
+  String get fixedBillRemind => 'Reminders';
 
   @override
   String get remind3Days => '3 days before';
@@ -619,7 +619,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open the bank app. Open it yourself and scan the code.';
 
   @override
-  String get pendingHeader => 'NEEDS CONFIRMATION';
+  String get pendingHeader => 'Needs confirmation';
 
   @override
   String pendingQuestion(String amount, String name) {
@@ -642,13 +642,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetTitle => 'Daily budget';
 
   @override
-  String get budgetAmount => 'PER DAY';
+  String get budgetAmount => 'Per day';
 
   @override
   String get budgetCustomHint => 'Other amount';
 
   @override
-  String get budgetAlerts => 'ALERTS';
+  String get budgetAlerts => 'Alerts';
 
   @override
   String get budgetNotify => 'Daily budget notifications';
@@ -663,7 +663,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetHideAmounts => 'Hide amounts on the lock screen';
 
   @override
-  String get budgetExcluded => 'LEFT OUT OF THE BUDGET';
+  String get budgetExcluded => 'Left out of the budget';
 
   @override
   String get budgetOff => 'Delete daily budget';
@@ -798,7 +798,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailTitle => 'Details';
 
   @override
-  String get detailBill => 'BILL';
+  String get detailBill => 'Bill';
 
   @override
   String get detailAddPhoto => 'Add photo';
@@ -852,7 +852,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportTitle => 'Export data';
 
   @override
-  String get exportRange => 'RANGE';
+  String get exportRange => 'Range';
 
   @override
   String get rangeThisMonth => 'This month';
@@ -867,7 +867,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rangeThisYear => 'This year';
 
   @override
-  String get exportFormat => 'FORMAT';
+  String get exportFormat => 'Format';
 
   @override
   String get exportWarning =>
@@ -904,10 +904,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportColumnNote => 'Note';
 
   @override
-  String get settingsData => 'DATA';
+  String get settingsData => 'Data';
 
   @override
-  String get settingsManage => 'MANAGE';
+  String get settingsManage => 'Manage';
 
   @override
   String get settingsDemo => 'Sample data';
@@ -956,7 +956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String txMonthBills(String month, int count) {
-    return '$month · $count BILLS';
+    return '$month · $count bills';
   }
 
   @override
@@ -985,7 +985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get budgetDailyMax => 'MOST PER DAY';
+  String get budgetDailyMax => 'Amount per day';
 
   @override
   String amountShortThousand(int n) {
@@ -1163,9 +1163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editWalletTitle => 'Change payment source';
 
   @override
-  String get editWhenTitle => 'Change date and time';
-
-  @override
   String get editSaved => 'Changes saved';
 
   @override
@@ -1320,7 +1317,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeRemainingIn(String month) {
-    return 'LEFT IN $month';
+    return 'Left in $month';
   }
 
   @override
@@ -1556,10 +1553,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillRemoveQr => 'Remove QR code';
 
   @override
-  String get catSuggestions => 'SUGGESTIONS';
+  String get catSuggestions => 'Suggestions';
 
   @override
-  String get catIconHeader => 'ICON';
+  String get catIconHeader => 'Icon';
 
   @override
   String get catToneRandom => 'Random';
@@ -1770,7 +1767,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag to reorder. Minus hides a category, plus shows it again.';
 
   @override
-  String get categoriesHiddenHeader => 'HIDDEN';
+  String get categoriesHiddenHeader => 'Hidden';
 
   @override
   String get walletsReorderHint =>
@@ -1789,7 +1786,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletsDragHandle => 'Drag to reorder';
 
   @override
-  String get walletsCreditHeader => 'CREDIT';
+  String get walletsCreditHeader => 'Credit';
 
   @override
   String get fixedIncomeEmpty =>
@@ -1799,7 +1796,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedIncomeAdd => 'Add fixed income';
 
   @override
-  String get fixedIncomeDeadline => 'EXPECTED ON';
+  String get fixedIncomeDeadline => 'Expected on';
 
   @override
   String get fixedIncomeNotify => 'Income reminders';
@@ -1939,7 +1936,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletsTabCredit => 'Credit';
 
   @override
-  String get walletsHiddenHeader => 'HIDDEN';
+  String get walletsHiddenHeader => 'Hidden';
 
   @override
   String get walletsHiddenHint =>
@@ -1971,8 +1968,263 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletsTabWallet => 'Wallets';
 
   @override
-  String get walletsWalletHeader => 'CASH & WALLETS';
+  String get walletsWalletHeader => 'Cash & wallets';
 
   @override
-  String get walletsBankHeader => 'BANKS';
+  String get walletsBankHeader => 'Banks';
+
+  @override
+  String get cardDetails => 'Details';
+
+  @override
+  String get applePayQuickTitle => 'Quick setup';
+
+  @override
+  String get applePayLinkTitle => 'Shortcut link';
+
+  @override
+  String get statsChartTitle => 'Chart';
+
+  @override
+  String get catSuggestCoffee => 'Coffee';
+
+  @override
+  String get catSuggestRestaurant => 'Restaurants';
+
+  @override
+  String get catSuggestGrocery => 'Groceries';
+
+  @override
+  String get catSuggestFuel => 'Fuel';
+
+  @override
+  String get catSuggestParking => 'Parking';
+
+  @override
+  String get catSuggestTaxi => 'Taxi';
+
+  @override
+  String get catSuggestClothes => 'Clothes';
+
+  @override
+  String get catSuggestCosmetics => 'Beauty';
+
+  @override
+  String get catSuggestHaircut => 'Haircut';
+
+  @override
+  String get catSuggestMedicine => 'Medicine';
+
+  @override
+  String get catSuggestHospital => 'Doctor visits';
+
+  @override
+  String get catSuggestInsurance => 'Insurance';
+
+  @override
+  String get catSuggestInternet => 'Internet';
+
+  @override
+  String get catSuggestElectric => 'Electricity';
+
+  @override
+  String get catSuggestWater => 'Water';
+
+  @override
+  String get catSuggestPhone => 'Phone';
+
+  @override
+  String get catSuggestRepair => 'Repairs';
+
+  @override
+  String get catSuggestFurniture => 'Furniture';
+
+  @override
+  String get catSuggestLaundry => 'Laundry';
+
+  @override
+  String get catSuggestMovie => 'Movies';
+
+  @override
+  String get catSuggestMusic => 'Music';
+
+  @override
+  String get catSuggestGame => 'Games';
+
+  @override
+  String get catSuggestBook => 'Books';
+
+  @override
+  String get catSuggestCourse => 'Courses';
+
+  @override
+  String get catSuggestSport => 'Sports';
+
+  @override
+  String get catSuggestPets => 'Pets';
+
+  @override
+  String get catSuggestKids => 'Children';
+
+  @override
+  String get catSuggestCharity => 'Charity';
+
+  @override
+  String get catSuggestParty => 'Parties';
+
+  @override
+  String get catSuggestSubscription => 'Subscriptions';
+
+  @override
+  String get catSuggestHotel => 'Hotels';
+
+  @override
+  String get catSuggestBeer => 'Drinks';
+
+  @override
+  String get catSuggestTea => 'Milk tea';
+
+  @override
+  String get catSuggestTax => 'Tax';
+
+  @override
+  String get catSuggestLoan => 'Loan repayment';
+
+  @override
+  String get catSuggestInvest => 'Investing';
+
+  @override
+  String get catSuggestStock => 'Stocks';
+
+  @override
+  String get catSuggestGold => 'Gold';
+
+  @override
+  String get catSuggestFlower => 'Flowers';
+
+  @override
+  String get catSuggestIncomeInterest => 'Savings interest';
+
+  @override
+  String get catSuggestIncomeStock => 'Dividends';
+
+  @override
+  String get catSuggestIncomeFreelance => 'Side jobs';
+
+  @override
+  String get catSuggestIncomeRent => 'Rental income';
+
+  @override
+  String get catSuggestIncomeRefund => 'Refunds';
+
+  @override
+  String get catSuggestIncomeAllowance => 'Allowance';
+
+  @override
+  String get catSuggestIncomeGifts => 'Gifts received';
+
+  @override
+  String get catSuggestIncomeInvest => 'Investing';
+
+  @override
+  String get catSuggestIncomeWork => 'Second job';
+
+  @override
+  String get seedCategoryFood => 'Food & drink';
+
+  @override
+  String get seedCategoryTransport => 'Transport';
+
+  @override
+  String get seedCategoryShopping => 'Shopping';
+
+  @override
+  String get seedCategoryHousing => 'Housing';
+
+  @override
+  String get seedCategoryBills => 'Bills';
+
+  @override
+  String get seedCategoryTravel => 'Travel';
+
+  @override
+  String get seedCategoryEntertainment => 'Entertainment';
+
+  @override
+  String get seedCategoryDating => 'Dating';
+
+  @override
+  String get seedCategoryEducation => 'Education';
+
+  @override
+  String get seedCategoryGifts => 'Weddings & funerals';
+
+  @override
+  String get seedCategoryHealth => 'Health';
+
+  @override
+  String get seedCategorySport => 'Sports';
+
+  @override
+  String get seedCategorySavings => 'Savings';
+
+  @override
+  String get seedCategoryInvest => 'Investing';
+
+  @override
+  String get seedCategoryCardPayment => 'Card payment';
+
+  @override
+  String get seedCategoryOther => 'Other';
+
+  @override
+  String get seedCategorySalary => 'Salary';
+
+  @override
+  String get seedCategoryBonus => 'Bonus';
+
+  @override
+  String get seedCategorySelling => 'Selling things';
+
+  @override
+  String get seedCategoryFreelance => 'Freelance';
+
+  @override
+  String get seedCategoryOtherIncome => 'Other';
+
+  @override
+  String get seedWalletCash => 'Cash';
+
+  @override
+  String get seedWalletMomoLater => 'MoMo Pay Later';
+
+  @override
+  String get demoPho => 'Beef pho';
+
+  @override
+  String get demoLunch => 'Lunch';
+
+  @override
+  String get demoCoffee => 'Coffee';
+
+  @override
+  String get demoFuel => 'Fuel';
+
+  @override
+  String get demoSupermarket => 'Supermarket';
+
+  @override
+  String get demoMovie => 'Movies';
+
+  @override
+  String get demoPharmacy => 'Pharmacy';
+
+  @override
+  String get demoRent => 'Rent';
+
+  @override
+  String get demoPower => 'Electricity';
+
+  @override
+  String get applePaySampleMerchant => 'Supermarket';
 }

@@ -212,7 +212,7 @@ abstract class AppLocalizations {
   /// Balance card label
   ///
   /// In vi, this message translates to:
-  /// **'CÒN LẠI THÁNG NÀY'**
+  /// **'Còn lại tháng này'**
   String get homeRemaining;
 
   /// Income label on the balance card
@@ -308,7 +308,7 @@ abstract class AppLocalizations {
   /// Above the amount field
   ///
   /// In vi, this message translates to:
-  /// **'SỐ TIỀN'**
+  /// **'Số tiền'**
   String get addAmountLabel;
 
   /// Validation
@@ -410,7 +410,7 @@ abstract class AppLocalizations {
   /// Section header above the colour choices
   ///
   /// In vi, this message translates to:
-  /// **'MÀU'**
+  /// **'Màu'**
   String get catToneHeader;
 
   /// Semantics label of one colour choice
@@ -422,7 +422,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'ÁP DỤNG'**
+  /// **'Áp dụng'**
   String get catScopeHeader;
 
   /// Default scope
@@ -482,7 +482,7 @@ abstract class AppLocalizations {
   /// Statistics total label
   ///
   /// In vi, this message translates to:
-  /// **'ĐÃ CHI'**
+  /// **'Đã chi'**
   String get statsSpent;
 
   /// Statistics empty state
@@ -524,13 +524,13 @@ abstract class AppLocalizations {
   /// Settings section header over Face ID, appearance and language
   ///
   /// In vi, this message translates to:
-  /// **'TUỲ CHỈNH'**
+  /// **'Tuỳ chỉnh'**
   String get settingsPreferences;
 
   /// Settings section header over the debug-only aids (demo data, mock scan)
   ///
   /// In vi, this message translates to:
-  /// **'DEVELOPER OPTIONS'**
+  /// **'Developer options'**
   String get settingsDeveloper;
 
   /// Switch label
@@ -614,7 +614,7 @@ abstract class AppLocalizations {
   /// Settings section header in cloud mode
   ///
   /// In vi, this message translates to:
-  /// **'TÀI KHOẢN'**
+  /// **'Tài khoản'**
   String get settingsAccount;
 
   /// Settings row
@@ -1004,7 +1004,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'SỐ TIỀN'**
+  /// **'Số tiền'**
   String get fixedBillAmountMode;
 
   /// Same amount each time
@@ -1028,7 +1028,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'HẠN TRẢ'**
+  /// **'Hạn trả'**
   String get fixedBillDeadline;
 
   /// Repeat option
@@ -1082,7 +1082,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'NHẮC NHỞ'**
+  /// **'Nhắc nhở'**
   String get fixedBillRemind;
 
   /// Reminder chip
@@ -1232,7 +1232,7 @@ abstract class AppLocalizations {
   /// Home section header
   ///
   /// In vi, this message translates to:
-  /// **'CẦN XÁC NHẬN'**
+  /// **'Cần xác nhận'**
   String get pendingHeader;
 
   /// Resume sheet question
@@ -1274,7 +1274,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'MỖI NGÀY'**
+  /// **'Mỗi ngày'**
   String get budgetAmount;
 
   /// Custom amount hint
@@ -1286,7 +1286,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'CẢNH BÁO'**
+  /// **'Cảnh báo'**
   String get budgetAlerts;
 
   /// Master switch for the daily budget notifications
@@ -1316,7 +1316,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'KHÔNG TÍNH VÀO NGÂN SÁCH'**
+  /// **'Không tính vào ngân sách'**
   String get budgetExcluded;
 
   /// Destructive link
@@ -1532,7 +1532,7 @@ abstract class AppLocalizations {
   /// Bill section header
   ///
   /// In vi, this message translates to:
-  /// **'HOÁ ĐƠN'**
+  /// **'Hoá đơn'**
   String get detailBill;
 
   /// Add photo button
@@ -1640,7 +1640,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'KHOẢNG THỜI GIAN'**
+  /// **'Khoảng thời gian'**
   String get exportRange;
 
   /// Range option
@@ -1670,7 +1670,7 @@ abstract class AppLocalizations {
   /// Section header
   ///
   /// In vi, this message translates to:
-  /// **'ĐỊNH DẠNG'**
+  /// **'Định dạng'**
   String get exportFormat;
 
   /// Unencrypted warning
@@ -1742,13 +1742,13 @@ abstract class AppLocalizations {
   /// Settings section header
   ///
   /// In vi, this message translates to:
-  /// **'DỮ LIỆU'**
+  /// **'Dữ liệu'**
   String get settingsData;
 
   /// Settings section header
   ///
   /// In vi, this message translates to:
-  /// **'QUẢN LÝ'**
+  /// **'Quản lý'**
   String get settingsManage;
 
   /// Settings switch for demo data
@@ -1826,7 +1826,7 @@ abstract class AppLocalizations {
   /// Bills grid header
   ///
   /// In vi, this message translates to:
-  /// **'{month} · {count} HOÁ ĐƠN'**
+  /// **'{month} · {count} hoá đơn'**
   String txMonthBills(String month, int count);
 
   /// Pending screen title
@@ -1862,7 +1862,7 @@ abstract class AppLocalizations {
   /// Budget screen: label over the big amount
   ///
   /// In vi, this message translates to:
-  /// **'MỖI NGÀY TỐI ĐA'**
+  /// **'Số tiền mỗi ngày'**
   String get budgetDailyMax;
 
   /// A ready amount as a short chip (TransactionAmountCard suggestions), thousands
@@ -2183,12 +2183,6 @@ abstract class AppLocalizations {
   /// **'Đổi nguồn tiền'**
   String get editWalletTitle;
 
-  /// Edit sheet title
-  ///
-  /// In vi, this message translates to:
-  /// **'Đổi thời gian'**
-  String get editWhenTitle;
-
   /// Notice after a field of a transaction is edited
   ///
   /// In vi, this message translates to:
@@ -2456,7 +2450,7 @@ abstract class AppLocalizations {
   /// Balance card label for a month other than this one; month is its name, upper case
   ///
   /// In vi, this message translates to:
-  /// **'CÒN LẠI {month}'**
+  /// **'Còn lại {month}'**
   String homeRemainingIn(String month);
 
   /// Onboarding: jump to the storage choice
@@ -2870,13 +2864,13 @@ abstract class AppLocalizations {
   /// Add category: header over ready-made categories
   ///
   /// In vi, this message translates to:
-  /// **'GỢI Ý'**
+  /// **'Gợi ý'**
   String get catSuggestions;
 
   /// Add category: header over the icon grid
   ///
   /// In vi, this message translates to:
-  /// **'BIỂU TƯỢNG'**
+  /// **'Biểu tượng'**
   String get catIconHeader;
 
   /// Add category: picks a random colour
@@ -3284,7 +3278,7 @@ abstract class AppLocalizations {
   /// Payment sources: header over the credit lines
   ///
   /// In vi, this message translates to:
-  /// **'TÍN DỤNG'**
+  /// **'Tín dụng'**
   String get walletsCreditHeader;
 
   /// Recurring list, income tab: empty
@@ -3302,7 +3296,7 @@ abstract class AppLocalizations {
   /// Recurring form, income: deadline section header
   ///
   /// In vi, this message translates to:
-  /// **'HẠN THU'**
+  /// **'Hạn thu'**
   String get fixedIncomeDeadline;
 
   /// Recurring form, income: master reminder switch
@@ -3554,7 +3548,7 @@ abstract class AppLocalizations {
   /// Sources screen: card of sources left out of the pickers
   ///
   /// In vi, this message translates to:
-  /// **'ĐANG ẨN'**
+  /// **'Đang ẩn'**
   String get walletsHiddenHeader;
 
   /// Sources screen: note on hidden sources
@@ -3614,14 +3608,524 @@ abstract class AppLocalizations {
   /// Sources list: Ví tab card title
   ///
   /// In vi, this message translates to:
-  /// **'TIỀN MẶT & VÍ'**
+  /// **'Tiền mặt & ví'**
   String get walletsWalletHeader;
 
   /// Sources list: bank tab card title
   ///
   /// In vi, this message translates to:
-  /// **'NGÂN HÀNG'**
+  /// **'Ngân hàng'**
   String get walletsBankHeader;
+
+  /// Title of a card holding the main fields of an item
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin'**
+  String get cardDetails;
+
+  /// Title of the ready-made shortcut card
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài nhanh'**
+  String get applePayQuickTitle;
+
+  /// Title of the card with the link to paste
+  ///
+  /// In vi, this message translates to:
+  /// **'Link phím tắt'**
+  String get applePayLinkTitle;
+
+  /// Title of the stats chart card
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu đồ'**
+  String get statsChartTitle;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Cà phê'**
+  String get catSuggestCoffee;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhà hàng'**
+  String get catSuggestRestaurant;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi chợ'**
+  String get catSuggestGrocery;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Xăng xe'**
+  String get catSuggestFuel;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi xe'**
+  String get catSuggestParking;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Taxi'**
+  String get catSuggestTaxi;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Quần áo'**
+  String get catSuggestClothes;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm đẹp'**
+  String get catSuggestCosmetics;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Cắt tóc'**
+  String get catSuggestHaircut;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuốc men'**
+  String get catSuggestMedicine;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Khám bệnh'**
+  String get catSuggestHospital;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo hiểm'**
+  String get catSuggestInsurance;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Internet'**
+  String get catSuggestInternet;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Điện'**
+  String get catSuggestElectric;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước'**
+  String get catSuggestWater;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Điện thoại'**
+  String get catSuggestPhone;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa chữa'**
+  String get catSuggestRepair;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội thất'**
+  String get catSuggestFurniture;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Giặt ủi'**
+  String get catSuggestLaundry;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phim ảnh'**
+  String get catSuggestMovie;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm nhạc'**
+  String get catSuggestMusic;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Game'**
+  String get catSuggestGame;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Sách'**
+  String get catSuggestBook;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá học'**
+  String get catSuggestCourse;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thể thao'**
+  String get catSuggestSport;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thú cưng'**
+  String get catSuggestPets;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Con cái'**
+  String get catSuggestKids;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ thiện'**
+  String get catSuggestCharity;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiệc tùng'**
+  String get catSuggestParty;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký dịch vụ'**
+  String get catSuggestSubscription;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách sạn'**
+  String get catSuggestHotel;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bia rượu'**
+  String get catSuggestBeer;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trà sữa'**
+  String get catSuggestTea;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuế'**
+  String get catSuggestTax;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả nợ'**
+  String get catSuggestLoan;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu tư'**
+  String get catSuggestInvest;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Chứng khoán'**
+  String get catSuggestStock;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Vàng'**
+  String get catSuggestGold;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoa'**
+  String get catSuggestFlower;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Lãi tiết kiệm'**
+  String get catSuggestIncomeInterest;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Cổ tức'**
+  String get catSuggestIncomeStock;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm thêm'**
+  String get catSuggestIncomeFreelance;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho thuê'**
+  String get catSuggestIncomeRent;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền'**
+  String get catSuggestIncomeRefund;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ cấp'**
+  String get catSuggestIncomeAllowance;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Được tặng'**
+  String get catSuggestIncomeGifts;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu tư'**
+  String get catSuggestIncomeInvest;
+
+  /// A ready-made category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Công việc phụ'**
+  String get catSuggestIncomeWork;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn uống'**
+  String get seedCategoryFood;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Di chuyển'**
+  String get seedCategoryTransport;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Mua sắm'**
+  String get seedCategoryShopping;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhà cửa'**
+  String get seedCategoryHousing;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoá đơn'**
+  String get seedCategoryBills;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Du lịch'**
+  String get seedCategoryTravel;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải trí'**
+  String get seedCategoryEntertainment;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Hẹn hò'**
+  String get seedCategoryDating;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Học tập'**
+  String get seedCategoryEducation;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiếu hỉ'**
+  String get seedCategoryGifts;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Sức khoẻ'**
+  String get seedCategoryHealth;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Thể thao'**
+  String get seedCategorySport;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiết kiệm'**
+  String get seedCategorySavings;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Đầu tư'**
+  String get seedCategoryInvest;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả nợ thẻ'**
+  String get seedCategoryCardPayment;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get seedCategoryOther;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương'**
+  String get seedCategorySalary;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Thưởng'**
+  String get seedCategoryBonus;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Bán đồ'**
+  String get seedCategorySelling;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Freelancer'**
+  String get seedCategoryFreelance;
+
+  /// A default category name, stored when the app seeds its data
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get seedCategoryOtherIncome;
+
+  /// The seeded cash source
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền mặt'**
+  String get seedWalletCash;
+
+  /// The seeded MoMo credit line
+  ///
+  /// In vi, this message translates to:
+  /// **'MoMo Ví Trả Sau'**
+  String get seedWalletMomoLater;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Phở bò'**
+  String get demoPho;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơm trưa'**
+  String get demoLunch;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Cà phê'**
+  String get demoCoffee;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổ xăng'**
+  String get demoFuel;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Siêu thị'**
+  String get demoSupermarket;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem phim'**
+  String get demoMovie;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhà thuốc'**
+  String get demoPharmacy;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền nhà'**
+  String get demoRent;
+
+  /// A sample transaction title in demo data
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền điện'**
+  String get demoPower;
+
+  /// The merchant in the sample Apple Pay payment
+  ///
+  /// In vi, this message translates to:
+  /// **'Siêu thị'**
+  String get applePaySampleMerchant;
 }
 
 class _AppLocalizationsDelegate

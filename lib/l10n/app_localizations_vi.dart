@@ -70,7 +70,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeNextMonth => 'Tháng sau';
 
   @override
-  String get homeRemaining => 'CÒN LẠI THÁNG NÀY';
+  String get homeRemaining => 'Còn lại tháng này';
 
   @override
   String get homeIncome => 'Thu';
@@ -118,7 +118,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addIncome => 'Thu';
 
   @override
-  String get addAmountLabel => 'SỐ TIỀN';
+  String get addAmountLabel => 'Số tiền';
 
   @override
   String get addAmountMissing => 'Nhập số tiền';
@@ -173,7 +173,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get catToneHeader => 'MÀU';
+  String get catToneHeader => 'Màu';
 
   @override
   String catToneLabel(int index) {
@@ -181,7 +181,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get catScopeHeader => 'ÁP DỤNG';
+  String get catScopeHeader => 'Áp dụng';
 
   @override
   String get catScopeLater => 'Tháng này và các tháng sau';
@@ -213,7 +213,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get catAddFailed => 'Chưa thêm được. Thử lại.';
 
   @override
-  String get statsSpent => 'ĐÃ CHI';
+  String get statsSpent => 'Đã chi';
 
   @override
   String get statsEmpty => 'Chưa có khoản chi nào trong tháng này';
@@ -239,10 +239,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsRestore => 'Khôi phục';
 
   @override
-  String get settingsPreferences => 'TUỲ CHỈNH';
+  String get settingsPreferences => 'Tuỳ chỉnh';
 
   @override
-  String get settingsDeveloper => 'DEVELOPER OPTIONS';
+  String get settingsDeveloper => 'Developer options';
 
   @override
   String get settingsBiometric => 'Face ID / vân tay';
@@ -287,7 +287,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deleteAllDone => 'Đã xoá toàn bộ dữ liệu';
 
   @override
-  String get settingsAccount => 'TÀI KHOẢN';
+  String get settingsAccount => 'Tài khoản';
 
   @override
   String get settingsDeleteAccount => 'Xoá tài khoản';
@@ -496,7 +496,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedBillNameHint => 'Ví dụ: Tiền nhà';
 
   @override
-  String get fixedBillAmountMode => 'SỐ TIỀN';
+  String get fixedBillAmountMode => 'Số tiền';
 
   @override
   String get amountFixed => 'Cố định';
@@ -508,7 +508,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get amountAsk => 'Hỏi mỗi lần';
 
   @override
-  String get fixedBillDeadline => 'HẠN TRẢ';
+  String get fixedBillDeadline => 'Hạn trả';
 
   @override
   String get repeatMonthly => 'Hằng tháng';
@@ -537,7 +537,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedBillPick => 'Chọn';
 
   @override
-  String get fixedBillRemind => 'NHẮC NHỞ';
+  String get fixedBillRemind => 'Nhắc nhở';
 
   @override
   String get remind3Days => '3 ngày trước';
@@ -619,7 +619,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không mở được ứng dụng ngân hàng. Mở thủ công và quét lại mã.';
 
   @override
-  String get pendingHeader => 'CẦN XÁC NHẬN';
+  String get pendingHeader => 'Cần xác nhận';
 
   @override
   String pendingQuestion(String amount, String name) {
@@ -642,13 +642,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get budgetTitle => 'Ngân sách ngày';
 
   @override
-  String get budgetAmount => 'MỖI NGÀY';
+  String get budgetAmount => 'Mỗi ngày';
 
   @override
   String get budgetCustomHint => 'Số khác';
 
   @override
-  String get budgetAlerts => 'CẢNH BÁO';
+  String get budgetAlerts => 'Cảnh báo';
 
   @override
   String get budgetNotify => 'Thông báo ngân sách ngày';
@@ -663,7 +663,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get budgetHideAmounts => 'Ẩn số tiền trên màn hình khoá';
 
   @override
-  String get budgetExcluded => 'KHÔNG TÍNH VÀO NGÂN SÁCH';
+  String get budgetExcluded => 'Không tính vào ngân sách';
 
   @override
   String get budgetOff => 'Xoá ngân sách ngày';
@@ -798,7 +798,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get detailTitle => 'Chi tiết';
 
   @override
-  String get detailBill => 'HOÁ ĐƠN';
+  String get detailBill => 'Hoá đơn';
 
   @override
   String get detailAddPhoto => 'Thêm ảnh';
@@ -853,7 +853,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exportTitle => 'Xuất dữ liệu';
 
   @override
-  String get exportRange => 'KHOẢNG THỜI GIAN';
+  String get exportRange => 'Khoảng thời gian';
 
   @override
   String get rangeThisMonth => 'Tháng này';
@@ -868,7 +868,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rangeThisYear => 'Năm nay';
 
   @override
-  String get exportFormat => 'ĐỊNH DẠNG';
+  String get exportFormat => 'Định dạng';
 
   @override
   String get exportWarning =>
@@ -905,10 +905,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exportColumnNote => 'Ghi chú';
 
   @override
-  String get settingsData => 'DỮ LIỆU';
+  String get settingsData => 'Dữ liệu';
 
   @override
-  String get settingsManage => 'QUẢN LÝ';
+  String get settingsManage => 'Quản lý';
 
   @override
   String get settingsDemo => 'Dữ liệu mẫu';
@@ -951,7 +951,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String txMonthBills(String month, int count) {
-    return '$month · $count HOÁ ĐƠN';
+    return '$month · $count hoá đơn';
   }
 
   @override
@@ -980,7 +980,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get budgetDailyMax => 'MỖI NGÀY TỐI ĐA';
+  String get budgetDailyMax => 'Số tiền mỗi ngày';
 
   @override
   String amountShortThousand(int n) {
@@ -1158,9 +1158,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editWalletTitle => 'Đổi nguồn tiền';
 
   @override
-  String get editWhenTitle => 'Đổi thời gian';
-
-  @override
   String get editSaved => 'Đã lưu thay đổi';
 
   @override
@@ -1314,7 +1311,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String homeRemainingIn(String month) {
-    return 'CÒN LẠI $month';
+    return 'Còn lại $month';
   }
 
   @override
@@ -1550,10 +1547,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedBillRemoveQr => 'Bỏ mã QR';
 
   @override
-  String get catSuggestions => 'GỢI Ý';
+  String get catSuggestions => 'Gợi ý';
 
   @override
-  String get catIconHeader => 'BIỂU TƯỢNG';
+  String get catIconHeader => 'Biểu tượng';
 
   @override
   String get catToneRandom => 'Ngẫu nhiên';
@@ -1782,7 +1779,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get walletsDragHandle => 'Kéo để đổi thứ tự';
 
   @override
-  String get walletsCreditHeader => 'TÍN DỤNG';
+  String get walletsCreditHeader => 'Tín dụng';
 
   @override
   String get fixedIncomeEmpty => 'Lưu lương, tiền cho thuê để ghi nhanh mỗi kỳ';
@@ -1791,7 +1788,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedIncomeAdd => 'Thêm khoản thu cố định';
 
   @override
-  String get fixedIncomeDeadline => 'HẠN THU';
+  String get fixedIncomeDeadline => 'Hạn thu';
 
   @override
   String get fixedIncomeNotify => 'Thông báo nhắc thu';
@@ -1931,7 +1928,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get walletsTabCredit => 'Tín dụng';
 
   @override
-  String get walletsHiddenHeader => 'ĐANG ẨN';
+  String get walletsHiddenHeader => 'Đang ẩn';
 
   @override
   String get walletsHiddenHint =>
@@ -1963,8 +1960,263 @@ class AppLocalizationsVi extends AppLocalizations {
   String get walletsTabWallet => 'Ví';
 
   @override
-  String get walletsWalletHeader => 'TIỀN MẶT & VÍ';
+  String get walletsWalletHeader => 'Tiền mặt & ví';
 
   @override
-  String get walletsBankHeader => 'NGÂN HÀNG';
+  String get walletsBankHeader => 'Ngân hàng';
+
+  @override
+  String get cardDetails => 'Thông tin';
+
+  @override
+  String get applePayQuickTitle => 'Cài nhanh';
+
+  @override
+  String get applePayLinkTitle => 'Link phím tắt';
+
+  @override
+  String get statsChartTitle => 'Biểu đồ';
+
+  @override
+  String get catSuggestCoffee => 'Cà phê';
+
+  @override
+  String get catSuggestRestaurant => 'Nhà hàng';
+
+  @override
+  String get catSuggestGrocery => 'Đi chợ';
+
+  @override
+  String get catSuggestFuel => 'Xăng xe';
+
+  @override
+  String get catSuggestParking => 'Gửi xe';
+
+  @override
+  String get catSuggestTaxi => 'Taxi';
+
+  @override
+  String get catSuggestClothes => 'Quần áo';
+
+  @override
+  String get catSuggestCosmetics => 'Làm đẹp';
+
+  @override
+  String get catSuggestHaircut => 'Cắt tóc';
+
+  @override
+  String get catSuggestMedicine => 'Thuốc men';
+
+  @override
+  String get catSuggestHospital => 'Khám bệnh';
+
+  @override
+  String get catSuggestInsurance => 'Bảo hiểm';
+
+  @override
+  String get catSuggestInternet => 'Internet';
+
+  @override
+  String get catSuggestElectric => 'Điện';
+
+  @override
+  String get catSuggestWater => 'Nước';
+
+  @override
+  String get catSuggestPhone => 'Điện thoại';
+
+  @override
+  String get catSuggestRepair => 'Sửa chữa';
+
+  @override
+  String get catSuggestFurniture => 'Nội thất';
+
+  @override
+  String get catSuggestLaundry => 'Giặt ủi';
+
+  @override
+  String get catSuggestMovie => 'Phim ảnh';
+
+  @override
+  String get catSuggestMusic => 'Âm nhạc';
+
+  @override
+  String get catSuggestGame => 'Game';
+
+  @override
+  String get catSuggestBook => 'Sách';
+
+  @override
+  String get catSuggestCourse => 'Khoá học';
+
+  @override
+  String get catSuggestSport => 'Thể thao';
+
+  @override
+  String get catSuggestPets => 'Thú cưng';
+
+  @override
+  String get catSuggestKids => 'Con cái';
+
+  @override
+  String get catSuggestCharity => 'Từ thiện';
+
+  @override
+  String get catSuggestParty => 'Tiệc tùng';
+
+  @override
+  String get catSuggestSubscription => 'Đăng ký dịch vụ';
+
+  @override
+  String get catSuggestHotel => 'Khách sạn';
+
+  @override
+  String get catSuggestBeer => 'Bia rượu';
+
+  @override
+  String get catSuggestTea => 'Trà sữa';
+
+  @override
+  String get catSuggestTax => 'Thuế';
+
+  @override
+  String get catSuggestLoan => 'Trả nợ';
+
+  @override
+  String get catSuggestInvest => 'Đầu tư';
+
+  @override
+  String get catSuggestStock => 'Chứng khoán';
+
+  @override
+  String get catSuggestGold => 'Vàng';
+
+  @override
+  String get catSuggestFlower => 'Hoa';
+
+  @override
+  String get catSuggestIncomeInterest => 'Lãi tiết kiệm';
+
+  @override
+  String get catSuggestIncomeStock => 'Cổ tức';
+
+  @override
+  String get catSuggestIncomeFreelance => 'Làm thêm';
+
+  @override
+  String get catSuggestIncomeRent => 'Cho thuê';
+
+  @override
+  String get catSuggestIncomeRefund => 'Hoàn tiền';
+
+  @override
+  String get catSuggestIncomeAllowance => 'Trợ cấp';
+
+  @override
+  String get catSuggestIncomeGifts => 'Được tặng';
+
+  @override
+  String get catSuggestIncomeInvest => 'Đầu tư';
+
+  @override
+  String get catSuggestIncomeWork => 'Công việc phụ';
+
+  @override
+  String get seedCategoryFood => 'Ăn uống';
+
+  @override
+  String get seedCategoryTransport => 'Di chuyển';
+
+  @override
+  String get seedCategoryShopping => 'Mua sắm';
+
+  @override
+  String get seedCategoryHousing => 'Nhà cửa';
+
+  @override
+  String get seedCategoryBills => 'Hoá đơn';
+
+  @override
+  String get seedCategoryTravel => 'Du lịch';
+
+  @override
+  String get seedCategoryEntertainment => 'Giải trí';
+
+  @override
+  String get seedCategoryDating => 'Hẹn hò';
+
+  @override
+  String get seedCategoryEducation => 'Học tập';
+
+  @override
+  String get seedCategoryGifts => 'Hiếu hỉ';
+
+  @override
+  String get seedCategoryHealth => 'Sức khoẻ';
+
+  @override
+  String get seedCategorySport => 'Thể thao';
+
+  @override
+  String get seedCategorySavings => 'Tiết kiệm';
+
+  @override
+  String get seedCategoryInvest => 'Đầu tư';
+
+  @override
+  String get seedCategoryCardPayment => 'Trả nợ thẻ';
+
+  @override
+  String get seedCategoryOther => 'Khác';
+
+  @override
+  String get seedCategorySalary => 'Lương';
+
+  @override
+  String get seedCategoryBonus => 'Thưởng';
+
+  @override
+  String get seedCategorySelling => 'Bán đồ';
+
+  @override
+  String get seedCategoryFreelance => 'Freelancer';
+
+  @override
+  String get seedCategoryOtherIncome => 'Khác';
+
+  @override
+  String get seedWalletCash => 'Tiền mặt';
+
+  @override
+  String get seedWalletMomoLater => 'MoMo Ví Trả Sau';
+
+  @override
+  String get demoPho => 'Phở bò';
+
+  @override
+  String get demoLunch => 'Cơm trưa';
+
+  @override
+  String get demoCoffee => 'Cà phê';
+
+  @override
+  String get demoFuel => 'Đổ xăng';
+
+  @override
+  String get demoSupermarket => 'Siêu thị';
+
+  @override
+  String get demoMovie => 'Xem phim';
+
+  @override
+  String get demoPharmacy => 'Nhà thuốc';
+
+  @override
+  String get demoRent => 'Tiền nhà';
+
+  @override
+  String get demoPower => 'Tiền điện';
+
+  @override
+  String get applePaySampleMerchant => 'Siêu thị';
 }

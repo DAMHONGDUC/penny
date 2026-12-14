@@ -230,6 +230,45 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('Hoàn tác takes back the period: its transaction goes and the item is unreceived again', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+    final DateTime now = DateTime.now();
+    final String month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+
+    await tester.runAsync(() => LocalSavedQrRepository(app.db).save(salary().paidFor(month, amount: 25000000)));
+    await tester.runAsync(
+      () => LocalTransactionRepository(app.db).add(
+        TransactionDraft(
+          kind: CategoryKind.income,
+          amount: 25000000,
+          categoryId: 'salary',
+          categoryName: 'Lương',
+          categoryIcon: 'salary',
+          categoryRole: CategoryRole.spending,
+          walletId: 'cash',
+          note: '',
+          occurredAt: now,
+          savedQrId: 's1',
+        ),
+      ),
+    );
+    await app.open(tester, '${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=s1');
+    // Both actions while the period is paid: undo beside "received".
+    expect(find.text('Đã thu'), findsOneWidget);
+    await tester.tap(find.text('Hoàn tác'));
+    await TestApp.settle(tester);
+
+    final List<TransactionRecord> left = (await tester.runAsync(() => LocalTransactionRepository(app.db).watchMonth(month).first))!;
+    final SavedQr? bill = await tester.runAsync<SavedQr?>(() => LocalSavedQrRepository(app.db).get('s1'));
+    expect(left, isEmpty);
+    expect(bill!.lastPaidPeriod, isNull);
+    expect(bill.useCount, 0);
+    // Nothing left to take back, so the undo goes; the screen stays open.
+    expect(find.text('Hoàn tác'), findsNothing);
+    expect(find.text('Đã thu'), findsOneWidget);
+    await app.close(tester);
+  });
+
   testWidgets('a fixed income saved from the form keeps its kind and no code', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 

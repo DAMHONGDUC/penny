@@ -175,6 +175,14 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
           if (adding)
             AppButton(label: l10n.commonSave, onPressed: _saving ? null : () => _add(bill, categories))
           else ...<Widget>[
+            // Beside "Paid", the way back while the last payment is recent: this period, one paid ahead, or last month's.
+            if (_undoable(bill))
+              AppButton(
+                label: l10n.fixedUndoPaid,
+                icon: AppIcons.restore,
+                variant: AppButtonVariant.secondary,
+                onPressed: _saving ? null : () => _undo(bill),
+              ),
             AppButton(
               label: bill.isIncome ? l10n.fixedMarkReceived : l10n.fixedMarkSpent,
               icon: AppIcons.check,
@@ -528,6 +536,31 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     } catch (error) {
       // Logged with its stack by the repository.
       if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  /// The last paid period is this month's, a later one, or last month's: older ones are history, not a slip to take back.
+  static bool _undoable(SavedQr bill) {
+    final String? paid = bill.lastPaidPeriod;
+
+    return paid != null && paid.compareTo(MonthUtils.previous(MonthUtils.currentKey())) >= 0;
+  }
+
+  /// Undo: the last period's transaction goes and the item is unpaid again; the screen stays open.
+  Future<void> _undo(SavedQr bill) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(transactionActionsProvider).undoBillPaid(bill, l10n: l10n);
+      await AppMotion.success();
+      if (mounted) AppNotice(message: bill.isIncome ? l10n.fixedUndoneReceived : l10n.fixedUndonePaid).show(context);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.fixedBills, 'undo paid failed', error, stackTrace, <String, Object?>{'id': bill.id, 'period': bill.lastPaidPeriod});
+      await AppMotion.failure();
+      if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 

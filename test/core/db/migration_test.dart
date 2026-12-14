@@ -13,6 +13,7 @@ import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
+import 'generated/schema_v13.dart' as v13;
 
 void main() {
   late SchemaVerifier verifier;
@@ -20,7 +21,7 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   // The app always migrates to its current version, so every older schema is checked against it.
-  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) {
     test('v$from upgrades to exactly the current schema', () async {
       final InitializedSchema schema = await verifier.schemaAt(from);
       final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
@@ -223,8 +224,9 @@ void main() {
     final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
     final List<WalletRow> rows = await (db.select(db.wallets)..orderBy(<OrderClauseGenerator<$WalletsTable>>[($WalletsTable w) => OrderingTerm.asc(w.sortOrder)])).get();
 
-    expect(rows.map((WalletRow w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'momo', 'mine', 'bidv', 'tcb', 'vcb_credit', 'vietinbank_credit', 'bidv_credit', 'tcb_credit', 'momo_later']);
-    expect(rows.skip(7).map((WalletRow w) => (w.kind, w.creditOwed)), everyElement(('credit', 0)));
+    expect(rows.take(12).map((WalletRow w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'momo', 'mine', 'bidv', 'tcb', 'vcb_credit', 'vietinbank_credit', 'bidv_credit', 'tcb_credit', 'momo_later']);
+    expect(rows.take(12).skip(7).map((WalletRow w) => (w.kind, w.creditOwed)), everyElement(('credit', 0)));
+    expect(rows.take(12).map((WalletRow w) => w.hidden), everyElement(isFalse));
     await db.close();
   });
 
@@ -254,6 +256,32 @@ void main() {
     expect(bill.name, 'Tiền điện');
     expect(await (db.select(db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals('sport'))).getSingleOrNull(), isNotNull);
     expect(await (db.select(db.categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals('freelance'))).getSingleOrNull(), isNotNull);
+    await db.close();
+  });
+
+  test('v13 to v14: every other bank joins with its credit line, shown, after the sources already there', () async {
+    final InitializedSchema schema = await verifier.schemaAt(13);
+    final v13.DatabaseAtV13 old = v13.DatabaseAtV13(schema.newConnection());
+
+    for (final (int index, String id) in <String>['cash', 'vcb', 'mine'].indexed) {
+      await old.into(old.wallets).insert(v13.WalletsCompanion.insert(id: id, name: id, sortOrder: index));
+    }
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final List<WalletRow> rows = await (db.select(db.wallets)..orderBy(<OrderClauseGenerator<$WalletsTable>>[($WalletsTable w) => OrderingTerm.asc(w.sortOrder)])).get();
+    final Map<String, WalletRow> byId = <String, WalletRow>{for (final WalletRow w in rows) w.id: w};
+
+    expect(rows.take(3).map((WalletRow w) => (w.id, w.hidden)), <(String, bool)>[('cash', false), ('vcb', false), ('mine', false)]);
+    expect(rows.skip(3).first.sortOrder, greaterThan(rows[2].sortOrder));
+    expect(rows.map((WalletRow w) => w.hidden), everyElement(isFalse));
+    expect(byId['mbbank'], isNotNull);
+    expect(byId['mbbank_credit']?.kind, 'credit');
+    expect(byId['mbbank_credit']?.creditOwed, 0);
+    // E-wallets have no credit line of their own; Ubank has no app, so no source.
+    expect(byId['viettelmoney'], isNotNull);
+    expect(byId.containsKey('viettelmoney_credit'), isFalse);
+    expect(byId.containsKey('ubank'), isFalse);
     await db.close();
   });
 }

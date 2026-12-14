@@ -97,12 +97,31 @@ void main() {
     expect((await transactions.watchWallets().first).map((Wallet w) => w.id), isNot(contains(unused)));
   });
 
-  test('eleven sources are seeded: six accounts, then five credit lines owing nothing', () async {
-    final List<Wallet> seeded = await transactions.watchWallets().first;
-    final List<CreditCard> cards = await wallets.watchCards().first;
+  test('the common sources are seeded first: six accounts, then five credit lines owing nothing', () async {
+    final List<Wallet> shown = (await transactions.watchWallets().first).take(11).toList();
+    final List<CreditCard> cards = (await wallets.watchCards().first).take(5).toList();
 
-    expect(seeded.map((Wallet w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'bidv', 'tcb', 'momo', 'vcb_credit', 'vietinbank_credit', 'bidv_credit', 'tcb_credit', 'momo_later']);
+    expect(shown.map((Wallet w) => w.id), <String>['cash', 'vcb', 'vietinbank', 'bidv', 'tcb', 'momo', 'vcb_credit', 'vietinbank_credit', 'bidv_credit', 'tcb_credit', 'momo_later']);
     expect(cards.map((CreditCard c) => (c.wallet.id, c.owed)), <(String, int)>[('vcb_credit', 0), ('vietinbank_credit', 0), ('bidv_credit', 0), ('tcb_credit', 0), ('momo_later', 0)]);
+  });
+
+  test('every other bank is seeded shown after them, each with a credit line, the e-wallets without one', () async {
+    final List<Wallet> all = await transactions.watchWallets().first;
+    final List<Wallet> others = all.skip(11).toList();
+
+    expect(all.map((Wallet w) => w.hidden), everyElement(isFalse));
+    expect(others.map((Wallet w) => w.id), containsAll(<String>['mbbank', 'mbbank_credit', 'acb', 'acb_credit', 'vnptmoney']));
+    expect(others.map((Wallet w) => w.id), isNot(contains('vnptmoney_credit')));
+    expect(others.where((Wallet w) => w.isCredit).length, others.where((Wallet w) => !w.isCredit).length - 2);
+  });
+
+  test('a source can be hidden, and shown again', () async {
+    Future<bool> hiddenOf(String id) async => (await transactions.watchWallets().first).singleWhere((Wallet w) => w.id == id).hidden;
+
+    await wallets.setHidden('mbbank', hidden: true);
+    expect(await hiddenOf('mbbank'), isTrue);
+    await wallets.setHidden('mbbank', hidden: false);
+    expect(await hiddenOf('mbbank'), isFalse);
   });
 
   test('reorder puts the sources in the given order', () async {

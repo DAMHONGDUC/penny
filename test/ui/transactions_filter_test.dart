@@ -109,6 +109,14 @@ void main() {
     await tester.tap(find.text('Xem tất cả'));
     await TestApp.settle(tester);
     expect(find.text('Đổi danh mục'), findsOneWidget);
+    expect(find.text('Lưu'), findsNothing);
+    // A tap picks: the sheet closes and the pick is saved, with no Save button.
+    await tester.tap(find.text('Khác').last);
+    await TestApp.settle(tester);
+    expect(find.text('Đổi danh mục'), findsNothing);
+    final List<TransactionRow> rows = (await tester.runAsync(() => app.db.select(app.db.ledgerTransactions).get()))!;
+
+    expect(rows.single.categoryId, 'other');
     await app.close(tester);
   });
 }

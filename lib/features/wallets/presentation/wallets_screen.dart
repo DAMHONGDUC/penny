@@ -18,6 +18,7 @@ import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_info_sheet.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_tag_pill.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../payment_methods/presentation/wallet_mark.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
@@ -62,12 +63,6 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
       appBar: AppHeaderBar(
         title: l10n.walletsTitle,
         large: true,
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => setState(() => _editing = !_editing),
-            child: Text(_editing ? l10n.categoriesDone : l10n.commonEdit, style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
-          ),
-        ],
       ),
       body: SafeArea(
         child: CustomScrollView(
@@ -102,6 +97,11 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
                       info: AppInfoButton(
                         title: l10n.walletsTitle,
                         message: _editing ? l10n.walletsEditHint : '${l10n.walletsReorderHint} ${l10n.walletsDefaultHint} ${l10n.walletsHiddenHint} ${l10n.walletsIntro}',
+                      ),
+                      // Edit / Done sits across from the card's title, for the list under it.
+                      action: TextButton(
+                        onPressed: () => setState(() => _editing = !_editing),
+                        child: Text(_editing ? l10n.categoriesDone : l10n.commonEdit, style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
                       ),
                     ),
                   ),
@@ -270,13 +270,12 @@ class _WalletRow extends StatelessWidget {
               child: AppRow(
                 label: wallet.name,
                 emphasized: true,
-                subtitle: switch (<String>[if (wallet.isCredit) l10n.walletKindCredit, if (isDefault) l10n.walletDefault]) {
-                  final List<String> notes when notes.isNotEmpty => notes.join(' · '),
-                  _ => null,
-                },
+                subtitle: wallet.isCredit ? l10n.walletKindCredit : null,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
+                    // The default source stands out with its tag, the same one the source sheet shows.
+                    if (isDefault) ...<Widget>[AppTagPill(label: l10n.walletDefault), SizedBox(width: AppSpacing.w8)],
                     if (owed case final int debt)
                       Text('${MoneyUtils.format(debt)}${l10n.currencySuffix}', style: AppTypography.amount(palette).copyWith(color: debt > 0 ? palette.expense : palette.muted)),
                     SizedBox(width: AppSpacing.w4),

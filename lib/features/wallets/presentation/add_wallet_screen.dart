@@ -59,50 +59,50 @@ class _AddWalletScreenState extends ConsumerState<AddWalletScreen> {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
-                  AppCardSection(title: l10n.cardDetails,
-                    child: Column(
-                      children: <Widget>[
-                        Padding(
-                          padding: EdgeInsets.all(AppSpacing.w12),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: AppSegmented<WalletKind>(
-                              segments: <AppSegment<WalletKind>>[
-                                AppSegment<WalletKind>(WalletKind.standard, l10n.walletKindStandard),
-                                AppSegment<WalletKind>(WalletKind.credit, l10n.walletKindCredit),
-                              ],
-                              selected: _kind,
-                              onChanged: (WalletKind kind) => setState(() => _kind = kind),
-                            ),
-                          ),
-                        ),
-                        const AppDivider(),
-                        AppRow(
-                          label: l10n.walletName,
-                          trailing: SizedBox(
-                            width: AppSpacing.valueMaxWidth,
-                            child: AppTextField(
-                              controller: _name,
-                              autofocus: true,
-                              plain: true,
-                              textAlign: TextAlign.end,
-                              hint: credit ? l10n.walletNameHintCredit : l10n.walletNameHint,
-                              onChanged: (String _) => setState(() {}),
-                            ),
-                          ),
-                        ),
-                        if (credit) ...<Widget>[
-                          const AppDivider(),
-                          AppAmountRow(label: l10n.walletOwedNow, controller: _owed, kind: AmountKind.plain),
-                        ],
+                  // The kind decides whether there is an amount; the amount comes first, the name under it.
+                  SizedBox(
+                    width: double.infinity,
+                    child: AppSegmented<WalletKind>(
+                      segments: <AppSegment<WalletKind>>[
+                        AppSegment<WalletKind>(WalletKind.standard, l10n.walletKindStandard),
+                        AppSegment<WalletKind>(WalletKind.credit, l10n.walletKindCredit),
                       ],
+                      selected: _kind,
+                      onChanged: (WalletKind kind) => setState(() => _kind = kind),
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.sectionGap),
+                  if (credit) ...<Widget>[
+                    AppCardSection(
+                      title: l10n.walletOwedNow,
+                      child: AppAmountRow(label: l10n.walletOwed, controller: _owed, kind: AmountKind.plain),
+                    ),
+                    SizedBox(height: AppSpacing.sectionGap),
+                  ],
+                  AppCardSection(
+                    title: l10n.cardDetails,
+                    child: AppRow(
+                      label: l10n.walletName,
+                      trailing: SizedBox(
+                        width: AppSpacing.valueMaxWidth,
+                        child: AppTextField(
+                          controller: _name,
+                          autofocus: true,
+                          plain: true,
+                          textAlign: TextAlign.end,
+                          hint: credit ? l10n.walletNameHintCredit : l10n.walletNameHint,
+                          onChanged: (String _) => setState(() {}),
+                        ),
+                      ),
                     ),
                   ),
                   if (_showErrors && _name.text.trim().isEmpty) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.walletNeedName)],
                 ],
               ),
             ),
-            AppBottomActions(actions: <Widget>[AppButton(label: l10n.commonSave, onPressed: _saving ? null : _save)]),
+            AppBottomActions(
+              actions: <Widget>[AppButton(label: l10n.commonSave, onPressed: _saving ? null : _save)],
+            ),
           ],
         ),
       ),

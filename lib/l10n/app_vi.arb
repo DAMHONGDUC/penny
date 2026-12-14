@@ -2538,5 +2538,122 @@
   "fixedAmountRow": "Số tiền mỗi kỳ",
   "@fixedAmountRow": {
     "description": "Recurring detail: amount mode row"
+  },
+  "fixedRemindWhen": "Nhắc lúc",
+  "@fixedRemindWhen": {
+    "description": "Recurring detail: which days and time the reminders come"
+  },
+  "transactionTitleHint": "Tiêu đề",
+  "@transactionTitleHint": {
+    "description": "Hint of a transaction title field"
+  },
+  "transactionDescHint": "Mô tả (không bắt buộc)",
+  "@transactionDescHint": {
+    "description": "Hint of a transaction description field"
+  },
+  "notifTitle": "Thông báo",
+  "@notifTitle": {
+    "description": "Title of the notifications screen and label of its bell on Home"
+  },
+  "notifEmpty": "Chưa có thông báo nào",
+  "@notifEmpty": {
+    "description": "Empty state of the notifications screen"
+  },
+  "notifMarkAll": "Đọc hết",
+  "@notifMarkAll": {
+    "description": "Marks every notification read"
+  },
+  "notifYesterday": "Hôm qua",
+  "@notifYesterday": {
+    "description": "Day heading of the notifications list"
+  },
+  "notifUnreadCount": "{count} chưa đọc",
+  "@notifUnreadCount": {
+    "description": "Spoken label of the bell badge",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifSpent": "Đã chi: {name}",
+  "@notifSpent": {
+    "description": "Notification when an expense is recorded",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReceived": "Đã nhận: {name}",
+  "@notifReceived": {
+    "description": "Notification when an income is recorded",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPendingNew": "Chờ bạn xác nhận: {name}",
+  "@notifPendingNew": {
+    "description": "Notification when a QR payment waits for the user's answer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPendingDone": "Đã xác nhận trả: {name}",
+  "@notifPendingDone": {
+    "description": "Notification when a pending payment is confirmed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedDescription": "Mô tả",
+  "@fixedDescription": {
+    "description": "Recurring item: description field name"
+  },
+  "fixedDescriptionHint": "Mô tả (không bắt buộc)",
+  "@fixedDescriptionHint": {
+    "description": "Recurring item: placeholder of the optional description"
+  },
+  "transactionTextHeader": "Tiêu đề và mô tả",
+  "@transactionTextHeader": {
+    "description": "Header above the title and description card"
+  },
+  "transactionInfoHeader": "Thông tin",
+  "@transactionInfoHeader": {
+    "description": "Header above the category, source and time card"
+  },
+  "walletCardHeader": "Ví",
+  "@walletCardHeader": {
+    "description": "Wallet screen: header above the card with the wallet's name and kind"
+  },
+  "savingsAddAction": "Thêm tiết kiệm",
+  "@savingsAddAction": {
+    "description": "Savings screen: bottom action that opens the sheet to record into savings"
+  },
+  "investAddAction": "Thêm đầu tư",
+  "@investAddAction": {
+    "description": "Investing screen: bottom action that opens the sheet to record into investing"
+  },
+  "fixedBillUnpaid": "Chưa trả",
+  "@fixedBillUnpaid": {
+    "description": "Recurring bill row: status pill while this period is not paid yet"
+  },
+  "fixedIncomeUnreceived": "Chưa thu",
+  "@fixedIncomeUnreceived": {
+    "description": "Recurring income row: status pill while this period is not received yet"
+  },
+  "fixedOverdueStatus": "Quá hạn",
+  "@fixedOverdueStatus": {
+    "description": "Recurring item row: status pill once the due date has passed unpaid; the date is shown beside the source"
+  },
+  "detailTime": "Giờ",
+  "@detailTime": {
+    "description": "Transaction detail: the time-of-day row, under the date row"
   }
 }

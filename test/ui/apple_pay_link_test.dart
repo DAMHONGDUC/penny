@@ -5,7 +5,7 @@ import 'package:penny/core/router/app_routes.dart';
 import '../helpers/test_app.dart';
 
 void main() {
-  testWidgets('the Apple Pay link opens Nhập tay with the amount and the merchant filled in', (WidgetTester tester) async {
+  testWidgets('the Apple Pay link opens the add screen with the amount and the merchant filled in', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     final Uri link = Uri(path: AppRoutes.add, queryParameters: <String, String>{AppRoutes.amountParam: '₫314.000', AppRoutes.noteParam: 'Siêu thị'});
 

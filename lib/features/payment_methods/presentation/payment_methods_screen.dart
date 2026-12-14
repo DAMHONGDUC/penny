@@ -62,7 +62,7 @@ class PaymentMethodsScreen extends ConsumerWidget {
             ),
             SizedBox(height: AppSpacing.h12),
             _MethodCard(
-              icon: AppIcons.manual,
+              icon: AppIcons.add,
               title: l10n.paymentCashTitle,
               body: l10n.paymentCashBody,
               action: _Action(l10n.homeQuickManual, () => unawaited(context.push(AppRoutes.add))),

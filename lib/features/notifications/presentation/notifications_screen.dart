@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/notifications/providers.dart';
 import '../../../core/theme/app_icons.dart';
@@ -88,7 +88,7 @@ class NotificationsScreen extends ConsumerWidget {
     if (DateUtils.isSameDay(day, now)) return l10n.addToday;
     if (DateUtils.isSameDay(day, now.subtract(const Duration(days: 1)))) return l10n.notifYesterday;
 
-    return DateFormat('dd/MM/yyyy').format(day);
+    return AppDateFormats.day.format(day);
   }
 
   /// A day (a [DateTime]) before each run of entries, which arrive newest first.
@@ -114,8 +114,6 @@ class _EntryTile extends ConsumerWidget {
   const _EntryTile({required this.entry});
 
   final InboxEntry entry;
-
-  static final DateFormat _time = DateFormat('HH:mm');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,7 +160,7 @@ class _EntryTile extends ConsumerWidget {
                 children: <Widget>[
                   Text(entry.body, style: text),
                   SizedBox(height: AppSpacing.h2),
-                  Text(_time.format(entry.fireAt), style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                  Text(AppDateFormats.time.format(entry.fireAt), style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
                 ],
               ),
             ),

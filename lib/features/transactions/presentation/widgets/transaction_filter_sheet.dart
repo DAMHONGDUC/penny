@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/utils/date_formats.dart';
 import '../../../payment_methods/presentation/wallet_mark.dart';
 import '../../../wallets/domain/wallet_group.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -21,15 +21,13 @@ import '../../providers.dart';
 import 'date_filter_chip.dart';
 import '../../../../core/widgets/app_amount_input.dart';
 
-/// Every way to narrow the month (sort, type, status, photo, amount, days, categories, wallets).
-/// Edits a draft; Show results applies it, Reset clears and applies at once.
-/// With [only], it is the small sheet behind one filter chip: that section alone, and Reset clears just that group.
+/// Every way to narrow the month; edits a draft that Show results applies and Reset clears at once.
+/// With [only], the small sheet behind one filter chip: that section alone, and Reset clears just it.
 class TransactionFilterSheet extends ConsumerStatefulWidget {
   const TransactionFilterSheet({super.key, this.only});
 
   final TxFilterGroup? only;
 
-  static final DateFormat dayFormat = DateFormat('dd/MM/yy');
 
   /// How far back the day range reaches.
   static const int yearsBack = 5;
@@ -161,8 +159,8 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                       label: _draft.from == null
                           ? l10n.filterWholeMonth
                           : (_draft.to ?? _draft.from) == _draft.from
-                              ? TransactionFilterSheet.dayFormat.format(_draft.from!)
-                              : '${TransactionFilterSheet.dayFormat.format(_draft.from!)} – ${TransactionFilterSheet.dayFormat.format(_draft.to!)}',
+                              ? AppDateFormats.dayCompact.format(_draft.from!)
+                              : '${AppDateFormats.dayCompact.format(_draft.from!)} – ${AppDateFormats.dayCompact.format(_draft.to!)}',
                       emphasized: true,
                       onTap: () => _pickDays(monthKey),
                       trailing: _draft.from == null
@@ -264,7 +262,7 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
   Future<void> _pickDays(String monthKey) async {
     final DateTime? from = _draft.from;
 
-    // The same picker as the date chip; the pick lands in the draft until Xem kết quả.
+    // The same picker as the date chip; the pick lands in the draft until Show results.
     await DateFilterChip.pick(
       context,
       range: from == null ? null : (from, _draft.to ?? from),
@@ -319,7 +317,7 @@ class _Section extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (showTitle) ...<Widget>[Text(title.toUpperCase(), style: AppTypography.overline(context.palette)), SizedBox(height: AppSpacing.h8)],
+            if (showTitle) ...<Widget>[Text(title, style: AppTypography.overline(context.palette)), SizedBox(height: AppSpacing.h8)],
             child,
           ],
         ),

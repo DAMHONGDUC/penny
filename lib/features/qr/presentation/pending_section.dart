@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -20,8 +20,6 @@ import '../../transactions/providers.dart';
 /// One QR payment waiting for an answer (05): when it was scanned, what and how much, then Paid / Not this one.
 class PendingCard extends ConsumerWidget {
   const PendingCard({super.key, required this.record});
-
-  static final DateFormat _scannedAt = DateFormat('HH:mm · dd/MM');
 
   final TransactionRecord record;
 
@@ -42,7 +40,7 @@ class PendingCard extends ConsumerWidget {
                 SizedBox(width: AppSpacing.w4),
                 Flexible(
                   child: Text(
-                    '${l10n.statusPending.toUpperCase()} · ${_scannedAt.format(record.occurredAt)}',
+                    '${l10n.statusPending} · ${AppDateFormats.dayTime.format(record.occurredAt)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.overline(palette).copyWith(color: palette.primary, fontWeight: AppTypography.semibold),

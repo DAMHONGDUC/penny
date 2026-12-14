@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/date_formats.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/router/app_routes.dart';
@@ -74,7 +74,7 @@ class BillsGrid extends ConsumerWidget {
           child: Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.h12),
             child: Text(
-              l10n.txMonthBills(l10n.homeMonth(MonthUtils.startOf(monthKey).month).toUpperCase(), items.length),
+              l10n.txMonthBills(l10n.homeMonth(MonthUtils.startOf(monthKey).month), items.length),
               style: AppTypography.overline(palette),
             ),
           ),
@@ -101,8 +101,6 @@ class BillsGrid extends ConsumerWidget {
 class _BillCard extends StatelessWidget {
   const _BillCard({required this.record});
 
-  static final DateFormat _date = DateFormat('dd/MM');
-
   final TransactionRecord record;
 
   @override
@@ -114,7 +112,7 @@ class _BillCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '$title $amount${l10n.currencySuffix} ${_date.format(record.occurredAt)}',
+      label: '$title $amount${l10n.currencySuffix} ${AppDateFormats.dayShort.format(record.occurredAt)}',
       excludeSemantics: true,
       child: AppCard(
         radius: AppSpacing.r20,
@@ -141,7 +139,7 @@ class _BillCard extends StatelessWidget {
                       TextSpan(
                         text: amount,
                         style: AppTypography.captionStrong(palette).copyWith(color: palette.amountColor(income: record.isIncome, fixedBill: record.isFixedBill), fontFeatures: AppTypography.tabular),
-                        children: <InlineSpan>[TextSpan(text: ' · ${_date.format(record.occurredAt)}', style: AppTypography.caption(palette))],
+                        children: <InlineSpan>[TextSpan(text: ' · ${AppDateFormats.dayShort.format(record.occurredAt)}', style: AppTypography.caption(palette))],
                       ),
                     ),
                   ],

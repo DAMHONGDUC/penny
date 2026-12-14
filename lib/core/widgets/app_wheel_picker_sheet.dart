@@ -10,7 +10,7 @@ import 'app_button.dart';
 import 'app_presenters.dart';
 
 /// A bottom sheet with scroll wheels for every date, time and day-of-month pick on create and detail screens.
-/// Nothing changes until Lưu; Huỷ or a swipe down keeps the old value.
+/// Nothing changes until Save; Cancel or a swipe down keeps the old value.
 class AppWheelPickerSheet extends StatefulWidget {
   const AppWheelPickerSheet._({required this.title, required this.mode, required this.initial, this.first, this.last});
 
@@ -56,7 +56,7 @@ class AppWheelPickerSheet extends StatefulWidget {
     return picked == null ? null : DateUtils.dateOnly(picked);
   }
 
-  /// One wheel of days 1–31, for a day that repeats every month (a bill's due day); [label] words each row, such as "Ngày 5".
+  /// One wheel of days 1–31, for a day that repeats every month (a bill's due day); [label] words each row, such as "Day 5".
   static Future<int?> dayOfMonth(BuildContext context, {required String title, required int? initial, required String Function(int day) label}) => AppSheet(
     child: _DayOfMonthWheel(title: title, initial: initial ?? 1, label: label),
   ).show<int>(context);

@@ -59,9 +59,8 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// The pencil inside a card, at the end of a field typed with the keyboard (text, amount). A picked field (category,
-/// wallet, date) keeps its chevron instead. [active] while its editor is open.
-/// Read by its row, never on its own: the row's label already says what is edited.
+/// The pencil inside a card at the end of a typed field (text, amount); picked fields keep their chevron.
+/// [active] while its editor is open. Read by its row, never on its own.
 class AppEditIcon extends StatelessWidget {
   const AppEditIcon({super.key, this.active = false});
 
@@ -105,7 +104,7 @@ class AppErrorLine extends StatelessWidget {
   }
 }
 
-/// A big amount with a smaller, muted "đ" after it (02, 04, 06, 07): the figure is what the eye lands on.
+/// A big amount with a smaller, muted currency sign after it (02, 04, 06, 07): the figure is what the eye lands on.
 class AmountText extends StatelessWidget {
   const AmountText({super.key, required this.amount, required this.style, this.negative = false, this.sign = ''});
 

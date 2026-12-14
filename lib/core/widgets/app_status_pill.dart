@@ -18,7 +18,7 @@ enum AppStatusKind {
   neutral,
 }
 
-/// One status ("Đã trả kỳ này", "Quá hạn 05/01") as a small tinted pill with its icon.
+/// One status ("Paid this period", "Overdue 05/01") as a small tinted pill with its icon.
 class AppStatusPill extends StatelessWidget {
   const AppStatusPill({super.key, required this.label, required this.kind});
 

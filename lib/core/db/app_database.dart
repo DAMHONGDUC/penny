@@ -90,23 +90,22 @@ class AppDatabase extends _$AppDatabase {
           // From v2 to v4 the v5 rebuild above already gave saved_qrs its current shape, remind_on included.
           if (from >= 2 && from < 6) await migrator.addColumn(budgetSettingsRows, budgetSettingsRows.notify);
           if (from == 5) await migrator.addColumn(savedQrs, savedQrs.remindOn);
-          // v7: no new columns. Travel takes Health's place in the grid and Health moves behind "Khác"; Đầu tư joins the savings categories.
+          // v7: no new columns. Travel takes Health's place in the grid and Health moves behind "Other"; Investing joins the savings categories.
           if (from < 7) {
             await travelReplacesHealth(DateTime.now());
             await addInvest(DateTime.now());
           }
-          // v8: sources the user adds, a credit card kind with its debt, and the card a "Trả nợ thẻ" payment goes to.
+          // v8: sources the user adds, a credit card kind with its debt, and the card a card payment goes to.
           if (from < 8) {
             await migrator.addColumn(wallets, wallets.kind);
             await migrator.addColumn(wallets, wallets.creditOwed);
             await migrator.addColumn(wallets, wallets.creditOwedAt);
             await migrator.addColumn(ledgerTransactions, ledgerTransactions.toWalletId);
           }
-          // v9: no new columns. The credit lines joined the seeded sources; the v14 step below adds them now, since
-          // a seeded row needs v14's hidden column.
-          // v10: a fixed bill is income or expense. Before v5 the rebuild above already added it; before v2 saved_qrs was created with it.
+          // v9: no new columns; the v14 step adds the seeded credit lines, which need v14's hidden column.
+          // v10: a fixed bill is income or expense (added by the v5 rebuild, or with saved_qrs before v2).
           if (from >= 5 && from < 10) await migrator.addColumn(savedQrs, savedQrs.kind);
-          // v10: Thể thao joins the expense categories and Freelancer the income ones, each before its Khác.
+          // v10: Sports joins the expense categories and Freelancer the income ones, each before its Other.
           if (from < 10) {
             await addDefaultCategory(DefaultCategories.sportId, DateTime.now());
             await addDefaultCategory(DefaultCategories.freelanceId, DateTime.now());
@@ -179,9 +178,8 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Puts a Travel category in Health's slot and moves Health after every other expense category, in the
-  /// template and in [now]'s month onwards; earlier months keep their list. A travel category the user
-  /// already made is the one moved up; otherwise the default one is added. Safe to run twice.
+  /// Puts Travel in Health's slot and moves Health after the other expense categories, from [now]'s month on.
+  /// A travel category the user made is moved up, else the default is added. Safe to run twice.
   Future<void> travelReplacesHealth(DateTime now) async {
     final String fromMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final DefaultCategory travel = DefaultCategories.all.firstWhere((DefaultCategory c) => c.id == DefaultCategories.travelId);
@@ -260,10 +258,10 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  /// Adds Đầu tư (a savings category, for the savings goal) just before the catch-all. Safe to run twice.
+  /// Adds Investing (a savings category, for the savings goal) just before the catch-all. Safe to run twice.
   Future<void> addInvest(DateTime now) => addDefaultCategory(DefaultCategories.investId, now);
 
-  /// Adds the seeded category [id] just before its kind's catch-all ("Khác"), in the template and in
+  /// Adds the seeded category [id] just before its kind's catch-all ("Other"), in the template and in
   /// [now]'s month onwards; earlier months keep the set they had. Safe to run twice.
   Future<void> addDefaultCategory(String id, DateTime now) async {
     final String fromMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';

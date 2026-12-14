@@ -14,7 +14,7 @@ final class PreferenceKeys {
   static const String osBackup = 'os_backup';
   static const String billAlbum = 'bill_album';
 
-  /// The source picked first when recording (Nguồn tiền → a source → Mặc định); unset means the first shown one.
+  /// The source picked first when recording (Sources → a source → Default); unset means the first shown one.
   static const String defaultWallet = 'default_wallet';
 
   /// Debug builds: every QR scan succeeds with a sample code (MockScan), to reach the confirm screen without a real code.

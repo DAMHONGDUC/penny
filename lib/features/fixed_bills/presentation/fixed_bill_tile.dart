@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/date_formats.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_primitives.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_notify_badge.dart';
 import '../../../core/widgets/app_status_pill.dart';
@@ -17,9 +19,9 @@ import '../domain/reminder_planner.dart';
 import '../domain/saved_qr.dart';
 
 /// One recurring item: icon and name; its source's mark with the due date beside it; a status pill on its own line, always;
-/// the amount at the end when it is known.
+/// the amount at the end when it is known. While [editing] the row is for moving: no tap, a drag handle at the end.
 class FixedBillTile extends ConsumerWidget {
-  const FixedBillTile({super.key, required this.bill, required this.onTap});
+  const FixedBillTile({super.key, required this.bill, required this.onTap, this.editing = false});
 
   /// "Paid this period", "Due 05/01" or "Overdue since 05/01", in the bill's own words; null when it has no deadline.
   static String? status(AppLocalizations l10n, SavedQr bill, DateTime now) {
@@ -33,6 +35,7 @@ class FixedBillTile extends ConsumerWidget {
 
   final SavedQr bill;
   final VoidCallback onTap;
+  final bool editing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +57,7 @@ class FixedBillTile extends ConsumerWidget {
     final String? dueText = due == null ? null : l10n.fixedBillDueIn(AppDateFormats.dayShort.format(due));
 
     return InkWell(
-      onTap: onTap,
+      onTap: editing ? null : onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
         child: Row(
@@ -104,6 +107,10 @@ class FixedBillTile extends ConsumerWidget {
                 '${MoneyUtils.format(amount)}${l10n.currencySuffix}',
                 style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: bill.isIncome, fixedBill: true)),
               ),
+            ],
+            if (editing) ...<Widget>[
+              SizedBox(width: AppSpacing.w12),
+              Semantics(label: l10n.walletsDragHandle, child: AppIcon(AppIcons.drag, color: palette.muted)),
             ],
           ],
         ),

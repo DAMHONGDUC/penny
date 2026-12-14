@@ -23,9 +23,10 @@ class AppIcon extends StatelessWidget {
   Widget build(BuildContext context) => Icon(icon, size: size.value.r, color: color ?? context.palette.ink, semanticLabel: semanticLabel);
 }
 
-/// Surface + radius + soft shadow. No padding and no margin: the content and the parent own those.
+/// Surface + radius, flat: no shadow ever (owner's rule: nothing hovers), a hairline edge where the card matches the page.
+/// No padding and no margin: the content and the parent own those.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius, this.flat = false});
+  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius});
 
   final Widget child;
   final Color? color;
@@ -33,9 +34,6 @@ class AppCard extends StatelessWidget {
 
   /// Corner radius; cards are 24, single rows 20.
   final double? radius;
-
-  /// No shadow: for a card that sits on another surface, such as a field inside a sheet.
-  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +44,7 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: corners,
-        boxShadow: flat ? null : palette.cardShadow,
-        // A white card on the white light page needs an edge besides its shadow.
+        // A white card on the white light page needs an edge.
         border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
       ),
       // Clipped, so a pressed row inside (its first or last) keeps the card's rounded corners.
@@ -138,7 +135,7 @@ class AmountText extends StatelessWidget {
   }
 }
 
-/// 40 round surface button with the card's soft shadow: back, close, search in the designs. The tap area is 44.
+/// 40 round surface button, flat like a card: back, close, search in the designs. The tap area is 44.
 class AppRoundButton extends StatelessWidget {
   const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap, this.badge = 0});
 
@@ -170,7 +167,6 @@ class AppRoundButton extends StatelessWidget {
             child: context.look.glass
                 ? AppGlass(
                     borderRadius: BorderRadius.circular(AppSpacing.rowIcon / 2),
-                    shadow: GlassShadow.card,
                     shine: false,
                     child: SizedBox.square(
                       dimension: AppSpacing.rowIcon,
@@ -180,7 +176,11 @@ class AppRoundButton extends StatelessWidget {
                 : Container(
                     width: AppSpacing.rowIcon,
                     height: AppSpacing.rowIcon,
-                    decoration: BoxDecoration(color: palette.surface, shape: BoxShape.circle, boxShadow: palette.cardShadow),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      shape: BoxShape.circle,
+                      border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
+                    ),
                     child: Center(child: AppIcon(icon, size: AppIconSize.small)),
                   ),
               ),

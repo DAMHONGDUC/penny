@@ -68,10 +68,8 @@ class AppShell extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: palette.surface,
                     borderRadius: BorderRadius.circular(AppSpacing.r32),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(color: palette.shadow, blurRadius: AppSpacing.r4, offset: Offset(0, AppSpacing.h2 / 2)),
-                      BoxShadow(color: palette.floatShadow, blurRadius: AppSpacing.r32, offset: Offset(0, AppSpacing.h12)),
-                    ],
+                    // A hairline, not a shadow: nothing hovers (owner's rule).
+                    border: Border.all(color: palette.line, width: AppSpacing.hairline),
                   ),
                   child: tabs,
                 ),

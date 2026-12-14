@@ -1,38 +1,121 @@
 import SwiftUI
 import WidgetKit
 
-/// Penny on the home screen: what is left this month and today's budget, with Scan and Add one tap away.
-/// The app writes the numbers, already formatted in the user's language, to the App Group (WidgetChannel in
-/// AppDelegate); the widget only reads them, so it never opens the database.
+/// Penny on the home and lock screen: what is left this month, today's budget, the last 7 days, what is due and the latest rows,
+/// with Scan and Add one tap away. The app writes everything, already formatted in the user's language, to the App Group
+/// (WidgetChannel in AppDelegate); the widget only reads it, so it never opens the database.
 struct PennySnapshot {
   static let group = "group.app.dd.penny"
   static let key = "widget"
 
+  /// One row under Coming up or Recent.
+  struct Row: Identifiable {
+    let id: Int
+    var title: String
+    var detail = ""
+    var amount: String
+    var income = false
+    var fixed = false
+    var overdue = false
+    var url: URL
+
+    static func list(_ raw: Any?) -> [Row] {
+      guard let items = raw as? [[String: Any]] else { return [] }
+      return items.enumerated().compactMap { index, item in
+        guard let title = item["title"] as? String else { return nil }
+        return Row(
+          id: index,
+          title: title,
+          detail: item["date"] as? String ?? "",
+          amount: item["amount"] as? String ?? "",
+          income: item["income"] as? Bool ?? false,
+          fixed: item["fixed"] as? Bool ?? false,
+          overdue: item["overdue"] as? Bool ?? false,
+          url: (item["url"] as? String).flatMap(URL.init(string:)) ?? PennyLinks.home
+        )
+      }
+    }
+  }
+
   var leftTitle = "Còn lại tháng này"
   var left = "—"
   var leftOver = false
+  var monthUsed = 0.0
+  var daysLeft = ""
+  var perDay = ""
+  var spentTitle = "Chi"
+  var spent = ""
+  var incomeTitle = "Thu"
+  var income = ""
   var todayTitle = "Hôm nay"
   var today = ""
   var todayProgress: Double? = nil
   var todayOver = false
+  var weekTitle = "7 ngày qua"
+  var week: [Double] = []
+  var weekTotal = ""
+  var dueTitle = "Sắp đến hạn"
+  var dueEmpty = ""
+  var due: [Row] = []
+  var recentTitle = "Gần đây"
+  var recentEmpty = ""
+  var recent: [Row] = []
   var scan = "Quét QR"
-  var add = "Nhập tay"
+  var add = "Thêm"
 
   static func read() -> PennySnapshot {
-    var snapshot = PennySnapshot()
-    guard let values = UserDefaults(suiteName: group)?.dictionary(forKey: key) else { return snapshot }
+    var s = PennySnapshot()
+    guard let v = UserDefaults(suiteName: group)?.dictionary(forKey: key) else { return s }
 
-    snapshot.leftTitle = values["leftTitle"] as? String ?? snapshot.leftTitle
-    snapshot.left = values["left"] as? String ?? snapshot.left
-    snapshot.leftOver = values["leftOver"] as? Bool ?? false
-    snapshot.todayTitle = values["todayTitle"] as? String ?? snapshot.todayTitle
-    snapshot.today = values["today"] as? String ?? ""
-    snapshot.todayProgress = values["todayProgress"] as? Double
-    snapshot.todayOver = values["todayOver"] as? Bool ?? false
-    snapshot.scan = values["scan"] as? String ?? snapshot.scan
-    snapshot.add = values["add"] as? String ?? snapshot.add
-    return snapshot
+    s.leftTitle = v["leftTitle"] as? String ?? s.leftTitle
+    s.left = v["left"] as? String ?? s.left
+    s.leftOver = v["leftOver"] as? Bool ?? false
+    s.monthUsed = v["monthUsed"] as? Double ?? 0
+    s.daysLeft = v["daysLeft"] as? String ?? ""
+    s.perDay = v["perDay"] as? String ?? ""
+    s.spentTitle = v["spentTitle"] as? String ?? s.spentTitle
+    s.spent = v["spent"] as? String ?? ""
+    s.incomeTitle = v["incomeTitle"] as? String ?? s.incomeTitle
+    s.income = v["income"] as? String ?? ""
+    s.todayTitle = v["todayTitle"] as? String ?? s.todayTitle
+    s.today = v["today"] as? String ?? ""
+    s.todayProgress = v["todayProgress"] as? Double
+    s.todayOver = v["todayOver"] as? Bool ?? false
+    s.weekTitle = v["weekTitle"] as? String ?? s.weekTitle
+    s.week = v["week"] as? [Double] ?? []
+    s.weekTotal = v["weekTotal"] as? String ?? ""
+    s.dueTitle = v["dueTitle"] as? String ?? s.dueTitle
+    s.dueEmpty = v["dueEmpty"] as? String ?? ""
+    s.due = Row.list(v["due"])
+    s.recentTitle = v["recentTitle"] as? String ?? s.recentTitle
+    s.recentEmpty = v["recentEmpty"] as? String ?? ""
+    s.recent = Row.list(v["recent"])
+    s.scan = v["scan"] as? String ?? s.scan
+    s.add = v["add"] as? String ?? s.add
+    return s
   }
+
+  /// What the gallery shows before the app has written anything.
+  static let sample: PennySnapshot = {
+    var s = PennySnapshot()
+    s.left = "4.972.000 đ"
+    s.monthUsed = 0.38
+    s.daysLeft = "Còn 17 ngày"
+    s.perDay = "292.470/ngày"
+    s.spent = "−3.028.000"
+    s.income = "+8.000.000"
+    s.today = "120.000 / 300.000"
+    s.todayProgress = 0.4
+    s.week = [0.3, 0.6, 0.2, 1, 0.45, 0.1, 0.4]
+    s.weekTotal = "1.840.000 đ"
+    s.due = [Row(id: 0, title: "Tiền nhà", detail: "Hạn 18/12", amount: "−5.000.000", url: PennyLinks.home)]
+    s.recent = [
+      Row(id: 0, title: "Ăn trưa", amount: "−45.000", url: PennyLinks.home),
+      Row(id: 1, title: "Cà phê", amount: "−30.000", url: PennyLinks.home),
+      Row(id: 2, title: "Lương", amount: "+8.000.000", income: true, url: PennyLinks.home),
+    ]
+    return s
+  }()
 }
 
 struct PennyEntry: TimelineEntry {
@@ -43,7 +126,7 @@ struct PennyEntry: TimelineEntry {
 /// One entry, refreshed when the app saves (WidgetCenter.reloadAllTimelines) and otherwise at midnight, when "today" turns over.
 struct PennyProvider: TimelineProvider {
   func placeholder(in context: Context) -> PennyEntry {
-    PennyEntry(date: Date(), snapshot: PennySnapshot(left: "4.972.000 đ", today: "120.000 / 300.000", todayProgress: 0.4))
+    PennyEntry(date: Date(), snapshot: .sample)
   }
 
   func getSnapshot(in context: Context, completion: @escaping (PennyEntry) -> Void) {
@@ -56,11 +139,26 @@ struct PennyProvider: TimelineProvider {
   }
 }
 
-/// Penny's colours, matching AppPalette: the orange primary, red for over, the ink and muted greys from the system.
+/// Penny's colours, matching AppPalette in light and dark: the orange primary, red money out, green money in, yellow fixed items.
 enum PennyColors {
-  static let primary = Color(red: 0xC2 / 255, green: 0x41 / 255, blue: 0x0C / 255)
-  static let danger = Color(red: 0xB4 / 255, green: 0x23 / 255, blue: 0x18 / 255)
+  static let primary = dynamic(light: 0xC2410C, dark: 0xF2884B)
+  static let danger = dynamic(light: 0xB42318, dark: 0xF97066)
+  static let expense = dynamic(light: 0xC0281C, dark: 0xF97066)
+  static let income = dynamic(light: 0x12805C, dark: 0x4CC79A)
+  static let fixed = dynamic(light: 0xA35A06, dark: 0xF2C55C)
   static let soft = primary.opacity(0.12)
+
+  static func amount(income: Bool, fixed: Bool) -> Color {
+    income ? self.income : (fixed ? self.fixed : expense)
+  }
+
+  private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+    Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
+  }
+
+  private static func rgb(_ hex: UInt32) -> UIColor {
+    UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+  }
 }
 
 enum PennyLinks {

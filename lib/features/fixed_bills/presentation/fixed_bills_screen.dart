@@ -103,9 +103,8 @@ class FixedTotalsCard extends StatelessWidget {
   final List<SavedQr> bills;
 
   /// The known amount of each item of [kind], summed.
-  static int total(List<SavedQr> bills, CategoryKind kind) => bills
-      .where((SavedQr bill) => bill.kind == kind && bill.amountMode != AmountMode.ask)
-      .fold(0, (int sum, SavedQr bill) => sum + (bill.amount ?? 0));
+  static int total(List<SavedQr> bills, CategoryKind kind) =>
+      bills.where((SavedQr bill) => bill.kind == kind && bill.amountMode != AmountMode.ask).fold(0, (int sum, SavedQr bill) => sum + (bill.amount ?? 0));
 
   @override
   Widget build(BuildContext context) {
@@ -115,12 +114,19 @@ class FixedTotalsCard extends StatelessWidget {
     return AppCardSection(
       title: l10n.fixedTotalsTitle,
       caption: skipsAsked ? l10n.fixedTotalsNote : null,
-      child: IntrinsicHeight(
+      // In the switch's order, expense then income, at the two ends of the card.
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Expanded(child: _Total(label: l10n.fixedTotalIncome, amount: total(bills, CategoryKind.income), income: true)),
-            SizedBox(width: AppSpacing.hairline, child: ColoredBox(color: context.palette.line)),
-            Expanded(child: _Total(label: l10n.fixedTotalExpense, amount: total(bills, CategoryKind.expense), income: false)),
+            Flexible(
+              child: _Total(label: l10n.fixedTotalExpense, amount: total(bills, CategoryKind.expense), income: false),
+            ),
+            SizedBox(width: AppSpacing.w16),
+            Flexible(
+              child: _Total(label: l10n.fixedTotalIncome, amount: total(bills, CategoryKind.income), income: true, end: true),
+            ),
           ],
         ),
       ),
@@ -130,33 +136,33 @@ class FixedTotalsCard extends StatelessWidget {
 
 /// One total: its label, then the signed figure in the fixed colours (income green, expense yellow).
 class _Total extends StatelessWidget {
-  const _Total({required this.label, required this.amount, required this.income});
+  const _Total({required this.label, required this.amount, required this.income, this.end = false});
 
   final String label;
   final int amount;
   final bool income;
 
+  /// The right-hand total lines up with the card's right edge.
+  final bool end;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(label, style: AppTypography.caption(palette)),
-          SizedBox(height: AppSpacing.h4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              amount == 0 ? MoneyUtils.format(0) : MoneyUtils.signed(amount, isIncome: income),
-              style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: income, fixedBill: true)),
-            ),
+    return Column(
+      crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label, style: AppTypography.caption(palette)),
+        SizedBox(height: AppSpacing.h4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: end ? Alignment.centerRight : Alignment.centerLeft,
+          child: Text(
+            amount == 0 ? MoneyUtils.format(0) : MoneyUtils.signed(amount, isIncome: income),
+            style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: income, fixedBill: true)),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -236,3 +236,272 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
   /// While the switch is off the options fade and keep their values.
   List<Widget> _reminderRows(BuildContext context, AppLocalizations l10n, SavedQr bill) {
     final AppPalette palette = context.palette;
+
+    return <Widget>[
+      AppRow(
+        label: l10n.fixedRemind,
+        emphasized: true,
+        trailing: AppSwitch(value: bill.remindOn, semanticLabel: l10n.fixedRemind, onChanged: (bool on) => _setRemind(bill, on)),
+      ),
+      const AppDivider(),
+      AppDimmed(
+        enabled: bill.remindOn,
+        child: Column(
+          children: <Widget>[
+            _Inset(
+              child: Wrap(
+                spacing: AppSpacing.w8,
+                runSpacing: AppSpacing.h8,
+                children: <Widget>[
+                  for (final int offset in offsetChoices)
+                    AppChoiceChip(
+                      label: _offsetLabel(l10n, offset),
+                      selected: bill.remindOffsets.contains(offset),
+                      onTap: () => _save(bill.copyWith(remindOffsets: _toggled(bill.remindOffsets, offset))),
+                    ),
+                ],
+              ),
+            ),
+            const AppDivider(),
+            AppRow(
+              label: l10n.fixedBillRemindAt,
+              // The time is picked in a sheet, like every reminder time.
+              onTap: () => _pickRemindTime(bill),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(_time(context, bill), style: AppTypography.bodyStrong(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                  SizedBox(width: AppSpacing.w4),
+                  AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                ],
+              ),
+            ),
+            const AppDivider(),
+            AppRow(
+              label: l10n.fixedBillOverdue,
+              subtitle: l10n.fixedBillOverdueBody,
+              trailing: AppSwitch(
+                value: bill.remindOverdue,
+                semanticLabel: l10n.fixedBillOverdue,
+                onChanged: (bool on) => _save(bill.copyWith(remindOverdue: on)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Future<void> _pickRemindTime(SavedQr bill) async {
+    final TimeOfDay? picked = await AppWheelPickerSheet.time(
+      context,
+      title: AppLocalizations.of(context).fixedBillRemindAt,
+      initial: TimeOfDay(hour: bill.remindMinutes ~/ Duration.minutesPerHour, minute: bill.remindMinutes % Duration.minutesPerHour),
+    );
+
+    if (picked == null || !mounted) return;
+    await _save(bill.copyWith(remindMinutes: picked.hour * Duration.minutesPerHour + picked.minute));
+  }
+
+  static String _amountModeLabel(AppLocalizations l10n, AmountMode mode) => switch (mode) {
+    AmountMode.fixed => l10n.amountFixed,
+    AmountMode.last => l10n.amountLast,
+    AmountMode.ask => l10n.amountAsk,
+  };
+
+  static String _repeatLabel(AppLocalizations l10n, BillRepeat repeat) => switch (repeat) {
+    BillRepeat.monthly => l10n.repeatMonthly,
+    BillRepeat.quarterly => l10n.repeatQuarterly,
+    BillRepeat.once => l10n.repeatOnce,
+    BillRepeat.none => l10n.repeatNone,
+  };
+
+  Future<void> _pickAmountMode(SavedQr bill) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final AmountMode? mode = await AppOptionSheet<AmountMode>(
+      title: l10n.fixedAmountRow,
+      selected: bill.amountMode,
+      options: <AppOption<AmountMode>>[for (final AmountMode m in AmountMode.values) AppOption<AmountMode>(m, _amountModeLabel(l10n, m))],
+    ).show(context);
+
+    if (mode == null || mode == bill.amountMode || !mounted) return;
+    await _save(bill.copyWith(amountMode: mode));
+  }
+
+  Future<void> _pickRepeat(SavedQr bill) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final BillRepeat? repeat = await AppOptionSheet<BillRepeat>(
+      title: l10n.fixedRepeat,
+      selected: bill.repeat,
+      options: <AppOption<BillRepeat>>[
+        for (final BillRepeat r in <BillRepeat>[BillRepeat.monthly, BillRepeat.quarterly, BillRepeat.once, BillRepeat.none])
+          AppOption<BillRepeat>(r, _repeatLabel(l10n, r)),
+      ],
+    ).show(context);
+
+    if (repeat == null || repeat == bill.repeat || !mounted) return;
+    await _save(bill.withSchedule(repeat, dueDay: bill.dueDay, dueDate: bill.dueDate));
+  }
+
+  Future<void> _pickDue(SavedQr bill) async {
+    if (bill.repeat == BillRepeat.once) {
+      final DateTime? date = await DueDateSheet.show(context, initial: bill.dueDate);
+
+      if (date == null || !mounted) return;
+      await _save(bill.withSchedule(BillRepeat.once, dueDate: date));
+
+      return;
+    }
+    final int? day = await DueDaySheet.show(context, selected: bill.dueDay);
+
+    if (day == null || !mounted) return;
+    await _save(bill.withSchedule(bill.repeat, dueDay: day, dueDate: bill.dueDate));
+  }
+
+  String? _dueLabel(AppLocalizations l10n, SavedQr bill) {
+    if (!bill.hasDeadline) return null;
+
+    return switch (bill.repeat) {
+      BillRepeat.monthly => l10n.fixedDueMonthly(bill.dueDay!),
+      BillRepeat.quarterly => l10n.fixedBillDueDayValue(bill.dueDay!),
+      BillRepeat.once => _dateFormat.format(bill.dueDate!),
+      BillRepeat.none => null,
+    };
+  }
+
+  static String _offsetLabel(AppLocalizations l10n, int offset) => switch (offset) {
+    0 => l10n.remindDueDay,
+    1 => l10n.remind1Day,
+    _ => l10n.remind3Days,
+  };
+
+  static List<int> _toggled(List<int> offsets, int offset) =>
+      (offsets.contains(offset) ? (<int>[...offsets]..remove(offset)) : <int>[...offsets, offset])..sort((int a, int b) => b.compareTo(a));
+
+  static String _time(BuildContext context, SavedQr bill) => MaterialLocalizations.of(context).formatTimeOfDay(
+    TimeOfDay(hour: bill.remindMinutes ~/ Duration.minutesPerHour, minute: bill.remindMinutes % Duration.minutesPerHour),
+    alwaysUse24HourFormat: true,
+  );
+
+  /// Every edit lands here: saved, reminders planned again. The list provider redraws the screen.
+  Future<void> _save(SavedQr updated) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    try {
+      await ref.read(savedQrRepositoryProvider).save(updated);
+      await ref.read(billReminderServiceProvider).reschedule(l10n);
+    } catch (error) {
+      // Logged with its stack by the repository.
+      await AppMotion.failure();
+      if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<void> _setRemind(SavedQr bill, bool on) async {
+    if (on && !await PermissionGuard.ensure(context, ref, AppPermission.notifications)) return;
+    await _save(bill.copyWith(remindOn: on));
+  }
+
+  /// The name is saved when the field loses focus; an empty name goes back to the saved one.
+  Future<void> _saveName() async {
+    final SavedQr? bill = _bill;
+    final String name = _name.text.trim();
+
+    if (bill == null) return;
+    if (name.isEmpty) {
+      _name.text = bill.name;
+
+      return;
+    }
+    if (name != bill.name) await _save(bill.copyWith(name: name));
+  }
+
+  /// The description is optional: an empty one is saved as empty.
+  Future<void> _saveDescription() async {
+    final SavedQr? bill = _bill;
+    final String description = _description.text.trim();
+
+    if (bill != null && description != bill.description) await _save(bill.copyWith(description: description));
+  }
+
+  /// Typed amounts are saved once the user pauses, not on every digit.
+  void _schedulePerPeriod() {
+    _perPeriodSave?.cancel();
+    _perPeriodSave = Timer(const Duration(milliseconds: 600), () {
+      final SavedQr? bill = _bill;
+      final int? amount = MoneyUtils.parse(_perPeriod.text);
+
+      if (bill != null && amount != null && amount > 0 && amount != bill.amount) unawaited(_save(bill.copyWith(amount: amount)));
+    });
+  }
+
+  /// The category sheet of the transaction screens; picking the other kind there moves the item to it.
+  Future<void> _pickCategory(SavedQr bill) async {
+    final Category? picked = await TransactionEditSheets.categoryFor(context, kind: bill.kind, at: DateTime.now(), selectedId: bill.categoryId);
+
+    if (picked == null || !mounted || (picked.id == bill.categoryId && picked.kind == bill.kind)) return;
+    await _save(bill.copyWith(categoryId: picked.id, iconKey: picked.iconKey, kind: picked.kind));
+  }
+
+  Future<void> _delete(SavedQr bill) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool confirmed = await AppConfirmDialog(
+      title: l10n.fixedBillDeleteTitle,
+      body: l10n.fixedBillDeleteBody,
+      confirmLabel: l10n.commonDelete,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
+
+    if (!confirmed || !mounted) return;
+    try {
+      await ref.read(savedQrRepositoryProvider).delete(bill.id);
+      await ref.read(billReminderServiceProvider).reschedule(l10n);
+      if (mounted) context.pop();
+    } catch (error) {
+      // Logged with its stack by the repository.
+      if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  /// "Đã chi" / "Đã thu": this period's transaction, recorded now, and the period closed.
+  Future<void> _record(SavedQr bill, Category? category, List<Category> categories) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final int amount = MoneyUtils.parse(_amount.text) ?? 0;
+
+    if (amount == 0 || category == null) {
+      setState(() => _showErrors = true);
+      await AppMotion.failure();
+
+      return;
+    }
+    final TransactionDraft draft = TransactionDraft(
+      kind: bill.kind,
+      amount: amount,
+      categoryId: category.id,
+      categoryName: category.name,
+      categoryIcon: category.iconKey,
+      categoryRole: category.role,
+      categoryTone: category.tone,
+      walletId: bill.walletId,
+      title: bill.name,
+      note: bill.description,
+      occurredAt: DateTime.now(),
+      savedQrId: bill.id,
+    );
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(transactionActionsProvider).payBillNow(draft, bill, categories: categories, l10n: l10n);
+      await AppMotion.success();
+      if (!mounted) return;
+      AppNotice(message: bill.isIncome ? l10n.fixedMarkedReceived : l10n.fixedMarkedSpent, kind: AppNoticeKind.success).show(context);
+      context.pop();
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.fixedBills, 'record period failed', error, stackTrace, <String, Object?>{'id': bill.id, 'kind': bill.kind.name});
+      if (!mounted) return;
+      setState(() => _saving = false);
+      AppNotice(message: l10n.addSaveFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+}
+

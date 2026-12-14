@@ -2834,5 +2834,11 @@
   "applePaySetup": "Cài tự động",
   "@applePaySetup": {"description": "The one button that sets up Apple Pay logging"},
   "applePaySetupCopied": "Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.",
-  "@applePaySetupCopied": {"description": "Notice after the setup button copied the link and opened Shortcuts"}
+  "@applePaySetupCopied": {"description": "Notice after the setup button copied the link and opened Shortcuts"},
+  "fixedUndoPaid": "Hoàn tác",
+  "@fixedUndoPaid": {"description": "Button on a fixed item's detail that takes back the last period marked paid or received"},
+  "fixedUndonePaid": "Đã hoàn tác, kỳ này chưa chi",
+  "@fixedUndonePaid": {"description": "Notice after undoing a fixed expense's paid period"},
+  "fixedUndoneReceived": "Đã hoàn tác, kỳ này chưa thu",
+  "@fixedUndoneReceived": {"description": "Notice after undoing a fixed income's received period"}
 }

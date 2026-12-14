@@ -666,5 +666,8 @@
   "seedCategoryPets": "Pets",
   "seedCategoryKids": "Kids",
   "applePaySetup": "Set it up",
-  "applePaySetupCopied": "Link copied. In Shortcuts: Automation → + → Transaction → Open URL → paste."
+  "applePaySetupCopied": "Link copied. In Shortcuts: Automation → + → Transaction → Open URL → paste.",
+  "fixedUndoPaid": "Undo",
+  "fixedUndonePaid": "Undone: not paid this period",
+  "fixedUndoneReceived": "Undone: not received this period"
 }

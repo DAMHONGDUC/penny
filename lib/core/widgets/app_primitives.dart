@@ -25,7 +25,7 @@ class AppIcon extends StatelessWidget {
 
 /// Surface + radius + soft shadow. No padding and no margin: the content and the parent own those.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius});
+  const AppCard({super.key, required this.child, this.color, this.onTap, this.radius, this.flat = false});
 
   final Widget child;
   final Color? color;
@@ -33,6 +33,9 @@ class AppCard extends StatelessWidget {
 
   /// Corner radius; cards are 24, single rows 20.
   final double? radius;
+
+  /// No shadow: for a card that sits on another surface, such as a field inside a sheet.
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +46,7 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: corners,
-        boxShadow: palette.cardShadow,
+        boxShadow: flat ? null : palette.cardShadow,
         // A white card on the white light page needs an edge besides its shadow.
         border: palette.surface == palette.background ? Border.all(color: palette.line, width: AppSpacing.hairline) : null,
       ),
@@ -59,24 +62,30 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// A hairline that takes exactly the space it draws; placed between items only.
-class AppDivider extends StatelessWidget {
-  /// Between rows of one group: starts where the row's text starts (iOS inset), so leading icons stay one column.
-  const AppDivider({super.key, this.inset});
+/// The pencil inside a card, at the end of a field typed with the keyboard (text, amount). A picked field (category,
+/// wallet, date) keeps its chevron instead. [active] while its editor is open.
+/// Read by its row, never on its own: the row's label already says what is edited.
+class AppEditIcon extends StatelessWidget {
+  const AppEditIcon({super.key, this.active = false});
 
-  /// Across the whole width: a break between two parts of one card.
-  const AppDivider.full({super.key}) : inset = 0;
-
-  /// Left inset; null is a plain row's text start ([AppSpacing.dividerInset]).
-  final double? inset;
+  final bool active;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(left: inset ?? AppSpacing.dividerInset),
-      child: SizedBox(height: AppSpacing.hairline, width: double.infinity, child: ColoredBox(color: context.palette.line)),
-    );
-  }
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: AppIcon(AppIcons.edit, size: AppIconSize.small, color: active ? context.palette.primary : context.palette.muted),
+      );
+}
+
+/// A hairline across the card's whole width, between rows or parts of one card. It takes exactly the space it draws.
+class AppDivider extends StatelessWidget {
+  const AppDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: AppSpacing.hairline,
+        width: double.infinity,
+        child: ColoredBox(color: context.palette.line),
+      );
 }
 
 /// A form error: an icon and red text, so colour is not the only signal.
@@ -131,11 +140,14 @@ class AmountText extends StatelessWidget {
 
 /// 40 round surface button with the card's soft shadow: back, close, search in the designs. The tap area is 44.
 class AppRoundButton extends StatelessWidget {
-  const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap});
+  const AppRoundButton({super.key, required this.icon, required this.label, required this.onTap, this.badge = 0});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+
+  /// A count worn on the button's top-right corner; 0 shows none, above 9 reads "9+".
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -150,24 +162,35 @@ class AppRoundButton extends StatelessWidget {
         radius: AppSpacing.touchTarget / 2,
         child: SizedBox.square(
           dimension: AppSpacing.touchTarget,
-          child: Center(
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: <Widget>[
+              Center(
             child: context.look.glass
                 ? AppGlass(
                     borderRadius: BorderRadius.circular(AppSpacing.rowIcon / 2),
                     shadow: GlassShadow.card,
                     shine: false,
-                    child: SizedBox.square(dimension: AppSpacing.rowIcon, child: Center(child: AppIcon(icon, size: AppIconSize.small))),
+                    child: SizedBox.square(
+                      dimension: AppSpacing.rowIcon,
+                      child: Center(child: AppIcon(icon, size: AppIconSize.small)),
+                    ),
                   )
                 : Container(
                     width: AppSpacing.rowIcon,
                     height: AppSpacing.rowIcon,
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      shape: BoxShape.circle,
-                      boxShadow: palette.cardShadow,
-                    ),
+                    decoration: BoxDecoration(color: palette.surface, shape: BoxShape.circle, boxShadow: palette.cardShadow),
                     child: Center(child: AppIcon(icon, size: AppIconSize.small)),
                   ),
+              ),
+              if (badge > 0)
+                Positioned(
+                  top: AppSpacing.h2,
+                  right: AppSpacing.w2,
+                  child: _CountBadge(count: badge),
+                ),
+            ],
           ),
         ),
       ),
@@ -175,59 +198,23 @@ class AppRoundButton extends StatelessWidget {
   }
 }
 
-/// [AppRoundButton] with its label beside the icon, for an action the icon alone would not explain.
-class AppPillButton extends StatelessWidget {
-  const AppPillButton({super.key, required this.icon, required this.label, required this.onTap});
+/// The small red count on a round button.
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
-    final Widget content = Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w12),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          AppIcon(icon, size: AppIconSize.small),
-          SizedBox(width: AppSpacing.w8),
-          Text(label, style: AppTypography.captionStrong(palette).copyWith(color: palette.ink)),
-        ],
-      ),
-    );
+    final double size = AppSpacing.w16;
 
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
-          child: Center(
-            widthFactor: 1,
-            child: context.look.glass
-                ? AppGlass(
-                    borderRadius: BorderRadius.circular(AppSpacing.rPill),
-                    shadow: GlassShadow.card,
-                    shine: false,
-                    child: SizedBox(height: AppSpacing.rowIcon, child: content),
-                  )
-                : Container(
-                    height: AppSpacing.rowIcon,
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      borderRadius: BorderRadius.circular(AppSpacing.rPill),
-                      boxShadow: palette.cardShadow,
-                    ),
-                    child: content,
-                  ),
-          ),
-        ),
-      ),
+    return Container(
+      constraints: BoxConstraints(minWidth: size, minHeight: size),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
+      decoration: BoxDecoration(color: palette.danger, borderRadius: BorderRadius.circular(AppSpacing.rPill), border: Border.all(color: palette.background, width: AppSpacing.h2 / 2)),
+      alignment: Alignment.center,
+      child: Text(count > 9 ? '9+' : '$count', style: AppTypography.captionStrong(palette).copyWith(color: palette.onPrimary, fontSize: AppSpacing.sp12 - 2.sp, height: 1)),
     );
   }
 }

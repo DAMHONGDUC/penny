@@ -56,7 +56,9 @@ class AppNotice extends StatelessWidget {
 extension AppNoticePresenter on AppNotice {
   void show(BuildContext context) {
     final OverlayState overlay = Overlay.of(context, rootOverlay: true);
-    final OverlayEntry entry = OverlayEntry(builder: (BuildContext _) => Material(type: MaterialType.transparency, child: this));
+    final OverlayEntry entry = OverlayEntry(
+      builder: (BuildContext _) => Material(type: MaterialType.transparency, child: this),
+    );
 
     overlay.insert(entry);
     Timer(AppNotice.visibleFor, entry.remove);
@@ -111,6 +113,9 @@ extension AppConfirmDialogPresenter on AppConfirmDialog {
 class AppSheet extends StatelessWidget {
   const AppSheet({super.key, required this.child});
 
+  /// The most of the screen's height a sheet may take (owner's rule); a taller body scrolls inside its own sheet.
+  static const double maxHeightFactor = 0.8;
+
   final Widget child;
 
   @override
@@ -120,36 +125,36 @@ class AppSheet extends StatelessWidget {
     // The top bar of every sheet: a grabber over the content, and a close button at the right level with the sheet's title.
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        top: false,
-        child: Stack(
-          children: <Widget>[
-            Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h24, AppSpacing.gutter, AppSpacing.bottomGap(context)),
-              child: child,
-            ),
-            Positioned(
-              top: AppSpacing.h8,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  width: AppSpacing.sheetGrabberWidth,
-                  height: AppSpacing.h4,
-                  decoration: BoxDecoration(color: palette.line, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor),
+        child: SafeArea(
+          top: false,
+          child: Stack(
+            children: <Widget>[
+              Padding(padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h24, AppSpacing.gutter, AppSpacing.bottomGap(context)), child: child),
+              Positioned(
+                top: AppSpacing.h8,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    width: AppSpacing.sheetGrabberWidth,
+                    height: AppSpacing.h4,
+                    decoration: BoxDecoration(color: palette.line, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
+                  ),
                 ),
               ),
-            ),
-            Positioned(
-              top: AppSpacing.h12,
-              right: AppSpacing.w8,
-              child: IconButton(
-                tooltip: AppLocalizations.of(context).commonClose,
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: AppIcon(AppIcons.close, color: palette.muted),
+              Positioned(
+                top: AppSpacing.h12,
+                right: AppSpacing.w8,
+                child: IconButton(
+                  tooltip: AppLocalizations.of(context).commonClose,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: AppIcon(AppIcons.close, color: palette.muted),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -159,17 +164,17 @@ class AppSheet extends StatelessWidget {
 extension AppSheetPresenter on AppSheet {
   /// Every sheet the same in both looks: the full screen width, rounded top corners, solid in the card colour (no glass, no gradient).
   Future<T?> show<T>(BuildContext context) => showModalBottomSheet<T>(
-        context: context,
-        useRootNavigator: true,
-        isScrollControlled: true,
-        backgroundColor: context.palette.surface,
-        elevation: 0,
-        clipBehavior: Clip.antiAlias,
-        constraints: const BoxConstraints(maxWidth: double.infinity),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.r24))),
-        sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.base)),
-        builder: (BuildContext sheet) => this,
-      );
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    backgroundColor: context.palette.surface,
+    elevation: 0,
+    clipBehavior: Clip.antiAlias,
+    constraints: const BoxConstraints(maxWidth: double.infinity),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.r24))),
+    sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.base)),
+    builder: (BuildContext sheet) => this,
+  );
 }
 
 /// A tap on nothing closes the keyboard; wraps the whole app once.
@@ -179,9 +184,6 @@ class KeyboardDismiss extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: child,
-      );
+  Widget build(BuildContext context) =>
+      GestureDetector(behavior: HitTestBehavior.translucent, onTap: () => FocusManager.instance.primaryFocus?.unfocus(), child: child);
 }

@@ -27,7 +27,8 @@ class AppButton extends StatelessWidget {
     final (Color? fill, Color foreground, Color? outline) = switch (variant) {
       AppButtonVariant.primary => (palette.primary, palette.onPrimary, null),
       AppButtonVariant.secondary => (null, palette.primary, palette.primary),
-      AppButtonVariant.danger => (palette.danger, palette.onPrimary, null),
+      // A delete is outlined in red, never filled: it reads as a warning without taking over the row.
+      AppButtonVariant.danger => (null, palette.danger, palette.danger),
     };
     final StadiumBorder shape = StadiumBorder(side: outline == null ? BorderSide.none : BorderSide(color: outline, width: AppSpacing.stroke));
     // Liquid Glass: the button becomes glass, a filled one tinted with its colour.

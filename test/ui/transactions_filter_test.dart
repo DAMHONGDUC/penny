@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show EditableText, FocusManager, Widget;
+import 'package:penny/core/widgets/app_primitives.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
@@ -53,6 +54,22 @@ void main() {
     await tester.tap(find.text('Đặt lại'));
     await TestApp.settle(tester);
     expect(find.text('Phở bò'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('a day is one section under its title, its rows parted by a short divider', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await add(app, tester, note: 'Phở bò', kind: CategoryKind.expense, amount: 85000);
+    await add(app, tester, note: 'Lương tháng', kind: CategoryKind.income, amount: 9000000);
+    await app.open(tester, AppRoutes.transactions);
+
+    // One title for the day; the rows give the time alone, since the title names the day.
+    expect(find.text('Hôm nay'), findsOneWidget);
+    expect(find.textContaining('Hôm nay ·'), findsNothing);
+    final Iterable<AppDivider> dividers = tester.widgetList<AppDivider>(find.byType(AppDivider));
+    expect(dividers.length, 1);
+    expect(dividers.single.indent, greaterThan(0));
     await app.close(tester);
   });
 

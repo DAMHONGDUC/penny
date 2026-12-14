@@ -271,8 +271,6 @@ void main() {
     await tester.tap(find.text('Nhận vào'));
     await TestApp.settle(tester);
     expect(find.byType(BottomSheet), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Ngân hàng')));
-    await TestApp.settle(tester);
     await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Vietcombank')));
     await TestApp.settle(tester);
 

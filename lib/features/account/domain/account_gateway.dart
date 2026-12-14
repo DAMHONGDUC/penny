@@ -16,9 +16,8 @@ abstract interface class AccountGateway {
   /// The provider the signed-in account uses, or null when signed out.
   AccountProvider? get provider;
 
-  /// App Store 5.1.1(v): sign in again, revoke Apple's token, then `deleteUserData` removes the
-  /// account and its cloud data. False when the user closed the sign-in sheet. The caller signs out
-  /// after leaving cloud mode, so the lock does not read it as a lost session.
+  /// App Store 5.1.1(v): sign in again, revoke Apple's token, then `deleteUserData` removes the account and its data.
+  /// False when the sign-in sheet was closed. The caller signs out after leaving cloud mode.
   Future<bool> deleteAccount();
 }
 

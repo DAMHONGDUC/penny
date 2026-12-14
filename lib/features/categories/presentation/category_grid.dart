@@ -11,8 +11,8 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/entities/category.dart';
 import 'category_badge.dart';
 
-/// Five per row, the month's order, ending in a "+ Thêm" tile.
-/// With [visible] set, it shows that many tiles, the last one "Khác" opening every category in a sheet.
+/// Five per row, the month's order, ending in a "+ Add" tile.
+/// With [visible] set, it shows that many tiles, the last one "Other" opening every category in a sheet.
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({
     super.key,
@@ -29,7 +29,7 @@ class CategoryGrid extends StatelessWidget {
   /// Tile height over width: circle, gap and two short lines of label.
   static const double tileAspect = 0.72;
 
-  /// The catch-all category; it lives behind the "Khác" tile rather than beside it.
+  /// The catch-all category; it lives behind the "Other" tile rather than beside it.
   static const String otherIconKey = 'other';
 
   final List<Category> categories;
@@ -77,7 +77,7 @@ class CategoryGrid extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppPalette palette = context.palette;
 
-    // The sheet returns the pick, or true for "+ Thêm"; the screen acts once it has closed.
+    // The sheet returns the pick, or true for "+ Add"; the screen acts once it has closed.
     final Object? picked = await AppSheet(
       child: Builder(
         builder: (BuildContext sheet) => Column(

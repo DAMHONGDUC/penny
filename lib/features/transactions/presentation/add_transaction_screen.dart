@@ -149,9 +149,19 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           children: <Widget>[
             Padding(
               padding: EdgeInsets.fromLTRB(AppSpacing.w16, AppSpacing.h12, AppSpacing.w16, 0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: AppRoundButton(icon: AppIcons.close, label: l10n.commonClose, onTap: () => context.pop()),
+              // Close at the start; snapping a bill or scanning a QR at the end, each taking this screen's place.
+              child: Row(
+                children: <Widget>[
+                  AppRoundButton(icon: AppIcons.close, label: l10n.commonClose, onTap: () => context.pop()),
+                  const Spacer(),
+                  AppRoundButton(
+                    icon: AppIcons.camera,
+                    label: l10n.homeQuickBill,
+                    onTap: () => context.pushReplacement('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'),
+                  ),
+                  SizedBox(width: AppSpacing.w8),
+                  AppRoundButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.pushReplacement(AppRoutes.scan)),
+                ],
               ),
             ),
             Expanded(

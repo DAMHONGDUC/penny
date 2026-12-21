@@ -6,7 +6,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../utils/first_letter_formatter.dart';
 
-/// Filled text field in the app's colours; the error line is text, never colour alone.
+/// The one text input: every field in the app is this, so they share fill, focus ring and the light [AppPalette.hint] placeholder.
+/// The error line is text, never colour alone.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -79,7 +80,7 @@ class AppTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         // Same metrics as the text, so a large amount hint sits on the cursor's baseline.
-        hintStyle: (style ?? AppTypography.body(palette)).copyWith(color: palette.faint),
+        hintStyle: (style ?? AppTypography.body(palette)).copyWith(color: palette.hint),
         errorText: errorText,
         errorStyle: AppTypography.caption(palette).copyWith(color: palette.danger),
         filled: !plain,

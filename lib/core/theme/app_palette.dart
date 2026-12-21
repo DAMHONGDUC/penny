@@ -11,6 +11,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     required this.ink,
     required this.muted,
     required this.faint,
+    required this.hint,
     required this.line,
     required this.track,
     required this.segment,
@@ -59,6 +60,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     ink: Color(0xFF111418),
     muted: Color(0xFF646B76),
     faint: Color(0xFF8B919B),
+    hint: Color(0xFFAEB3BA),
     line: Color(0xFFEFEFEA),
     track: Color(0xFFE6E7E1),
     segment: Color(0xFFE4E5DF),
@@ -100,6 +102,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     ink: Color(0xFFF2F3F0),
     muted: Color(0xFF9AA1AB),
     faint: Color(0xFF7F8690),
+    hint: Color(0xFF5C626B),
     line: Color(0xFF2A2E35),
     track: Color(0xFF2A2E35),
     segment: Color(0xFF24282E),
@@ -140,6 +143,9 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   final Color ink;
   final Color muted;
   final Color faint;
+
+  /// A text field's placeholder: a step further from the ink than [faint], so it never reads as typed text.
+  final Color hint;
   final Color line;
   final Color track;
   final Color segment;
@@ -215,6 +221,7 @@ final class AppPalette extends ThemeExtension<AppPalette> {
       ink: Color.lerp(ink, other.ink, t)!,
       muted: Color.lerp(muted, other.muted, t)!,
       faint: Color.lerp(faint, other.faint, t)!,
+      hint: Color.lerp(hint, other.hint, t)!,
       line: Color.lerp(line, other.line, t)!,
       track: Color.lerp(track, other.track, t)!,
       segment: Color.lerp(segment, other.segment, t)!,

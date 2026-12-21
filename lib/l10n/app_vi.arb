@@ -28,10 +28,6 @@
   "@currencySuffix": {
     "description": "Currency after an amount"
   },
-  "storageLocalTitle": "Dữ liệu trên máy",
-  "@storageLocalTitle": {
-    "description": "Local-only option title"
-  },
   "storageSignInTitle": "Đăng nhập để đồng bộ",
   "@storageSignInTitle": {
     "description": "Sheet title after choosing cloud mode"
@@ -294,18 +290,6 @@
       }
     }
   },
-  "settingsStorageBody": "Sao lưu thành file mã hoá, cất ở nơi bạn chọn",
-  "@settingsStorageBody": {
-    "description": "Under the storage mode in Settings"
-  },
-  "settingsBackup": "Sao lưu",
-  "@settingsBackup": {
-    "description": "Backup button"
-  },
-  "settingsRestore": "Khôi phục",
-  "@settingsRestore": {
-    "description": "Restore button"
-  },
   "settingsPreferences": "Tuỳ chỉnh",
   "@settingsPreferences": {
     "description": "Settings section header over Face ID, appearance and language"
@@ -359,7 +343,7 @@
   "@deleteAllTitle": {
     "description": "Confirm title"
   },
-  "deleteAllBody": "Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn có bản sao lưu.",
+  "deleteAllBody": "Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.",
   "@deleteAllBody": {
     "description": "Confirm body"
   },
@@ -399,59 +383,6 @@
   "@deleteAccountWrong": {
     "description": "Notice when another account signed in"
   },
-  "backupPasswordTitle": "Đặt mật khẩu cho bản sao lưu",
-  "@backupPasswordTitle": {
-    "description": "Export sheet title"
-  },
-  "backupPasswordBody": "Cần mật khẩu này để khôi phục. Penny không lưu lại và không lấy lại được.",
-  "@backupPasswordBody": {
-    "description": "Export sheet body"
-  },
-  "backupPasswordHint": "Mật khẩu (ít nhất 8 ký tự)",
-  "@backupPasswordHint": {
-    "description": "Password field hint"
-  },
-  "backupPasswordShort": "Cần ít nhất 8 ký tự",
-  "@backupPasswordShort": {
-    "description": "Validation"
-  },
-  "backupExport": "Tạo bản sao lưu",
-  "@backupExport": {
-    "description": "Export sheet button"
-  },
-  "restorePasswordTitle": "Nhập mật khẩu bản sao lưu",
-  "@restorePasswordTitle": {
-    "description": "Restore sheet title"
-  },
-  "restoreWarning": "Dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu trong bản sao lưu.",
-  "@restoreWarning": {
-    "description": "Restore sheet body"
-  },
-  "backupDone": "Đã tạo bản sao lưu",
-  "@backupDone": {
-    "description": "After export"
-  },
-  "restoreDone": "Đã khôi phục {count} giao dịch",
-  "@restoreDone": {
-    "description": "After restore",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "backupWrongPassword": "Sai mật khẩu",
-  "@backupWrongPassword": {
-    "description": "Restore failed: password"
-  },
-  "backupInvalid": "Tệp này không phải bản sao lưu Penny",
-  "@backupInvalid": {
-    "description": "Restore failed: file"
-  },
-  "backupFailed": "Chưa xong. Thử lại.",
-  "@backupFailed": {
-    "description": "Backup or restore failed"
-  },
   "settingsLanguage": "Ngôn ngữ",
   "@settingsLanguage": {
     "description": "Settings row label"
@@ -488,11 +419,11 @@
   "@scanTitle": {
     "description": "QR scan screen title"
   },
-  "accountTitle": "Sao lưu & đồng bộ",
+  "accountTitle": "Đồng bộ đám mây",
   "@accountTitle": {
     "description": "Settings account card title when signed out."
   },
-  "accountSignedOutBody": "Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để tự sao lưu, đồng bộ và dùng trên máy khác.",
+  "accountSignedOutBody": "Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để đồng bộ lên đám mây và dùng trên máy khác.",
   "@accountSignedOutBody": {
     "description": "Settings account card line when signed out."
   },
@@ -1300,23 +1231,6 @@
   "@pendingShareHint": {
     "description": "Pending screen footer"
   },
-  "settingsLastBackup": "Sao lưu gần nhất",
-  "@settingsLastBackup": {
-    "description": "Settings storage card"
-  },
-  "settingsLastBackupNever": "Chưa sao lưu lần nào",
-  "@settingsLastBackupNever": {
-    "description": "Settings storage card when no backup was made on this device"
-  },
-  "settingsLastBackupAgo": "{days, plural, =0{Hôm nay} =1{Hôm qua} other{{days} ngày trước}}",
-  "@settingsLastBackupAgo": {
-    "description": "Age of the last backup",
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "budgetDailyMax": "Số tiền mỗi ngày",
   "@budgetDailyMax": {
     "description": "Budget screen: label over the big amount"
@@ -1839,10 +1753,12 @@
     }
   },
   "settingsOsBackup": "Đưa vào bản sao lưu iPhone",
+  "settingsOsBackupInfo": "Bật: mỗi khi iPhone tự sao lưu (iCloud Backup trong Cài đặt iOS, hoặc sao lưu qua máy tính), dữ liệu Penny được chép kèm. Penny không tự tải gì lên.\n\nLấy lại: chỉ khi khôi phục cả iPhone, ví dụ lúc cài máy mới từ bản sao lưu đó.\n\nKhác đồng bộ: đồng bộ cần đăng nhập, chạy mỗi 6 giờ và dùng được trên nhiều máy.\n\nTắt (mặc định): dữ liệu chỉ nằm trên máy này, và trên đám mây nếu bạn đồng bộ.",
+  "@settingsOsBackupInfo": {"description": "Sheet explaining what the iPhone backup switch does"},
   "@settingsOsBackup": {
     "description": "Settings switch: let iCloud/computer backups carry Penny's data"
   },
-  "settingsOsBackupBody": "Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.",
+  "settingsOsBackupBody": "Tắt: dữ liệu chỉ nằm trên máy, và trên đám mây nếu bạn đồng bộ.",
   "@settingsOsBackupBody": {
     "description": "Under the OS backup switch"
   },

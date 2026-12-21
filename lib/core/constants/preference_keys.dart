@@ -17,6 +17,9 @@ final class PreferenceKeys {
   /// The source picked first when recording (Sources → a source → Default); unset means the first shown one.
   static const String defaultWallet = 'default_wallet';
 
+  /// The source last picked in a wallet sheet; picked first when recording, ahead of [defaultWallet].
+  static const String lastWallet = 'last_wallet';
+
   /// Debug builds: every QR scan succeeds with a sample code (MockScan), to reach the confirm screen without a real code.
   static const String mockScan = 'mock_scan';
 

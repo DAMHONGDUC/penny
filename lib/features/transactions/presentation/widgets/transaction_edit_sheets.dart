@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -243,7 +245,10 @@ class _WalletEditorState extends ConsumerState<_WalletEditor> {
                     Semantics(
                       selected: wallet.id == widget.current,
                       child: InkWell(
-                        onTap: () => Navigator.of(context).pop(wallet.id),
+                        onTap: () {
+                          unawaited(ref.read(lastWalletProvider.notifier).remember(wallet.id));
+                          Navigator.of(context).pop(wallet.id);
+                        },
                         child: Padding(
                           padding: EdgeInsets.only(left: AppSpacing.w16),
                           child: Row(

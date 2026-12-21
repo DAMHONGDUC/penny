@@ -49,10 +49,7 @@ class BillsScreen extends StatelessWidget {
 
 /// Bills (15): the selected month's transactions that carry a photo, two to a row, newest first.
 class BillsGrid extends ConsumerWidget {
-  const BillsGrid({super.key, this.filter = const TransactionListFilter()});
-
-  /// The Transactions tab's filter; the Settings page shows every bill.
-  final TransactionListFilter filter;
+  const BillsGrid({super.key});
 
   static const int columns = 2;
 
@@ -66,7 +63,7 @@ class BillsGrid extends ConsumerWidget {
     final String monthKey = ref.watch(selectedMonthProvider);
     final AsyncValue<List<TransactionRecord>> bills = ref.watch(billTransactionsProvider);
     final List<TransactionRecord> items =
-        filter.apply((bills.value ?? const <TransactionRecord>[]).where((TransactionRecord r) => MonthUtils.keyOf(r.occurredAt) == monthKey).toList());
+        const TransactionListFilter().apply((bills.value ?? const <TransactionRecord>[]).where((TransactionRecord r) => MonthUtils.keyOf(r.occurredAt) == monthKey).toList());
 
     return SliverMainAxisGroup(
       slivers: <Widget>[
@@ -79,10 +76,7 @@ class BillsGrid extends ConsumerWidget {
             ),
           ),
         ),
-        if (bills.hasValue && items.isEmpty)
-          SliverToBoxAdapter(
-            child: AppEmptyState(icon: AppIcons.receipt, title: l10n.billsEmpty),
-          ),
+        if (bills.hasValue && items.isEmpty) AppEmptyFill(empty: AppEmptyState(icon: AppIcons.receipt, title: l10n.billsEmpty)),
         SliverGrid.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,

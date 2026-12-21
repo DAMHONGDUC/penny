@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText, Offset, Rect, Stack;
+import 'package:material_ui/material_ui.dart' show EditableText, Offset, Rect, Stack, Widget;
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/router/glass_tab_bar.dart';
 import 'package:penny/core/theme/app_style.dart';
 import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/core/widgets/app_glass.dart';
+import 'package:penny/core/widgets/app_primitives.dart';
 
 import '../helpers/test_app.dart';
 
@@ -54,6 +55,7 @@ void main() {
   testWidgets('Liquid Glass tab bar: icon tabs with labels for screen readers, a tap or a drag opens a tab, scan in the middle', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, style: AppStyle.glass);
     final Finder bar = find.byType(GlassTabBar);
+    final Finder billsToggle = find.byWidgetPredicate((Widget w) => w is AppRoundButton && w.label == 'Hoá đơn');
 
     expect(bar, findsOneWidget);
     expect(find.descendant(of: bar, matching: find.text('Giao dịch')), findsNothing);
@@ -61,14 +63,15 @@ void main() {
     expect(find.descendant(of: bar, matching: find.byType(GlassActionButton)), findsOneWidget);
     await tester.tap(find.descendant(of: bar, matching: find.bySemanticsLabel('Giao dịch')));
     await TestApp.settle(tester);
-    expect(find.text('Danh sách'), findsOneWidget);
+    // The Transactions tab: its view toggle offers the bills.
+    expect(billsToggle, findsOneWidget);
 
     final Rect area = tester.getRect(find.descendant(of: bar, matching: find.byType(Stack)).first);
 
     await tester.dragFrom(Offset(area.left + area.width * 0.3, area.center.dy), Offset(area.width * 0.6, 0));
     await TestApp.settle(tester);
     expect(find.text('Cài đặt'), findsWidgets);
-    expect(find.text('Danh sách'), findsNothing);
+    expect(billsToggle, findsNothing);
     await app.close(tester);
   });
 }

@@ -16,10 +16,13 @@ import 'platform_picker.dart';
 /// One transaction (02): its title, its source's mark · category, then its date and time with the photo mark.
 /// The amount ends the row; + and − carry the meaning, not colour alone. A fixed bill wears its repeat mark on the row icon.
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.record, this.onTap});
+  const TransactionTile({super.key, required this.record, this.onTap, this.padding = EdgeInsets.zero});
 
   final TransactionRecord record;
   final VoidCallback? onTap;
+
+  /// Inside the tap area, so a full-width list keeps its press and hover ink edge to edge.
+  final EdgeInsets padding;
 
   /// Where the row's text starts, past its icon: a divider between rows starts here.
   static double get textIndent => AppSpacing.rowIcon + AppSpacing.w12;
@@ -37,7 +40,7 @@ class TransactionTile extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: AppSpacing.h56),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.h8),
+          padding: padding.add(EdgeInsets.symmetric(vertical: AppSpacing.h8)),
           child: Row(
             children: <Widget>[
               // A fixed bill shows its repeat mark: it is neither pending nor verified.

@@ -149,15 +149,6 @@
   "@addAmountMissing": {
     "description": "Validation"
   },
-  "amountMax": "Tối đa {max}đ",
-  "@amountMax": {
-    "description": "Under an amount title, outside its card: the most an amount can be",
-    "placeholders": {
-      "max": {
-        "type": "String"
-      }
-    }
-  },
   "addCategoryMissing": "Chọn một danh mục",
   "@addCategoryMissing": {
     "description": "Validation"

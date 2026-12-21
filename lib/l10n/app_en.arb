@@ -36,7 +36,6 @@
   "addIncome": "Income",
   "addAmountLabel": "Amount",
   "addAmountMissing": "Enter an amount",
-  "amountMax": "Up to {max}₫",
   "addCategoryMissing": "Pick a category",
   "addNewCategory": "Add",
   "addWallet": "Payment source",

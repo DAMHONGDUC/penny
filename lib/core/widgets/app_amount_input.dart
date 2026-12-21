@@ -59,7 +59,7 @@ enum AmountFieldSize {
 }
 
 /// The one amount input: the sign and colour of its [kind], the figure grouped as typed, then the currency.
-/// Capped at [AmountInputFormatter.maxAmount]; [maxCaption] states the cap under the title.
+/// Capped at [AmountInputFormatter.maxAmount].
 class AppAmountField extends StatefulWidget {
   const AppAmountField({
     super.key,
@@ -88,10 +88,6 @@ class AppAmountField extends StatefulWidget {
   final String hint;
 
   final ValueChanged<String>? onChanged;
-
-  /// The max caption: the cap, in the warning yellow, under the amount's title outside its card.
-  static String maxCaption(BuildContext context) =>
-      AppLocalizations.of(context).amountMax(MoneyUtils.format(AmountInputFormatter.maxAmount));
 
   @override
   State<AppAmountField> createState() => _AppAmountFieldState();
@@ -328,16 +324,7 @@ class _AppAmountInputState extends State<AppAmountInput> {
           children: <Widget>[
             if (label != null) ...<Widget>[
               // The label is part of the target; screen readers still reach the field itself.
-              // The cap on a line of its own under the label.
               ExcludeSemantics(child: Text(label, textAlign: widget.textAlign, style: AppTypography.overline(palette))),
-              SizedBox(height: AppSpacing.h2),
-              Text(
-                AppAmountField.maxCaption(context),
-                textAlign: widget.textAlign,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.note(palette).copyWith(color: palette.warning),
-              ),
               SizedBox(height: AppSpacing.h8),
             ],
             AppAmountField(

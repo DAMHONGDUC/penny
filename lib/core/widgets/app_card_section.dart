@@ -10,17 +10,14 @@ import 'app_primitives.dart';
 /// The one card of a detail screen: its title above it, outside the card, then an [AppCard] holding [child].
 /// A typed field shows an [AppEditIcon] inside the card, never next to this title; a picked field keeps its chevron.
 class AppCardSection extends StatelessWidget {
-  const AppCardSection({super.key, required this.title, required this.child, this.onTap, this.caption, this.captionColor, this.info, this.tone});
+  const AppCardSection({super.key, required this.title, required this.child, this.onTap, this.caption, this.info, this.tone});
 
   final String title;
   final Widget child;
   final VoidCallback? onTap;
 
-  /// A short muted note on its own line under the title, outside the card, such as an amount's cap.
+  /// A short muted note on its own line under the title, outside the card.
   final String? caption;
-
-  /// The caption's colour; null is muted.
-  final Color? captionColor;
 
   /// The section's explanation, behind an info icon beside the title.
   final AppInfoButton? info;
@@ -42,7 +39,7 @@ class AppCardSection extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.note(context.palette).copyWith(color: captionColor ?? context.palette.muted),
+            style: AppTypography.note(context.palette).copyWith(color: context.palette.muted),
           ),
         ),
       ],

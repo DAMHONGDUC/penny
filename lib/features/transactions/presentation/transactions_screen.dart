@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport, ScrollCacheExtent;
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,15 +13,14 @@ import '../../../core/widgets/app_refresh.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/widgets/app_controls.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../bills/presentation/bills_screen.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_list_filter.dart';
 import '../providers.dart';
@@ -28,9 +30,7 @@ import 'widgets/range_label.dart';
 import 'widgets/transaction_filter_sheet.dart';
 import 'widgets/transaction_tile.dart';
 
-enum TransactionsView { list, bills }
-
-/// Transactions tab (15): the month as a list, or its bills as photos; search at the top.
+/// Transactions tab (15): the month as a list under one chip row; bills and search open from the title row.
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
@@ -39,12 +39,94 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  TransactionsView _view = TransactionsView.list;
+  /// How far past the screen rows are built while a reveal looks for its row, so a lazy list still builds it.
+  static const double _revealCache = 100000;
+
+  /// How long a reveal waits for its row to be listed before it gives up.
+  static const Duration _revealWait = Duration(seconds: 3);
+
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _pinnedKey = GlobalKey();
+  final GlobalKey _titleKey = GlobalKey();
+  final GlobalKey _revealKey = GlobalKey();
+
+  /// The row being brought to the top, and whether it has arrived and flashes.
+  String? _revealId;
+  bool _flash = false;
+  Timer? _giveUp;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+    // A reveal set before this tab was ever built.
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) => _take(ref.read(revealTransactionProvider)));
+  }
+
+  @override
+  void dispose() {
+    _giveUp?.cancel();
+    _scroll.dispose();
+    _stuck.dispose();
+    super.dispose();
+  }
+
+  void _take(String? id) {
+    if (id == null || !mounted) return;
+    ref.read(revealTransactionProvider.notifier).consume();
+    setState(() {
+      _revealId = id;
+      _flash = false;
+    });
+    _giveUp?.cancel();
+    _giveUp = Timer(_revealWait, () {
+      if (mounted && !_flash) setState(() => _revealId = null);
+    });
+    _seek();
+  }
+
+  /// After the frame, scrolls the row to just under the pinned header; until it is listed, the next list change tries again.
+  void _seek() => WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        final RenderObject? box = _revealKey.currentContext?.findRenderObject();
+
+        if (!mounted || _revealId == null || _flash || box == null || !_scroll.hasClients) return;
+        final ScrollPosition position = _scroll.position;
+        final double pinned = _pinnedKey.currentContext?.size?.height ?? 0;
+        final double target = RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset - pinned;
+        // Scrolling up brings the floating title back over the top, so the row stops under it too.
+        final double title = target < position.pixels ? _titleKey.currentContext?.size?.height ?? 0 : 0;
+        final double to = (target - title).clamp(position.minScrollExtent, position.maxScrollExtent);
+
+        _giveUp?.cancel();
+        unawaited(_scroll.animateTo(to, duration: AppMotion.of(context, AppMotion.slow), curve: AppMotion.enter).then((void _) {
+          if (mounted) setState(() => _flash = true);
+        }));
+      });
+
+  /// The chip row is pinned with rows scrolling under it: the title above it has scrolled away. Read on scroll, never in build.
+  final ValueNotifier<bool> _stuck = ValueNotifier<bool>(false);
+
+  void _onScroll() {
+    final double title = _titleKey.currentContext?.size?.height ?? 0;
+
+    _stuck.value = _scroll.offset > title;
+  }
+
+  void _revealed() {
+    if (!mounted) return;
+    setState(() {
+      _revealId = null;
+      _flash = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+
+    ref.listen<String?>(revealTransactionProvider, (String? _, String? id) => _take(id));
+    ref.listen<AsyncValue<List<TransactionRecord>>>(listedTransactionsProvider, (AsyncValue<List<TransactionRecord>>? _, AsyncValue<List<TransactionRecord>> _) => _seek());
 
     // A plus floating at the bottom right opens manual entry, the same screen as Home's "Manual".
     return Stack(
@@ -55,54 +137,48 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             screen: 'transactions',
             providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
             child: CustomScrollView(
+              controller: _scroll,
+              scrollCacheExtent: _revealId != null && !_flash ? const ScrollCacheExtent.pixels(_revealCache) : null,
               physics: AppRefresh.physics,
               slivers: <Widget>[
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
-                            AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                // The list / bills switch, then the filter button with one chip per filter group, stay on top while the month scrolls under them.
-                PinnedHeaderSliver(
+                // The title row scrolls away with the list and floats back on a small scroll up, above the pinned chips.
+                SliverFloatingHeader(
                   child: ColoredBox(
+                    key: _titleKey,
                     color: palette.background,
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
+                      child: Row(
                         children: <Widget>[
-                          AppSegmented<TransactionsView>(
-                            segments: <AppSegment<TransactionsView>>[
-                              AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
-                              AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
-                            ],
-                            selected: _view,
-                            onChanged: (TransactionsView view) => setState(() => _view = view),
-                          ),
-                          SizedBox(height: AppSpacing.h8),
-                          const _FilterRow(),
+                          Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
+                          // The bill photos open on a screen of their own.
+                          AppRoundButton(icon: AppIcons.receipt, label: l10n.txBills, onTap: () => context.push(AppRoutes.bills)),
+                          AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
                         ],
                       ),
                     ),
                   ),
                 ),
+                // The one chip row stays on top while the month scrolls under it, with a hairline once something is under it.
+                PinnedHeaderSliver(
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _stuck,
+                    builder: (BuildContext _, bool stuck, Widget? row) => DecoratedBox(
+                      key: _pinnedKey,
+                      decoration: BoxDecoration(
+                        color: palette.background,
+                        border: Border(bottom: BorderSide(color: stuck ? palette.line : palette.background, width: AppSpacing.hairline)),
+                      ),
+                      child: row,
+                    ),
+                    child: Padding(padding: EdgeInsets.only(top: AppSpacing.h8, bottom: AppSpacing.h4), child: const _FilterRow()),
+                  ),
+                ),
                 // No month title: the Date chip names the month or the range on show.
-                // The list keeps no side gutter here: its day bands span the width, and its rows pad themselves.
+                // The list keeps no side gutter here: its day titles and rows carry the gutter inside, so their ink spans the width.
                 SliverPadding(
-                  padding: _view == TransactionsView.list
-                      ? EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context))
-                      : EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppFloatingButton.clearance(context)),
-                  sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
+                  padding: EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context)),
+                  sliver: _MonthList(revealId: _revealId, revealKey: _revealKey, flash: _flash, onRevealed: _revealed),
                 ),
               ],
             ),

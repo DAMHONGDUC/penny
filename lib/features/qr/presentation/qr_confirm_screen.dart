@@ -24,6 +24,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/widgets/app_form_errors.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -73,6 +74,8 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
   /// The fixed bill's source or the user's pick, rather than the code's bank.
   bool _walletPicked = false;
   bool _showErrors = false;
+  final GlobalKey _amountAnchor = GlobalKey();
+  final GlobalKey _categoryAnchor = GlobalKey();
   bool _saving = false;
 
   PaymentQr get _qr => widget.qr;
@@ -154,14 +157,14 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
           children: <Widget>[
             Expanded(
               child: ListView(
+                scrollCacheExtent: AppFormErrors.formCache,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
-                  // The amount first, in a card of its own with its title and cap above it; the payee under it.
+                  // The amount first, in a card of its own with its title above it; the payee under it.
                   // A tap anywhere on the card types the amount and tints it, unless the code fixed it.
+                  AppFormErrors.anchor(_amountAnchor),
                   AppCardSection(
                     title: l10n.detailAmount,
-                    caption: AppAmountField.maxCaption(context),
-                    captionColor: palette.warning,
                     // The amount input stands out: a stroke and a faint wash in its amount's colour.
                     tone: (_bill == null ? AmountKind.expense : AmountKind.fixedExpense).color(palette),
                     child: _amountTap(
@@ -185,6 +188,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
                   _Payee(name: payee, qr: _qr),
                   SizedBox(height: AppSpacing.h12),
                   // The category in a card of its own; a pick replaces any suggestion. A QR payment is always money out.
+                  AppFormErrors.anchor(_categoryAnchor),
                   CategoryPickerCard(
                     kind: CategoryKind.expense,
                     at: DateTime.now(),
@@ -315,17 +319,23 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     if (mounted) setState(() => _bill = updated);
   }
 
+  /// Pay and Paid need an amount and a category: unmet, their error lines show and the screen scrolls to the first.
+  bool _passes(int amount, Category? category) {
+    setState(() => _showErrors = true);
+
+    return AppFormErrors.passes(LogFlow.qr, <AppFormCheck>[
+      (missing: amount == 0, key: _amountAnchor),
+      (missing: category == null, key: _categoryAnchor),
+    ]);
+  }
+
   Future<void> _pay(String walletId, List<Category> categories) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = MoneyUtils.parse(_amount.text) ?? 0;
     final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
 
-    if (amount == 0 || category == null) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
-      return;
-    }
+    if (!_passes(amount, category)) return;
+    if (category == null) return;
     setState(() => _saving = true);
     try {
       final String id = await ref
@@ -379,12 +389,8 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     final Category? category = categories.where((Category c) => c.id == _categoryId).firstOrNull;
     final SavedQr? bill = _bill;
 
-    if (amount == 0 || category == null) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
-      return;
-    }
+    if (!_passes(amount, category)) return;
+    if (category == null) return;
     final String note = _note.text.trim();
     final TransactionDraft draft = TransactionDraft(
       kind: CategoryKind.expense,

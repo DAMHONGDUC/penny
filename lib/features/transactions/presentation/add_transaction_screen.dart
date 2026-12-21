@@ -21,6 +21,7 @@ import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_form_errors.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
@@ -74,6 +75,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   String? _platformId;
   DateTime _date = DateTime.now();
   bool _showErrors = false;
+  final GlobalKey _amountAnchor = GlobalKey();
+  final GlobalKey _categoryAnchor = GlobalKey();
   bool _saving = false;
   late Uint8List? _photo = widget.photo;
 
@@ -178,9 +181,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             ),
             Expanded(
               child: ListView(
+                scrollCacheExtent: AppFormErrors.formCache,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h16),
                 children: <Widget>[
                   // The amount first on every screen, the title and description under it.
+                  AppFormErrors.anchor(_amountAnchor),
                   TransactionAmountCard(
                     showEditIcon: false,
                     title: l10n.detailAmount,
@@ -215,6 +220,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   ),
                   SizedBox(height: AppSpacing.h12),
                   // The category in a card of its own, above the other details.
+                  AppFormErrors.anchor(_categoryAnchor),
                   CategoryPickerCard(kind: _kind, at: _date, selectedId: category?.id, suggested: _suggested, onSelected: _pick),
                   if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                   SizedBox(height: AppSpacing.h12),
@@ -322,12 +328,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = _amount;
 
-    if (amount == 0 || category == null) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
+    setState(() => _showErrors = true);
+    if (!AppFormErrors.passes(LogFlow.transactions, <AppFormCheck>[
+      (missing: amount == 0, key: _amountAnchor),
+      (missing: category == null, key: _categoryAnchor),
+    ])) {
       return;
     }
+    if (category == null) return;
     setState(() => _saving = true);
     try {
       final String id = await ref

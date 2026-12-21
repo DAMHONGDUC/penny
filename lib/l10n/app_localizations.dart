@@ -137,12 +137,6 @@ abstract class AppLocalizations {
   /// **'đ'**
   String get currencySuffix;
 
-  /// Local-only option title
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu trên máy'**
-  String get storageLocalTitle;
-
   /// Sheet title after choosing cloud mode
   ///
   /// In vi, this message translates to:
@@ -310,12 +304,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhập số tiền'**
   String get addAmountMissing;
-
-  /// Under an amount title, outside its card: the most an amount can be
-  ///
-  /// In vi, this message translates to:
-  /// **'Tối đa {max}đ'**
-  String amountMax(String max);
 
   /// Validation
   ///
@@ -497,24 +485,6 @@ abstract class AppLocalizations {
   /// **'{percent}%'**
   String statsPercent(int percent);
 
-  /// Under the storage mode in Settings
-  ///
-  /// In vi, this message translates to:
-  /// **'Sao lưu thành file mã hoá, cất ở nơi bạn chọn'**
-  String get settingsStorageBody;
-
-  /// Backup button
-  ///
-  /// In vi, this message translates to:
-  /// **'Sao lưu'**
-  String get settingsBackup;
-
-  /// Restore button
-  ///
-  /// In vi, this message translates to:
-  /// **'Khôi phục'**
-  String get settingsRestore;
-
   /// Settings section header over Face ID, appearance and language
   ///
   /// In vi, this message translates to:
@@ -590,7 +560,7 @@ abstract class AppLocalizations {
   /// Confirm body
   ///
   /// In vi, this message translates to:
-  /// **'Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn có bản sao lưu.'**
+  /// **'Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.'**
   String get deleteAllBody;
 
   /// Confirm button
@@ -646,78 +616,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hãy đăng nhập đúng tài khoản cần xoá.'**
   String get deleteAccountWrong;
-
-  /// Export sheet title
-  ///
-  /// In vi, this message translates to:
-  /// **'Đặt mật khẩu cho bản sao lưu'**
-  String get backupPasswordTitle;
-
-  /// Export sheet body
-  ///
-  /// In vi, this message translates to:
-  /// **'Cần mật khẩu này để khôi phục. Penny không lưu lại và không lấy lại được.'**
-  String get backupPasswordBody;
-
-  /// Password field hint
-  ///
-  /// In vi, this message translates to:
-  /// **'Mật khẩu (ít nhất 8 ký tự)'**
-  String get backupPasswordHint;
-
-  /// Validation
-  ///
-  /// In vi, this message translates to:
-  /// **'Cần ít nhất 8 ký tự'**
-  String get backupPasswordShort;
-
-  /// Export sheet button
-  ///
-  /// In vi, this message translates to:
-  /// **'Tạo bản sao lưu'**
-  String get backupExport;
-
-  /// Restore sheet title
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập mật khẩu bản sao lưu'**
-  String get restorePasswordTitle;
-
-  /// Restore sheet body
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu trong bản sao lưu.'**
-  String get restoreWarning;
-
-  /// After export
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã tạo bản sao lưu'**
-  String get backupDone;
-
-  /// After restore
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã khôi phục {count} giao dịch'**
-  String restoreDone(int count);
-
-  /// Restore failed: password
-  ///
-  /// In vi, this message translates to:
-  /// **'Sai mật khẩu'**
-  String get backupWrongPassword;
-
-  /// Restore failed: file
-  ///
-  /// In vi, this message translates to:
-  /// **'Tệp này không phải bản sao lưu Penny'**
-  String get backupInvalid;
-
-  /// Backup or restore failed
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa xong. Thử lại.'**
-  String get backupFailed;
 
   /// Settings row label
   ///
@@ -776,13 +674,13 @@ abstract class AppLocalizations {
   /// Settings account card title when signed out.
   ///
   /// In vi, this message translates to:
-  /// **'Sao lưu & đồng bộ'**
+  /// **'Đồng bộ đám mây'**
   String get accountTitle;
 
   /// Settings account card line when signed out.
   ///
   /// In vi, this message translates to:
-  /// **'Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để tự sao lưu, đồng bộ và dùng trên máy khác.'**
+  /// **'Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để đồng bộ lên đám mây và dùng trên máy khác.'**
   String get accountSignedOutBody;
 
   /// Button that opens the Apple / Google sign-in sheet.
@@ -1652,7 +1550,7 @@ abstract class AppLocalizations {
   /// Unencrypted warning
   ///
   /// In vi, this message translates to:
-  /// **'Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.'**
+  /// **'Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, đăng nhập và đồng bộ.'**
   String get exportWarning;
 
   /// Export button
@@ -1817,24 +1715,6 @@ abstract class AppLocalizations {
   /// **'Chụp màn hình biên lai trong app ngân hàng, rồi bấm Khớp bằng biên lai'**
   String get pendingShareHint;
 
-  /// Settings storage card
-  ///
-  /// In vi, this message translates to:
-  /// **'Sao lưu gần nhất'**
-  String get settingsLastBackup;
-
-  /// Settings storage card when no backup was made on this device
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa sao lưu lần nào'**
-  String get settingsLastBackupNever;
-
-  /// Age of the last backup
-  ///
-  /// In vi, this message translates to:
-  /// **'{days, plural, =0{Hôm nay} =1{Hôm qua} other{{days} ngày trước}}'**
-  String settingsLastBackupAgo(int days);
-
   /// Budget screen: label over the big amount
   ///
   /// In vi, this message translates to:
@@ -1900,18 +1780,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tổng chi tiêu và danh sách giao dịch'**
   String get exportPdfBody;
-
-  /// Export format option
-  ///
-  /// In vi, this message translates to:
-  /// **'Sao lưu đầy đủ (.penny)'**
-  String get exportBackupTitle;
-
-  /// Export format option
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã hoá bằng mật khẩu, nhập lại được'**
-  String get exportBackupBody;
 
   /// Under the export button
   ///
@@ -1984,6 +1852,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bộ lọc, {count} đang bật'**
   String filterButtonActive(int count);
+
+  /// The filter chip when some groups are on: its name and how many
+  ///
+  /// In vi, this message translates to:
+  /// **'Bộ lọc · {count}'**
+  String filterButtonCount(int count);
 
   /// Filter sheet section
   ///
@@ -2357,6 +2231,12 @@ abstract class AppLocalizations {
   /// **'Áp dụng'**
   String get rangeApply;
 
+  /// Under the range picker when Apply is tapped with no day picked
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ít nhất một ngày'**
+  String get rangeStartMissing;
+
   /// Range sheet mode: pick days on a calendar
   ///
   /// In vi, this message translates to:
@@ -2489,10 +2369,16 @@ abstract class AppLocalizations {
   /// **'Đưa vào bản sao lưu iPhone'**
   String get settingsOsBackup;
 
+  /// Sheet explaining what the iPhone backup switch does
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật: mỗi khi iPhone tự sao lưu (iCloud Backup trong Cài đặt iOS, hoặc sao lưu qua máy tính), dữ liệu Penny được chép kèm. Penny không tự tải gì lên.\n\nLấy lại: chỉ khi khôi phục cả iPhone, ví dụ lúc cài máy mới từ bản sao lưu đó.\n\nKhác đồng bộ: đồng bộ cần đăng nhập, chạy mỗi 6 giờ và dùng được trên nhiều máy.\n\nTắt (mặc định): dữ liệu chỉ nằm trên máy này, và trên đám mây nếu bạn đồng bộ.'**
+  String get settingsOsBackupInfo;
+
   /// Under the OS backup switch
   ///
   /// In vi, this message translates to:
-  /// **'Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.'**
+  /// **'Tắt: dữ liệu chỉ nằm trên máy, và trên đám mây nếu bạn đồng bộ.'**
   String get settingsOsBackupBody;
 
   /// Bill reminder action: opens the QR confirm screen
@@ -3938,8 +3824,14 @@ abstract class AppLocalizations {
   /// A default category name, stored when the app seeds its data
   ///
   /// In vi, this message translates to:
-  /// **'Khác'**
+  /// **'Chưa rõ'**
   String get seedCategoryOther;
+
+  /// The catch-all name seeded before v23, renamed on upgrade unless the user changed it
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get seedCategoryOtherOld;
 
   /// A default category name, stored when the app seeds its data
   ///
@@ -3968,7 +3860,7 @@ abstract class AppLocalizations {
   /// A default category name, stored when the app seeds its data
   ///
   /// In vi, this message translates to:
-  /// **'Khác'**
+  /// **'Chưa rõ'**
   String get seedCategoryOtherIncome;
 
   /// The seeded fixed income

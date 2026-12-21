@@ -195,7 +195,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 }
 
 class _MonthList extends ConsumerWidget {
-  const _MonthList();
+  const _MonthList({required this.revealId, required this.revealKey, required this.flash, required this.onRevealed});
+
+  /// The row a reveal brings to the top; it carries [revealKey] and flashes once [flash] turns on.
+  final String? revealId;
+  final GlobalKey revealKey;
+  final bool flash;
+  final VoidCallback onRevealed;
+
+  /// The gap above and below a day's title.
+  static double get _headerGap => AppSpacing.h8;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -208,77 +217,70 @@ class _MonthList extends ConsumerWidget {
 
     final EdgeInsets gutter = EdgeInsets.symmetric(horizontal: AppSpacing.gutter);
 
-    if (records.hasValue && all.isNotEmpty && items.isEmpty) return SliverToBoxAdapter(child: Padding(padding: gutter, child: const _NoMatch()));
+    // Either empty sits in the middle of the area the list would fill.
+    if (records.hasValue && all.isNotEmpty && items.isEmpty) return const _NoMatch();
     if (records.hasValue && items.isEmpty) {
-      return SliverToBoxAdapter(child: Padding(padding: gutter, child: AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody)));
+      return AppEmptyFill(empty: AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody));
     }
 
-    // Sorted by date, each day is a section under its own title; sorted by amount, days interleave, so the rows stay one run.
+    // Sorted by date, each day is a section under its own title and total; sorted by amount, days interleave, so the rows stay one section.
     final bool byDay = filter.sort == TxSort.newest || filter.sort == TxSort.oldest;
-    final List<Object> rows = byDay ? _rows(items) : items;
+    final List<_DaySection> sections = byDay ? _DaySection.group(items) : <_DaySection>[_DaySection(null, items)];
 
     return SliverList.builder(
-      itemCount: rows.length,
+      itemCount: sections.length,
       itemBuilder: (BuildContext context, int index) {
-        final Object row = rows[index];
+        final _DaySection section = sections[index];
 
-        if (row is DateTime) {
-          return Padding(
-            padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.h8),
-            child: AppDayHeader(day: row),
-          );
-        }
-
-        final TransactionRecord record = row as TransactionRecord;
-
-        return Column(
-          children: <Widget>[
-            // A short hairline under the text, never under the icon, parts rows of one day.
-            if (index > 0 && rows[index - 1] is TransactionRecord)
-              Padding(padding: EdgeInsets.only(right: AppSpacing.gutter), child: AppDivider(indent: AppSpacing.gutter + TransactionTile.textIndent)),
-            Dismissible(
-              key: ValueKey<String>(record.id),
-              direction: DismissDirection.endToStart,
-              background: ColoredBox(
-                color: palette.danger,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
-                ),
-              ),
-              // The row goes only once the delete landed; on failure it stays where it was.
-              confirmDismiss: (DismissDirection _) => _delete(context, ref, record),
-              child: Padding(
-                padding: gutter,
-                child: TransactionTile(
-                  record: record,
-                  onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
-                ),
-              ),
-            ),
-          ],
+        // The same gap above and below a day's title, so neither row's press and hover ink touches it.
+        return Padding(
+          padding: EdgeInsets.only(top: index == 0 ? 0 : _headerGap),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (section.day case final DateTime day) ...<Widget>[
+                AppDayHeader(day: day, trailing: _DayTotal(net: section.net)),
+                SizedBox(height: _headerGap),
+              ],
+              for (int i = 0; i < section.records.length; i++) ...<Widget>[
+                // A short hairline under the text, never under the icon, parts rows of one day.
+                if (i > 0) Padding(padding: EdgeInsets.only(right: AppSpacing.gutter), child: AppDivider(indent: AppSpacing.gutter + TransactionTile.textIndent)),
+                _row(context, ref, palette, gutter, section.records[i]),
+              ],
+            ],
+          ),
         );
       },
     );
   }
 
-  /// A day (a [DateTime]) before each run of records that share it; the records come already sorted by date.
-  static List<Object> _rows(List<TransactionRecord> records) {
-    final List<Object> rows = <Object>[];
-    DateTime? day;
+  Widget _row(BuildContext context, WidgetRef ref, AppPalette palette, EdgeInsets gutter, TransactionRecord record) {
+    final Widget row = _dismissible(context, ref, palette, gutter, record);
 
-    for (final TransactionRecord record in records) {
-      final DateTime at = record.occurredAt;
+    if (record.id != revealId) return row;
 
-      if (day == null || !DateUtils.isSameDay(day, at)) {
-        day = DateUtils.dateOnly(at);
-        rows.add(day);
-      }
-      rows.add(record);
-    }
-
-    return rows;
+    return KeyedSubtree(key: revealKey, child: _RevealFlash(play: flash, onDone: onRevealed, child: row));
   }
+
+  Widget _dismissible(BuildContext context, WidgetRef ref, AppPalette palette, EdgeInsets gutter, TransactionRecord record) => Dismissible(
+        key: ValueKey<String>(record.id),
+        direction: DismissDirection.endToStart,
+        background: ColoredBox(
+          color: palette.danger,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
+          ),
+        ),
+        // The row goes only once the delete landed; on failure it stays where it was.
+        confirmDismiss: (DismissDirection _) => _delete(context, ref, record),
+        // The gutter sits inside the tile, so its press and hover ink span the width.
+        child: TransactionTile(
+          record: record,
+          padding: gutter,
+          onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
+        ),
+      );
 
   Future<bool> _delete(BuildContext context, WidgetRef ref, TransactionRecord record) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -295,6 +297,106 @@ class _MonthList extends ConsumerWidget {
 
       return false;
     }
+  }
+}
+
+/// One day's records under its title, or with no [day] the rows of an amount sort, which keep no title.
+class _DaySection {
+  const _DaySection(this.day, this.records);
+
+  final DateTime? day;
+  final List<TransactionRecord> records;
+
+  /// Money in less money out over the day's records.
+  int get net => records.fold<int>(0, (int sum, TransactionRecord r) => r.isIncome ? sum + r.amount : sum - r.amount);
+
+  /// A section per run of records that share a day; the records come already sorted by date.
+  static List<_DaySection> group(List<TransactionRecord> records) {
+    final List<_DaySection> sections = <_DaySection>[];
+
+    for (final TransactionRecord record in records) {
+      final DateTime at = record.occurredAt;
+
+      if (sections.isEmpty || !DateUtils.isSameDay(sections.last.day, at)) {
+        sections.add(_DaySection(DateUtils.dateOnly(at), <TransactionRecord>[]));
+      }
+      sections.last.records.add(record);
+    }
+
+    return sections;
+  }
+}
+
+/// The day's net at the end of its title, signed and coloured like a row's amount; plain text, like the title.
+class _DayTotal extends StatelessWidget {
+  const _DayTotal({required this.net});
+
+  final int net;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final bool income = net >= 0;
+
+    return Text(
+      MoneyUtils.signed(net.abs(), isIncome: income),
+      maxLines: 1,
+      style: AppTypography.captionStrong(palette).copyWith(color: palette.amountColor(income: income)),
+    );
+  }
+}
+
+/// A soft accent tint that rises, holds and fades behind a just-saved row, then calls [onDone].
+class _RevealFlash extends StatefulWidget {
+  const _RevealFlash({required this.play, required this.onDone, required this.child});
+
+  final bool play;
+  final VoidCallback onDone;
+  final Widget child;
+
+  @override
+  State<_RevealFlash> createState() => _RevealFlashState();
+}
+
+class _RevealFlashState extends State<_RevealFlash> with SingleTickerProviderStateMixin {
+  static const Duration _length = Duration(milliseconds: 1600);
+
+  late final AnimationController _controller = AnimationController(vsync: this, duration: _length);
+  late final Animation<double> _tint = TweenSequence<double>(<TweenSequenceItem<double>>[
+    TweenSequenceItem<double>(tween: Tween<double>(begin: 0, end: 1).chain(CurveTween(curve: AppMotion.enter)), weight: 15),
+    TweenSequenceItem<double>(tween: ConstantTween<double>(1), weight: 45),
+    TweenSequenceItem<double>(tween: Tween<double>(begin: 1, end: 0).chain(CurveTween(curve: AppMotion.exit)), weight: 40),
+  ]).animate(_controller);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.play) _start();
+  }
+
+  @override
+  void didUpdateWidget(_RevealFlash old) {
+    super.didUpdateWidget(old);
+    if (widget.play && !old.play) _start();
+  }
+
+  void _start() => unawaited(_controller.forward(from: 0).then((void _) => widget.onDone()));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color tint = context.palette.accentSoft;
+
+    return AnimatedBuilder(
+      animation: _tint,
+      builder: (BuildContext _, Widget? child) => ColoredBox(color: tint.withValues(alpha: tint.a * _tint.value), child: child),
+      child: widget.child,
+    );
   }
 }
 

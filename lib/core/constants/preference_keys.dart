@@ -9,7 +9,6 @@ final class PreferenceKeys {
   static const String language = 'language';
   static const String statsChart = 'stats_chart';
   static const String demoData = 'demo_data';
-  static const String lastBackupAt = 'last_backup_at';
   static const String onboarded = 'onboarded';
   static const String osBackup = 'os_backup';
   static const String billAlbum = 'bill_album';

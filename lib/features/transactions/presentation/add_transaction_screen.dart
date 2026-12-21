@@ -24,6 +24,7 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../categories/data/default_categories.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
@@ -82,6 +83,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   /// The category came from a past transaction with the same title, not from the user; the row says so.
   bool _suggested = false;
 
+  /// The category is the kind's "Unknown" catch-all, put there until the user or a title hint picks one.
+  bool _defaulted = false;
+
+  /// The user chose the category themselves, so nothing replaces it.
+  bool get _picked => _category != null && !_suggested && !_defaulted;
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +101,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
     }
     if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
+    unawaited(_suggest());
     unawaited(_loadHistory());
   }
 
@@ -112,18 +120,21 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     }
   }
 
-  /// Picks the category last used for this title, unless the user picked one.
+  /// Picks the category last used for this title, else "Unknown", unless the user picked one.
   Future<void> _suggest() async {
-    if (_category != null && !_suggested) return;
+    if (_picked) return;
     final (String title, String month, CategoryKind kind) = (_title, MonthUtils.keyOf(_date), _kind);
     final List<Category> categories = await ref.read(monthCategoriesProvider((month, kind)).future);
     final Category? hint = CategorySuggest.forTitle(_history, title, categories);
+    final String unknownId = DefaultCategories.catchAllOf(kind);
+    final Category? unknown = categories.where((Category c) => c.id == unknownId).firstOrNull;
 
     // The user may have picked or typed on while the list loaded.
-    if (!mounted || (title, month, kind) != (_title, MonthUtils.keyOf(_date), _kind) || (_category != null && !_suggested)) return;
+    if (!mounted || (title, month, kind) != (_title, MonthUtils.keyOf(_date), _kind) || _picked) return;
     setState(() {
-      _category = hint;
+      _category = hint ?? unknown;
       _suggested = hint != null;
+      _defaulted = hint == null && unknown != null;
     });
   }
 
@@ -131,6 +142,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     _kind = picked.kind;
     _category = picked;
     _suggested = false;
+    _defaulted = false;
   });
 
   @override
@@ -182,6 +194,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         _kind = kind;
                         _category = null;
                         _suggested = false;
+                        _defaulted = false;
                       });
                       unawaited(_suggest());
                     },
@@ -299,6 +312,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       if (otherMonth) {
         _category = null;
         _suggested = false;
+        _defaulted = false;
       }
     });
     if (otherMonth) unawaited(_suggest());

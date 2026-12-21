@@ -314,6 +314,7 @@
   "filterTitle": "Filter transactions",
   "filterButton": "Filter",
   "filterButtonActive": "Filter, {count} on",
+  "filterButtonCount": "Filter · {count}",
   "filterSort": "Sort",
   "sortNewest": "Newest",
   "sortOldest": "Oldest",

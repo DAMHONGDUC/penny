@@ -1442,6 +1442,15 @@
       }
     }
   },
+  "filterButtonCount": "Bộ lọc · {count}",
+  "@filterButtonCount": {
+    "description": "The filter chip when some groups are on: its name and how many",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "filterSort": "Sắp xếp",
   "@filterSort": {
     "description": "Filter sheet section"

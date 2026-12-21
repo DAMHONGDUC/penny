@@ -14,6 +14,8 @@ import '../../features/receipt/data/tables/receipt_tables.dart';
 import '../../features/transactions/data/default_wallets.dart';
 import '../../features/transactions/data/tables/transaction_tables.dart';
 import '../../features/transactions/domain/entities/transaction_record.dart' show WalletKind;
+import '../l10n/seed_l10n.dart';
+import '../logging/app_logger.dart';
 
 part 'app_database.g.dart';
 
@@ -45,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -148,6 +150,8 @@ class AppDatabase extends _$AppDatabase {
           }
           // v22: fixed items keep the order the user drags them into. Before v5 saved_qrs was created or rebuilt with it.
           if (from >= 5 && from < 22) await migrator.addColumn(savedQrs, savedQrs.sortOrder);
+          // v23: the catch-all is named "Unknown"; a name the user typed is kept.
+          if (from >= 2 && from < 23) await renameCatchAll();
         },
       );
 
@@ -346,6 +350,20 @@ WHERE category_role = 'cardPayment' ''');
 
   /// Adds Investing (a savings category, for the savings goal) just before the catch-all. Safe to run twice.
   Future<void> addInvest(DateTime now) => addDefaultCategory(DefaultCategories.investId, now);
+
+  /// Gives both catch-all categories their current seeded name, unless the user renamed them.
+  Future<void> renameCatchAll() async {
+    final List<String> oldNames = <String>[SeedL10n.text.seedCategoryOtherOld];
+
+    for (final DefaultCategory seed in DefaultCategories.all.where((DefaultCategory c) => DefaultCategories.catchAllIds.contains(c.id))) {
+      final int templates = await (update(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(seed.id) & c.name.isIn(oldNames)))
+          .write(CategoryTemplatesCompanion(name: Value<String>(seed.name)));
+      final int months = await (update(monthCategories)..where(($MonthCategoriesTable c) => c.id.equals(seed.id) & c.name.isIn(oldNames)))
+          .write(MonthCategoriesCompanion(name: Value<String>(seed.name)));
+
+      AppLogger.info(LogFlow.categories, 'catch-all renamed', <String, Object?>{'id': seed.id, 'templates': templates, 'months': months});
+    }
+  }
 
   /// Adds the seeded category [id] just before its kind's catch-all ("Other"), in the template and in
   /// [now]'s month onwards; earlier months keep the set they had. Safe to run twice.

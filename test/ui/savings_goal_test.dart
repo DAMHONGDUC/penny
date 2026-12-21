@@ -14,10 +14,10 @@ void main() {
     final Finder amountCard = find.byType(TransactionAmountCard);
     final Finder progressTitle = find.textContaining('Tiết kiệm tháng');
 
-    // Two cards: the target on top with its cap under the title, the month's progress below it.
+    // Two cards: the target on top, the month's progress below it.
     expect(amountCard, findsOneWidget);
     expect(find.descendant(of: amountCard, matching: find.text('Mục tiêu mỗi tháng')), findsOneWidget);
-    expect(find.descendant(of: amountCard, matching: find.text('Tối đa 999.999.999đ')), findsOneWidget);
+    expect(find.descendant(of: amountCard, matching: find.textContaining('Tối đa')), findsNothing);
     expect(find.byType(AppAmountRow), findsNothing);
     expect(tester.getTopLeft(amountCard).dy, lessThan(tester.getTopLeft(progressTitle).dy));
 

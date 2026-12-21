@@ -245,8 +245,6 @@ class _TransactionAmountCardState extends State<TransactionAmountCard> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Widget section = AppCardSection(
       title: widget.title,
-      caption: AppAmountField.maxCaption(context),
-      captionColor: context.palette.warning,
       // The amount input stands out: a stroke and a faint wash in its amount's colour; a plain figure takes the brand's.
       tone: widget.amountKind.color(context.palette) ?? context.palette.primary,
       // The whole card starts the edit and tints while the amount is typed.

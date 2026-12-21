@@ -208,9 +208,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   TransactionInfoCard(
                     title: l10n.transactionInfoHeader,
                     rows: <Widget>[
-                      AppRow(
+                      WalletPicker(
                         label: l10n.addWallet,
-                        trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
+                        wallets: wallets,
+                        selectedId: walletId,
+                        onChanged: (String id) => setState(() => _walletId = id),
                       ),
                       AppRow(label: l10n.detailPlatform, onTap: _pickPlatform, trailing: PlatformValue(platformId: _platformId)),
                       AppRow(

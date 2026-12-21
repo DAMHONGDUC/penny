@@ -63,9 +63,11 @@ class _SavingsAddSheetState extends State<SavingsAddSheet> {
         TransactionInfoCard(
           title: l10n.transactionInfoHeader,
           rows: <Widget>[
-            AppRow(
+            WalletPicker(
               label: l10n.savingsSourceLabel,
-              trailing: WalletPicker(wallets: widget.wallets, selectedId: _walletId, onChanged: (String id) => setState(() => _walletId = id)),
+              wallets: widget.wallets,
+              selectedId: _walletId,
+              onChanged: (String id) => setState(() => _walletId = id),
             ),
           ],
         ),

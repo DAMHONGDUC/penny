@@ -280,9 +280,16 @@ class AppRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
+    final VoidCallback? action = onTap;
 
     return InkWell(
-      onTap: onTap,
+      // The field being typed in loses focus first, whatever the row then opens.
+      onTap: action == null
+          ? null
+          : () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              action();
+            },
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: AppSpacing.rowHeight),
         child: Padding(

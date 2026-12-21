@@ -1175,7 +1175,7 @@
   "@exportFormat": {
     "description": "Section header"
   },
-  "exportWarning": "Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.",
+  "exportWarning": "Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, đăng nhập và đồng bộ.",
   "@exportWarning": {
     "description": "Unencrypted warning"
   },
@@ -1379,14 +1379,6 @@
   },
   "exportPdfBody": "Tổng chi tiêu và danh sách giao dịch",
   "@exportPdfBody": {
-    "description": "Export format option"
-  },
-  "exportBackupTitle": "Sao lưu đầy đủ (.penny)",
-  "@exportBackupTitle": {
-    "description": "Export format option"
-  },
-  "exportBackupBody": "Mã hoá bằng mật khẩu, nhập lại được",
-  "@exportBackupBody": {
     "description": "Export format option"
   },
   "exportWhereHint": "Chọn nơi lưu: Tệp, Google Drive, AirDrop…",

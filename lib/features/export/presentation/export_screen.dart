@@ -12,8 +12,6 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../backup/presentation/backup_password_sheet.dart';
-import '../../backup/providers.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
 import '../data/export_service.dart';
@@ -22,7 +20,7 @@ import '../domain/export_range.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
 
-/// Export (14): CSV, PDF or the encrypted backup; for CSV and PDF a range and a plain warning that the file is not encrypted.
+/// Export (14): CSV or PDF, a range, and a plain warning that the file is not encrypted.
 class ExportScreen extends ConsumerStatefulWidget {
   const ExportScreen({super.key});
 
@@ -58,8 +56,8 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                     _FormatCard(choice: choice, selected: choice == _choice, onTap: () => setState(() => _choice = choice)),
                     SizedBox(height: AppSpacing.h8),
                   ],
-                  // A backup is always everything, so the range only applies to CSV and PDF.
-                  if (_choice != _Choice.backup) ...<Widget>[
+                  // A range, then a plain warning that the file is not encrypted.
+                  ...<Widget>[
                     SizedBox(height: AppSpacing.h12),
                     AppSectionHeader(l10n.exportRange),
                     SizedBox(height: AppSpacing.h8),
@@ -91,9 +89,9 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               footer: l10n.exportWhereHint,
               actions: <Widget>[
                 AppButton(
-                  label: _choice == _Choice.backup ? l10n.backupExport : l10n.exportButton,
+                  label: l10n.exportButton,
                   icon: AppIcons.export,
-                  onPressed: _busy ? null : (_choice == _Choice.backup ? _backup : _export),
+                  onPressed: _busy ? null : _export,
                 ),
               ],
             ),
@@ -101,26 +99,6 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
         ),
       ),
     );
-  }
-
-  /// The encrypted .penny file, the same as Settings → Back up.
-  Future<void> _backup() async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final String? password = await AppSheet(
-      child: BackupPasswordSheet(title: l10n.backupPasswordTitle, body: l10n.backupPasswordBody, confirmLabel: l10n.backupExport),
-    ).show<String>(context);
-
-    if (password == null || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await ref.read(dataActionsProvider).exportAndShare(password);
-      if (mounted) AppNotice(message: l10n.backupDone).show(context);
-    } catch (error) {
-      // Logged with its stack where it failed.
-      if (mounted) AppNotice(message: l10n.backupFailed, kind: AppNoticeKind.error).show(context);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
   }
 
   static String _rangeLabel(AppLocalizations l10n, ExportRange range) => switch (range) {
@@ -168,7 +146,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   }
 }
 
-enum _Choice { csv, pdf, backup }
+enum _Choice { csv, pdf }
 
 /// One format (14): icon, name, what it is for, and a radio mark; the chosen one gets a primary border.
 class _FormatCard extends StatelessWidget {
@@ -185,7 +163,6 @@ class _FormatCard extends StatelessWidget {
     final (IconData icon, String title, String body) = switch (choice) {
       _Choice.csv => (AppIcons.table, l10n.exportCsvTitle, l10n.exportCsvBody),
       _Choice.pdf => (AppIcons.document, l10n.exportPdfTitle, l10n.exportPdfBody),
-      _Choice.backup => (AppIcons.shield, l10n.exportBackupTitle, l10n.exportBackupBody),
     };
 
     return Semantics(

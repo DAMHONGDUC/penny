@@ -106,7 +106,6 @@ penny/
     core/           logger, errors, constants, firebase init, month_key, db/ (drift schema + migrations)
     features/
       sync/         offline-first sync with the account's cloud copy, server unlock (§2.1)
-      backup/       local mode: encrypted export / import
       auth/         Google + Apple, linking, account deletion
       lock/         `local_auth` app lock, lock screen
       categories/   templates, ensureMonth, category management
@@ -139,7 +138,7 @@ Each feature exposes only its public surface (repository interface + providers);
 | Source of truth | drift (SQLite) in the app's documents folder | Same; Firestore holds a copy |
 | Bill photos | App documents folder | Same; the sync uploads missing ones to Storage `users/{uid}/bills/` and downloads ones this device lacks |
 | App lock | `local_auth`, see below | Same |
-| Backup | Encrypted `.penny` file | Same, plus the cloud copy |
+| Copy off the device | None (no backup file since 2026-12-23); optional OS backup switch | The cloud copy |
 | Delete | Delete all data on this device | Delete account removes the cloud copy; the device data stays |
 
 **How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write outside a sync.
@@ -160,14 +159,11 @@ A merge never loses a record, but a record deleted on one device while the other
 
 **Bill scan.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings.
 
-**Backup and export.**
+**Export.** The encrypted `.penny` backup and its restore were removed on 2026-12-23: Penny is local first, and a user who wants a copy off the phone signs in and syncs.
 
 | Action | How |
 |---|---|
-| Full backup | All tables + photos → one `.penny` file (zip), encrypted with AES-GCM using a key from the user's passphrase (Argon2id). Saved through the share sheet (Files, iCloud Drive, Google Drive — the user's choice, not ours) |
 | Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, payment source, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
-| Import | Into an empty local database only; otherwise ask "Replace all data on this device?" |
-| Reminder | Banner on Home when the last export is older than 30 days |
 
 **Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees. Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores.
 
@@ -526,10 +522,10 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Statistics: donut by category for the month (`fl_chart`); the other chart types come in phase 3
 - [ ] Theme mode in Settings → Giao diện: Tự động (follows the system) · Sáng · Tối; `ThemeMode` stored per device (`shared_preferences`), applied before the first frame so the lock screen never flashes the wrong theme; light ⇄ dark blend per §2.7 #17
 - [ ] Empty states, errors, offline, 3-screen onboarding, app icon
-- [ ] Encrypted export / import (`.penny`, AES-GCM + Argon2id) through the share sheet
-- [ ] "Last backup" banner after 30 days; setting for OS backups (excluded by default: `isExcludedFromBackup` on iOS, `dataExtractionRules` on Android)
+- [x] ~~Encrypted export / import (`.penny`)~~ removed 2026-12-23 (local first; sync is the copy)
+- [ ] Setting for OS backups (excluded by default: `isExcludedFromBackup` on iOS, `dataExtractionRules` on Android)
 - [ ] "Delete all data on this device"
-- [ ] Tests: export → import round trip, migration interrupted halfway then retried gives no duplicates
+- [ ] Tests: migration interrupted halfway then retried gives no duplicates
 - [ ] TestFlight (closed): bundle ID, Info.plist descriptions for Face ID and Photos add-only, privacy policy draft
 
 ### Phase 2 – Pay by QR (weeks 6–9)
@@ -621,10 +617,10 @@ As in the spec, plus:
 | App Review | In-app account deletion, Sign in with Apple, clear permission descriptions; full Photos access asked only when the user turns the "Penny" album on |
 | Bill photos fill the phone | 1600px JPEG ≈ 300 KB; Settings shows the space used and offers "remove photos older than 1 year" (v1.1) |
 | Local mode: album photos reach iCloud / Google Photos | Album off by default in local mode; prompt and setting say so (§2.6) |
-| Local mode: phone lost or app deleted → all data gone | Encrypted export, 30-day reminder, optional OS backups; the mode screen says so plainly |
+| Local mode: phone lost or app deleted → all data gone | Sign in and sync, or the optional OS backup; the mode screen says so plainly |
 | Local mode: a bill photo leaves the device | Consent sheet first, on-device fallback, choice editable in Settings (§2.3) |
 | Two storage implementations drift apart | One repository test suite run against both `Cloud…` and `Local…` |
 | Budget alert spam or a missed alert | Once per threshold per day, checked only after a save; the Home row shows the state even if notifications are denied |
-| A CSV or PDF export leaks spending data | Warning before sharing; only the `.penny` backup is encrypted |
+| A CSV or PDF export leaks spending data | Warning before sharing; the files are not encrypted |
 | Animations drop frames on low-end Android | Profile-mode check in week 12 (§2.7); first to cut: count-up (#3) and stagger (#11), which fall back to a cross-fade |
 | A phase runs late | Its last week's extras move to the next phase and the build still ships; in phase 3, the 6-month chart and the PDF report move to v1.1 first |

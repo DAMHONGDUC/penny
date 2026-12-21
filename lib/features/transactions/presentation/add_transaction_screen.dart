@@ -360,8 +360,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
       if (saved != null) await ref.read(transactionActionsProvider).attachPhoto(saved, _photo!, toAlbum: ref.read(billAlbumProvider));
       await AppMotion.success();
-      // The new transaction's detail takes this screen's place, so back returns to where the add began.
-      if (mounted) context.pushReplacement('${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
+      // Wherever the add began, the Transactions tab takes over and brings the new row to its top.
+      if (!mounted) return;
+      ref.read(revealTransactionProvider.notifier).reveal(id, _date);
+      context.go(AppRoutes.transactions);
     } catch (error) {
       // The repository logged it with the draft and its stack.
       if (!mounted) return;

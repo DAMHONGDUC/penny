@@ -57,6 +57,25 @@ class TransactionListFilterController extends Notifier<TransactionListFilter> {
   void clear() => set(const TransactionListFilter());
 }
 
+final NotifierProvider<RevealTransactionController, String?> revealTransactionProvider =
+    NotifierProvider<RevealTransactionController, String?>(RevealTransactionController.new);
+
+/// The id of a just-saved transaction for the Transactions tab to scroll to the top and flash once; the tab consumes it.
+class RevealTransactionController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  /// Shows [occurredAt]'s month with no filter, so the row is sure to be listed.
+  void reveal(String id, DateTime occurredAt) {
+    AppLogger.info(LogFlow.transactions, 'reveal', <String, Object?>{'id': id, 'month': MonthUtils.keyOf(occurredAt)});
+    ref.read(selectedMonthProvider.notifier).select(MonthUtils.keyOf(occurredAt));
+    ref.read(transactionListFilterProvider.notifier).clear();
+    state = id;
+  }
+
+  void consume() => state = null;
+}
+
 final StreamProviderFamily<List<TransactionRecord>, String> monthTransactionsProvider =
     StreamProvider.family<List<TransactionRecord>, String>((Ref ref, String monthKey) => ref.watch(transactionRepositoryProvider).watchMonth(monthKey));
 

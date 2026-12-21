@@ -82,8 +82,6 @@ class _FixedBillsScreenState extends ConsumerState<FixedBillsScreen> {
                       onChanged: (CategoryKind kind) => setState(() => _kind = kind),
                     ),
                     SizedBox(height: AppSpacing.sectionGap),
-                    if (bills.hasValue && items.isEmpty)
-                      AppEmptyState(icon: income ? AppIcons.fixedBill : AppIcons.qr, title: income ? l10n.fixedIncomeEmpty : l10n.fixedBillsEmpty),
                     if (items.isNotEmpty) ...<Widget>[
                       AppSectionHeader(
                         income ? l10n.fixedIncomeListTitle : l10n.fixedExpenseListTitle,
@@ -117,7 +115,10 @@ class _FixedBillsScreenState extends ConsumerState<FixedBillsScreen> {
                     sliver: _list(items, corner),
                   ),
                 ),
-              SliverToBoxAdapter(child: SizedBox(height: AppSpacing.h16)),
+              if (bills.hasValue && items.isEmpty)
+                AppEmptyFill(empty: AppEmptyState(icon: income ? AppIcons.fixedBill : AppIcons.qr, title: income ? l10n.fixedIncomeEmpty : l10n.fixedBillsEmpty))
+              else
+                SliverToBoxAdapter(child: SizedBox(height: AppSpacing.h16)),
             ],
           ),
         ),

@@ -49,88 +49,103 @@ class HomeScreen extends ConsumerWidget {
       child: AppRefresh(
         screen: 'home',
         providers: <ProviderOrFamily>[monthTransactionsProvider, monthSummaryProvider, pendingTransactionsProvider],
-        child: ListView(
+        child: CustomScrollView(
           physics: AppRefresh.physics,
-          padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.navClearance(context)),
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                // Home's budget is monthly, so its date chip offers whole months only; Reset goes back to this month.
-                DateFilterChip(
-                  range: null,
-                  monthKey: ref.watch(selectedMonthProvider),
-                  modes: const <DateRangeMode>[DateRangeMode.month],
-                  onChanged: ((DateTime, DateTime)? range) =>
-                      ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
-                ),
-                const Spacer(),
-                // The bell opens the Notifications screen and counts the unread ones.
-                const InboxBell(),
-              ],
-            ),
-            if (ref.watch(demoDataProvider)) ...<Widget>[
-              SizedBox(height: AppSpacing.h4),
-              Row(
+          slivers: <Widget>[
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
+              sliver: SliverList.list(
                 children: <Widget>[
-                  AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
-                  SizedBox(width: AppSpacing.w4),
-                  Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
-                ],
-              ),
-            ],
-            SizedBox(height: AppSpacing.h16),
-            // What waits for the user's answer comes first on Home.
-            if (pending > 0) ...<Widget>[_PendingBanner(count: pending), SizedBox(height: AppSpacing.h12)],
-            // The month at a glance: balance, then today's budget under it.
-            BalanceCard(summary: summary, monthKey: monthKey),
-            SizedBox(height: AppSpacing.h12),
-            const BudgetHomeRow(),
-            SizedBox(height: AppSpacing.h12),
-            // Savings and investing: two cards in one row, each as tall as the taller one.
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  for (final (int index, SavingsPot pot) in SavingsPot.values.indexed) ...<Widget>[
-                    if (index > 0) SizedBox(width: AppSpacing.w12),
-                    Expanded(child: SavingsHomeRow(pot: pot)),
-                  ],
-                ],
-              ),
-            ),
-            SizedBox(height: AppSpacing.h12),
-            // Quick access: three in one row; the daily budget already has its row above.
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills)),
-                ),
-                SizedBox(width: AppSpacing.w12),
-                Expanded(
-                  child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
-                ),
-                SizedBox(width: AppSpacing.w12),
-                Expanded(
-                  child: _QuickAction(icon: AppIcons.add, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add)),
-                ),
-              ],
-            ),
-            // The header is a 44 tap area tall, with or without its button, so this gap plus its slack reads as one section gap.
-            SizedBox(height: AppSpacing.h8),
-            Row(
-              children: <Widget>[
-                SizedBox(height: AppSpacing.touchTarget),
-                Expanded(child: Text(l10n.homeRecentTitle, style: AppTypography.bodyStrong(palette))),
-                if (recent.isNotEmpty)
-                  TextButton(
-                    onPressed: () => context.go(AppRoutes.transactions),
-                    child: Text(l10n.homeSeeAll, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                  Row(
+                    children: <Widget>[
+                      // Home's budget is monthly, so its date chip offers whole months only; Reset goes back to this month.
+                      DateFilterChip(
+                        range: null,
+                        monthKey: ref.watch(selectedMonthProvider),
+                        modes: const <DateRangeMode>[DateRangeMode.month],
+                        onChanged: ((DateTime, DateTime)? range) =>
+                            ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
+                      ),
+                      const Spacer(),
+                      // The bell opens the Notifications screen and counts the unread ones.
+                      const InboxBell(),
+                    ],
                   ),
-              ],
+                  if (ref.watch(demoDataProvider)) ...<Widget>[
+                    SizedBox(height: AppSpacing.h4),
+                    Row(
+                      children: <Widget>[
+                        AppIcon(AppIcons.info, size: AppIconSize.small, color: palette.primary),
+                        SizedBox(width: AppSpacing.w4),
+                        Text(l10n.homeDemoBanner, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                      ],
+                    ),
+                  ],
+                  SizedBox(height: AppSpacing.h16),
+                  // What waits for the user's answer comes first on Home.
+                  if (pending > 0) ...<Widget>[_PendingBanner(count: pending), SizedBox(height: AppSpacing.h12)],
+                  // The month at a glance: balance, then today's budget under it.
+                  BalanceCard(summary: summary, monthKey: monthKey),
+                  SizedBox(height: AppSpacing.h12),
+                  const BudgetHomeRow(),
+                  SizedBox(height: AppSpacing.h12),
+                  // Savings and investing: two cards in one row, each as tall as the taller one.
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        for (final (int index, SavingsPot pot) in SavingsPot.values.indexed) ...<Widget>[
+                          if (index > 0) SizedBox(width: AppSpacing.w12),
+                          Expanded(child: SavingsHomeRow(pot: pot)),
+                        ],
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.h12),
+                  // Quick access: three in one row; the daily budget already has its row above.
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _QuickAction(icon: AppIcons.fixedBill, label: l10n.homeQuickFixedBills, onTap: () => context.push(AppRoutes.fixedBills)),
+                      ),
+                      SizedBox(width: AppSpacing.w12),
+                      Expanded(
+                        child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
+                      ),
+                      SizedBox(width: AppSpacing.w12),
+                      Expanded(
+                        child: _QuickAction(icon: AppIcons.add, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add)),
+                      ),
+                    ],
+                  ),
+                  // The header is a 44 tap area tall, with or without its button, so this gap plus its slack reads as one section gap.
+                  SizedBox(height: AppSpacing.h8),
+                  Row(
+                    children: <Widget>[
+                      SizedBox(height: AppSpacing.touchTarget),
+                      Expanded(child: Text(l10n.homeRecentTitle, style: AppTypography.bodyStrong(palette))),
+                      if (recent.isNotEmpty)
+                        TextButton(
+                          onPressed: () => context.go(AppRoutes.transactions),
+                          child: Text(l10n.homeSeeAll, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                        ),
+                    ],
+                  ),
+                  for (final TransactionRecord record in recent)
+                    TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
+                ],
+              ),
             ),
-            if (records.hasValue && recent.isEmpty) AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody),
-            for (final TransactionRecord record in recent)
-              TransactionTile(record: record, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}')),
+            // No rows: the empty state sits in the middle of the space the recent list would fill.
+            if (records.hasValue && recent.isEmpty)
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: AppSpacing.navClearance(context)),
+                sliver: AppEmptyFill(
+                  empty: AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody),
+                ),
+              )
+            else
+              SliverToBoxAdapter(child: SizedBox(height: AppSpacing.navClearance(context))),
           ],
         ),
       ),

@@ -1710,6 +1710,8 @@
     "description": "Calendar arrow tooltip"
   },
   "rangeApply": "Áp dụng",
+  "rangeStartMissing": "Chọn ít nhất một ngày",
+  "@rangeStartMissing": {"description": "Under the range picker when Apply is tapped with no day picked"},
   "@rangeApply": {
     "description": "Range sheet confirm button"
   },

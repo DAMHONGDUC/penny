@@ -376,6 +376,7 @@
   "rangePreviousMonth": "Previous month",
   "rangeNextMonth": "Next month",
   "rangeApply": "Apply",
+  "rangeStartMissing": "Pick at least one day",
   "rangeModeDays": "Days",
   "rangeModeMonth": "Month",
   "rangeModeYear": "Year",

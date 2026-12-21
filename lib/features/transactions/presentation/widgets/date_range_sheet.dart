@@ -10,6 +10,8 @@ import '../../../../core/utils/date_spans.dart';
 import '../../../../core/widgets/app_bottom_actions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_calendar.dart';
+import '../../../../core/logging/app_logger.dart';
+import '../../../../core/widgets/app_form_errors.dart';
 import '../../../../core/widgets/app_switch_views.dart';
 import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_presenters.dart';
@@ -78,6 +80,8 @@ class DateRangeSheet extends StatefulWidget {
 
 class _DateRangeSheetState extends State<DateRangeSheet> {
   late DateTime? _start = widget.initial?.start;
+  bool _showErrors = false;
+  final GlobalKey _daysAnchor = GlobalKey();
   late DateTime? _end = widget.initial == null || widget.initial!.start == widget.initial!.end ? null : widget.initial!.end;
   late DateTime _month = DateTime(_opening.year, _opening.month);
   late int _year = _opening.year;
@@ -228,6 +232,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
               ),
           },
         ),
+        if (_showErrors && start == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppFormErrors.anchor(_daysAnchor), AppErrorLine(text: l10n.rangeStartMissing)],
         AppBottomActions(
           inset: false,
           actions: <Widget>[
@@ -244,7 +249,11 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
             ),
             AppButton(
               label: l10n.rangeApply,
-              onPressed: start == null ? null : () => Navigator.of(context).pop(DateTimeRange(start: start, end: _end ?? start)),
+              onPressed: () {
+                setState(() => _showErrors = true);
+                if (!AppFormErrors.passes(LogFlow.transactions, <AppFormCheck>[(missing: start == null, key: _daysAnchor)]) || start == null) return;
+                Navigator.of(context).pop(DateTimeRange(start: start, end: _end ?? start));
+              },
             ),
           ],
         ),

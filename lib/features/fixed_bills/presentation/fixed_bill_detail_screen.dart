@@ -113,7 +113,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     payeeName: '',
     amountMode: AmountMode.last,
     categoryId: '',
-    walletId: ref.read(defaultWalletProvider) ?? DefaultWallets.cashId,
+    walletId: ref.read(lastWalletProvider) ?? ref.read(defaultWalletProvider) ?? DefaultWallets.cashId,
     repeat: BillRepeat.monthly,
     createdAt: DateTime.now(),
   );

@@ -138,7 +138,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = _walletId ?? WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider));
+    final String walletId = _walletId ?? WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider));
     final bool missingAmount = _amount == 0;
     final Category? category = _category;
 

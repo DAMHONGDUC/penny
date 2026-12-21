@@ -77,7 +77,7 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final String? walletId = wallets.any((Wallet w) => w.id == _walletId)
         ? _walletId
-        : switch (WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider))) { '' => wallets.firstOrNull?.id, final String id => id };
+        : switch (WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider))) { '' => wallets.firstOrNull?.id, final String id => id };
 
     return Scaffold(
       backgroundColor: palette.background,

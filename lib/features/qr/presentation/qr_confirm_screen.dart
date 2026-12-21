@@ -133,7 +133,11 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     final List<Category> categories = ref.watch(monthCategoriesProvider((monthKey, CategoryKind.expense))).value ?? const <Category>[];
     // The code's own bank is only a guess at the source: a hidden one is not picked for the user.
     final List<Wallet> wallets = WalletGroup.offered(ref.watch(walletsProvider).value ?? const <Wallet>[], keep: <String?>[if (_walletPicked) _walletId]);
-    final String walletId = WalletGroup.pickDefault(wallets, wallets.any((Wallet w) => w.id == _walletId) ? _walletId : ref.watch(defaultWalletProvider));
+    final String walletId = WalletGroup.pickDefault(
+      wallets,
+      wallets.any((Wallet w) => w.id == _walletId) ? _walletId : ref.watch(lastWalletProvider),
+      orElse: ref.watch(defaultWalletProvider),
+    );
     final BankApp? payBank = BankDirectory.byWallet(walletId);
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
     final String payee = _bill?.name ?? _qr.payeeName ?? BankDirectory.byBin(_qr.bankBin)?.name ?? l10n.confirmPayeeUnknown;

@@ -403,54 +403,22 @@ class _RevealFlashState extends State<_RevealFlash> with SingleTickerProviderSta
 /// The whole filter sheet, or with [only] the small sheet behind one chip.
 Future<void> _openFilter(BuildContext context, {TxFilterGroup? only}) => AppSheet(child: TransactionFilterSheet(only: only)).show<void>(context);
 
-/// Round filter button with how many groups are on.
+/// The chip that opens every filter at once, its icon first and how many groups are on after its name.
 class _FilterButton extends ConsumerWidget {
   const _FilterButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int count = ref.watch(transactionListFilterProvider).activeCount;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Semantics(
-          button: true,
-          label: count == 0 ? l10n.filterButton : l10n.filterButtonActive(count),
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _openFilter(context),
-            child: SizedBox(
-              width: AppSpacing.touchTarget,
-              height: AppSpacing.touchTarget,
-              child: Center(
-                child: Container(
-                  width: AppSpacing.chipHeight,
-                  height: AppSpacing.chipHeight,
-                  decoration: BoxDecoration(color: palette.chip, shape: BoxShape.circle),
-                  child: Center(child: AppIcon(AppIcons.filter, size: AppIconSize.small, color: palette.ink)),
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (count > 0)
-          Positioned(
-            top: AppSpacing.h2,
-            right: 0,
-            child: ExcludeSemantics(
-              child: Container(
-                constraints: BoxConstraints(minWidth: AppSpacing.h16, minHeight: AppSpacing.h16),
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
-                decoration: BoxDecoration(color: palette.primary, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
-                child: Center(child: Text('$count', style: AppTypography.captionStrong(palette).copyWith(color: palette.onPrimary))),
-              ),
-            ),
-          ),
-      ],
+    return FilterTag(
+      icon: AppIcons.filter,
+      label: count == 0 ? l10n.filterButton : l10n.filterButtonCount(count),
+      semanticLabel: count == 0 ? l10n.filterButton : l10n.filterButtonActive(count),
+      active: count > 0,
+      opens: false,
+      onTap: () => _openFilter(context),
     );
   }
 }
@@ -459,7 +427,6 @@ class _FilterButton extends ConsumerWidget {
 /// An active chip is tinted and shows its value; its sheet's Reset clears it. An idle one shows the group name.
 class _FilterRow extends ConsumerWidget {
   const _FilterRow();
-
 
   static const List<TxFilterGroup> order = <TxFilterGroup>[
     TxFilterGroup.days,
@@ -483,8 +450,16 @@ class _FilterRow extends ConsumerWidget {
     final List<TxFilterGroup> active = filter.activeGroups;
 
     // A plain row, not a lazy list: about ten chips, and each must exist for screen readers.
-    return SingleChildScrollView(
+    // Edge to edge, the first chip on the gutter; the end fades out to say more chips lie past it.
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (Rect bounds) => LinearGradient(
+        colors: <Color>[_opaque, _opaque, _opaque.withValues(alpha: 0)],
+        stops: <double>[0, 1 - AppSpacing.gutter / bounds.width, 1],
+      ).createShader(bounds),
+      child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Row(
         children: <Widget>[
           const _FilterButton(),
@@ -508,12 +483,16 @@ class _FilterRow extends ConsumerWidget {
                 onTap: () => _openFilter(context, only: group),
                 active: active.contains(group),
               ),
-            SizedBox(width: AppSpacing.w8),
+            if (group != order.last) SizedBox(width: AppSpacing.w8),
           ],
         ],
       ),
+      ),
     );
   }
+
+  /// The mask's kept part; only its alpha counts.
+  static const Color _opaque = Color(0xFF000000);
 
   static String _groupName(AppLocalizations l10n, TxFilterGroup group) => switch (group) {
         TxFilterGroup.sort => l10n.filterSort,
@@ -559,11 +538,13 @@ class _NoMatch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return AppEmptyState(
-      icon: AppIcons.filter,
-      title: l10n.filterNoMatch,
-      actionLabel: l10n.filterClear,
-      onAction: ref.read(transactionListFilterProvider.notifier).clear,
+    return AppEmptyFill(
+      empty: AppEmptyState(
+        icon: AppIcons.filter,
+        title: l10n.filterNoMatch,
+        actionLabel: l10n.filterClear,
+        onAction: ref.read(transactionListFilterProvider.notifier).clear,
+      ),
     );
   }
 }

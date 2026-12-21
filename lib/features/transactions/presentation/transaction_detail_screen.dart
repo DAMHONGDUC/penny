@@ -112,17 +112,6 @@ class TransactionDetailScreen extends ConsumerWidget {
                         ),
                       ),
                       AppRow(label: l10n.detailPlatform, onTap: () => _editPlatform(context, ref, record), trailing: PlatformValue(platformId: record.platformId)),
-                      // The date and the time each open their own sheet: the calendar for the day, the wheels for the time.
-                      AppRow(
-                        label: l10n.addDate,
-                        onTap: () => _editDate(context, ref, record),
-                        trailing: RowValue(AppDateFormats.day.format(record.occurredAt)),
-                      ),
-                      AppRow(
-                        label: l10n.detailTime,
-                        onTap: () => _editTime(context, ref, record),
-                        trailing: RowValue(AppDateFormats.time.format(record.occurredAt)),
-                      ),
                       AppRow(
                         label: l10n.detailStatus,
                         trailing: Row(
@@ -142,6 +131,23 @@ class TransactionDetailScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.h12),
+                  // The date and the time in a card of their own: the calendar for the day, the wheels for the time.
+                  TransactionInfoCard(
+                    title: l10n.detailWhen,
+                    rows: <Widget>[
+                      AppRow(
+                        label: l10n.addDate,
+                        onTap: () => _editDate(context, ref, record),
+                        trailing: RowValue(AppDateFormats.day.format(record.occurredAt)),
+                      ),
+                      AppRow(
+                        label: l10n.detailTime,
+                        onTap: () => _editTime(context, ref, record),
+                        trailing: RowValue(AppDateFormats.time.format(record.occurredAt)),
                       ),
                     ],
                   ),

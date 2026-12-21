@@ -215,13 +215,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         onChanged: (String id) => setState(() => _walletId = id),
                       ),
                       AppRow(label: l10n.detailPlatform, onTap: _pickPlatform, trailing: PlatformValue(platformId: _platformId)),
-                      AppRow(
-                        label: l10n.addDate,
-                        onTap: _pickDate,
-                        trailing: RowValue(DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : AppDateFormats.day.format(_date)),
-                      ),
-                      // The date and the time each open their own sheet, as on the detail screen.
-                      AppRow(label: l10n.detailTime, onTap: _pickTime, trailing: RowValue(AppDateFormats.time.format(_date))),
                       if (_photo != null)
                         AppRow(
                           label: l10n.billsTitle,
@@ -231,6 +224,19 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                             child: Image.memory(_photo!, width: AppSpacing.rowIcon, height: AppSpacing.rowIcon, fit: BoxFit.cover),
                           ),
                         ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.h12),
+                  // The date and the time in a card of their own, each opening its own sheet, as on the detail screen.
+                  TransactionInfoCard(
+                    title: l10n.detailWhen,
+                    rows: <Widget>[
+                      AppRow(
+                        label: l10n.addDate,
+                        onTap: _pickDate,
+                        trailing: RowValue(DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : AppDateFormats.day.format(_date)),
+                      ),
+                      AppRow(label: l10n.detailTime, onTap: _pickTime, trailing: RowValue(AppDateFormats.time.format(_date))),
                     ],
                   ),
                 ],

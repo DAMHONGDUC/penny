@@ -22,7 +22,7 @@ final class NoticeRouter {
   static void open(GoRouter router, String payload) {
     final List<String> parts = payload.split(NoticePayload.separator);
 
-    AppLogger.info(LogFlow.notifications, 'notice/tap', <String, Object?>{'payload': payload});
+    AppLogger.special(LogFlow.notifications, 'notice/tap', 'user opened the app from a notification', <String, Object?>{'payload': payload});
     switch (parts.first) {
       case NoticePayload.bill when parts.length >= 2:
         router.push('${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=${parts[1]}');

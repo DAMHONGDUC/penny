@@ -22,7 +22,7 @@ abstract final class PermissionGuard {
     const AppPermission permission = AppPermission.notifications;
 
     if (await gateway.status(permission) == PermissionState.undetermined) await gateway.request(permission);
-    AppLogger.info(LogFlow.permissions, 'onboarding/ask', <String, Object?>{'permission': permission.name});
+    AppLogger.info(LogFlow.permissions, 'onboarding/ask', 'permission checked after the welcome pages', <String, Object?>{'permission': permission.name});
   }
 
   /// For a screen whose plugin asks by itself (the camera of the scanner): only the guide, and only once the system will not ask again.

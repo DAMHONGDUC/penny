@@ -49,7 +49,7 @@ final class LocalNotificationGateway implements NotificationGateway {
   void _respond(String? payload, String? action) {
     final void Function(String payload)? paid = _onBillPaid;
 
-    AppLogger.info(LogFlow.notifications, 'notice/respond', <String, Object?>{'payload': payload, 'action': action});
+    AppLogger.info(LogFlow.notifications, 'notice/respond', 'user answered a notification', <String, Object?>{'payload': payload, 'action': action});
     if (action == NoticeActions.paid && paid != null) return paid(payload ?? '');
     onTap(payload ?? '');
   }
@@ -76,7 +76,7 @@ final class LocalNotificationGateway implements NotificationGateway {
     final NotificationResponse? launchResponse = launch?.notificationResponse;
 
     _ready = true;
-    AppLogger.info(LogFlow.notifications, 'gateway/start', <String, Object?>{'zone': zone.identifier, 'launchedByNotice': launch?.didNotificationLaunchApp});
+    AppLogger.info(LogFlow.notifications, 'gateway/start', 'notifications are ready', <String, Object?>{'zone': zone.identifier, 'launchedByNotice': launch?.didNotificationLaunchApp});
     if (launch?.didNotificationLaunchApp ?? false) _respond(launchResponse?.payload, launchResponse?.actionId);
   }
 
@@ -104,7 +104,7 @@ final class LocalNotificationGateway implements NotificationGateway {
     try {
       await _ensureReady();
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'gateway/start', error, stackTrace);
+      AppLogger.error(LogFlow.notifications, 'gateway/start', 'could not set up notifications', error, stackTrace);
     }
   }
 
@@ -116,11 +116,11 @@ final class LocalNotificationGateway implements NotificationGateway {
       final bool? android = await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
       final bool granted = ios ?? android ?? false;
 
-      AppLogger.info(LogFlow.notifications, 'permission/request', <String, Object?>{'granted': granted});
+      AppLogger.special(LogFlow.notifications, 'permission/request', 'user answered the notification permission', <String, Object?>{'granted': granted});
 
       return granted;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'permission/request', error, stackTrace);
+      AppLogger.error(LogFlow.notifications, 'permission/request', 'could not ask for the notification permission', error, stackTrace);
 
       return false;
     }
@@ -131,9 +131,9 @@ final class LocalNotificationGateway implements NotificationGateway {
     try {
       await _ensureReady();
       await _plugin.show(id: notice.id, title: notice.title, body: notice.body, notificationDetails: _detailsFor(notice), payload: notice.payload);
-      AppLogger.info(LogFlow.notifications, 'notice/show', <String, Object?>{'id': notice.id, 'payload': notice.payload});
+      AppLogger.info(LogFlow.notifications, 'notice/show', 'notification shown', <String, Object?>{'id': notice.id, 'payload': notice.payload});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'notice/show', error, stackTrace, <String, Object?>{'id': notice.id});
+      AppLogger.error(LogFlow.notifications, 'notice/show', 'could not show the notification', error, stackTrace, <String, Object?>{'id': notice.id});
     }
   }
 
@@ -154,9 +154,9 @@ final class LocalNotificationGateway implements NotificationGateway {
         payload: notice.payload,
         matchDateTimeComponents: notice.daily ? DateTimeComponents.time : null,
       );
-      AppLogger.info(LogFlow.notifications, 'notice/schedule', <String, Object?>{'id': notice.id, 'at': at.toIso8601String(), 'daily': notice.daily, 'payload': notice.payload});
+      AppLogger.info(LogFlow.notifications, 'notice/schedule', 'notification scheduled', <String, Object?>{'id': notice.id, 'at': at.toIso8601String(), 'daily': notice.daily, 'payload': notice.payload});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'notice/schedule', error, stackTrace, <String, Object?>{'id': notice.id});
+      AppLogger.error(LogFlow.notifications, 'notice/schedule', 'could not schedule the notification', error, stackTrace, <String, Object?>{'id': notice.id});
     }
   }
 
@@ -166,7 +166,7 @@ final class LocalNotificationGateway implements NotificationGateway {
       await _ensureReady();
       await _plugin.cancel(id: id);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'notice/cancel', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.notifications, 'notice/cancel', 'could not cancel the notification', error, stackTrace, <String, Object?>{'id': id});
     }
   }
 }

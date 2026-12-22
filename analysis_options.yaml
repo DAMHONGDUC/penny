@@ -6,7 +6,7 @@ analyzer:
     - android/**
     - ios/**
     # Its own repo, analyzed on its own; it still imports flutter/material.dart.
-    - packages/flutter-system-design-kit/**
+    - packages/mobile-system-design-kit/**
     - lib/**/*.g.dart
     - lib/l10n/app_localizations*.dart
   language:

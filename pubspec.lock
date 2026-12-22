@@ -1426,20 +1426,27 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  system_design:
+    dependency: "direct main"
+    description:
+      path: "packages/mobile-system-design-kit/flutter/packages/system_design"
+      relative: true
+    source: path
+    version: "1.0.0"
   system_design_core:
     dependency: "direct main"
     description:
-      path: "packages/flutter-system-design-kit/packages/system_design_core"
+      path: "packages/mobile-system-design-kit/flutter/packages/system_design_core"
       relative: true
     source: path
     version: "0.1.0"
-  system_design_v6:
-    dependency: "direct main"
+  system_design_theme:
+    dependency: transitive
     description:
-      path: "packages/flutter-system-design-kit/packages/system_design_v6"
+      path: "packages/mobile-system-design-kit/flutter/packages/system_design_theme"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "1.0.0"
   term_glyph:
     dependency: transitive
     description:

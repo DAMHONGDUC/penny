@@ -137,17 +137,11 @@ abstract class AppLocalizations {
   /// **'đ'**
   String get currencySuffix;
 
-  /// Sheet title after choosing cloud mode
+  /// Sign-in screen title
   ///
   /// In vi, this message translates to:
   /// **'Đăng nhập để đồng bộ'**
   String get storageSignInTitle;
-
-  /// Sheet body under the sign-in title
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu lưu trong tài khoản của bạn và mở được trên máy khác.'**
-  String get storageSignInBody;
 
   /// Sign in with Apple button
   ///
@@ -4768,6 +4762,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
   String get permissionLocationWhy;
+
+  /// Sign-in screen: the tapped button while it works
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đăng nhập…'**
+  String get signInRunning;
+
+  /// Sign-in screen: first benefit
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản sao trên đám mây'**
+  String get signInCloudTitle;
+
+  /// Sign-in screen: first benefit
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự đồng bộ 6 tiếng một lần. Mất máy vẫn còn dữ liệu.'**
+  String get signInCloudBody;
+
+  /// Sign-in screen: second benefit
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng trên nhiều máy'**
+  String get signInDevicesTitle;
+
+  /// Sign-in screen: second benefit
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập cùng tài khoản trên máy khác để thấy đủ dữ liệu.'**
+  String get signInDevicesBody;
+
+  /// Sign-in screen: third benefit
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu vẫn nằm trên máy'**
+  String get signInLocalTitle;
+
+  /// Sign-in screen: third benefit
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất không xoá gì trên máy này.'**
+  String get signInLocalBody;
+
+  /// Sign-in screen: caption under the buttons
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đăng nhập vẫn dùng Penny bình thường.'**
+  String get signInOptional;
 }
 
 class _AppLocalizationsDelegate

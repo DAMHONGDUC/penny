@@ -34,10 +34,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get storageSignInTitle => 'Đăng nhập để đồng bộ';
 
   @override
-  String get storageSignInBody =>
-      'Dữ liệu lưu trong tài khoản của bạn và mở được trên máy khác.';
-
-  @override
   String get storageSignInApple => 'Tiếp tục với Apple';
 
   @override
@@ -2546,4 +2542,30 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get permissionLocationWhy =>
       'Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
+
+  @override
+  String get signInRunning => 'Đang đăng nhập…';
+
+  @override
+  String get signInCloudTitle => 'Bản sao trên đám mây';
+
+  @override
+  String get signInCloudBody =>
+      'Tự đồng bộ 6 tiếng một lần. Mất máy vẫn còn dữ liệu.';
+
+  @override
+  String get signInDevicesTitle => 'Dùng trên nhiều máy';
+
+  @override
+  String get signInDevicesBody =>
+      'Đăng nhập cùng tài khoản trên máy khác để thấy đủ dữ liệu.';
+
+  @override
+  String get signInLocalTitle => 'Dữ liệu vẫn nằm trên máy';
+
+  @override
+  String get signInLocalBody => 'Đăng xuất không xoá gì trên máy này.';
+
+  @override
+  String get signInOptional => 'Không đăng nhập vẫn dùng Penny bình thường.';
 }

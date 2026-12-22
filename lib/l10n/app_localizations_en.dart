@@ -34,10 +34,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageSignInTitle => 'Sign in to sync';
 
   @override
-  String get storageSignInBody =>
-      'Your data is kept in your account and opens on your other devices.';
-
-  @override
   String get storageSignInApple => 'Continue with Apple';
 
   @override
@@ -2555,4 +2551,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get permissionLocationWhy =>
       'Penny needs your location to record where you spent when you tap Use current location. You turned this off, so only Settings can turn it back on.';
+
+  @override
+  String get signInRunning => 'Signing in…';
+
+  @override
+  String get signInCloudTitle => 'A copy in the cloud';
+
+  @override
+  String get signInCloudBody =>
+      'Syncs by itself every 6 hours. Lose the phone, keep the data.';
+
+  @override
+  String get signInDevicesTitle => 'Use it on more phones';
+
+  @override
+  String get signInDevicesBody =>
+      'Sign in with the same account on another phone to see everything.';
+
+  @override
+  String get signInLocalTitle => 'Your data stays on the phone';
+
+  @override
+  String get signInLocalBody => 'Signing out deletes nothing here.';
+
+  @override
+  String get signInOptional => 'Penny works the same without signing in.';
 }

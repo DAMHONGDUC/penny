@@ -41,9 +41,9 @@ class LogReminderController extends Notifier<LogReminder> {
         await prefs.setBool(PreferenceKeys.logSlotOn(slot.name), reminder.of(slot).on);
         await prefs.setInt(PreferenceKeys.logSlotMinutes(slot.name), reminder.of(slot).minutes);
       }
-      AppLogger.info(LogFlow.settings, 'log nudges saved', logData);
+      AppLogger.info(LogFlow.settings, 'logReminder/save', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'log nudges not saved', error, stackTrace, logData);
+      AppLogger.error(LogFlow.settings, 'logReminder/save', error, stackTrace, logData);
     }
   }
 }

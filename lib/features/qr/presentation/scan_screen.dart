@@ -135,7 +135,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           controller: _camera,
                           onDetect: _onDetect,
                           scanWindow: frame,
-                          errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error),
+                          errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error, frame: frame),
                         ),
                 ),
                 if (!receipt) Positioned.fill(child: ScanOverlay(frame: frame)),
@@ -338,9 +338,12 @@ class _HintPill extends StatelessWidget {
 }
 
 class _CameraProblem extends StatelessWidget {
-  const _CameraProblem({required this.error});
+  const _CameraProblem({required this.error, required this.frame});
 
   final MobileScannerException error;
+
+  /// The message stays inside it: the overlay dims everything around.
+  final Rect frame;
 
   @override
   Widget build(BuildContext context) {
@@ -352,16 +355,27 @@ class _CameraProblem extends StatelessWidget {
 
     return ColoredBox(
       color: palette.background,
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.w24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            AppIcon(AppIcons.camera, size: AppIconSize.large, color: palette.muted),
-            SizedBox(height: AppSpacing.h12),
-            Text(l10n.scanCameraDenied, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-          ],
-        ),
+      child: Stack(
+        children: <Widget>[
+          Positioned.fromRect(
+            rect: frame,
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.w24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  AppIcon(AppIcons.camera, size: AppIconSize.large, color: palette.muted),
+                  SizedBox(height: AppSpacing.h12),
+                  Text(
+                    error.errorCode == MobileScannerErrorCode.permissionDenied ? l10n.scanCameraDenied : l10n.scanCameraFailed,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption(palette),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

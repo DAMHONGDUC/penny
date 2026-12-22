@@ -34,9 +34,9 @@ final class LocalCategoryRepository implements CategoryRepository {
         return true;
       });
 
-      AppLogger.info(LogFlow.categories, 'ensureMonth', <String, Object?>{'month': monthKey, 'created': created});
+      AppLogger.info(LogFlow.categories, 'month/ensure', <String, Object?>{'month': monthKey, 'created': created});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.categories, 'ensureMonth failed', error, stackTrace, <String, Object?>{'month': monthKey});
+      AppLogger.error(LogFlow.categories, 'month/ensure', error, stackTrace, <String, Object?>{'month': monthKey});
       rethrow;
     }
   }
@@ -103,11 +103,11 @@ final class LocalCategoryRepository implements CategoryRepository {
         }
         logData['months'] = months.length;
       });
-      AppLogger.info(LogFlow.categories, 'add category', logData);
+      AppLogger.info(LogFlow.categories, 'category/add', logData);
 
       return id;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.categories, 'add category failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.categories, 'category/add', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -144,9 +144,9 @@ final class LocalCategoryRepository implements CategoryRepository {
         return months;
       });
 
-      AppLogger.info(LogFlow.categories, 'update category', <String, Object?>{...logData, 'months': updated});
+      AppLogger.info(LogFlow.categories, 'category/update', <String, Object?>{...logData, 'months': updated});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.categories, 'update category failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.categories, 'category/update', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -164,9 +164,9 @@ final class LocalCategoryRepository implements CategoryRepository {
               .write(CategoryTemplatesCompanion(sortOrder: Value<int>(index)));
         }
       });
-      AppLogger.info(LogFlow.categories, 'reorder categories', logData);
+      AppLogger.info(LogFlow.categories, 'category/reorder', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.categories, 'reorder categories failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.categories, 'category/reorder', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -185,9 +185,9 @@ final class LocalCategoryRepository implements CategoryRepository {
               .write(CategoryTemplatesCompanion(name: Value<String>(category.name), iconKey: Value<String>(category.iconKey), tone: const Value<int?>(null), secondary: Value<bool>(category.secondary)));
         }
       });
-      AppLogger.info(LogFlow.categories, 'restore defaults', <String, Object?>{'month': monthKey});
+      AppLogger.info(LogFlow.categories, 'defaults/restore', <String, Object?>{'month': monthKey});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.categories, 'restore defaults failed', error, stackTrace, <String, Object?>{'month': monthKey});
+      AppLogger.error(LogFlow.categories, 'defaults/restore', error, stackTrace, <String, Object?>{'month': monthKey});
       rethrow;
     }
   }

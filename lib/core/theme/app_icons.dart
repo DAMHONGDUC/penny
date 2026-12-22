@@ -37,6 +37,8 @@ final class AppIcons {
   static const IconData photo = Icons.photo_library_outlined;
   static const IconData download = Icons.download_rounded;
   static const IconData camera = Icons.photo_camera_outlined;
+  static const IconData place = Icons.place_outlined;
+  static const IconData currentLocation = Icons.my_location_rounded;
   static const IconData bell = Icons.notifications_none_rounded;
   static const IconData bellOn = Icons.notifications_rounded;
   static const IconData bellOff = Icons.notifications_off_rounded;

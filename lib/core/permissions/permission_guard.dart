@@ -17,7 +17,7 @@ import 'providers.dart';
 /// When to ask for a permission, and what to show once the system will not ask again.
 abstract final class PermissionGuard {
   /// After the welcome pages only notifications are asked, once, so reminders work before the first bill.
-  /// Camera and photos are asked the first time a feature needs them ([ensure]).
+  /// Camera, photos and location are asked the first time a feature needs them ([ensure]).
   static Future<void> askAfterOnboarding(PermissionGateway gateway) async {
     const AppPermission permission = AppPermission.notifications;
 
@@ -68,6 +68,7 @@ class PermissionGuideSheet extends StatelessWidget {
       AppPermission.notifications => (AppIcons.bell, l10n.permissionNotifications, l10n.permissionNotificationsWhy),
       AppPermission.camera => (AppIcons.camera, l10n.permissionCamera, l10n.permissionCameraWhy),
       AppPermission.photos => (AppIcons.photo, l10n.permissionPhotos, l10n.permissionPhotosWhy),
+      AppPermission.location => (AppIcons.place, l10n.permissionLocation, l10n.permissionLocationWhy),
     };
     final List<String> steps = <String>[l10n.permissionStepOpen, l10n.permissionStepPick(name), l10n.permissionStepTurnOn];
 

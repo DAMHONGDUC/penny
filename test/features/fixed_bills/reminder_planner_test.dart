@@ -70,7 +70,7 @@ void main() {
     final List<SavedQr> bills = <SavedQr>[for (int i = 0; i < 40; i++) bill(id: 'b$i', dueDay: 1 + i % 28)];
     final List<ReminderAlert> alerts = ReminderPlanner.planAll(bills, DateTime(2026, 12, 1));
 
-    expect(alerts.length, ReminderPlanner.platformCap - ReminderPlanner.budgetReserve);
+    expect(alerts.length, ReminderPlanner.platformCap - ReminderPlanner.budgetReserve - ReminderPlanner.logReserve);
     expect(alerts.first.at.isBefore(alerts.last.at), isTrue);
   });
 

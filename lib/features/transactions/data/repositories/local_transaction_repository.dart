@@ -5,6 +5,7 @@ import '../../../../core/logging/app_logger.dart';
 import '../../../../core/utils/id_utils.dart';
 import '../../../../core/utils/month_utils.dart';
 import '../../../categories/domain/enums/category_enums.dart';
+import '../../domain/entities/transaction_place.dart';
 import '../../domain/entities/transaction_record.dart';
 import '../../domain/repositories/transaction_repository.dart';
 
@@ -103,6 +104,9 @@ final class LocalTransactionRepository implements TransactionRepository {
               status: Value<String>(draft.status.name),
               savedQrId: Value<String?>(draft.savedQrId),
               platformId: Value<String?>(draft.platformId),
+              placeName: Value<String?>(draft.place?.name),
+              latitude: Value<double?>(draft.place?.latitude),
+              longitude: Value<double?>(draft.place?.longitude),
             ),
           );
       AppLogger.info(LogFlow.transactions, 'add transaction', <String, Object?>{...logData, 'id': id});
@@ -131,6 +135,9 @@ final class LocalTransactionRepository implements TransactionRepository {
           note: Value<String>(draft.note),
           title: Value<String>(draft.title),
           platformId: Value<String?>(draft.platformId),
+          placeName: Value<String?>(draft.place?.name),
+          latitude: Value<double?>(draft.place?.latitude),
+          longitude: Value<double?>(draft.place?.longitude),
           occurredAt: Value<DateTime>(draft.occurredAt),
           updatedAt: Value<DateTime>(DateTime.now()),
         ),
@@ -206,5 +213,6 @@ final class LocalTransactionRepository implements TransactionRepository {
         billPhotoPath: row.billPhotoPath,
         billThumbPath: row.billThumbPath,
         platformId: row.platformId,
+        place: TransactionPlace.of(row.placeName, row.latitude, row.longitude),
       );
 }

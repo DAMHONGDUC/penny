@@ -1,6 +1,7 @@
 import '../../../../core/firebase/cloud_write.dart';
 import '../../../../core/utils/month_utils.dart';
 import '../../../categories/domain/enums/category_enums.dart';
+import '../../domain/entities/transaction_place.dart';
 import '../../domain/entities/transaction_record.dart';
 
 /// `users/{uid}/transactions/{id}` ⇄ [TransactionRecord]; field names follow PLAN.md §3.
@@ -25,6 +26,9 @@ final class TransactionDoc {
   static const String billPhotoPath = 'billPhotoPath';
   static const String billThumbPath = 'billThumbPath';
   static const String platformId = 'platformId';
+  static const String placeName = 'placeName';
+  static const String latitude = 'latitude';
+  static const String longitude = 'longitude';
 
   static final DateTime _epoch = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -42,6 +46,9 @@ final class TransactionDoc {
         note: draft.note,
         title: draft.title,
         platformId: draft.platformId,
+        placeName: draft.place?.name,
+        latitude: draft.place?.latitude,
+        longitude: draft.place?.longitude,
         occurredAt: CloudTime.write(draft.occurredAt),
         updatedAt: CloudTime.write(now),
       };
@@ -73,6 +80,7 @@ final class TransactionDoc {
         billPhotoPath: data[billPhotoPath] as String?,
         billThumbPath: data[billThumbPath] as String?,
         platformId: data[platformId] as String?,
+        place: TransactionPlace.of(data[placeName] as String?, (data[latitude] as num?)?.toDouble(), (data[longitude] as num?)?.toDouble()),
       );
 
   static DateTime occurredOf(Map<String, Object?> data) => CloudTime.readOr(data[occurredAt], _epoch);

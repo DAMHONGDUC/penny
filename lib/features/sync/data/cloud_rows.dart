@@ -99,6 +99,9 @@ abstract final class CloudRows {
         TransactionDoc.billPhotoPath: row.billPhotoPath,
         TransactionDoc.billThumbPath: row.billThumbPath,
         TransactionDoc.platformId: row.platformId,
+        TransactionDoc.placeName: row.placeName,
+        TransactionDoc.latitude: row.latitude,
+        TransactionDoc.longitude: row.longitude,
       };
 
   static TransactionRow transactionRow(String id, Map<String, Object?> data) => TransactionRow(
@@ -122,6 +125,9 @@ abstract final class CloudRows {
         billPhotoPath: data[TransactionDoc.billPhotoPath] as String?,
         billThumbPath: data[TransactionDoc.billThumbPath] as String?,
         platformId: data[TransactionDoc.platformId] as String?,
+        placeName: data[TransactionDoc.placeName] as String?,
+        latitude: (data[TransactionDoc.latitude] as num?)?.toDouble(),
+        longitude: (data[TransactionDoc.longitude] as num?)?.toDouble(),
       );
 
   static Map<String, Object?> wallet(WalletRow row) => <String, Object?>{

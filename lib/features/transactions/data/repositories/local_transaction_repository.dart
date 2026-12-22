@@ -109,11 +109,11 @@ final class LocalTransactionRepository implements TransactionRepository {
               longitude: Value<double?>(draft.place?.longitude),
             ),
           );
-      AppLogger.info(LogFlow.transactions, 'transaction/add', <String, Object?>{...logData, 'id': id});
+      AppLogger.info(LogFlow.transactions, 'transaction/add', 'transaction added', <String, Object?>{...logData, 'id': id});
 
       return id;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.transactions, 'transaction/add', error, stackTrace, logData);
+      AppLogger.error(LogFlow.transactions, 'transaction/add', 'could not add the transaction', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -122,6 +122,7 @@ final class LocalTransactionRepository implements TransactionRepository {
   Future<void> update(String id, TransactionDraft draft) => _update(
         id,
         'update',
+        'transaction updated',
         LedgerTransactionsCompanion(
           monthKey: Value<String>(MonthUtils.keyOf(draft.occurredAt)),
           kind: Value<String>(draft.kind.name),
@@ -147,6 +148,7 @@ final class LocalTransactionRepository implements TransactionRepository {
   Future<void> confirm(String id) => _update(
         id,
         'confirm',
+        'transaction marked paid',
         LedgerTransactionsCompanion(status: Value<String>(TransactionStatus.paid.name), updatedAt: Value<DateTime>(DateTime.now())),
       );
 
@@ -154,6 +156,7 @@ final class LocalTransactionRepository implements TransactionRepository {
   Future<void> setBillPhoto(String id, {required String? photoPath, required String? thumbPath}) => _update(
         id,
         'setBillPhoto',
+        'bill photo of the transaction changed',
         LedgerTransactionsCompanion(
           billPhotoPath: Value<String?>(photoPath),
           billThumbPath: Value<String?>(thumbPath),
@@ -166,20 +169,20 @@ final class LocalTransactionRepository implements TransactionRepository {
     try {
       final int deleted = await (_db.delete(_db.ledgerTransactions)..where(($LedgerTransactionsTable t) => t.id.equals(id))).go();
 
-      AppLogger.info(LogFlow.transactions, 'transaction/delete', <String, Object?>{'id': id, 'deleted': deleted});
+      AppLogger.info(LogFlow.transactions, 'transaction/delete', 'transaction deleted', <String, Object?>{'id': id, 'deleted': deleted});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.transactions, 'transaction/delete', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.transactions, 'transaction/delete', 'could not delete the transaction', error, stackTrace, <String, Object?>{'id': id});
       rethrow;
     }
   }
 
-  Future<void> _update(String id, String action, LedgerTransactionsCompanion changes) async {
+  Future<void> _update(String id, String action, String message, LedgerTransactionsCompanion changes) async {
     try {
       final int updated = await (_db.update(_db.ledgerTransactions)..where(($LedgerTransactionsTable t) => t.id.equals(id))).write(changes);
 
-      AppLogger.info(LogFlow.transactions, 'transaction/$action', <String, Object?>{'id': id, 'updated': updated});
+      AppLogger.info(LogFlow.transactions, 'transaction/$action', message, <String, Object?>{'id': id, 'updated': updated});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.transactions, 'transaction/$action', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.transactions, 'transaction/$action', 'could not save the change to the transaction', error, stackTrace, <String, Object?>{'id': id});
       rethrow;
     }
   }

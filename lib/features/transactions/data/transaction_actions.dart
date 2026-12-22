@@ -43,7 +43,7 @@ final class TransactionActions {
   /// Saves an edit from the detail screen, then checks today's budget again.
   Future<void> update(TransactionRecord record, TransactionDraft draft, {required List<Category> categories, required AppLocalizations l10n}) async {
     await _transactions.update(record.id, draft);
-    AppLogger.info(LogFlow.transactions, 'transaction/edit', <String, Object?>{
+    AppLogger.info(LogFlow.transactions, 'transaction/edit', 'user edited the transaction', <String, Object?>{
       'id': record.id,
       'amount': '${record.amount}→${draft.amount}',
       'category': '${record.categoryId}→${draft.categoryId}',
@@ -65,7 +65,7 @@ final class TransactionActions {
       await _savedQrs.markPaid(savedQrId, MonthUtils.keyOf(record.occurredAt), amount: record.amount);
       await _reminders.reschedule(l10n);
     }
-    AppLogger.info(LogFlow.qr, 'pending/confirm', <String, Object?>{'id': record.id, 'savedQr': savedQrId});
+    AppLogger.info(LogFlow.qr, 'pending/confirm', 'pending payment confirmed as paid', <String, Object?>{'id': record.id, 'savedQr': savedQrId});
   }
 
   /// "Paid" on a bill reminder: records the saved amount as paid today and closes [period].
@@ -76,14 +76,14 @@ final class TransactionActions {
     final Category? category = categories.where((Category c) => c.id == bill?.categoryId).firstOrNull;
 
     if (bill == null || amount == null || amount <= 0 || category == null) {
-      AppLogger.info(LogFlow.fixedBills, 'notice/openApp', <String, Object?>{'id': savedQrId, 'found': bill != null, 'amount': amount});
+      AppLogger.special(LogFlow.fixedBills, 'notice/openApp', '"paid" tapped on a notification, the app has to finish it', <String, Object?>{'id': savedQrId, 'found': bill != null, 'amount': amount});
 
       return false;
     }
     final String? paid = bill.lastPaidPeriod;
 
     if (paid != null && paid.compareTo(period) >= 0) {
-      AppLogger.info(LogFlow.fixedBills, 'notice/alreadyPaid', <String, Object?>{'id': savedQrId, 'period': period});
+      AppLogger.special(LogFlow.fixedBills, 'notice/alreadyPaid', '"paid" tapped on a notification, but the period is already paid', <String, Object?>{'id': savedQrId, 'period': period});
 
       return true;
     }
@@ -107,7 +107,7 @@ final class TransactionActions {
     );
     await _savedQrs.markPaid(bill.id, period, amount: amount);
     await _reminders.reschedule(l10n);
-    AppLogger.info(LogFlow.fixedBills, 'notice/markPaid', <String, Object?>{'id': savedQrId, 'period': period, 'amount': amount});
+    AppLogger.info(LogFlow.fixedBills, 'notice/markPaid', 'fixed item paid from a notification', <String, Object?>{'id': savedQrId, 'period': period, 'amount': amount});
 
     return true;
   }
@@ -121,7 +121,7 @@ final class TransactionActions {
 
     await _savedQrs.markPaid(bill.id, period, amount: draft.amount);
     await _reminders.reschedule(l10n);
-    AppLogger.info(LogFlow.fixedBills, 'payment/payWithoutBank', <String, Object?>{'id': bill.id, 'period': period, 'amount': draft.amount, 'transaction': id});
+    AppLogger.info(LogFlow.fixedBills, 'payment/payWithoutBank', 'fixed item paid without opening a bank', <String, Object?>{'id': bill.id, 'period': period, 'amount': draft.amount, 'transaction': id});
 
     return id;
   }
@@ -134,7 +134,7 @@ final class TransactionActions {
     if (last != null) await delete(last);
     await _savedQrs.save(undone);
     await _reminders.reschedule(l10n);
-    AppLogger.info(LogFlow.fixedBills, 'payment/undo', <String, Object?>{
+    AppLogger.info(LogFlow.fixedBills, 'payment/undo', 'payment of the fixed item undone', <String, Object?>{
       'id': bill.id,
       'period': bill.lastPaidPeriod,
       'now': undone.lastPaidPeriod,
@@ -147,7 +147,7 @@ final class TransactionActions {
   /// "Not me": the pending payment never happened.
   Future<void> rejectPending(TransactionRecord record) async {
     await delete(record);
-    AppLogger.info(LogFlow.qr, 'pending/reject', <String, Object?>{'id': record.id});
+    AppLogger.info(LogFlow.qr, 'pending/reject', 'pending payment rejected and removed', <String, Object?>{'id': record.id});
   }
 
   Future<void> delete(TransactionRecord record) async {
@@ -168,7 +168,7 @@ final class TransactionActions {
       await _album.addOnce(data, record.occurredAt);
     } catch (error, stackTrace) {
       // The in-app copy is saved; a failed album copy never undoes it.
-      AppLogger.error(LogFlow.bills, 'album/copy', error, stackTrace, <String, Object?>{'transaction': record.id});
+      AppLogger.error(LogFlow.bills, 'album/copy', 'could not copy the bill photo to the album', error, stackTrace, <String, Object?>{'transaction': record.id});
     }
   }
 

@@ -48,7 +48,7 @@ class TransactionListFilterController extends Notifier<TransactionListFilter> {
   }
 
   void set(TransactionListFilter filter) {
-    AppLogger.info(LogFlow.transactions, 'list/filter', <String, Object?>{'groups': filter.activeGroups.map((TxFilterGroup g) => g.name).toList()});
+    AppLogger.info(LogFlow.transactions, 'list/filter', 'transaction list filter changed', <String, Object?>{'groups': filter.activeGroups.map((TxFilterGroup g) => g.name).toList()});
     state = filter;
   }
 
@@ -67,7 +67,7 @@ class RevealTransactionController extends Notifier<String?> {
 
   /// Shows [occurredAt]'s month with no filter, so the row is sure to be listed.
   void reveal(String id, DateTime occurredAt) {
-    AppLogger.info(LogFlow.transactions, 'list/reveal', <String, Object?>{'id': id, 'month': MonthUtils.keyOf(occurredAt)});
+    AppLogger.info(LogFlow.transactions, 'list/reveal', 'list scrolls to the new transaction and flashes it', <String, Object?>{'id': id, 'month': MonthUtils.keyOf(occurredAt)});
     ref.read(selectedMonthProvider.notifier).select(MonthUtils.keyOf(occurredAt));
     ref.read(transactionListFilterProvider.notifier).clear();
     state = id;

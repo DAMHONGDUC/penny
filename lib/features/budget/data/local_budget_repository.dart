@@ -62,9 +62,9 @@ final class LocalBudgetRepository implements BudgetRepository {
           await _db.into(_db.budgetExcludedCategories).insert(BudgetExcludedCategoriesCompanion.insert(categoryId: id));
         }
       });
-      AppLogger.info(LogFlow.budget, 'settings/save', logData);
+      AppLogger.info(LogFlow.budget, 'settings/save', 'budget saved', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.budget, 'settings/save', error, stackTrace, logData);
+      AppLogger.error(LogFlow.budget, 'settings/save', 'could not save the budget', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -79,7 +79,7 @@ final class LocalBudgetRepository implements BudgetRepository {
   @override
   Future<void> markSent(String dayKey, int threshold) async {
     await _db.into(_db.budgetAlerts).insert(BudgetAlertsCompanion.insert(dayKey: dayKey, threshold: threshold), mode: InsertMode.insertOrIgnore);
-    AppLogger.info(LogFlow.budget, 'alert/send', <String, Object?>{'day': dayKey, 'threshold': threshold});
+    AppLogger.special(LogFlow.budget, 'alert/send', 'budget warning sent', <String, Object?>{'day': dayKey, 'threshold': threshold});
   }
 
   BudgetSettings _toDomain(BudgetSettingsRow? row, List<BudgetExcludedCategoryRow> excluded) => BudgetSettings(

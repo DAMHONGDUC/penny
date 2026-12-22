@@ -305,7 +305,7 @@ class TransactionDetailScreen extends ConsumerWidget {
       await AppMotion.success();
       if (context.mounted) AppNotice(message: l10n.editSaved).show(context);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.transactions, 'edit transaction failed', error, stackTrace, <String, Object?>{'id': record.id});
+      AppLogger.error(LogFlow.transactions, 'transaction/edit', error, stackTrace, <String, Object?>{'id': record.id});
       await AppMotion.failure();
       if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     }
@@ -335,7 +335,7 @@ class TransactionDetailScreen extends ConsumerWidget {
       ref.invalidate(transactionProvider(id));
       await AppMotion.success();
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'attach photo failed', error, stackTrace, <String, Object?>{'transaction': record.id, 'source': source.name});
+      AppLogger.error(LogFlow.bills, 'photo/attach', error, stackTrace, <String, Object?>{'transaction': record.id, 'source': source.name});
       await AppMotion.failure();
       if (context.mounted) AppNotice(message: l10n.photoFailed, kind: AppNoticeKind.error).show(context);
     }

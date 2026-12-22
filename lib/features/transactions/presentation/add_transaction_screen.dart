@@ -106,7 +106,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (amount != null && amount > 0) _amount = amount;
     if (title.isNotEmpty) _title = title;
     if (amount != null || title.isNotEmpty) {
-      AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
+      AppLogger.info(LogFlow.transactions, 'transaction/openAddFromLink', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
     }
     if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
     unawaited(_suggest());
@@ -124,7 +124,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       await _suggest();
     } catch (error, stackTrace) {
       // Only the hints are lost; the screen still works without them.
-      AppLogger.error(LogFlow.transactions, 'category hints not loaded', error, stackTrace);
+      AppLogger.error(LogFlow.transactions, 'category/loadHints', error, stackTrace);
     }
   }
 
@@ -289,7 +289,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
       return true;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'bill photo not taken', error, stackTrace, <String, Object?>{'from': 'add'});
+      AppLogger.error(LogFlow.bills, 'photo/take', error, stackTrace, <String, Object?>{'from': 'add'});
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
 
       return false;

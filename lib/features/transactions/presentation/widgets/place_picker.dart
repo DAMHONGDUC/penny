@@ -96,10 +96,10 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
     try {
       final bool opened = await launchUrl(link, mode: LaunchMode.externalApplication);
 
-      AppLogger.info(LogFlow.transactions, 'open map', <String, Object?>{'opened': opened});
+      AppLogger.info(LogFlow.transactions, 'place/openMap', <String, Object?>{'opened': opened});
       if (!opened && mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.transactions, 'map not opened', error, stackTrace);
+      AppLogger.error(LogFlow.transactions, 'place/openMap', error, stackTrace);
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     }
   }

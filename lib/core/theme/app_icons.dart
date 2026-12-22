@@ -52,7 +52,6 @@ final class AppIcons {
   static const IconData copy = Icons.copy_rounded;
   static const IconData edit = Icons.edit_outlined;
   static const IconData budget = Icons.speed_rounded;
-  static const IconData drag = Icons.drag_handle_rounded;
   static const IconData moveEarlier = Icons.arrow_back_rounded;
   static const IconData moveLater = Icons.arrow_forward_rounded;
   static const IconData hidden = Icons.visibility_off_outlined;

@@ -16,6 +16,7 @@ import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v19.dart' as v19;
+import 'generated/schema_v22.dart' as v22;
 
 void main() {
   late SchemaVerifier verifier;
@@ -23,7 +24,7 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   // The app always migrates to its current version, so every older schema is checked against it.
-  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21]) {
+  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21, 22]) {
     test('v$from upgrades to exactly the current schema', () async {
       final InitializedSchema schema = await verifier.schemaAt(from);
       final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
@@ -366,6 +367,42 @@ void main() {
       ('pay', 'expense', 'other', 'Khác', 'spending', 'vcb'),
     ]);
     expect((await db.select(db.categoryTemplates).get()).map((CategoryTemplateRow c) => c.id), isNot(contains('card_payment')));
+    await db.close();
+  });
+
+  test('v22 to v23: the catch-all Khác becomes Chưa rõ; a name the user typed stays', () async {
+    final InitializedSchema schema = await verifier.schemaAt(22);
+    final v22.DatabaseAtV22 old = v22.DatabaseAtV22(schema.newConnection());
+
+    await old.into(old.categoryTemplates).insert(
+          v22.CategoryTemplatesCompanion.insert(id: 'other', name: 'Khác', iconKey: 'other', kind: 'expense', role: 'spending', sortOrder: 9, inDailyBudget: 1),
+        );
+    await old.into(old.categoryTemplates).insert(
+          v22.CategoryTemplatesCompanion.insert(id: 'other_income', name: 'Linh tinh', iconKey: 'other', kind: 'income', role: 'spending', sortOrder: 9, inDailyBudget: 1),
+        );
+    await old.into(old.monthCategories).insert(
+          v22.MonthCategoriesCompanion.insert(
+            monthKey: '2026-12',
+            id: 'other',
+            name: 'Khác',
+            iconKey: 'other',
+            kind: 'expense',
+            role: 'spending',
+            sortOrder: 9,
+            inDailyBudget: 1,
+          ),
+        );
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final Map<String, String> templates = <String, String>{
+      for (final CategoryTemplateRow c in await db.select(db.categoryTemplates).get()) c.id: c.name,
+    };
+    final List<MonthCategoryRow> month = await db.select(db.monthCategories).get();
+
+    expect(templates['other'], 'Chưa rõ');
+    expect(templates['other_income'], 'Linh tinh');
+    expect(month.single.name, 'Chưa rõ');
     await db.close();
   });
 }

@@ -1,21 +1,20 @@
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/month_utils.dart';
-import '../../../core/widgets/app_bottom_actions.dart';
+import '../../../core/widgets/app_floating_button.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_reorder.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/entities/category.dart';
@@ -38,10 +37,6 @@ class ManageCategoriesScreen extends ConsumerStatefulWidget {
 class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen> {
   CategoryKind _kind = CategoryKind.expense;
 
-  /// Edit mode, as on the iOS home screen: tiles wiggle, each has a hide (or show) button, and a tile moves as soon
-  /// as it is dragged. Entered with "Edit" or by holding a tile; left with "Done".
-  bool _editing = false;
-
   String get _monthKey => MonthUtils.currentKey();
 
   @override
@@ -57,64 +52,45 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         large: true,
         actions: <Widget>[
           // The grid has no section title: how it works sits behind the info icon beside the screen's title.
-          AppInfoButton(title: l10n.categoriesTitle, message: _editing ? l10n.categoriesEditHint : l10n.categoriesHint),
-          TextButton(
-            onPressed: () => setState(() => _editing = !_editing),
-            child: Text(_editing ? l10n.categoriesDone : l10n.commonEdit, style: AppTypography.bodyStrong(palette).copyWith(color: palette.primary)),
-          ),
+          AppInfoButton(title: l10n.categoriesTitle, message: l10n.categoriesHint),
+          // Restoring asks first; the add button floats, so nothing is left to pin at the bottom.
+          AppRoundButton(icon: AppIcons.restore, label: l10n.categoriesRestore, onTap: _restore),
         ],
       ),
-      bottomNavigationBar: AppBottomActions(
-        actions: <Widget>[
-          // Restoring is off while editing, as the grid's own controls are in use then.
-          if (!_editing) AppButton(label: l10n.categoriesRestore, variant: AppButtonVariant.secondary, icon: AppIcons.restore, onPressed: _restore),
-          // Short labels: the pair shares the row, and the screen already says these are categories.
-          AppButton(
-            label: l10n.addNewCategory,
-            icon: AppIcons.add,
-            onPressed: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
+      body: AppFloatingAdd(
+        label: l10n.catTitle,
+        onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    AppSegmented<CategoryKind>(
+                      segments: <AppSegment<CategoryKind>>[
+                        AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
+                        AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
+                      ],
+                      selected: _kind,
+                      onChanged: (CategoryKind kind) => setState(() => _kind = kind),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: _ManageGrid(categories: categories, onTap: (Category category) => _actions(categories, category), onReorder: _saveOrder),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  AppSegmented<CategoryKind>(
-                    segments: <AppSegment<CategoryKind>>[
-                      AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
-                      AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
-                    ],
-                    selected: _kind,
-                    onChanged: (CategoryKind kind) => setState(() {
-                      _kind = kind;
-                      _editing = false;
-                    }),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: _ReorderGrid(
-                categories: categories,
-                editing: _editing,
-                onEdit: () => setState(() => _editing = true),
-                onTap: (Category category) => _actions(categories, category),
-                onToggleHidden: (Category category) => _update(category.id, hidden: !category.hidden),
-                onReorder: _saveOrder,
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
 
-  Future<void> _saveOrder(List<String> ids) => _run(() => ref.read(categoryRepositoryProvider).reorder(monthKey: _monthKey, orderedIds: ids));
+  Future<void> _saveOrder(List<String> ids) => ref.read(categoryRepositoryProvider).reorder(monthKey: _monthKey, orderedIds: ids);
 
   /// A tile's actions; moving one place either way is the way to reorder without dragging (screen readers).
   Future<void> _actions(List<Category> categories, Category category) async {
@@ -132,7 +108,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         final List<String> ids = categories.map((Category c) => c.id).toList()..removeAt(index);
 
         ids.insert(action == _Action.earlier ? index - 1 : index + 1, category.id);
-        await _saveOrder(ids);
+        await _run(() => _saveOrder(ids));
       case null:
         break;
     }
@@ -175,337 +151,89 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   }
 }
 
-/// Shown categories five per row, then the hidden ones. A tap opens a tile's actions; holding one enters edit mode.
-/// In edit mode tiles wiggle, carry a hide or show button and move as soon as dragged; the order saves on drop.
-class _ReorderGrid extends StatefulWidget {
-  const _ReorderGrid({
-    required this.categories,
-    required this.editing,
-    required this.onEdit,
-    required this.onTap,
-    required this.onToggleHidden,
-    required this.onReorder,
-  });
+/// Shown categories five per row, then the hidden ones. A tap opens a tile's actions; holding a shown one moves it.
+class _ManageGrid extends StatelessWidget {
+  const _ManageGrid({required this.categories, required this.onTap, required this.onReorder});
 
   final List<Category> categories;
-  final bool editing;
-  final VoidCallback onEdit;
   final ValueChanged<Category> onTap;
-  final ValueChanged<Category> onToggleHidden;
-  final ValueChanged<List<String>> onReorder;
 
-  /// Half a wiggle; each tile tilts by at most [wiggleTurns] either way.
-  static const Duration wiggle = Duration(milliseconds: 140);
-  static const double wiggleTurns = 0.006;
-
-  @override
-  State<_ReorderGrid> createState() => _ReorderGridState();
-}
-
-class _ReorderGridState extends State<_ReorderGrid> with SingleTickerProviderStateMixin {
-  late final AnimationController _wiggle = AnimationController(vsync: this, duration: _ReorderGrid.wiggle, lowerBound: -1);
-
-  /// The order shown while a tile is lifted, and after a drop until the saved order comes back.
-  List<String>? _order;
-  String? _lifted;
-
-  /// Whether tiles move as soon as they are dragged. It follows edit mode, but only between drags: holding a tile
-  /// enters edit mode mid-drag, and swapping that tile's draggable then would drop the drag unsaved.
-  late bool _immediate = widget.editing;
-
-  @override
-  void didUpdateWidget(_ReorderGrid old) {
-    super.didUpdateWidget(old);
-    if (_lifted == null) {
-      _order = null;
-      _immediate = widget.editing;
-    }
-    _syncWiggle();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncWiggle();
-  }
-
-  @override
-  void dispose() {
-    _wiggle.dispose();
-    super.dispose();
-  }
-
-  /// Wiggles only in edit mode, and never when the system asks for less motion.
-  void _syncWiggle() {
-    final bool on = widget.editing && !MediaQuery.disableAnimationsOf(context);
-
-    if (on && !_wiggle.isAnimating) {
-      _wiggle.repeat(reverse: true);
-    } else if (!on && _wiggle.isAnimating) {
-      _wiggle
-        ..stop()
-        ..value = 0;
-    }
-  }
-
-  List<Category> get _shown => widget.categories.where((Category c) => !c.hidden).toList();
-
-  List<String> get _shownIds => _shown.map((Category c) => c.id).toList();
-
-  void _lift(String id) {
-    // Holding a tile into edit mode is felt firmly, once; lifting a tile already in edit mode only clicks.
-    if (widget.editing) {
-      AppMotion.selection();
-    } else {
-      AppMotion.hold();
-      widget.onEdit();
-    }
-    setState(() {
-      _order = _shownIds;
-      _lifted = id;
-    });
-  }
-
-  /// The lifted tile takes [target]'s place; the tiles between shift by one.
-  void _hover(String target) {
-    final List<String>? order = _order;
-    final String? lifted = _lifted;
-
-    if (order == null || lifted == null || lifted == target) return;
-    final int to = order.indexOf(target);
-
-    setState(() => order
-      ..remove(lifted)
-      ..insert(to, lifted));
-  }
-
-  void _drop() {
-    final List<String>? order = _order;
-
-    setState(() {
-      _lifted = null;
-      _immediate = widget.editing;
-    });
-    if (order != null && !listEquals(order, _shownIds)) {
-      // Hidden categories keep their places after the shown ones.
-      widget.onReorder(<String>[...order, ...widget.categories.where((Category c) => c.hidden).map((Category c) => c.id)]);
-    } else {
-      setState(() => _order = null);
-    }
-  }
-
-  /// In edit mode a tile moves as soon as dragged; otherwise holding it enters edit mode.
-  /// The key differs per mode, so switching builds a new gesture recognizer with the right timing.
-  Widget _draggable({required Category category, required BoxConstraints box, required Widget child}) {
-    final Widget feedback = SizedBox(
-      width: box.maxWidth,
-      height: box.maxHeight,
-      child: Material(type: MaterialType.transparency, child: Transform.scale(scale: 1.15, child: _ManageTile(category: category))),
-    );
-    final Widget left = Opacity(opacity: AppPalette.disabledOpacity / 2, child: _ManageTile(category: category));
-
-    if (_immediate) {
-      return Draggable<String>(
-        key: const ValueKey<bool>(true),
-        data: category.id,
-        onDragStarted: () => _lift(category.id),
-        onDragEnd: (DraggableDetails _) => _drop(),
-        feedback: feedback,
-        childWhenDragging: left,
-        child: child,
-      );
-    }
-
-    return LongPressDraggable<String>(
-      key: const ValueKey<bool>(false),
-      data: category.id,
-      onDragStarted: () => _lift(category.id),
-      onDragEnd: (DraggableDetails _) => _drop(),
-      feedback: feedback,
-      childWhenDragging: left,
-      child: child,
-    );
-  }
+  /// Saves every category's id in the new order; it throws when that fails.
+  final Future<void> Function(List<String> ids) onReorder;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    final Map<String, Category> byId = <String, Category>{for (final Category c in widget.categories) c.id: c};
-    final List<Category> shown = (_order ?? _shownIds).map((String id) => byId[id]).whereType<Category>().toList();
-    final List<Category> hidden = widget.categories.where((Category c) => c.hidden).toList();
+    final List<Category> shown = categories.where((Category c) => !c.hidden).toList();
+    final List<Category> hidden = categories.where((Category c) => c.hidden).toList();
 
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _Grid(
-            children: <Widget>[
-              for (final (int index, Category category) in shown.indexed)
-                LayoutBuilder(
-                  key: ValueKey<String>(category.id),
-                  builder: (BuildContext _, BoxConstraints box) => DragTarget<String>(
-                    onWillAcceptWithDetails: (DragTargetDetails<String> _) {
-                      _hover(category.id);
-
-                      return true;
-                    },
-                    builder: (BuildContext _, List<String?> _, List<dynamic> _) => _draggable(
-                      category: category,
-                      box: box,
-                      child: _Wiggle(
-                        animation: _wiggle,
-                        // Neighbours tilt opposite ways, as on iOS.
-                        direction: index.isEven ? 1 : -1,
-                        child: _ManageTile(
-                          category: category,
-                          onTap: () => widget.onTap(category),
-                          corner: widget.editing ? _CornerButton(hide: true, label: l10n.categoriesHide, onTap: () => widget.onToggleHidden(category)) : null,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+          AppReorderGrid<Category>(
+            items: shown,
+            idOf: (Category category) => category.id,
+            itemBuilder: (Category category) => _ManageTile(category: category, onTap: () => onTap(category)),
+            // Hidden categories keep their places after the shown ones.
+            onReorder: (List<Category> moved) => onReorder(<Category>[...moved, ...hidden].map((Category c) => c.id).toList()),
+            columns: CategoryGrid.columns,
+            tileExtent: CategoryGrid.tileExtent(context),
+            mainGap: AppSpacing.h12,
+            crossGap: AppSpacing.w4,
           ),
           if (hidden.isNotEmpty) ...<Widget>[
             SizedBox(height: AppSpacing.sectionGap),
-            AppSectionHeader(l10n.categoriesHiddenHeader),
+            AppSectionHeader(AppLocalizations.of(context).categoriesHiddenHeader),
             SizedBox(height: AppSpacing.h12),
-            _Grid(
+            GridView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: CategoryGrid.columns,
+                mainAxisSpacing: AppSpacing.h12,
+                crossAxisSpacing: AppSpacing.w4,
+                mainAxisExtent: CategoryGrid.tileExtent(context),
+              ),
               children: <Widget>[
-                for (final Category category in hidden)
-                  _ManageTile(
-                    key: ValueKey<String>(category.id),
-                    category: category,
-                    onTap: () => widget.onTap(category),
-                    corner: widget.editing ? _CornerButton(hide: false, label: l10n.categoriesShow, onTap: () => widget.onToggleHidden(category)) : null,
-                  ),
+                for (final Category category in hidden) _ManageTile(key: ValueKey<String>(category.id), category: category, onTap: () => onTap(category)),
               ],
             ),
           ],
-          SizedBox(height: AppSpacing.h16),
+          SizedBox(height: AppFloatingButton.clearance(context, overBar: false)),
         ],
       ),
     );
   }
 }
 
-/// Five per row, with the picker's spacing and tile shape.
-class _Grid extends StatelessWidget {
-  const _Grid({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => GridView(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        // The corner buttons reach past the first row's top edge.
-        clipBehavior: Clip.none,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: CategoryGrid.columns,
-          mainAxisSpacing: AppSpacing.h12,
-          crossAxisSpacing: AppSpacing.w4,
-          mainAxisExtent: CategoryGrid.tileExtent(context),
-        ),
-        children: children,
-      );
-}
-
-/// Tilts [child] back and forth with [animation], which runs from -1 to 1 only in edit mode.
-class _Wiggle extends StatelessWidget {
-  const _Wiggle({required this.animation, required this.direction, required this.child});
-
-  final Animation<double> animation;
-  final int direction;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: animation,
-        child: child,
-        builder: (BuildContext _, Widget? tile) => RotationTransition(
-          turns: AlwaysStoppedAnimation<double>(animation.value * direction * _ReorderGrid.wiggleTurns),
-          child: tile,
-        ),
-      );
-}
-
-/// A category as in the picker: its badge and name, with [corner] on the badge's top-left in edit mode.
-/// A hidden one is faded.
+/// A category as in the picker: its badge and name. A hidden one is faded.
 class _ManageTile extends StatelessWidget {
-  const _ManageTile({super.key, required this.category, this.onTap, this.corner});
+  const _ManageTile({super.key, required this.category, required this.onTap});
 
   final Category category;
-  final VoidCallback? onTap;
-  final Widget? corner;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Semantics(
-          button: true,
-          label: category.hidden ? '${category.name}, ${l10n.categoriesHidden}' : category.name,
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Opacity(
-              opacity: category.hidden ? AppPalette.disabledOpacity : 1,
-              child: Column(
-                children: <Widget>[
-                  CategoryBadge(iconKey: category.iconKey, tone: category.tone),
-                  SizedBox(height: AppSpacing.h4),
-                  Text(category.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
-                ],
-              ),
-            ),
-          ),
-        ),
-        // Outside the badge's top-left corner, as on the iOS home screen.
-        if (corner case final Widget button) Positioned(top: -AppSpacing.h12, left: -AppSpacing.w8, child: button),
-      ],
-    );
-  }
-}
-
-/// The round button on a tile in edit mode: minus hides the category, plus shows it again.
-class _CornerButton extends StatelessWidget {
-  const _CornerButton({required this.hide, required this.label, required this.onTap});
-
-  final bool hide;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-
     return Semantics(
       button: true,
-      label: label,
+      label: category.hidden ? '${category.name}, ${l10n.categoriesHidden}' : category.name,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          AppMotion.selection();
-          onTap();
-        },
-        // The visible circle is small; the padding keeps the target finger-sized.
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.w4),
-          child: Container(
-            width: AppSpacing.w24,
-            height: AppSpacing.w24,
-            decoration: BoxDecoration(color: hide ? palette.muted : palette.income, shape: BoxShape.circle, border: Border.all(color: palette.surface, width: 2)),
-            child: Center(child: AppIcon(hide ? AppIcons.remove : AppIcons.add, size: AppIconSize.small, color: palette.surface)),
+        onTap: onTap,
+        child: Opacity(
+          opacity: category.hidden ? AppPalette.disabledOpacity : 1,
+          child: Column(
+            children: <Widget>[
+              CategoryBadge(iconKey: category.iconKey, tone: category.tone),
+              SizedBox(height: AppSpacing.h4),
+              Text(category.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
+            ],
           ),
         ),
       ),

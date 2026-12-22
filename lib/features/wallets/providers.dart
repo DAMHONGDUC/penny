@@ -34,3 +34,23 @@ final class DefaultWalletController extends Notifier<String?> {
     }
   }
 }
+
+final NotifierProvider<LastWalletController, String?> lastWalletProvider = NotifierProvider<LastWalletController, String?>(LastWalletController.new);
+
+/// The source the user picked last in a wallet sheet; recording starts on it, ahead of the default.
+final class LastWalletController extends Notifier<String?> {
+  @override
+  String? build() => ref.read(preferencesProvider).getString(PreferenceKeys.lastWallet);
+
+  Future<void> remember(String id) async {
+    if (id == state) return;
+    state = id;
+    try {
+      final bool saved = await ref.read(preferencesProvider).setString(PreferenceKeys.lastWallet, id);
+      AppLogger.info(LogFlow.wallets, 'last wallet', <String, Object?>{'id': id, 'saved': saved});
+    } catch (error, stackTrace) {
+      // Kept for this run; the next launch starts on the default again.
+      AppLogger.error(LogFlow.wallets, 'last wallet not saved', error, stackTrace, <String, Object?>{'id': id});
+    }
+  }
+}

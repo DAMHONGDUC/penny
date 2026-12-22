@@ -28,10 +28,6 @@
   "@currencySuffix": {
     "description": "Currency after an amount"
   },
-  "storageLocalTitle": "Dữ liệu trên máy",
-  "@storageLocalTitle": {
-    "description": "Local-only option title"
-  },
   "storageSignInTitle": "Đăng nhập để đồng bộ",
   "@storageSignInTitle": {
     "description": "Sheet title after choosing cloud mode"
@@ -148,15 +144,6 @@
   "addAmountMissing": "Nhập số tiền",
   "@addAmountMissing": {
     "description": "Validation"
-  },
-  "amountMax": "Tối đa {max}đ",
-  "@amountMax": {
-    "description": "Under an amount title, outside its card: the most an amount can be",
-    "placeholders": {
-      "max": {
-        "type": "String"
-      }
-    }
   },
   "addCategoryMissing": "Chọn một danh mục",
   "@addCategoryMissing": {
@@ -303,18 +290,6 @@
       }
     }
   },
-  "settingsStorageBody": "Sao lưu thành file mã hoá, cất ở nơi bạn chọn",
-  "@settingsStorageBody": {
-    "description": "Under the storage mode in Settings"
-  },
-  "settingsBackup": "Sao lưu",
-  "@settingsBackup": {
-    "description": "Backup button"
-  },
-  "settingsRestore": "Khôi phục",
-  "@settingsRestore": {
-    "description": "Restore button"
-  },
   "settingsPreferences": "Tuỳ chỉnh",
   "@settingsPreferences": {
     "description": "Settings section header over Face ID, appearance and language"
@@ -368,7 +343,7 @@
   "@deleteAllTitle": {
     "description": "Confirm title"
   },
-  "deleteAllBody": "Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn có bản sao lưu.",
+  "deleteAllBody": "Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.",
   "@deleteAllBody": {
     "description": "Confirm body"
   },
@@ -408,59 +383,6 @@
   "@deleteAccountWrong": {
     "description": "Notice when another account signed in"
   },
-  "backupPasswordTitle": "Đặt mật khẩu cho bản sao lưu",
-  "@backupPasswordTitle": {
-    "description": "Export sheet title"
-  },
-  "backupPasswordBody": "Cần mật khẩu này để khôi phục. Penny không lưu lại và không lấy lại được.",
-  "@backupPasswordBody": {
-    "description": "Export sheet body"
-  },
-  "backupPasswordHint": "Mật khẩu (ít nhất 8 ký tự)",
-  "@backupPasswordHint": {
-    "description": "Password field hint"
-  },
-  "backupPasswordShort": "Cần ít nhất 8 ký tự",
-  "@backupPasswordShort": {
-    "description": "Validation"
-  },
-  "backupExport": "Tạo bản sao lưu",
-  "@backupExport": {
-    "description": "Export sheet button"
-  },
-  "restorePasswordTitle": "Nhập mật khẩu bản sao lưu",
-  "@restorePasswordTitle": {
-    "description": "Restore sheet title"
-  },
-  "restoreWarning": "Dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu trong bản sao lưu.",
-  "@restoreWarning": {
-    "description": "Restore sheet body"
-  },
-  "backupDone": "Đã tạo bản sao lưu",
-  "@backupDone": {
-    "description": "After export"
-  },
-  "restoreDone": "Đã khôi phục {count} giao dịch",
-  "@restoreDone": {
-    "description": "After restore",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "backupWrongPassword": "Sai mật khẩu",
-  "@backupWrongPassword": {
-    "description": "Restore failed: password"
-  },
-  "backupInvalid": "Tệp này không phải bản sao lưu Penny",
-  "@backupInvalid": {
-    "description": "Restore failed: file"
-  },
-  "backupFailed": "Chưa xong. Thử lại.",
-  "@backupFailed": {
-    "description": "Backup or restore failed"
-  },
   "settingsLanguage": "Ngôn ngữ",
   "@settingsLanguage": {
     "description": "Settings row label"
@@ -497,11 +419,11 @@
   "@scanTitle": {
     "description": "QR scan screen title"
   },
-  "accountTitle": "Sao lưu & đồng bộ",
+  "accountTitle": "Đồng bộ đám mây",
   "@accountTitle": {
     "description": "Settings account card title when signed out."
   },
-  "accountSignedOutBody": "Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để tự sao lưu, đồng bộ và dùng trên máy khác.",
+  "accountSignedOutBody": "Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để đồng bộ lên đám mây và dùng trên máy khác.",
   "@accountSignedOutBody": {
     "description": "Settings account card line when signed out."
   },
@@ -1068,7 +990,7 @@
   "@categoriesTitle": {
     "description": "Manage categories title"
   },
-  "categoriesHint": "Chạm để sửa. Bấm Sửa hoặc giữ một danh mục để ẩn và đổi thứ tự. Thay đổi áp dụng từ tháng này.",
+  "categoriesHint": "Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.",
   "@categoriesHint": {
     "description": "Manage categories hint"
   },
@@ -1184,7 +1106,7 @@
   "@exportFormat": {
     "description": "Section header"
   },
-  "exportWarning": "Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.",
+  "exportWarning": "Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, đăng nhập và đồng bộ.",
   "@exportWarning": {
     "description": "Unencrypted warning"
   },
@@ -1309,23 +1231,6 @@
   "@pendingShareHint": {
     "description": "Pending screen footer"
   },
-  "settingsLastBackup": "Sao lưu gần nhất",
-  "@settingsLastBackup": {
-    "description": "Settings storage card"
-  },
-  "settingsLastBackupNever": "Chưa sao lưu lần nào",
-  "@settingsLastBackupNever": {
-    "description": "Settings storage card when no backup was made on this device"
-  },
-  "settingsLastBackupAgo": "{days, plural, =0{Hôm nay} =1{Hôm qua} other{{days} ngày trước}}",
-  "@settingsLastBackupAgo": {
-    "description": "Age of the last backup",
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "budgetDailyMax": "Số tiền mỗi ngày",
   "@budgetDailyMax": {
     "description": "Budget screen: label over the big amount"
@@ -1390,14 +1295,6 @@
   "@exportPdfBody": {
     "description": "Export format option"
   },
-  "exportBackupTitle": "Sao lưu đầy đủ (.penny)",
-  "@exportBackupTitle": {
-    "description": "Export format option"
-  },
-  "exportBackupBody": "Mã hoá bằng mật khẩu, nhập lại được",
-  "@exportBackupBody": {
-    "description": "Export format option"
-  },
   "exportWhereHint": "Chọn nơi lưu: Tệp, Google Drive, AirDrop…",
   "@exportWhereHint": {
     "description": "Under the export button"
@@ -1445,6 +1342,15 @@
   "filterButtonActive": "Bộ lọc, {count} đang bật",
   "@filterButtonActive": {
     "description": "Filter button label for screen readers when some are on",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterButtonCount": "Bộ lọc · {count}",
+  "@filterButtonCount": {
+    "description": "The filter chip when some groups are on: its name and how many",
     "placeholders": {
       "count": {
         "type": "int"
@@ -1719,6 +1625,8 @@
     "description": "Calendar arrow tooltip"
   },
   "rangeApply": "Áp dụng",
+  "rangeStartMissing": "Chọn ít nhất một ngày",
+  "@rangeStartMissing": {"description": "Under the range picker when Apply is tapped with no day picked"},
   "@rangeApply": {
     "description": "Range sheet confirm button"
   },
@@ -1845,12 +1753,10 @@
     }
   },
   "settingsOsBackup": "Đưa vào bản sao lưu iPhone",
+  "settingsOsBackupInfo": "Bật: mỗi khi iPhone tự sao lưu (iCloud Backup trong Cài đặt iOS, hoặc sao lưu qua máy tính), dữ liệu Penny được chép kèm. Penny không tự tải gì lên.\n\nLấy lại: chỉ khi khôi phục cả iPhone, ví dụ lúc cài máy mới từ bản sao lưu đó.\n\nKhác đồng bộ: đồng bộ cần đăng nhập, chạy mỗi 6 giờ và dùng được trên nhiều máy.\n\nTắt (mặc định): dữ liệu chỉ nằm trên máy này, và trên đám mây nếu bạn đồng bộ.",
+  "@settingsOsBackupInfo": {"description": "Sheet explaining what the iPhone backup switch does"},
   "@settingsOsBackup": {
     "description": "Settings switch: let iCloud/computer backups carry Penny's data"
-  },
-  "settingsOsBackupBody": "Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.",
-  "@settingsOsBackupBody": {
-    "description": "Under the OS backup switch"
   },
   "billActionPayNow": "Trả ngay",
   "@billActionPayNow": {
@@ -1876,10 +1782,8 @@
   "@settingsBillAlbum": {
     "description": "Settings switch: copy bill photos into a Penny album in Photos"
   },
-  "settingsBillAlbumBody": "Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.",
-  "@settingsBillAlbumBody": {
-    "description": "Under the Penny album switch"
-  },
+  "settingsBillAlbumInfo": "Bật: mỗi ảnh hoá đơn bạn chụp hoặc chọn được chép thêm vào album \"Penny\" trong ứng dụng Ảnh. Cần quyền truy cập Ảnh.\n\nẢnh trong album thuộc thư viện Ảnh: nếu bật iCloud Ảnh, iOS có thể tải chúng lên iCloud, và xoá giao dịch không xoá ảnh trong album.\n\nTắt (mặc định): ảnh hoá đơn chỉ nằm trong Penny, và trên đám mây nếu bạn đồng bộ.",
+  "@settingsBillAlbumInfo": {"description": "Sheet explaining what the bill album switch does"},
   "receiptFromPhoto": "Khớp bằng biên lai",
   "@receiptFromPhoto": {
     "description": "Pending screen: pick a receipt screenshot to confirm a payment"
@@ -2366,29 +2270,13 @@
       }
     }
   },
-  "categoriesDone": "Xong",
-  "@categoriesDone": {
-    "description": "Manage categories: leaves edit mode"
-  },
-  "categoriesEditHint": "Kéo để đổi thứ tự. Nút trừ ẩn danh mục, nút cộng hiện lại.",
-  "@categoriesEditHint": {
-    "description": "Manage categories: hint in edit mode"
-  },
   "categoriesHiddenHeader": "ĐÃ ẨN",
   "@categoriesHiddenHeader": {
     "description": "Manage categories: header over hidden categories"
   },
-  "walletsReorderHint": "Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.",
+  "walletsReorderHint": "Nhấn giữ một nguồn rồi kéo để đổi thứ tự xuất hiện.",
   "@walletsReorderHint": {
     "description": "Payment sources: how to reorder them"
-  },
-  "walletsEditHint": "Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.",
-  "@walletsEditHint": {
-    "description": "Payment sources: hint in edit mode"
-  },
-  "walletsDragHandle": "Kéo để đổi thứ tự",
-  "@walletsDragHandle": {
-    "description": "Payment sources: label of a row's drag handle"
   },
   "walletsCreditHeader": "Tín dụng",
   "@walletsCreditHeader": {
@@ -2774,8 +2662,10 @@
   "seedCategoryInvest": "Đầu tư",
   "@seedCategoryInvest": {"description": "A default category name, stored when the app seeds its data"},
   "@seedCategoryCardPayment": {"description": "A default category name, stored when the app seeds its data"},
-  "seedCategoryOther": "Khác",
+  "seedCategoryOther": "Chưa rõ",
   "@seedCategoryOther": {"description": "A default category name, stored when the app seeds its data"},
+  "seedCategoryOtherOld": "Khác",
+  "@seedCategoryOtherOld": {"description": "The catch-all name seeded before v23, renamed on upgrade unless the user changed it"},
   "seedCategorySalary": "Lương",
   "@seedCategorySalary": {"description": "A default category name, stored when the app seeds its data"},
   "seedCategoryBonus": "Thưởng",
@@ -2784,7 +2674,7 @@
   "@seedCategorySelling": {"description": "A default category name, stored when the app seeds its data"},
   "seedCategoryFreelance": "Freelancer",
   "@seedCategoryFreelance": {"description": "A default category name, stored when the app seeds its data"},
-  "seedCategoryOtherIncome": "Khác",
+  "seedCategoryOtherIncome": "Chưa rõ",
   "@seedCategoryOtherIncome": {"description": "A default category name, stored when the app seeds its data"},
   "seedBillSalary": "Tiền lương",
   "@seedBillSalary": {"description": "The seeded fixed income"},
@@ -2854,8 +2744,6 @@
   "@fixedExpenseListTitle": {"description": "Title of the card listing fixed expenses"},
   "fixedIncomeListTitle": "Khoản thu cố định",
   "@fixedIncomeListTitle": {"description": "Title of the card listing fixed incomes"},
-  "fixedReorderHint": "Bấm Sửa hoặc giữ một khoản để đổi thứ tự.",
-  "@fixedReorderHint": {"description": "Fixed items list: how to reorder them"},
-  "fixedReorderEditHint": "Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.",
-  "@fixedReorderEditHint": {"description": "Fixed items list in edit mode: how dragging works"}
+  "fixedReorderHint": "Nhấn giữ một khoản rồi kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.",
+  "@fixedReorderHint": {"description": "Fixed items list: how to reorder them"}
 }

@@ -156,12 +156,12 @@ void main() {
     await app.open(tester, AppRoutes.fixedBills);
     expect(find.text('Thu chi cố định'), findsWidgets);
     expect(find.textContaining('Lưu tiền nhà'), findsOneWidget);
-    expect(find.text('Thêm khoản chi cố định'), findsOneWidget);
+    expect(find.bySemanticsLabel('Thêm khoản chi cố định'), findsOneWidget);
     // The Thu tab lists the incomes, with its own way to add one.
     await tester.tap(find.text('Thu'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Lưu lương'), findsOneWidget);
-    expect(find.text('Thêm khoản thu cố định'), findsOneWidget);
+    expect(find.bySemanticsLabel('Thêm khoản thu cố định'), findsOneWidget);
     await app.close(tester);
   });
 

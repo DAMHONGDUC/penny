@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport, ScrollCacheExtent;
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,15 +13,14 @@ import '../../../core/widgets/app_refresh.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/widgets/app_controls.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../bills/presentation/bills_screen.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_list_filter.dart';
 import '../providers.dart';
@@ -28,9 +30,7 @@ import 'widgets/range_label.dart';
 import 'widgets/transaction_filter_sheet.dart';
 import 'widgets/transaction_tile.dart';
 
-enum TransactionsView { list, bills }
-
-/// Transactions tab (15): the month as a list, or its bills as photos; search at the top.
+/// Transactions tab (15): the month as a list under one chip row; bills and search open from the title row.
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
@@ -39,87 +39,168 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  TransactionsView _view = TransactionsView.list;
+  /// How far past the screen rows are built while a reveal looks for its row, so a lazy list still builds it.
+  static const double _revealCache = 100000;
+
+  /// How long a reveal waits for its row to be listed before it gives up.
+  static const Duration _revealWait = Duration(seconds: 3);
+
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _pinnedKey = GlobalKey();
+  final GlobalKey _titleKey = GlobalKey();
+  final GlobalKey _revealKey = GlobalKey();
+
+  /// The row being brought to the top, and whether it has arrived and flashes.
+  String? _revealId;
+  bool _flash = false;
+  Timer? _giveUp;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+    // A reveal set before this tab was ever built.
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) => _take(ref.read(revealTransactionProvider)));
+  }
+
+  @override
+  void dispose() {
+    _giveUp?.cancel();
+    _scroll.dispose();
+    _stuck.dispose();
+    super.dispose();
+  }
+
+  void _take(String? id) {
+    if (id == null || !mounted) return;
+    ref.read(revealTransactionProvider.notifier).consume();
+    setState(() {
+      _revealId = id;
+      _flash = false;
+    });
+    _giveUp?.cancel();
+    _giveUp = Timer(_revealWait, () {
+      if (mounted && !_flash) setState(() => _revealId = null);
+    });
+    _seek();
+  }
+
+  /// After the frame, scrolls the row to just under the pinned header; until it is listed, the next list change tries again.
+  void _seek() => WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        final RenderObject? box = _revealKey.currentContext?.findRenderObject();
+
+        if (!mounted || _revealId == null || _flash || box == null || !_scroll.hasClients) return;
+        final ScrollPosition position = _scroll.position;
+        final double pinned = _pinnedKey.currentContext?.size?.height ?? 0;
+        final double target = RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset - pinned;
+        // Scrolling up brings the floating title back over the top, so the row stops under it too.
+        final double title = target < position.pixels ? _titleKey.currentContext?.size?.height ?? 0 : 0;
+        final double to = (target - title).clamp(position.minScrollExtent, position.maxScrollExtent);
+
+        _giveUp?.cancel();
+        unawaited(_scroll.animateTo(to, duration: AppMotion.of(context, AppMotion.slow), curve: AppMotion.enter).then((void _) {
+          if (mounted) setState(() => _flash = true);
+        }));
+      });
+
+  /// The chip row is pinned with rows scrolling under it: the title above it has scrolled away. Read on scroll, never in build.
+  final ValueNotifier<bool> _stuck = ValueNotifier<bool>(false);
+
+  void _onScroll() {
+    final double title = _titleKey.currentContext?.size?.height ?? 0;
+
+    _stuck.value = _scroll.offset > title;
+  }
+
+  void _revealed() {
+    if (!mounted) return;
+    setState(() {
+      _revealId = null;
+      _flash = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    // A plus floating at the bottom right opens manual entry, the same screen as Home's "Manual".
-    return Stack(
-      children: <Widget>[
-        SafeArea(
-          bottom: false,
-          child: AppRefresh(
-            screen: 'transactions',
-            providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
-            child: CustomScrollView(
-              physics: AppRefresh.physics,
-              slivers: <Widget>[
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
+    ref.listen<String?>(revealTransactionProvider, (String? _, String? id) => _take(id));
+    ref.listen<AsyncValue<List<TransactionRecord>>>(listedTransactionsProvider, (AsyncValue<List<TransactionRecord>>? _, AsyncValue<List<TransactionRecord>> _) => _seek());
+
+    // A plus floating at the bottom right opens manual entry, the same screen as Home's "Add" tile.
+    return AppFloatingAdd(
+      label: l10n.homeQuickManual,
+      onAdd: () => context.push(AppRoutes.add),
+      overBar: true,
+      child: SafeArea(
+        bottom: false,
+        child: AppRefresh(
+          screen: 'transactions',
+          providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
+          child: CustomScrollView(
+            controller: _scroll,
+            scrollCacheExtent: _revealId != null && !_flash ? const ScrollCacheExtent.pixels(_revealCache) : null,
+            physics: AppRefresh.physics,
+            slivers: <Widget>[
+              // The title row scrolls away with the list and floats back on a small scroll up, above the pinned chips.
+              SliverFloatingHeader(
+                child: ColoredBox(
+                  key: _titleKey,
+                  color: palette.background,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
+                    child: Row(
                       children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
-                            AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
-                          ],
-                        ),
+                        Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
+                        // The bill photos open on a screen of their own.
+                        AppRoundButton(icon: AppIcons.receipt, label: l10n.txBills, onTap: () => context.push(AppRoutes.bills)),
+                        AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
                       ],
                     ),
                   ),
                 ),
-                // The list / bills switch, then the filter button with one chip per filter group, stay on top while the month scrolls under them.
-                PinnedHeaderSliver(
-                  child: ColoredBox(
-                    color: palette.background,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          AppSegmented<TransactionsView>(
-                            segments: <AppSegment<TransactionsView>>[
-                              AppSegment<TransactionsView>(TransactionsView.list, l10n.txList),
-                              AppSegment<TransactionsView>(TransactionsView.bills, l10n.txBills),
-                            ],
-                            selected: _view,
-                            onChanged: (TransactionsView view) => setState(() => _view = view),
-                          ),
-                          SizedBox(height: AppSpacing.h8),
-                          const _FilterRow(),
-                        ],
-                      ),
+              ),
+              // The one chip row stays on top while the month scrolls under it, with a hairline once something is under it.
+              PinnedHeaderSliver(
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _stuck,
+                  builder: (BuildContext _, bool stuck, Widget? row) => DecoratedBox(
+                    key: _pinnedKey,
+                    decoration: BoxDecoration(
+                      color: palette.background,
+                      border: Border(bottom: BorderSide(color: stuck ? palette.line : palette.background, width: AppSpacing.hairline)),
                     ),
+                    child: row,
                   ),
+                  child: Padding(padding: EdgeInsets.only(top: AppSpacing.h8, bottom: AppSpacing.h4), child: const _FilterRow()),
                 ),
-                // No month title: the Date chip names the month or the range on show.
-                // The list keeps no side gutter here: its day bands span the width, and its rows pad themselves.
-                SliverPadding(
-                  padding: _view == TransactionsView.list
-                      ? EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context))
-                      : EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h4, AppSpacing.gutter, AppFloatingButton.clearance(context)),
-                  sliver: _view == TransactionsView.list ? const _MonthList() : BillsGrid(filter: ref.watch(transactionListFilterProvider)),
-                ),
-              ],
-            ),
+              ),
+              // No month title: the Date chip names the month or the range on show.
+              // The list keeps no side gutter here: its day titles and rows carry the gutter inside, so their ink spans the width.
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context)),
+                sliver: _MonthList(revealId: _revealId, revealKey: _revealKey, flash: _flash, onRevealed: _revealed),
+              ),
+            ],
           ),
         ),
-        Positioned(
-          right: AppSpacing.navInset,
-          bottom: AppFloatingButton.bottom(context),
-          child: AppFloatingButton(icon: AppIcons.add, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add)),
-        ),
-      ],
+      ),
     );
   }
 }
 
 class _MonthList extends ConsumerWidget {
-  const _MonthList();
+  const _MonthList({required this.revealId, required this.revealKey, required this.flash, required this.onRevealed});
+
+  /// The row a reveal brings to the top; it carries [revealKey] and flashes once [flash] turns on.
+  final String? revealId;
+  final GlobalKey revealKey;
+  final bool flash;
+  final VoidCallback onRevealed;
+
+  /// The gap above and below a day's title.
+  static double get _headerGap => AppSpacing.h8;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,77 +213,70 @@ class _MonthList extends ConsumerWidget {
 
     final EdgeInsets gutter = EdgeInsets.symmetric(horizontal: AppSpacing.gutter);
 
-    if (records.hasValue && all.isNotEmpty && items.isEmpty) return SliverToBoxAdapter(child: Padding(padding: gutter, child: const _NoMatch()));
+    // Either empty sits in the middle of the area the list would fill.
+    if (records.hasValue && all.isNotEmpty && items.isEmpty) return const _NoMatch();
     if (records.hasValue && items.isEmpty) {
-      return SliverToBoxAdapter(child: Padding(padding: gutter, child: AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody)));
+      return AppEmptyFill(empty: AppEmptyState(title: l10n.homeEmptyTitle, body: l10n.homeEmptyBody));
     }
 
-    // Sorted by date, each day is a section under its own title; sorted by amount, days interleave, so the rows stay one run.
+    // Sorted by date, each day is a section under its own title and total; sorted by amount, days interleave, so the rows stay one section.
     final bool byDay = filter.sort == TxSort.newest || filter.sort == TxSort.oldest;
-    final List<Object> rows = byDay ? _rows(items) : items;
+    final List<_DaySection> sections = byDay ? _DaySection.group(items) : <_DaySection>[_DaySection(null, items)];
 
     return SliverList.builder(
-      itemCount: rows.length,
+      itemCount: sections.length,
       itemBuilder: (BuildContext context, int index) {
-        final Object row = rows[index];
+        final _DaySection section = sections[index];
 
-        if (row is DateTime) {
-          return Padding(
-            padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.h8),
-            child: AppDayHeader(day: row),
-          );
-        }
-
-        final TransactionRecord record = row as TransactionRecord;
-
-        return Column(
-          children: <Widget>[
-            // A short hairline under the text, never under the icon, parts rows of one day.
-            if (index > 0 && rows[index - 1] is TransactionRecord)
-              Padding(padding: EdgeInsets.only(right: AppSpacing.gutter), child: AppDivider(indent: AppSpacing.gutter + TransactionTile.textIndent)),
-            Dismissible(
-              key: ValueKey<String>(record.id),
-              direction: DismissDirection.endToStart,
-              background: ColoredBox(
-                color: palette.danger,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
-                ),
-              ),
-              // The row goes only once the delete landed; on failure it stays where it was.
-              confirmDismiss: (DismissDirection _) => _delete(context, ref, record),
-              child: Padding(
-                padding: gutter,
-                child: TransactionTile(
-                  record: record,
-                  onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
-                ),
-              ),
-            ),
-          ],
+        // The same gap above and below a day's title, so neither row's press and hover ink touches it.
+        return Padding(
+          padding: EdgeInsets.only(top: index == 0 ? 0 : _headerGap),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (section.day case final DateTime day) ...<Widget>[
+                AppDayHeader(day: day, trailing: _DayTotal(net: section.net)),
+                SizedBox(height: _headerGap),
+              ],
+              for (int i = 0; i < section.records.length; i++) ...<Widget>[
+                // A short hairline under the text, never under the icon, parts rows of one day.
+                if (i > 0) Padding(padding: EdgeInsets.only(right: AppSpacing.gutter), child: AppDivider(indent: AppSpacing.gutter + TransactionTile.textIndent)),
+                _row(context, ref, palette, gutter, section.records[i]),
+              ],
+            ],
+          ),
         );
       },
     );
   }
 
-  /// A day (a [DateTime]) before each run of records that share it; the records come already sorted by date.
-  static List<Object> _rows(List<TransactionRecord> records) {
-    final List<Object> rows = <Object>[];
-    DateTime? day;
+  Widget _row(BuildContext context, WidgetRef ref, AppPalette palette, EdgeInsets gutter, TransactionRecord record) {
+    final Widget row = _dismissible(context, ref, palette, gutter, record);
 
-    for (final TransactionRecord record in records) {
-      final DateTime at = record.occurredAt;
+    if (record.id != revealId) return row;
 
-      if (day == null || !DateUtils.isSameDay(day, at)) {
-        day = DateUtils.dateOnly(at);
-        rows.add(day);
-      }
-      rows.add(record);
-    }
-
-    return rows;
+    return KeyedSubtree(key: revealKey, child: _RevealFlash(play: flash, onDone: onRevealed, child: row));
   }
+
+  Widget _dismissible(BuildContext context, WidgetRef ref, AppPalette palette, EdgeInsets gutter, TransactionRecord record) => Dismissible(
+        key: ValueKey<String>(record.id),
+        direction: DismissDirection.endToStart,
+        background: ColoredBox(
+          color: palette.danger,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
+          ),
+        ),
+        // The row goes only once the delete landed; on failure it stays where it was.
+        confirmDismiss: (DismissDirection _) => _delete(context, ref, record),
+        // The gutter sits inside the tile, so its press and hover ink span the width.
+        child: TransactionTile(
+          record: record,
+          padding: gutter,
+          onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
+        ),
+      );
 
   Future<bool> _delete(BuildContext context, WidgetRef ref, TransactionRecord record) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -222,57 +296,125 @@ class _MonthList extends ConsumerWidget {
   }
 }
 
+/// One day's records under its title, or with no [day] the rows of an amount sort, which keep no title.
+class _DaySection {
+  const _DaySection(this.day, this.records);
+
+  final DateTime? day;
+  final List<TransactionRecord> records;
+
+  /// Money in less money out over the day's records.
+  int get net => records.fold<int>(0, (int sum, TransactionRecord r) => r.isIncome ? sum + r.amount : sum - r.amount);
+
+  /// A section per run of records that share a day; the records come already sorted by date.
+  static List<_DaySection> group(List<TransactionRecord> records) {
+    final List<_DaySection> sections = <_DaySection>[];
+
+    for (final TransactionRecord record in records) {
+      final DateTime at = record.occurredAt;
+
+      if (sections.isEmpty || !DateUtils.isSameDay(sections.last.day, at)) {
+        sections.add(_DaySection(DateUtils.dateOnly(at), <TransactionRecord>[]));
+      }
+      sections.last.records.add(record);
+    }
+
+    return sections;
+  }
+}
+
+/// The day's net at the end of its title, signed and coloured like a row's amount; plain text, like the title.
+class _DayTotal extends StatelessWidget {
+  const _DayTotal({required this.net});
+
+  final int net;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final bool income = net >= 0;
+
+    return Text(
+      MoneyUtils.signed(net.abs(), isIncome: income),
+      maxLines: 1,
+      style: AppTypography.captionStrong(palette).copyWith(color: palette.amountColor(income: income)),
+    );
+  }
+}
+
+/// A soft accent tint that rises, holds and fades behind a just-saved row, then calls [onDone].
+class _RevealFlash extends StatefulWidget {
+  const _RevealFlash({required this.play, required this.onDone, required this.child});
+
+  final bool play;
+  final VoidCallback onDone;
+  final Widget child;
+
+  @override
+  State<_RevealFlash> createState() => _RevealFlashState();
+}
+
+class _RevealFlashState extends State<_RevealFlash> with SingleTickerProviderStateMixin {
+  static const Duration _length = Duration(milliseconds: 1600);
+
+  late final AnimationController _controller = AnimationController(vsync: this, duration: _length);
+  late final Animation<double> _tint = TweenSequence<double>(<TweenSequenceItem<double>>[
+    TweenSequenceItem<double>(tween: Tween<double>(begin: 0, end: 1).chain(CurveTween(curve: AppMotion.enter)), weight: 15),
+    TweenSequenceItem<double>(tween: ConstantTween<double>(1), weight: 45),
+    TweenSequenceItem<double>(tween: Tween<double>(begin: 1, end: 0).chain(CurveTween(curve: AppMotion.exit)), weight: 40),
+  ]).animate(_controller);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.play) _start();
+  }
+
+  @override
+  void didUpdateWidget(_RevealFlash old) {
+    super.didUpdateWidget(old);
+    if (widget.play && !old.play) _start();
+  }
+
+  void _start() => unawaited(_controller.forward(from: 0).then((void _) => widget.onDone()));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color tint = context.palette.accentSoft;
+
+    return AnimatedBuilder(
+      animation: _tint,
+      builder: (BuildContext _, Widget? child) => ColoredBox(color: tint.withValues(alpha: tint.a * _tint.value), child: child),
+      child: widget.child,
+    );
+  }
+}
+
 /// The whole filter sheet, or with [only] the small sheet behind one chip.
 Future<void> _openFilter(BuildContext context, {TxFilterGroup? only}) => AppSheet(child: TransactionFilterSheet(only: only)).show<void>(context);
 
-/// Round filter button with how many groups are on.
+/// The chip that opens every filter at once, its icon first and how many groups are on after its name.
 class _FilterButton extends ConsumerWidget {
   const _FilterButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int count = ref.watch(transactionListFilterProvider).activeCount;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Semantics(
-          button: true,
-          label: count == 0 ? l10n.filterButton : l10n.filterButtonActive(count),
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _openFilter(context),
-            child: SizedBox(
-              width: AppSpacing.touchTarget,
-              height: AppSpacing.touchTarget,
-              child: Center(
-                child: Container(
-                  width: AppSpacing.chipHeight,
-                  height: AppSpacing.chipHeight,
-                  decoration: BoxDecoration(color: palette.chip, shape: BoxShape.circle),
-                  child: Center(child: AppIcon(AppIcons.filter, size: AppIconSize.small, color: palette.ink)),
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (count > 0)
-          Positioned(
-            top: AppSpacing.h2,
-            right: 0,
-            child: ExcludeSemantics(
-              child: Container(
-                constraints: BoxConstraints(minWidth: AppSpacing.h16, minHeight: AppSpacing.h16),
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
-                decoration: BoxDecoration(color: palette.primary, borderRadius: BorderRadius.circular(AppSpacing.rPill)),
-                child: Center(child: Text('$count', style: AppTypography.captionStrong(palette).copyWith(color: palette.onPrimary))),
-              ),
-            ),
-          ),
-      ],
+    return FilterTag(
+      icon: AppIcons.filter,
+      label: count == 0 ? l10n.filterButton : l10n.filterButtonCount(count),
+      semanticLabel: count == 0 ? l10n.filterButton : l10n.filterButtonActive(count),
+      active: count > 0,
+      opens: false,
+      onTap: () => _openFilter(context),
     );
   }
 }
@@ -281,7 +423,6 @@ class _FilterButton extends ConsumerWidget {
 /// An active chip is tinted and shows its value; its sheet's Reset clears it. An idle one shows the group name.
 class _FilterRow extends ConsumerWidget {
   const _FilterRow();
-
 
   static const List<TxFilterGroup> order = <TxFilterGroup>[
     TxFilterGroup.days,
@@ -305,8 +446,16 @@ class _FilterRow extends ConsumerWidget {
     final List<TxFilterGroup> active = filter.activeGroups;
 
     // A plain row, not a lazy list: about ten chips, and each must exist for screen readers.
-    return SingleChildScrollView(
+    // Edge to edge, the first chip on the gutter; the end fades out to say more chips lie past it.
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (Rect bounds) => LinearGradient(
+        colors: <Color>[_opaque, _opaque, _opaque.withValues(alpha: 0)],
+        stops: <double>[0, 1 - AppSpacing.gutter / bounds.width, 1],
+      ).createShader(bounds),
+      child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
       child: Row(
         children: <Widget>[
           const _FilterButton(),
@@ -330,12 +479,16 @@ class _FilterRow extends ConsumerWidget {
                 onTap: () => _openFilter(context, only: group),
                 active: active.contains(group),
               ),
-            SizedBox(width: AppSpacing.w8),
+            if (group != order.last) SizedBox(width: AppSpacing.w8),
           ],
         ],
       ),
+      ),
     );
   }
+
+  /// The mask's kept part; only its alpha counts.
+  static const Color _opaque = Color(0xFF000000);
 
   static String _groupName(AppLocalizations l10n, TxFilterGroup group) => switch (group) {
         TxFilterGroup.sort => l10n.filterSort,
@@ -381,11 +534,13 @@ class _NoMatch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return AppEmptyState(
-      icon: AppIcons.filter,
-      title: l10n.filterNoMatch,
-      actionLabel: l10n.filterClear,
-      onAction: ref.read(transactionListFilterProvider.notifier).clear,
+    return AppEmptyFill(
+      empty: AppEmptyState(
+        icon: AppIcons.filter,
+        title: l10n.filterNoMatch,
+        actionLabel: l10n.filterClear,
+        onAction: ref.read(transactionListFilterProvider.notifier).clear,
+      ),
     );
   }
 }

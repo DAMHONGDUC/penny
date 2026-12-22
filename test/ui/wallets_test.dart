@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show EditableText;
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/widgets/app_button.dart';
+import 'package:penny/core/widgets/app_floating_button.dart';
 import 'package:penny/core/widgets/app_controls.dart';
 import 'package:penny/features/transactions/presentation/widgets/wallet_picker.dart';
 
@@ -14,7 +15,7 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.widgetWithText(AppButton, 'Thêm nguồn').hitTestable());
+    await tester.tap(find.byType(AppFloatingButton).hitTestable());
     await TestApp.settle(tester);
 
     await tester.tap(find.text('Thẻ tín dụng'));

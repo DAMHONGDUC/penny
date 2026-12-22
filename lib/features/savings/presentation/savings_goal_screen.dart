@@ -18,8 +18,7 @@ import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_amount_input.dart';
-import '../../../core/widgets/app_bottom_actions.dart';
-import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_floating_button.dart';
 import '../../../core/widgets/app_card_section.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_header.dart';
@@ -40,7 +39,7 @@ import 'savings_add_sheet.dart';
 import '../providers.dart';
 
 /// One pot, savings or investing: the monthly target in the shared amount card, the month against it, then the reminder.
-/// The bottom action opens [SavingsAddSheet] to record more into it.
+/// The floating plus opens [SavingsAddSheet] to record more into it.
 class SavingsGoalScreen extends ConsumerStatefulWidget {
   const SavingsGoalScreen({super.key, this.pot = SavingsPot.savings});
 
@@ -73,94 +72,89 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
     final SavingsGoal goal = ref.watch(savingsGoalProvider);
     final List<TransactionRecord> records = ref.watch(potRecordsProvider(_pot));
     final int month = DateTime.now().month;
+    final bool typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     final Category? category = _category();
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final String? walletId = wallets.any((Wallet w) => w.id == _walletId)
         ? _walletId
-        : switch (WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider))) { '' => wallets.firstOrNull?.id, final String id => id };
+        : switch (WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider))) { '' => wallets.firstOrNull?.id, final String id => id };
 
     return Scaffold(
       backgroundColor: palette.background,
       appBar: AppHeaderBar(title: _savings ? l10n.savingsHome : l10n.investHome),
-      // Recording more opens a sheet; the category is always this pot's own, so it is there only while the user keeps that category.
-      bottomNavigationBar: category == null || walletId == null
-          ? null
-          : AppBottomActions(
-              actions: <Widget>[
-                AppButton(
-                  label: _savings ? l10n.savingsAddAction : l10n.investAddAction,
-                  icon: AppIcons.add,
-                  onPressed: _adding ? null : () => _openAdd(category, wallets, walletId),
-                ),
-              ],
-            ),
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
-          children: <Widget>[
-            // The target is the amount of this screen: first, in the same card every amount is typed in.
-            // A target is not money in or out, so it has no sign.
-            TransactionAmountCard(
-              title: l10n.savingsTargetLabel,
-              amount: goal.targetOf(_pot),
-              amountKind: AmountKind.plain,
-              onChanged: _typedTarget,
-            ),
-            SizedBox(height: AppSpacing.h16),
-            // The month against the target, then its entries under a divider.
-            _TitledCard(
-              title: _savings ? l10n.savingsGoalCard(month) : l10n.investGoalCard(month),
-              children: <Widget>[
-                _Progress(target: goal.targetOf(_pot), saved: ref.watch(potTotalProvider(_pot))),
-                const AppDivider(),
-                if (records.isEmpty)
-                  AppEmptyState(kind: AppEmptyKind.inline, title: _savings ? l10n.savingsNone : l10n.investNone)
-                else
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20, vertical: AppSpacing.h4),
+      body: AppFloatingAdd(
+        label: _savings ? l10n.savingsAddAction : l10n.investAddAction,
+        // The category is always this pot's own, so the plus is there only while the user keeps it, and never over the keyboard.
+        onAdd: category == null || walletId == null || typing ? null : () => _openAdd(category, wallets, walletId),
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppFloatingButton.clearance(context, overBar: false)),
+            children: <Widget>[
+              // The target is the amount of this screen: first, in the same card every amount is typed in.
+              // A target is not money in or out, so it has no sign.
+              TransactionAmountCard(
+                title: l10n.savingsTargetLabel,
+                amount: goal.targetOf(_pot),
+                amountKind: AmountKind.plain,
+                onChanged: _typedTarget,
+              ),
+              SizedBox(height: AppSpacing.h16),
+              // The month against the target, then its entries under a divider.
+              _TitledCard(
+                title: _savings ? l10n.savingsGoalCard(month) : l10n.investGoalCard(month),
+                children: <Widget>[
+                  _Progress(target: goal.targetOf(_pot), saved: ref.watch(potTotalProvider(_pot))),
+                  const AppDivider(),
+                  if (records.isEmpty)
+                    AppEmptyState(kind: AppEmptyKind.inline, title: _savings ? l10n.savingsNone : l10n.investNone)
+                  else
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w20, vertical: AppSpacing.h4),
+                      child: Column(
+                        children: <Widget>[
+                          for (final TransactionRecord r in records)
+                            TransactionTile(record: r, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${r.id}')),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.h16),
+              _TitledCard(
+                title: l10n.savingsRemindTitle,
+                children: <Widget>[
+                  AppRow(
+                    label: l10n.savingsRemind,
+                    subtitle: l10n.savingsRemindBody(SavingsGoal.remindDays),
+                    emphasized: true,
+                    trailing: AppSwitch(value: goal.remindOn, semanticLabel: l10n.savingsRemind, onChanged: (bool on) => _setRemind(goal, on)),
+                  ),
+                  const AppDivider(),
+                  AppDimmed(
+                    enabled: goal.remindOn,
                     child: Column(
                       children: <Widget>[
-                        for (final TransactionRecord r in records)
-                          TransactionTile(record: r, onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${r.id}')),
+                        AppRow(
+                          label: l10n.savingsRemindAt,
+                          // The time is picked in a sheet, like every reminder time.
+                          onTap: () => _pickRemindTime(goal),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(_format(goal.remindMinutes), style: AppTypography.bodyStrong(palette).copyWith(fontFeatures: AppTypography.tabular)),
+                              SizedBox(width: AppSpacing.w4),
+                              AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.h16),
-            _TitledCard(
-              title: l10n.savingsRemindTitle,
-              children: <Widget>[
-                AppRow(
-                  label: l10n.savingsRemind,
-                  subtitle: l10n.savingsRemindBody(SavingsGoal.remindDays),
-                  emphasized: true,
-                  trailing: AppSwitch(value: goal.remindOn, semanticLabel: l10n.savingsRemind, onChanged: (bool on) => _setRemind(goal, on)),
-                ),
-                const AppDivider(),
-                AppDimmed(
-                  enabled: goal.remindOn,
-                  child: Column(
-                    children: <Widget>[
-                      AppRow(
-                        label: l10n.savingsRemindAt,
-                        // The time is picked in a sheet, like every reminder time.
-                        onTap: () => _pickRemindTime(goal),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(_format(goal.remindMinutes), style: AppTypography.bodyStrong(palette).copyWith(fontFeatures: AppTypography.tabular)),
-                            SizedBox(width: AppSpacing.w4),
-                            AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -209,6 +203,8 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
   }
 
   Future<void> _openAdd(Category category, List<Wallet> wallets, String walletId) async {
+    // The entry before is still being saved.
+    if (_adding) return;
     final SavingsEntry? entry = await SavingsAddSheet.show(context, savings: _savings, wallets: wallets, walletId: walletId);
 
     if (entry == null || !mounted) return;
@@ -220,7 +216,7 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Category> categories = ref.read(monthCategoriesProvider((MonthUtils.currentKey(), CategoryKind.expense))).value ?? <Category>[category];
 
-    setState(() => _adding = true);
+    _adding = true;
     try {
       await ref
           .read(transactionActionsProvider)
@@ -247,7 +243,7 @@ class _SavingsGoalScreenState extends ConsumerState<SavingsGoalScreen> {
       await AppMotion.failure();
       if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     } finally {
-      if (mounted) setState(() => _adding = false);
+      _adding = false;
     }
   }
 }

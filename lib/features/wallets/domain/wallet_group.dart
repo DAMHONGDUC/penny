@@ -33,9 +33,13 @@ enum WalletGroup {
   static List<Wallet> offered(List<Wallet> wallets, {Iterable<String?> keep = const <String?>[]}) =>
       wallets.where((Wallet w) => !w.hidden || keep.contains(w.id)).toList();
 
-  /// The source a picker starts on: the user's default when [offered] has it, else the first offered; '' when none is.
-  static String pickDefault(List<Wallet> offered, String? preferred) =>
-      offered.any((Wallet w) => w.id == preferred) ? preferred! : (offered.firstOrNull?.id ?? '');
+  /// The source a picker starts on: [preferred] when [offered] has it, then [orElse], else the first offered; '' when none is.
+  static String pickDefault(List<Wallet> offered, String? preferred, {String? orElse}) => switch (<String?>[preferred, orElse]
+      .where((String? id) => offered.any((Wallet w) => w.id == id))
+      .firstOrNull) {
+    final String id => id,
+    null => offered.firstOrNull?.id ?? '',
+  };
 
   /// [wallets] split into their parts, each keeping its given order; a part with no source is left out.
   static List<List<Wallet>> split(List<Wallet> wallets) => <List<Wallet>>[

@@ -20,6 +20,11 @@ final class DefaultCategories {
   static const String healthId = 'health';
   static const String otherId = 'other';
   static const String otherIncomeId = 'other_income';
+
+  /// The catch-all of each kind ("Unknown"): a new transaction starts on it until a better pick is known.
+  static const List<String> catchAllIds = <String>[otherId, otherIncomeId];
+
+  static String catchAllOf(CategoryKind kind) => kind == CategoryKind.income ? otherIncomeId : otherId;
   static const String sportId = 'sport';
   static const String freelanceId = 'freelance';
 

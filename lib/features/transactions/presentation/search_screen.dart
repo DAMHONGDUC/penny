@@ -95,7 +95,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             Expanded(
               child: !filter.isEmpty && results.isEmpty
-                  ? Align(alignment: Alignment.topCenter, child: AppEmptyState(icon: AppIcons.search, title: l10n.searchEmpty))
+                  ? AppEmptyState(kind: AppEmptyKind.page, icon: AppIcons.search, title: l10n.searchEmpty)
                   // No dividers: the same list as Home and Transactions, rows set apart by their icons.
                   : ListView.builder(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),

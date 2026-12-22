@@ -50,19 +50,11 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the cap shows in warning yellow under the amount title, outside the card, and a keystroke past it is refused', (WidgetTester tester) async {
+  testWidgets('no cap caption shows, yet a keystroke past the cap is refused', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     await app.open(tester, AppRoutes.add);
-    final Finder caption = find.text('Tối đa 999.999.999đ');
 
-    // Shown before anything is typed, outside the card that holds the figure.
-    expect(caption, findsOneWidget);
-    expect(find.descendant(of: find.byType(AppCard), matching: caption), findsNothing);
-    expect(tester.widget<Text>(caption).style?.color, AppPalette.light.warning);
-    // On a line of its own, under the title and above the card.
-    final Finder title = find.text('Số tiền');
-    expect(tester.getTopLeft(caption).dy, greaterThanOrEqualTo(tester.getBottomLeft(title).dy));
-    expect(tester.getBottomLeft(caption).dy, lessThanOrEqualTo(tester.getTopLeft(find.ancestor(of: amountEditable(), matching: find.byType(AppCard)).first).dy));
+    expect(find.textContaining('Tối đa'), findsNothing);
 
     await tester.enterText(amountEditable(), '999999999');
     await tester.pump();
@@ -71,9 +63,8 @@ void main() {
     await tester.enterText(amountEditable(), '9999999999');
     await tester.pump();
     expect(find.text('999.999.999'), findsOneWidget);
-    // No red error line: the cap is a rule shown all along.
+    // No red error line: the keystroke is simply refused.
     expect(find.byType(AppErrorLine), findsNothing);
-    expect(caption, findsOneWidget);
 
     await app.close(tester);
   });

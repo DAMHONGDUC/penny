@@ -6,6 +6,8 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/money_utils.dart';
+import '../../../core/logging/app_logger.dart';
+import '../../../core/widgets/app_form_errors.dart';
 import '../../../core/widgets/app_amount_input.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -34,6 +36,7 @@ class _AddWalletScreenState extends ConsumerState<AddWalletScreen> {
   final TextEditingController _owed = TextEditingController();
   late WalletKind _kind = widget.kind;
   bool _showErrors = false;
+  final GlobalKey _nameAnchor = GlobalKey();
   bool _saving = false;
 
   @override
@@ -57,6 +60,7 @@ class _AddWalletScreenState extends ConsumerState<AddWalletScreen> {
           children: <Widget>[
             Expanded(
               child: ListView(
+                scrollCacheExtent: AppFormErrors.formCache,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
                   // The kind decides whether there is an amount; the amount comes first, the name under it.
@@ -79,6 +83,7 @@ class _AddWalletScreenState extends ConsumerState<AddWalletScreen> {
                     ),
                     SizedBox(height: AppSpacing.sectionGap),
                   ],
+                  AppFormErrors.anchor(_nameAnchor),
                   AppCardSection(
                     title: l10n.cardDetails,
                     child: AppRow(
@@ -113,12 +118,8 @@ class _AddWalletScreenState extends ConsumerState<AddWalletScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String name = _name.text.trim();
 
-    if (name.isEmpty) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
-      return;
-    }
+    setState(() => _showErrors = true);
+    if (!AppFormErrors.passes(LogFlow.wallets, <AppFormCheck>[(missing: name.isEmpty, key: _nameAnchor)])) return;
     setState(() => _saving = true);
     try {
       final String id = await ref.read(walletRepositoryProvider).add(name: name, kind: _kind, owed: MoneyUtils.parse(_owed.text));

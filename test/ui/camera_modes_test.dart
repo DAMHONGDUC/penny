@@ -54,7 +54,7 @@ void main() {
     final TestApp app = await TestApp.pump(tester);
     await app.open(tester, AppRoutes.settings);
 
-    expect(find.text('Sao lưu & đồng bộ'), findsOneWidget);
+    expect(find.text('Đồng bộ đám mây'), findsOneWidget);
     await tester.tap(find.text('Đăng nhập'));
     await tester.pump();
     expect(find.text('Đăng nhập sẽ dùng được khi Penny bật đồng bộ đám mây.'), findsOneWidget);

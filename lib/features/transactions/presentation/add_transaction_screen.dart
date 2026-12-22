@@ -21,9 +21,11 @@ import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_form_errors.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../categories/data/default_categories.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
@@ -73,6 +75,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   String? _platformId;
   DateTime _date = DateTime.now();
   bool _showErrors = false;
+  final GlobalKey _amountAnchor = GlobalKey();
+  final GlobalKey _categoryAnchor = GlobalKey();
   bool _saving = false;
   late Uint8List? _photo = widget.photo;
 
@@ -81,6 +85,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   /// The category came from a past transaction with the same title, not from the user; the row says so.
   bool _suggested = false;
+
+  /// The category is the kind's "Unknown" catch-all, put there until the user or a title hint picks one.
+  bool _defaulted = false;
+
+  /// The user chose the category themselves, so nothing replaces it.
+  bool get _picked => _category != null && !_suggested && !_defaulted;
 
   @override
   void initState() {
@@ -94,6 +104,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
     }
     if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
+    unawaited(_suggest());
     unawaited(_loadHistory());
   }
 
@@ -112,18 +123,21 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     }
   }
 
-  /// Picks the category last used for this title, unless the user picked one.
+  /// Picks the category last used for this title, else "Unknown", unless the user picked one.
   Future<void> _suggest() async {
-    if (_category != null && !_suggested) return;
+    if (_picked) return;
     final (String title, String month, CategoryKind kind) = (_title, MonthUtils.keyOf(_date), _kind);
     final List<Category> categories = await ref.read(monthCategoriesProvider((month, kind)).future);
     final Category? hint = CategorySuggest.forTitle(_history, title, categories);
+    final String unknownId = DefaultCategories.catchAllOf(kind);
+    final Category? unknown = categories.where((Category c) => c.id == unknownId).firstOrNull;
 
     // The user may have picked or typed on while the list loaded.
-    if (!mounted || (title, month, kind) != (_title, MonthUtils.keyOf(_date), _kind) || (_category != null && !_suggested)) return;
+    if (!mounted || (title, month, kind) != (_title, MonthUtils.keyOf(_date), _kind) || _picked) return;
     setState(() {
-      _category = hint;
+      _category = hint ?? unknown;
       _suggested = hint != null;
+      _defaulted = hint == null && unknown != null;
     });
   }
 
@@ -131,6 +145,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     _kind = picked.kind;
     _category = picked;
     _suggested = false;
+    _defaulted = false;
   });
 
   @override
@@ -138,7 +153,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = _walletId ?? WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(defaultWalletProvider));
+    final String walletId = _walletId ?? WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider));
     final bool missingAmount = _amount == 0;
     final Category? category = _category;
 
@@ -166,9 +181,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             ),
             Expanded(
               child: ListView(
+                scrollCacheExtent: AppFormErrors.formCache,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h16),
                 children: <Widget>[
                   // The amount first on every screen, the title and description under it.
+                  AppFormErrors.anchor(_amountAnchor),
                   TransactionAmountCard(
                     showEditIcon: false,
                     title: l10n.detailAmount,
@@ -182,6 +199,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         _kind = kind;
                         _category = null;
                         _suggested = false;
+                        _defaulted = false;
                       });
                       unawaited(_suggest());
                     },
@@ -202,24 +220,20 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   ),
                   SizedBox(height: AppSpacing.h12),
                   // The category in a card of its own, above the other details.
+                  AppFormErrors.anchor(_categoryAnchor),
                   CategoryPickerCard(kind: _kind, at: _date, selectedId: category?.id, suggested: _suggested, onSelected: _pick),
                   if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
                   SizedBox(height: AppSpacing.h12),
                   TransactionInfoCard(
                     title: l10n.transactionInfoHeader,
                     rows: <Widget>[
-                      AppRow(
+                      WalletPicker(
                         label: l10n.addWallet,
-                        trailing: WalletPicker(wallets: wallets, selectedId: walletId, onChanged: (String id) => setState(() => _walletId = id)),
+                        wallets: wallets,
+                        selectedId: walletId,
+                        onChanged: (String id) => setState(() => _walletId = id),
                       ),
                       AppRow(label: l10n.detailPlatform, onTap: _pickPlatform, trailing: PlatformValue(platformId: _platformId)),
-                      AppRow(
-                        label: l10n.addDate,
-                        onTap: _pickDate,
-                        trailing: RowValue(DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : AppDateFormats.day.format(_date)),
-                      ),
-                      // The date and the time each open their own sheet, as on the detail screen.
-                      AppRow(label: l10n.detailTime, onTap: _pickTime, trailing: RowValue(AppDateFormats.time.format(_date))),
                       if (_photo != null)
                         AppRow(
                           label: l10n.billsTitle,
@@ -229,6 +243,19 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                             child: Image.memory(_photo!, width: AppSpacing.rowIcon, height: AppSpacing.rowIcon, fit: BoxFit.cover),
                           ),
                         ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.h12),
+                  // The date and the time in a card of their own, each opening its own sheet, as on the detail screen.
+                  TransactionInfoCard(
+                    title: l10n.detailWhen,
+                    rows: <Widget>[
+                      AppRow(
+                        label: l10n.addDate,
+                        onTap: _pickDate,
+                        trailing: RowValue(DateUtils.isSameDay(_date, DateTime.now()) ? l10n.addToday : AppDateFormats.day.format(_date)),
+                      ),
+                      AppRow(label: l10n.detailTime, onTap: _pickTime, trailing: RowValue(AppDateFormats.time.format(_date))),
                     ],
                   ),
                 ],
@@ -291,6 +318,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       if (otherMonth) {
         _category = null;
         _suggested = false;
+        _defaulted = false;
       }
     });
     if (otherMonth) unawaited(_suggest());
@@ -300,12 +328,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = _amount;
 
-    if (amount == 0 || category == null) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
+    setState(() => _showErrors = true);
+    if (!AppFormErrors.passes(LogFlow.transactions, <AppFormCheck>[
+      (missing: amount == 0, key: _amountAnchor),
+      (missing: category == null, key: _categoryAnchor),
+    ])) {
       return;
     }
+    if (category == null) return;
     setState(() => _saving = true);
     try {
       final String id = await ref
@@ -330,8 +360,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
       if (saved != null) await ref.read(transactionActionsProvider).attachPhoto(saved, _photo!, toAlbum: ref.read(billAlbumProvider));
       await AppMotion.success();
-      // The new transaction's detail takes this screen's place, so back returns to where the add began.
-      if (mounted) context.pushReplacement('${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
+      // Wherever the add began, the Transactions tab takes over and brings the new row to its top.
+      if (!mounted) return;
+      ref.read(revealTransactionProvider.notifier).reveal(id, _date);
+      context.go(AppRoutes.transactions);
     } catch (error) {
       // The repository logged it with the draft and its stack.
       if (!mounted) return;

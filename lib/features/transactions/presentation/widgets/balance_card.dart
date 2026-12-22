@@ -13,12 +13,15 @@ import 'range_label.dart';
 
 /// The left-this-month card (02), naming the month when another is on show: what is left big, the used bar, then in and out on one line.
 class BalanceCard extends StatelessWidget {
-  const BalanceCard({super.key, required this.summary, required this.monthKey});
+  const BalanceCard({super.key, required this.summary, required this.monthKey, this.onTap});
 
   final MonthSummary summary;
 
   /// The month on show; only this month reads as this month.
   final String monthKey;
+
+  /// A tap anywhere on the card, e.g. Home opening the month's transactions.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,7 @@ class BalanceCard extends StatelessWidget {
     final String label = monthKey == MonthUtils.currentKey() ? l10n.homeRemaining : l10n.homeRemainingIn(RangeLabel.month(l10n, monthKey));
 
     return AppCard(
+      onTap: onTap,
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.w20),
         child: Column(

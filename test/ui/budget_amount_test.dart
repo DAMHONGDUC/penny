@@ -16,8 +16,8 @@ void main() {
     await app.open(tester, AppRoutes.budget);
     final Finder card = find.byType(TransactionAmountCard);
     expect(card, findsOneWidget);
-    // The cap beside the title, outside the card, as on every amount.
-    expect(find.text('Tối đa 999.999.999đ'), findsOneWidget);
+    // No cap caption on any amount.
+    expect(find.textContaining('Tối đa'), findsNothing);
     for (final String chip in <String>['200k', '300k', '500k', '1 tr']) {
       expect(find.descendant(of: card, matching: find.widgetWithText(AppChoiceChip, chip)), findsOneWidget);
     }

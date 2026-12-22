@@ -42,4 +42,14 @@ void main() {
     expect(WalletTab.of(_wallet('momo_later', kind: WalletKind.credit)), WalletTab.credit);
     expect(WalletTab.of(_wallet('acb_credit', kind: WalletKind.credit)), WalletTab.credit);
   });
+
+  test('a picker starts on the last picked source, then the default, then the first offered', () {
+    final List<Wallet> offered = <Wallet>[_wallet('cash'), _wallet('momo'), _wallet('vcb')];
+
+    expect(WalletGroup.pickDefault(offered, 'vcb', orElse: 'momo'), 'vcb');
+    // The last pick is gone or hidden: the default takes over, then the first.
+    expect(WalletGroup.pickDefault(offered, 'gone', orElse: 'momo'), 'momo');
+    expect(WalletGroup.pickDefault(offered, null, orElse: 'gone'), 'cash');
+    expect(WalletGroup.pickDefault(const <Wallet>[], 'vcb'), '');
+  });
 }

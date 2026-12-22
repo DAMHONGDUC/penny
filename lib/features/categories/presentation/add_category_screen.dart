@@ -11,6 +11,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/logging/app_logger.dart';
+import '../../../core/widgets/app_form_errors.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -47,6 +49,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
   CategoryScope _scope = CategoryScope.thisMonthAndLater;
   bool _inDailyBudget = true;
   bool _showErrors = false;
+  final GlobalKey _nameAnchor = GlobalKey();
   bool _saving = false;
 
   @override
@@ -73,6 +76,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
           children: <Widget>[
             Expanded(
               child: ListView(
+                scrollCacheExtent: AppFormErrors.formCache,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
                   Center(child: CategoryBadge(iconKey: _iconKey, tone: _tone)),
@@ -103,6 +107,7 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                     ),
                     SizedBox(height: AppSpacing.h16),
                   ],
+                  AppFormErrors.anchor(_nameAnchor),
                   AppSectionHeader(l10n.catNameLabel),
                   SizedBox(height: AppSpacing.h8),
                   AppTextField(
@@ -210,12 +215,8 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String name = _name.text.trim();
 
-    if (name.isEmpty) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
-      return;
-    }
+    setState(() => _showErrors = true);
+    if (!AppFormErrors.passes(LogFlow.categories, <AppFormCheck>[(missing: name.isEmpty, key: _nameAnchor)])) return;
     setState(() => _saving = true);
     try {
       await ref.read(categoryRepositoryProvider).add(

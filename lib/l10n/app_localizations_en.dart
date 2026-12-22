@@ -31,9 +31,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencySuffix => '₫';
 
   @override
-  String get storageLocalTitle => 'Data on this device';
-
-  @override
   String get storageSignInTitle => 'Sign in to sync';
 
   @override
@@ -119,11 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addAmountMissing => 'Enter an amount';
-
-  @override
-  String amountMax(String max) {
-    return 'Up to $max₫';
-  }
 
   @override
   String get addCategoryMissing => 'Pick a category';
@@ -226,16 +218,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsStorageBody =>
-      'Back up to an encrypted file, kept where you choose';
-
-  @override
-  String get settingsBackup => 'Back up';
-
-  @override
-  String get settingsRestore => 'Restore';
-
-  @override
   String get settingsPreferences => 'Preferences';
 
   @override
@@ -275,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'Every transaction on this device will be gone for good unless you have a backup.';
+      'Every transaction on this device will be gone for good unless you have synced it to the cloud.';
 
   @override
   String get deleteAllConfirm => 'Delete all';
@@ -306,46 +288,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountWrong => 'Sign in with the account you are deleting.';
 
   @override
-  String get backupPasswordTitle => 'Set a backup password';
-
-  @override
-  String get backupPasswordBody =>
-      'You need it to restore. Penny does not keep it and cannot recover it.';
-
-  @override
-  String get backupPasswordHint => 'Password (8 characters or more)';
-
-  @override
-  String get backupPasswordShort => 'At least 8 characters';
-
-  @override
-  String get backupExport => 'Create backup';
-
-  @override
-  String get restorePasswordTitle => 'Enter the backup password';
-
-  @override
-  String get restoreWarning =>
-      'The data on this device will be replaced by the backup.';
-
-  @override
-  String get backupDone => 'Backup created';
-
-  @override
-  String restoreDone(int count) {
-    return 'Restored $count transactions';
-  }
-
-  @override
-  String get backupWrongPassword => 'Wrong password';
-
-  @override
-  String get backupInvalid => 'This file is not a Penny backup';
-
-  @override
-  String get backupFailed => 'Not done. Try again.';
-
-  @override
   String get settingsLanguage => 'Language';
 
   @override
@@ -373,11 +315,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanTitle => 'Scan QR';
 
   @override
-  String get accountTitle => 'Backup & sync';
+  String get accountTitle => 'Cloud sync';
 
   @override
   String get accountSignedOutBody =>
-      'Your data always stays on this device. Sign in with Google or Apple to back it up, sync it and use it on another device.';
+      'Your data always stays on this device. Sign in with Google or Apple to sync it to the cloud and use it on another device.';
 
   @override
   String get accountSignIn => 'Sign in';
@@ -770,7 +712,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesHint =>
-      'Tap to edit. Tap Edit or hold a category to hide and reorder. Changes apply from this month.';
+      'Tap to edit or hide. Hold a category, then drag to reorder. Changes apply from this month.';
 
   @override
   String get categoriesRestore => 'Restore';
@@ -859,7 +801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportWarning =>
-      'CSV and PDF files are not encrypted; anyone with the file can read it. To move phones, use Back up.';
+      'CSV and PDF files are not encrypted; anyone with the file can read it. To move phones, sign in and sync.';
 
   @override
   String get exportButton => 'Export';
@@ -955,24 +897,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Screenshot the receipt in your bank app, then tap Match a receipt';
 
   @override
-  String get settingsLastBackup => 'Last backup';
-
-  @override
-  String get settingsLastBackupNever => 'Never backed up';
-
-  @override
-  String settingsLastBackupAgo(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days ago',
-      one: 'Yesterday',
-      zero: 'Today',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get budgetDailyMax => 'Amount per day';
 
   @override
@@ -1014,12 +938,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPdfBody => 'Total spending and the list of transactions';
 
   @override
-  String get exportBackupTitle => 'Full backup (.penny)';
-
-  @override
-  String get exportBackupBody => 'Encrypted with a password, can be restored';
-
-  @override
   String get exportWhereHint => 'Choose where: Files, Google Drive, AirDrop…';
 
   @override
@@ -1055,6 +973,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String filterButtonActive(int count) {
     return 'Filter, $count on';
+  }
+
+  @override
+  String filterButtonCount(int count) {
+    return 'Filter · $count';
   }
 
   @override
@@ -1261,6 +1184,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rangeApply => 'Apply';
 
   @override
+  String get rangeStartMissing => 'Pick at least one day';
+
+  @override
   String get rangeModeDays => 'Days';
 
   @override
@@ -1344,8 +1270,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsOsBackup => 'Include in iPhone backup';
 
   @override
-  String get settingsOsBackupBody =>
-      'Off: data stays on this phone and in the .penny files you make.';
+  String get settingsOsBackupInfo =>
+      'On: whenever the iPhone backs itself up (iCloud Backup in iOS Settings, or a backup to a computer), Penny\'s data goes with it. Penny uploads nothing itself.\n\nGetting it back: only by restoring the whole iPhone, for example when setting up a new phone from that backup.\n\nNot the same as sync: sync needs sign-in, runs every 6 hours and works across devices.\n\nOff (default): data stays on this phone, and in the cloud if you sync.';
 
   @override
   String get billActionPayNow => 'Pay now';
@@ -1367,8 +1293,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBillAlbum => 'Save bills to a Penny album';
 
   @override
-  String get settingsBillAlbumBody =>
-      'Album photos belong to your library; iCloud Photos may upload them.';
+  String get settingsBillAlbumInfo =>
+      'On: every bill photo you take or pick is also copied to a \"Penny\" album in the Photos app. Needs access to Photos.\n\nAlbum photos belong to your library: with iCloud Photos on, iOS may upload them, and deleting a transaction leaves the album copy.\n\nOff (default): bill photos stay inside Penny, and in the cloud if you sync.';
 
   @override
   String get receiptFromPhoto => 'Match a receipt';
@@ -1737,25 +1663,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoriesDone => 'Done';
-
-  @override
-  String get categoriesEditHint =>
-      'Drag to reorder. Minus hides a category, plus shows it again.';
-
-  @override
   String get categoriesHiddenHeader => 'Hidden';
 
   @override
   String get walletsReorderHint =>
-      'Tap Edit or hold a source to change the order.';
-
-  @override
-  String get walletsEditHint =>
-      'Drag to change the order. The default source is picked first when logging; with none set, the first source is.';
-
-  @override
-  String get walletsDragHandle => 'Drag to reorder';
+      'Hold a source, then drag to change the order.';
 
   @override
   String get walletsCreditHeader => 'Credit';
@@ -2135,7 +2047,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seedCategoryInvest => 'Investing';
 
   @override
-  String get seedCategoryOther => 'Other';
+  String get seedCategoryOther => 'Unknown';
+
+  @override
+  String get seedCategoryOtherOld => 'Other';
 
   @override
   String get seedCategorySalary => 'Salary';
@@ -2150,7 +2065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seedCategoryFreelance => 'Freelance';
 
   @override
-  String get seedCategoryOtherIncome => 'Other';
+  String get seedCategoryOtherIncome => 'Unknown';
 
   @override
   String get seedBillSalary => 'Salary';
@@ -2257,9 +2172,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fixedReorderHint =>
-      'Tap Edit or hold an item to change the order.';
-
-  @override
-  String get fixedReorderEditHint =>
-      'Drag to change the order. New items go to the end.';
+      'Hold an item, then drag to change the order. New items go to the end.';
 }

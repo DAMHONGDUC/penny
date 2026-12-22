@@ -4,14 +4,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../payment_methods/presentation/wallet_mark.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_controls.dart';
 import '../../domain/entities/transaction_record.dart';
 import 'row_value.dart';
 import 'transaction_edit_sheets.dart';
 
-/// The wallet in use; a tap opens the wallet sheet, the same one the detail screen uses.
+/// The wallet row: [label], then the wallet in use. A tap anywhere on the row opens the wallet sheet, the same one the detail screen uses.
 class WalletPicker extends StatelessWidget {
-  const WalletPicker({super.key, required this.wallets, required this.selectedId, required this.onChanged});
+  const WalletPicker({super.key, required this.label, required this.wallets, required this.selectedId, required this.onChanged});
 
+  final String label;
   final List<Wallet> wallets;
   final String selectedId;
   final ValueChanged<String> onChanged;
@@ -20,18 +22,12 @@ class WalletPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final Wallet? selected = wallets.where((Wallet wallet) => wallet.id == selectedId).firstOrNull;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return AppRow(
+      label: label,
       onTap: () => unawaited(_pick(context)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
-        child: Center(
-          widthFactor: 1,
-          child: RowValue(
-            selected?.name ?? '',
-            leading: selected == null ? null : WalletMark(walletId: selected.id, credit: selected.isCredit, size: AppSpacing.walletMarkRow),
-          ),
-        ),
+      trailing: RowValue(
+        selected?.name ?? '',
+        leading: selected == null ? null : WalletMark(walletId: selected.id, credit: selected.isCredit, size: AppSpacing.walletMarkRow),
       ),
     );
   }

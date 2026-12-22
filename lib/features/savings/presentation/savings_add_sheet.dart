@@ -5,7 +5,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_controls.dart';
+import '../../../core/logging/app_logger.dart';
+import '../../../core/widgets/app_form_errors.dart';
+import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
@@ -39,6 +41,14 @@ class SavingsAddSheet extends StatefulWidget {
 class _SavingsAddSheetState extends State<SavingsAddSheet> {
   int _amount = 0;
   late String _walletId = widget.walletId;
+  bool _showErrors = false;
+  final GlobalKey _amountAnchor = GlobalKey();
+
+  void _add() {
+    setState(() => _showErrors = true);
+    if (!AppFormErrors.passes(LogFlow.budget, <AppFormCheck>[(missing: _amount == 0, key: _amountAnchor)])) return;
+    Navigator.of(context).pop<SavingsEntry>((amount: _amount, walletId: _walletId));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +61,7 @@ class _SavingsAddSheetState extends State<SavingsAddSheet> {
       children: <Widget>[
         Text(widget.savings ? l10n.savingsAddCard : l10n.investAddCard, style: AppTypography.title(palette)),
         SizedBox(height: AppSpacing.h16),
+        AppFormErrors.anchor(_amountAnchor),
         TransactionAmountCard(
           showEditIcon: false,
           title: l10n.savingsAmountLabel,
@@ -59,13 +70,16 @@ class _SavingsAddSheetState extends State<SavingsAddSheet> {
           amountKind: AmountKind.expense,
           onChanged: (int amount) => setState(() => _amount = amount),
         ),
+        if (_showErrors && _amount == 0) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
         SizedBox(height: AppSpacing.h12),
         TransactionInfoCard(
           title: l10n.transactionInfoHeader,
           rows: <Widget>[
-            AppRow(
+            WalletPicker(
               label: l10n.savingsSourceLabel,
-              trailing: WalletPicker(wallets: widget.wallets, selectedId: _walletId, onChanged: (String id) => setState(() => _walletId = id)),
+              wallets: widget.wallets,
+              selectedId: _walletId,
+              onChanged: (String id) => setState(() => _walletId = id),
             ),
           ],
         ),
@@ -74,7 +88,7 @@ class _SavingsAddSheetState extends State<SavingsAddSheet> {
           actions: <Widget>[
             AppButton(
               label: widget.savings ? l10n.savingsAdd : l10n.investAdd,
-              onPressed: _amount > 0 ? () => Navigator.of(context).pop<SavingsEntry>((amount: _amount, walletId: _walletId)) : null,
+              onPressed: _add,
             ),
           ],
         ),

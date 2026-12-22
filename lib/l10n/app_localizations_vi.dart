@@ -31,9 +31,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get currencySuffix => 'đ';
 
   @override
-  String get storageLocalTitle => 'Dữ liệu trên máy';
-
-  @override
   String get storageSignInTitle => 'Đăng nhập để đồng bộ';
 
   @override
@@ -119,11 +116,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addAmountMissing => 'Nhập số tiền';
-
-  @override
-  String amountMax(String max) {
-    return 'Tối đa $maxđ';
-  }
 
   @override
   String get addCategoryMissing => 'Chọn một danh mục';
@@ -226,16 +218,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get settingsStorageBody =>
-      'Sao lưu thành file mã hoá, cất ở nơi bạn chọn';
-
-  @override
-  String get settingsBackup => 'Sao lưu';
-
-  @override
-  String get settingsRestore => 'Khôi phục';
-
-  @override
   String get settingsPreferences => 'Tuỳ chỉnh';
 
   @override
@@ -275,7 +257,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn có bản sao lưu.';
+      'Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.';
 
   @override
   String get deleteAllConfirm => 'Xoá hết';
@@ -306,46 +288,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deleteAccountWrong => 'Hãy đăng nhập đúng tài khoản cần xoá.';
 
   @override
-  String get backupPasswordTitle => 'Đặt mật khẩu cho bản sao lưu';
-
-  @override
-  String get backupPasswordBody =>
-      'Cần mật khẩu này để khôi phục. Penny không lưu lại và không lấy lại được.';
-
-  @override
-  String get backupPasswordHint => 'Mật khẩu (ít nhất 8 ký tự)';
-
-  @override
-  String get backupPasswordShort => 'Cần ít nhất 8 ký tự';
-
-  @override
-  String get backupExport => 'Tạo bản sao lưu';
-
-  @override
-  String get restorePasswordTitle => 'Nhập mật khẩu bản sao lưu';
-
-  @override
-  String get restoreWarning =>
-      'Dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu trong bản sao lưu.';
-
-  @override
-  String get backupDone => 'Đã tạo bản sao lưu';
-
-  @override
-  String restoreDone(int count) {
-    return 'Đã khôi phục $count giao dịch';
-  }
-
-  @override
-  String get backupWrongPassword => 'Sai mật khẩu';
-
-  @override
-  String get backupInvalid => 'Tệp này không phải bản sao lưu Penny';
-
-  @override
-  String get backupFailed => 'Chưa xong. Thử lại.';
-
-  @override
   String get settingsLanguage => 'Ngôn ngữ';
 
   @override
@@ -373,11 +315,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanTitle => 'Quét QR';
 
   @override
-  String get accountTitle => 'Sao lưu & đồng bộ';
+  String get accountTitle => 'Đồng bộ đám mây';
 
   @override
   String get accountSignedOutBody =>
-      'Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để tự sao lưu, đồng bộ và dùng trên máy khác.';
+      'Dữ liệu luôn nằm trên máy. Đăng nhập Google hoặc Apple để đồng bộ lên đám mây và dùng trên máy khác.';
 
   @override
   String get accountSignIn => 'Đăng nhập';
@@ -770,7 +712,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get categoriesHint =>
-      'Chạm để sửa. Bấm Sửa hoặc giữ một danh mục để ẩn và đổi thứ tự. Thay đổi áp dụng từ tháng này.';
+      'Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.';
 
   @override
   String get categoriesRestore => 'Khôi phục';
@@ -859,7 +801,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get exportWarning =>
-      'Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, dùng Sao lưu.';
+      'Tệp CSV và PDF không được mã hoá. Ai có tệp đều đọc được. Để chuyển máy, đăng nhập và đồng bộ.';
 
   @override
   String get exportButton => 'Xuất';
@@ -949,24 +891,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chụp màn hình biên lai trong app ngân hàng, rồi bấm Khớp bằng biên lai';
 
   @override
-  String get settingsLastBackup => 'Sao lưu gần nhất';
-
-  @override
-  String get settingsLastBackupNever => 'Chưa sao lưu lần nào';
-
-  @override
-  String settingsLastBackupAgo(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days ngày trước',
-      one: 'Hôm qua',
-      zero: 'Hôm nay',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get budgetDailyMax => 'Số tiền mỗi ngày';
 
   @override
@@ -1008,12 +932,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exportPdfBody => 'Tổng chi tiêu và danh sách giao dịch';
 
   @override
-  String get exportBackupTitle => 'Sao lưu đầy đủ (.penny)';
-
-  @override
-  String get exportBackupBody => 'Mã hoá bằng mật khẩu, nhập lại được';
-
-  @override
   String get exportWhereHint => 'Chọn nơi lưu: Tệp, Google Drive, AirDrop…';
 
   @override
@@ -1049,6 +967,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String filterButtonActive(int count) {
     return 'Bộ lọc, $count đang bật';
+  }
+
+  @override
+  String filterButtonCount(int count) {
+    return 'Bộ lọc · $count';
   }
 
   @override
@@ -1254,6 +1177,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rangeApply => 'Áp dụng';
 
   @override
+  String get rangeStartMissing => 'Chọn ít nhất một ngày';
+
+  @override
   String get rangeModeDays => 'Ngày';
 
   @override
@@ -1337,8 +1263,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsOsBackup => 'Đưa vào bản sao lưu iPhone';
 
   @override
-  String get settingsOsBackupBody =>
-      'Tắt: dữ liệu chỉ nằm trên máy và trong file .penny bạn tự tạo.';
+  String get settingsOsBackupInfo =>
+      'Bật: mỗi khi iPhone tự sao lưu (iCloud Backup trong Cài đặt iOS, hoặc sao lưu qua máy tính), dữ liệu Penny được chép kèm. Penny không tự tải gì lên.\n\nLấy lại: chỉ khi khôi phục cả iPhone, ví dụ lúc cài máy mới từ bản sao lưu đó.\n\nKhác đồng bộ: đồng bộ cần đăng nhập, chạy mỗi 6 giờ và dùng được trên nhiều máy.\n\nTắt (mặc định): dữ liệu chỉ nằm trên máy này, và trên đám mây nếu bạn đồng bộ.';
 
   @override
   String get billActionPayNow => 'Trả ngay';
@@ -1360,8 +1286,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsBillAlbum => 'Lưu hoá đơn vào album Penny';
 
   @override
-  String get settingsBillAlbumBody =>
-      'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.';
+  String get settingsBillAlbumInfo =>
+      'Bật: mỗi ảnh hoá đơn bạn chụp hoặc chọn được chép thêm vào album \"Penny\" trong ứng dụng Ảnh. Cần quyền truy cập Ảnh.\n\nẢnh trong album thuộc thư viện Ảnh: nếu bật iCloud Ảnh, iOS có thể tải chúng lên iCloud, và xoá giao dịch không xoá ảnh trong album.\n\nTắt (mặc định): ảnh hoá đơn chỉ nằm trong Penny, và trên đám mây nếu bạn đồng bộ.';
 
   @override
   String get receiptFromPhoto => 'Khớp bằng biên lai';
@@ -1729,25 +1655,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get categoriesDone => 'Xong';
-
-  @override
-  String get categoriesEditHint =>
-      'Kéo để đổi thứ tự. Nút trừ ẩn danh mục, nút cộng hiện lại.';
-
-  @override
   String get categoriesHiddenHeader => 'ĐÃ ẨN';
 
   @override
   String get walletsReorderHint =>
-      'Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.';
-
-  @override
-  String get walletsEditHint =>
-      'Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.';
-
-  @override
-  String get walletsDragHandle => 'Kéo để đổi thứ tự';
+      'Nhấn giữ một nguồn rồi kéo để đổi thứ tự xuất hiện.';
 
   @override
   String get walletsCreditHeader => 'Tín dụng';
@@ -2126,7 +2038,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seedCategoryInvest => 'Đầu tư';
 
   @override
-  String get seedCategoryOther => 'Khác';
+  String get seedCategoryOther => 'Chưa rõ';
+
+  @override
+  String get seedCategoryOtherOld => 'Khác';
 
   @override
   String get seedCategorySalary => 'Lương';
@@ -2141,7 +2056,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seedCategoryFreelance => 'Freelancer';
 
   @override
-  String get seedCategoryOtherIncome => 'Khác';
+  String get seedCategoryOtherIncome => 'Chưa rõ';
 
   @override
   String get seedBillSalary => 'Tiền lương';
@@ -2247,9 +2162,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedIncomeListTitle => 'Khoản thu cố định';
 
   @override
-  String get fixedReorderHint => 'Bấm Sửa hoặc giữ một khoản để đổi thứ tự.';
-
-  @override
-  String get fixedReorderEditHint =>
-      'Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.';
+  String get fixedReorderHint =>
+      'Nhấn giữ một khoản rồi kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.';
 }

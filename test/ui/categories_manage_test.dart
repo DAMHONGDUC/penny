@@ -5,7 +5,6 @@ import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/utils/month_utils.dart';
 import 'package:penny/core/widgets/app_bottom_actions.dart';
-import 'package:penny/core/widgets/app_button.dart';
 
 import '../helpers/test_app.dart';
 
@@ -17,12 +16,23 @@ Future<List<MonthCategoryRow>> _shown(WidgetTester tester, TestApp app) async =>
           .get(),
     ))!;
 
-/// Edit mode wiggles forever, so frames are pumped for a fixed time instead of settled.
-Future<void> _pumpFor(WidgetTester tester) async {
-  for (int i = 0; i < 5; i++) {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-    await tester.pump(const Duration(milliseconds: 100));
-  }
+/// Holds the tile named [from], checks it has grown, then drags it onto the tile named [to].
+Future<void> _drag(WidgetTester tester, String from, String to) async {
+  final Finder tile = find.bySemanticsLabel(from);
+  final Offset a = tester.getCenter(tile);
+  final Offset b = tester.getCenter(find.bySemanticsLabel(to));
+  final double width = tester.getRect(tile).width;
+  final TestGesture gesture = await tester.startGesture(a);
+
+  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+  await tester.pump(const Duration(milliseconds: 400));
+  expect(tester.getRect(tile).width, greaterThan(width));
+  await gesture.moveTo(Offset.lerp(a, b, 0.5)!);
+  await tester.pump();
+  await gesture.moveTo(b);
+  await tester.pump();
+  await gesture.up();
+  await TestApp.settle(tester);
 }
 
 void main() {
@@ -44,139 +54,77 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('Sửa enters edit mode; its minus hides a category and the plus under "Đã ẩn" brings it back', (WidgetTester tester) async {
+  testWidgets('a tile\'s actions hide it, and a hidden tile\'s bring it back', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.categories);
+    expect(find.text('Sửa'), findsNothing);
     final List<MonthCategoryRow> before = await _shown(tester, app);
 
-    await tester.tap(find.text('Sửa'));
-    await _pumpFor(tester);
-    expect(find.text('Xong'), findsOneWidget);
-
-    await tester.tap(find.bySemanticsLabel('Ẩn').first);
-    await _pumpFor(tester);
+    await tester.tap(find.bySemanticsLabel(before[0].name));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Ẩn').hitTestable());
+    await TestApp.settle(tester);
     expect((await _shown(tester, app)).map((MonthCategoryRow r) => r.id), isNot(contains(before[0].id)));
-    expect(find.text('ĐÃ ẨN'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Hiện').first);
-    await _pumpFor(tester);
+    await tester.tap(find.bySemanticsLabel('${before[0].name}, Đã ẩn'));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Hiện').hitTestable());
+    await TestApp.settle(tester);
     expect((await _shown(tester, app)).map((MonthCategoryRow r) => r.id), contains(before[0].id));
-
-    await tester.tap(find.text('Xong'));
-    await TestApp.settle(tester);
     await app.close(tester);
   });
 
-  testWidgets('holding a tile enters edit mode, and dragging it over another puts it there', (WidgetTester tester) async {
-    final TestApp app = await TestApp.pump(tester);
-
-    await app.open(tester, AppRoutes.categories);
-    final List<MonthCategoryRow> before = await _shown(tester, app);
-    final Offset from = tester.getCenter(find.bySemanticsLabel(before[0].name));
-    final Offset to = tester.getCenter(find.bySemanticsLabel(before[2].name));
-
-    final TestGesture drag = await tester.startGesture(from);
-    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
-    await drag.moveTo(Offset.lerp(from, to, 0.5)!);
-    await tester.pump();
-    await drag.moveTo(to);
-    await tester.pump();
-    await drag.up();
-    await _pumpFor(tester);
-
-    expect(find.text('Xong'), findsOneWidget);
-    expect((await _shown(tester, app)).take(3).map((MonthCategoryRow r) => r.id), <String>[before[1].id, before[2].id, before[0].id]);
-
-    await tester.tap(find.text('Xong'));
-    await TestApp.settle(tester);
-    await app.close(tester);
-  });
-
-  testWidgets('after Sửa a tile moves without holding, and a second drag works after the first', (WidgetTester tester) async {
+  testWidgets('a held tile grows, moves where it is dropped, and can be moved again straight after', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.categories);
     final List<MonthCategoryRow> before = await _shown(tester, app);
 
-    await tester.tap(find.text('Sửa'));
-    await _pumpFor(tester);
-
-    Future<void> drag(String from, String to) async {
-      final Offset a = tester.getCenter(find.bySemanticsLabel(from));
-      final Offset b = tester.getCenter(find.bySemanticsLabel(to));
-      final TestGesture gesture = await tester.startGesture(a);
-
-      await gesture.moveTo(Offset.lerp(a, b, 0.5)!);
-      await tester.pump();
-      await gesture.moveTo(b);
-      await tester.pump();
-      await gesture.up();
-      await _pumpFor(tester);
-    }
-
-    await drag(before[0].name, before[2].name);
+    await _drag(tester, before[0].name, before[2].name);
     expect((await _shown(tester, app)).take(3).map((MonthCategoryRow r) => r.id), <String>[before[1].id, before[2].id, before[0].id]);
 
-    await drag(before[0].name, before[1].name);
+    await _drag(tester, before[0].name, before[1].name);
     expect((await _shown(tester, app)).take(3).map((MonthCategoryRow r) => r.id), <String>[before[0].id, before[1].id, before[2].id]);
-
-    await tester.tap(find.text('Xong'));
-    await TestApp.settle(tester);
     await app.close(tester);
   });
 
-  testWidgets('a tile held into edit mode can be dragged again straight after', (WidgetTester tester) async {
+  testWidgets('while a tile is held over another place, the tiles between slide rather than jump', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.categories);
     final List<MonthCategoryRow> before = await _shown(tester, app);
-    Offset at(String name) => tester.getCenter(find.bySemanticsLabel(name));
+    double left(int index) => tester.getCenter(find.bySemanticsLabel(before[index].name)).dx;
+    final double first = left(0);
+    final double second = left(1);
+    final Offset to = tester.getCenter(find.bySemanticsLabel(before[1].name));
+    final TestGesture gesture = await tester.startGesture(tester.getCenter(find.bySemanticsLabel(before[0].name)));
 
-    final TestGesture hold = await tester.startGesture(at(before[0].name));
     await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
-    await hold.moveTo(at(before[1].name));
+    await gesture.moveTo(to);
     await tester.pump();
-    await hold.moveTo(at(before[2].name));
-    await tester.pump();
-    await hold.up();
-    await _pumpFor(tester);
-    expect((await _shown(tester, app)).take(3).map((MonthCategoryRow r) => r.id), <String>[before[1].id, before[2].id, before[0].id]);
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(left(1), allOf(lessThan(second), greaterThan(first)));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(left(1), moreOrLessEquals(first, epsilon: 0.5));
 
-    final Offset a = at(before[0].name);
-    final Offset b = at(before[1].name);
-    final TestGesture again = await tester.startGesture(a);
-    await again.moveTo(Offset.lerp(a, b, 0.5)!);
-    await tester.pump();
-    await again.moveTo(b);
-    await tester.pump();
-    await again.up();
-    await _pumpFor(tester);
-    expect((await _shown(tester, app)).take(3).map((MonthCategoryRow r) => r.id), <String>[before[0].id, before[1].id, before[2].id]);
-
-    await tester.tap(find.text('Xong'));
+    await gesture.up();
     await TestApp.settle(tester);
     await app.close(tester);
   });
 
-  testWidgets('"Khôi phục" sits in the bottom actions beside "Thêm", and leaves while editing', (WidgetTester tester) async {
+  testWidgets('"Khôi phục" sits in the app bar and asks first', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.categories);
-    final Finder restore = find.descendant(of: find.byType(AppBottomActions), matching: find.widgetWithText(AppButton, 'Khôi phục'));
+    final Finder restore = find.bySemanticsLabel('Khôi phục');
     expect(restore, findsOneWidget);
-    expect(find.descendant(of: find.byType(AppBottomActions), matching: find.widgetWithText(AppButton, 'Thêm')), findsOneWidget);
+    expect(find.byType(AppBottomActions), findsNothing);
 
     await tester.tap(restore);
     await TestApp.settle(tester);
     expect(find.text('Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.'), findsOneWidget);
     await tester.tap(find.text('Huỷ').hitTestable());
-    await TestApp.settle(tester);
-
-    await tester.tap(find.text('Sửa'));
-    await _pumpFor(tester);
-    expect(restore, findsNothing);
-    await tester.tap(find.text('Xong'));
     await TestApp.settle(tester);
     await app.close(tester);
   });

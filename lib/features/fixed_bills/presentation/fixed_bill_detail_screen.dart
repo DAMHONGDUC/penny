@@ -16,6 +16,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/id_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/utils/month_utils.dart';
+import '../../../core/widgets/app_form_errors.dart';
 import '../../../core/widgets/app_amount_input.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -77,6 +78,9 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
   late SavedQr? _draft = widget.id == null ? _newDraft() : null;
   Timer? _amountSave;
   bool _showErrors = false;
+  final GlobalKey _amountAnchor = GlobalKey();
+  final GlobalKey _nameAnchor = GlobalKey();
+  final GlobalKey _categoryAnchor = GlobalKey();
   bool _saving = false;
 
   @override
@@ -113,7 +117,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     payeeName: '',
     amountMode: AmountMode.last,
     categoryId: '',
-    walletId: ref.read(defaultWalletProvider) ?? DefaultWallets.cashId,
+    walletId: ref.read(lastWalletProvider) ?? ref.read(defaultWalletProvider) ?? DefaultWallets.cashId,
     repeat: BillRepeat.monthly,
     createdAt: DateTime.now(),
   );
@@ -193,8 +197,10 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
       ),
       body: SafeArea(
         child: ListView(
+          scrollCacheExtent: AppFormErrors.formCache,
           padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h32),
           children: <Widget>[
+            AppFormErrors.anchor(_amountAnchor),
             _AmountCard(
               bill: bill,
               controller: _amount,
@@ -207,9 +213,13 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
             ),
             if (_showErrors && missingAmount && !adding) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addAmountMissing)],
             SizedBox(height: AppSpacing.h12),
+            AppFormErrors.anchor(_nameAnchor),
             _Summary(bill: bill, draft: adding, name: _name, nameFocus: _nameFocus, description: _description, descriptionFocus: _descriptionFocus),
+            // The name's error sits under its own card, so the scroll to it shows both.
+            if (_showErrors && adding && _name.text.trim().isEmpty) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.fixedBillNeedName)],
             SizedBox(height: AppSpacing.h12),
             // The category in a card of its own; a tile saves the pick at once, the sheet can move the item to the other kind.
+            AppFormErrors.anchor(_categoryAnchor),
             CategoryPickerCard(kind: bill.kind, at: DateTime.now(), selectedId: bill.categoryId, onSelected: (Category picked) => _pickCategory(bill, picked)),
             if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
             SizedBox(height: AppSpacing.h12),
@@ -217,7 +227,6 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
               title: l10n.transactionInfoHeader,
               child: Column(children: _infoRows(context, l10n, bill, wallets)),
             ),
-            if (_showErrors && adding && _name.text.trim().isEmpty) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.fixedBillNeedName)],
             // Only an item with a due date has reminders; they get a card of their own, always shown in full.
             if (bill.hasDeadline) ...<Widget>[
               SizedBox(height: AppSpacing.h12),
@@ -497,12 +506,14 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     final String name = _name.text.trim();
     final Category? category = categories.where((Category c) => c.id == draft.categoryId).firstOrNull ?? categories.firstOrNull;
 
-    if (name.isEmpty || category == null) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
+    setState(() => _showErrors = true);
+    if (!AppFormErrors.passes(LogFlow.fixedBills, <AppFormCheck>[
+      (missing: name.isEmpty, key: _nameAnchor),
+      (missing: category == null, key: _categoryAnchor),
+    ])) {
       return;
     }
+    if (category == null) return;
     final DateTime now = DateTime.now();
     final SavedQr bill = draft
         .copyWith(name: name, description: _description.text.trim(), amount: MoneyUtils.parse(_amount.text), categoryId: category.id, iconKey: category.iconKey)
@@ -569,12 +580,14 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int amount = MoneyUtils.parse(_amount.text) ?? 0;
 
-    if (amount == 0 || category == null) {
-      setState(() => _showErrors = true);
-      await AppMotion.failure();
-
+    setState(() => _showErrors = true);
+    if (!AppFormErrors.passes(LogFlow.fixedBills, <AppFormCheck>[
+      (missing: amount == 0, key: _amountAnchor),
+      (missing: category == null, key: _categoryAnchor),
+    ])) {
       return;
     }
+    if (category == null) return;
     final TransactionDraft draft = TransactionDraft(
       kind: bill.kind,
       amount: amount,
@@ -748,8 +761,6 @@ class _AmountCard extends StatelessWidget {
 
     return AppCardSection(
       title: l10n.detailAmount,
-      caption: AppAmountField.maxCaption(context),
-      captionColor: context.palette.warning,
       // The amount input stands out: a stroke and a faint wash in its amount's colour.
       tone: AmountKind.of(income: bill.isIncome, fixed: true).color(context.palette),
       // The whole card starts the edit and tints while the amount is typed.

@@ -9,9 +9,9 @@ abstract final class OsBackup {
   static Future<void> setIncluded(bool included) async {
     try {
       await _channel.invokeMethod<void>('setIncluded', included);
-      AppLogger.info(LogFlow.backup, 'os backup', <String, Object?>{'included': included});
+      AppLogger.info(LogFlow.settings, 'os backup', <String, Object?>{'included': included});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.backup, 'os backup not set', error, stackTrace, <String, Object?>{'included': included});
+      AppLogger.error(LogFlow.settings, 'os backup not set', error, stackTrace, <String, Object?>{'included': included});
       rethrow;
     }
   }

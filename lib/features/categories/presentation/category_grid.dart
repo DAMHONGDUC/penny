@@ -177,7 +177,11 @@ class _Tile extends StatelessWidget {
       // No ripple: the badge's own selected fill is the feedback.
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        // The field being typed in loses focus first, as on any row of a card.
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          onTap();
+        },
         child: Column(
           children: <Widget>[
             badge,

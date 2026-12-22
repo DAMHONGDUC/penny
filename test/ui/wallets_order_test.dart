@@ -18,8 +18,8 @@ const Set<String> _banks = <String>{'vcb', 'vietinbank'};
 /// The banks in their saved order.
 Future<List<String>> _bankOrder(WidgetTester tester, TestApp app) async => (await _order(tester, app)).where(_banks.contains).toList();
 
-/// Drags the row showing [from] onto the row showing [to], with or without holding it first.
-Future<void> _drag(WidgetTester tester, String from, String to, {bool hold = false}) async {
+/// Drags the row showing [from] onto the row showing [to], holding it first unless [hold] is off.
+Future<void> _drag(WidgetTester tester, String from, String to, {bool hold = true}) async {
   final Offset a = tester.getCenter(find.text(from));
   final Offset b = tester.getCenter(find.text(to));
   final TestGesture gesture = await tester.startGesture(a);
@@ -34,34 +34,27 @@ Future<void> _drag(WidgetTester tester, String from, String to, {bool hold = fal
 }
 
 void main() {
-  testWidgets('after Sửa a source moves without holding, twice in a row, and Xong leaves edit mode', (WidgetTester tester) async {
+  testWidgets('holding a source and dragging it moves it, twice in a row, with no edit button', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    await tester.tap(find.text('Sửa'));
-    await TestApp.settle(tester);
-    expect(find.text('Xong'), findsOneWidget);
+    expect(find.text('Sửa'), findsNothing);
 
     await _drag(tester, 'Vietcombank', 'VietinBank');
     expect(await _bankOrder(tester, app), <String>['vietinbank', 'vcb']);
 
     await _drag(tester, 'Vietcombank', 'VietinBank');
     expect(await _bankOrder(tester, app), <String>['vcb', 'vietinbank']);
-
-    await tester.tap(find.text('Xong'));
-    await TestApp.settle(tester);
-    expect(find.text('Sửa'), findsOneWidget);
     await app.close(tester);
   });
 
-  testWidgets('holding a source enters edit mode and moves it', (WidgetTester tester) async {
+  testWidgets('a source dragged without being held stays where it is', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.wallets);
-    await _drag(tester, 'Vietcombank', 'VietinBank', hold: true);
+    await _drag(tester, 'Vietcombank', 'VietinBank', hold: false);
 
-    expect(find.text('Xong'), findsOneWidget);
-    expect(await _bankOrder(tester, app), <String>['vietinbank', 'vcb']);
+    expect(await _bankOrder(tester, app), <String>['vcb', 'vietinbank']);
     await app.close(tester);
   });
 
@@ -73,8 +66,6 @@ void main() {
     await tester.tap(find.text('Tín dụng').first);
     await TestApp.settle(tester);
     expect(find.text('MoMo'), findsNothing);
-    await tester.tap(find.text('Sửa'));
-    await TestApp.settle(tester);
     await _drag(tester, 'VietinBank Credit', 'MoMo Ví Trả Sau');
 
     final List<String> order = await _order(tester, app);

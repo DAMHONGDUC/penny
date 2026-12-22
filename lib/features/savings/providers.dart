@@ -57,9 +57,9 @@ class SavingsGoalController extends Notifier<SavingsGoal> {
       await prefs.setInt(PreferenceKeys.investTarget, goal.investTarget);
       await prefs.setBool(PreferenceKeys.savingsRemindOn, goal.remindOn);
       await prefs.setInt(PreferenceKeys.savingsRemindMinutes, goal.remindMinutes);
-      AppLogger.info(LogFlow.settings, 'savingsGoal/save', <String, Object?>{'savings': goal.target > 0, 'invest': goal.investTarget > 0, 'remind': goal.remindOn, 'minutes': goal.remindMinutes});
+      AppLogger.info(LogFlow.settings, 'savingsGoal/save', 'savings goal saved', <String, Object?>{'savings': goal.target > 0, 'invest': goal.investTarget > 0, 'remind': goal.remindOn, 'minutes': goal.remindMinutes});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'savingsGoal/save', error, stackTrace);
+      AppLogger.error(LogFlow.settings, 'savingsGoal/save', 'could not save the savings goal', error, stackTrace);
     }
   }
 }

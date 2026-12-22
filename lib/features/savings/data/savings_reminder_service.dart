@@ -30,11 +30,11 @@ final class SavingsReminderService {
           ),
         );
       }
-      AppLogger.info(LogFlow.notifications, 'savingsReminder/reschedule', <String, Object?>{'target': goal.isSet, 'on': goal.remindOn, 'alerts': times.length});
+      AppLogger.info(LogFlow.notifications, 'savingsReminder/reschedule', 'savings reminders rescheduled', <String, Object?>{'target': goal.isSet, 'on': goal.remindOn, 'alerts': times.length});
 
       return times.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'savingsReminder/reschedule', error, stackTrace);
+      AppLogger.error(LogFlow.notifications, 'savingsReminder/reschedule', 'could not reschedule savings reminders', error, stackTrace);
 
       return 0;
     }

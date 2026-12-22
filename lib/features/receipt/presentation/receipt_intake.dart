@@ -41,7 +41,7 @@ abstract final class ReceiptIntake {
       await File(path).delete();
     } catch (error, stackTrace) {
       // The temp folder is the OS's to clear; a leftover file is never read twice.
-      AppLogger.warning(LogFlow.receipts, 'shareInbox/deleteFile', <String, Object?>{'error': '$error', 'stack': '$stackTrace'});
+      AppLogger.warning(LogFlow.receipts, 'shareInbox/deleteFile', 'shared photo not deleted after reading', <String, Object?>{'error': '$error', 'stack': '$stackTrace'});
     }
   }
 
@@ -54,7 +54,7 @@ abstract final class ReceiptIntake {
       final int? amount = receipt.amount;
       final String? key = receipt.key;
 
-      AppLogger.info(LogFlow.receipts, 'receipt/parse', <String, Object?>{'bank': receipt.bank, 'amount': amount, 'time': receipt.time?.toIso8601String(), 'key': key});
+      AppLogger.info(LogFlow.receipts, 'receipt/parse', 'receipt details recognised', <String, Object?>{'bank': receipt.bank, 'amount': amount, 'time': receipt.time?.toIso8601String(), 'key': key});
       if (amount == null) {
         if (context.mounted) await _tell(context, l10n.receiptNoAmount, failed: true);
 
@@ -69,7 +69,7 @@ abstract final class ReceiptIntake {
       final List<TransactionRecord> matches = ReceiptMatcher.match(receipt, pending, DateTime.now());
       final String shown = '${MoneyUtils.format(amount)}${l10n.currencySuffix}';
 
-      AppLogger.info(LogFlow.receipts, 'receipt/match', <String, Object?>{'pending': pending.length, 'matches': matches.length});
+      AppLogger.info(LogFlow.receipts, 'receipt/match', 'receipt compared with pending payments', <String, Object?>{'pending': pending.length, 'matches': matches.length});
       if (!context.mounted) return;
       if (matches.isEmpty) {
         await _tell(context, l10n.receiptNoMatch(shown), failed: true);
@@ -84,7 +84,7 @@ abstract final class ReceiptIntake {
       if (key != null) await ref.read(receiptRepositoryProvider).record(receipt, key: key, transactionId: chosen.id);
       if (context.mounted) await _tell(context, l10n.receiptMatched(shown));
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.receipts, 'receipt/intake', error, stackTrace);
+      AppLogger.error(LogFlow.receipts, 'receipt/intake', 'could not process the shared receipt', error, stackTrace);
       if (context.mounted) await _tell(context, l10n.commonFailed, failed: true);
     }
   }

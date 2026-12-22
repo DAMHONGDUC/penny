@@ -31,9 +31,9 @@ final class LocalReceiptRepository implements ReceiptRepository {
               createdAt: DateTime.now(),
             ),
           );
-      AppLogger.info(LogFlow.receipts, 'receipt/record', <String, Object?>{'key': key, 'transaction': transactionId});
+      AppLogger.info(LogFlow.receipts, 'receipt/record', 'receipt linked to its transaction', <String, Object?>{'key': key, 'transaction': transactionId});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.receipts, 'receipt/record', error, stackTrace, <String, Object?>{'key': key});
+      AppLogger.error(LogFlow.receipts, 'receipt/record', 'could not link the receipt to its transaction', error, stackTrace, <String, Object?>{'key': key});
       rethrow;
     }
   }

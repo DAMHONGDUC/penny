@@ -4,9 +4,11 @@ import 'package:penny/core/widgets/app_info_sheet.dart';
 
 import '../helpers/test_app.dart';
 
-const String _categoriesHint = 'Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.';
+const String _categoriesHint =
+    'Chạm để sửa, ẩn hoặc chuyển giữa Chính và Phụ. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.';
 const String _walletsHint = 'Nhấn giữ một nguồn rồi kéo để đổi thứ tự xuất hiện.';
-const String _applePayLimits = 'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.';
+const String _applePayLimits = 'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán. '
+    'iOS không cho app nào tự cài tự động hoá, nên bạn cần tạo một lần theo các bước.';
 
 /// Taps the screen's one info icon and returns once its sheet is up.
 Future<void> _openInfo(WidgetTester tester) async {
@@ -47,7 +49,7 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('Apple Pay: its limits are behind the info icon beside "Cài thủ công"', (WidgetTester tester) async {
+  testWidgets('Apple Pay: its limits are behind the info icon beside "Các bước"', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
     await app.open(tester, AppRoutes.applePay);

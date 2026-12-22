@@ -29,7 +29,6 @@ List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
   (l10n.fixedMarkSpent, _pairIcon),
   (l10n.fixedMarkReceived, _pairIcon),
   (l10n.fixedUndoPaid, _pairIcon),
-  (l10n.applePayCopy, _pairIcon),
   (l10n.applePaySetup, _pairIcon),
   // Two to a row, text only.
   (l10n.applePayTry, _pair),
@@ -54,7 +53,6 @@ List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
   (l10n.detailCamera, _fullIcon),
   (l10n.detailLibrary, _fullIcon),
   (l10n.receiptFromPhoto, _fullIcon),
-  (l10n.applePayOpenShortcuts, _full),
   (l10n.catAdd, _full),
   (l10n.walletAdd, _fullIcon),
   (l10n.walletAddCard, _fullIcon),

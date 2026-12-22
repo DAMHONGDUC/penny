@@ -85,7 +85,8 @@ class HomeScreen extends ConsumerWidget {
                   // What waits for the user's answer comes first on Home.
                   if (pending > 0) ...<Widget>[_PendingBanner(count: pending), SizedBox(height: AppSpacing.h12)],
                   // The month at a glance: balance, then today's budget under it.
-                  BalanceCard(summary: summary, monthKey: monthKey),
+                  // The month's balance opens its transactions; the tab shows the same month.
+                  BalanceCard(summary: summary, monthKey: monthKey, onTap: () => context.go(AppRoutes.transactions)),
                   SizedBox(height: AppSpacing.h12),
                   const BudgetHomeRow(),
                   SizedBox(height: AppSpacing.h12),

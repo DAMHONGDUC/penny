@@ -35,6 +35,7 @@ final class TestApp {
     String language = 'vi',
     Map<String, Object> preferences = const <String, Object>{},
     AppStyle style = AppStyle.classic,
+    List<Override> overrides = const <Override>[],
   }) async {
     tester.view
       ..physicalSize = PennyApp.designSize * 3
@@ -55,6 +56,7 @@ final class TestApp {
           databaseProvider.overrideWithValue(app.db),
           notificationGatewayProvider.overrideWithValue(app.notifications),
           permissionGatewayProvider.overrideWithValue(app.permissions),
+          ...overrides,
         ],
         child: const PennyApp(),
       ),

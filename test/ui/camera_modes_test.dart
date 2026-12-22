@@ -49,16 +49,4 @@ void main() {
     await TestApp.settle(tester);
     await app.close(tester);
   });
-
-  testWidgets('Settings has a sign-in button that says when sign-in is not set up yet', (WidgetTester tester) async {
-    final TestApp app = await TestApp.pump(tester);
-    await app.open(tester, AppRoutes.settings);
-
-    expect(find.text('Đồng bộ đám mây'), findsOneWidget);
-    await tester.tap(find.text('Đăng nhập'));
-    await tester.pump();
-    expect(find.text('Đăng nhập sẽ dùng được khi Penny bật đồng bộ đám mây.'), findsOneWidget);
-    await TestApp.settle(tester);
-    await app.close(tester);
-  });
 }

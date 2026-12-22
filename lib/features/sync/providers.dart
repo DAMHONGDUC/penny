@@ -17,6 +17,7 @@ import '../account/providers.dart';
 import '../bills/data/bill_cloud.dart';
 import '../transactions/providers.dart';
 import 'data/cloud_unlock_gate.dart';
+import 'data/local_changes.dart';
 import 'data/sync_service.dart';
 import 'domain/cloud_unlock_outcome.dart';
 import 'domain/sync_state.dart';
@@ -43,6 +44,9 @@ class SyncController extends Notifier<SyncState> {
 
   bool _busy = false;
 
+  /// Set while signed in; a run only starts then.
+  LocalChanges? _changes;
+
   SharedPreferences get _preferences => ref.read(preferencesProvider);
 
   @override
@@ -55,12 +59,10 @@ class SyncController extends Notifier<SyncState> {
 
     if (uid == null || demo || gate == null) return SyncState(status: SyncStatus.off, lastAt: lastAt);
 
-    // Any write outside a sync marks the device changed; the sync's own writes are skipped.
-    final StreamSubscription<Object?> changes = ref.watch(databaseProvider).tableUpdates().listen((Object? _) {
-      if (!_busy) unawaited(_preferences.setBool(PreferenceKeys.syncDirty, true));
-    });
+    final LocalChanges changes = LocalChanges(ref.watch(databaseProvider), _preferences);
     final Timer timer = Timer.periodic(checkEvery, (Timer _) => unawaited(syncIfDue()));
 
+    _changes = changes;
     ref.onDispose(() {
       timer.cancel();
       unawaited(changes.cancel());
@@ -118,8 +120,9 @@ class SyncController extends Notifier<SyncState> {
   Future<SyncOutcome> _run({String? reason}) async {
     final String? uid = ref.read(accountUidProvider).value;
     final CloudUnlockGate? gate = ref.read(cloudUnlockGateProvider);
+    final LocalChanges? changes = _changes;
 
-    if (_busy || uid == null || gate == null || state.status == SyncStatus.off) return SyncOutcome.failed;
+    if (_busy || uid == null || gate == null || changes == null || state.status == SyncStatus.off) return SyncOutcome.failed;
     _busy = true;
     state = state.copyWith(status: SyncStatus.running);
     try {
@@ -137,11 +140,10 @@ class SyncController extends Notifier<SyncState> {
         ref.read(databaseProvider),
         UserStore(FirebaseFirestore.instance, uid),
         _preferences,
+        changes,
         photos: ref.read(billPhotoStoreProvider),
         cloud: FirebaseBillCloud(FirebaseStorage.instance, uid),
       ).run();
-      // The copy's own table updates arrive after it; let them pass while still busy.
-      await Future<void>.delayed(Duration.zero);
       final DateTime now = DateTime.now();
 
       await _preferences.setString(PreferenceKeys.syncAt, now.toIso8601String());

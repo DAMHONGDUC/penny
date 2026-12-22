@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:system_design_v6/v6.dart';
 
 /// Every icon the app draws, and the sizes they come in.
 final class AppIcons {
@@ -214,15 +215,4 @@ final class AppIcons {
 }
 
 /// Icon sizes; a widget never types a number for an icon.
-enum AppIconSize {
-  small(16),
-  medium(20),
-  large(24),
-
-  /// Illustration size, for the one icon a page is about (onboarding).
-  hero(48);
-
-  const AppIconSize(this.value);
-
-  final double value;
-}
+typedef AppIconSize = SdIconSizeV6;

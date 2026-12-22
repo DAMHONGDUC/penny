@@ -16,9 +16,9 @@ class OnboardingController extends Notifier<bool> {
     state = true;
     try {
       await ref.read(preferencesProvider).setBool(PreferenceKeys.onboarded, true);
-      AppLogger.info(LogFlow.startup, 'onboarding/finish', <String, Object?>{'page': atPage});
+      AppLogger.special(LogFlow.startup, 'onboarding/finish', 'welcome pages finished', <String, Object?>{'page': atPage});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.startup, 'onboarding/finish', error, stackTrace, <String, Object?>{'page': atPage});
+      AppLogger.error(LogFlow.startup, 'onboarding/finish', 'could not save that the welcome pages are finished', error, stackTrace, <String, Object?>{'page': atPage});
     }
   }
 }

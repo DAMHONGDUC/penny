@@ -45,9 +45,9 @@ final class LocalSavedQrRepository implements SavedQrRepository {
 
     try {
       await _db.into(_db.savedQrs).insertOnConflictUpdate(_toRow(bill));
-      AppLogger.info(LogFlow.fixedBills, 'save', logData);
+      AppLogger.info(LogFlow.fixedBills, 'bill/save', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'save failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.fixedBills, 'bill/save', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -57,9 +57,9 @@ final class LocalSavedQrRepository implements SavedQrRepository {
     try {
       final int deleted = await (_db.delete(_db.savedQrs)..where(($SavedQrsTable q) => q.id.equals(id))).go();
 
-      AppLogger.info(LogFlow.fixedBills, 'delete', <String, Object?>{'id': id, 'deleted': deleted});
+      AppLogger.info(LogFlow.fixedBills, 'bill/delete', <String, Object?>{'id': id, 'deleted': deleted});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'delete failed', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.fixedBills, 'bill/delete', error, stackTrace, <String, Object?>{'id': id});
       rethrow;
     }
   }
@@ -74,9 +74,9 @@ final class LocalSavedQrRepository implements SavedQrRepository {
           await (_db.update(_db.savedQrs)..where(($SavedQrsTable q) => q.id.equals(id))).write(SavedQrsCompanion(sortOrder: Value<int?>(index)));
         }
       });
-      AppLogger.info(LogFlow.fixedBills, 'reorder', logData);
+      AppLogger.info(LogFlow.fixedBills, 'bill/reorder', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'reorder failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.fixedBills, 'bill/reorder', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -90,9 +90,9 @@ final class LocalSavedQrRepository implements SavedQrRepository {
         if (bill == null) return;
         await save(bill.paidFor(period, amount: amount));
       });
-      AppLogger.info(LogFlow.fixedBills, 'mark paid', <String, Object?>{'id': id, 'period': period, 'amount': amount});
+      AppLogger.info(LogFlow.fixedBills, 'payment/markPaid', <String, Object?>{'id': id, 'period': period, 'amount': amount});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'mark paid failed', error, stackTrace, <String, Object?>{'id': id, 'period': period});
+      AppLogger.error(LogFlow.fixedBills, 'payment/markPaid', error, stackTrace, <String, Object?>{'id': id, 'period': period});
       rethrow;
     }
   }

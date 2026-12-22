@@ -36,11 +36,11 @@ final class BillReminderService {
           ),
         );
       }
-      AppLogger.info(LogFlow.fixedBills, 'reschedule', <String, Object?>{'bills': bills.length, 'alerts': alerts.length});
+      AppLogger.info(LogFlow.fixedBills, 'reminder/reschedule', <String, Object?>{'bills': bills.length, 'alerts': alerts.length});
 
       return alerts.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'reschedule failed', error, stackTrace);
+      AppLogger.error(LogFlow.fixedBills, 'reminder/reschedule', error, stackTrace);
 
       return 0;
     }

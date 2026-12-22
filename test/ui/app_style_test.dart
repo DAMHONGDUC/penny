@@ -4,6 +4,7 @@ import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/router/glass_tab_bar.dart';
 import 'package:penny/core/theme/app_style.dart';
 import 'package:penny/core/widgets/app_button.dart';
+import 'package:penny/core/widgets/app_floating_button.dart';
 import 'package:penny/core/widgets/app_glass.dart';
 import 'package:penny/core/widgets/app_primitives.dart';
 
@@ -39,9 +40,9 @@ void main() {
 
     expect(find.byType(AppGlass), findsWidgets);
     await app.open(tester, AppRoutes.categories);
-    expect(find.ancestor(of: find.widgetWithText(AppButton, 'Thêm'), matching: find.byType(AppGlass)), findsNothing);
-    expect(find.descendant(of: find.widgetWithText(AppButton, 'Thêm'), matching: find.byType(AppGlass)), findsOneWidget);
-    await tester.tap(find.widgetWithText(AppButton, 'Thêm').hitTestable());
+    expect(find.ancestor(of: find.byType(AppFloatingButton).hitTestable(), matching: find.byType(AppGlass)), findsNothing);
+    expect(find.descendant(of: find.byType(AppFloatingButton).hitTestable(), matching: find.byType(AppGlass)), findsOneWidget);
+    await tester.tap(find.byType(AppFloatingButton).hitTestable());
     await TestApp.settle(tester);
     await tester.enterText(find.byType(EditableText).first, 'Cây cảnh');
     await TestApp.settle(tester);

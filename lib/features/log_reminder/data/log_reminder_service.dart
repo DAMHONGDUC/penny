@@ -23,9 +23,9 @@ final class LogReminderService {
         await _gateway.schedule(Notice(id: id, title: l10n.appName, body: text(l10n, slot), payload: NoticePayload.log, at: at, daily: true));
         scheduled++;
       }
-      AppLogger.info(LogFlow.notifications, 'logReminder/reschedule', <String, Object?>{'on': reminder.on, 'scheduled': scheduled});
+      AppLogger.info(LogFlow.notifications, 'logReminder/reschedule', 'daily logging reminders rescheduled', <String, Object?>{'on': reminder.on, 'scheduled': scheduled});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'logReminder/reschedule', error, stackTrace, <String, Object?>{'scheduled': scheduled});
+      AppLogger.error(LogFlow.notifications, 'logReminder/reschedule', 'could not reschedule the daily logging reminders', error, stackTrace, <String, Object?>{'scheduled': scheduled});
     }
 
     return scheduled;

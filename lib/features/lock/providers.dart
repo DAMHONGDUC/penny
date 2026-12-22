@@ -37,7 +37,7 @@ class LockController extends Notifier<LockState> {
     final bool confirmed = await ref.read(biometricGateProvider).confirm(reason);
 
     if (confirmed) state = state.copyWith(locked: false);
-    AppLogger.info(LogFlow.lock, 'app/unlock', <String, Object?>{'confirmed': confirmed});
+    AppLogger.special(LogFlow.lock, 'app/unlock', 'unlock attempted', <String, Object?>{'confirmed': confirmed});
 
     return confirmed;
   }
@@ -51,7 +51,7 @@ class LockController extends Notifier<LockState> {
     }
     await ref.read(preferencesProvider).setBool(PreferenceKeys.biometricLock, enabled);
     state = LockState(enabled: enabled, locked: false);
-    AppLogger.info(LogFlow.lock, 'settings/enable', <String, Object?>{'enabled': enabled});
+    AppLogger.special(LogFlow.lock, 'settings/enable', 'app lock switched on or off', <String, Object?>{'enabled': enabled});
 
     return true;
   }
@@ -65,7 +65,7 @@ class LockController extends Notifier<LockState> {
     if (!state.enabled || pausedAt == null) return;
     if (DateTime.now().difference(pausedAt) >= relockAfter) {
       state = state.copyWith(locked: true);
-      AppLogger.info(LogFlow.lock, 'app/relock', <String, Object?>{'awayMinutes': DateTime.now().difference(pausedAt).inMinutes});
+      AppLogger.special(LogFlow.lock, 'app/relock', 'app locked again after being away', <String, Object?>{'awayMinutes': DateTime.now().difference(pausedAt).inMinutes});
     }
   }
 }

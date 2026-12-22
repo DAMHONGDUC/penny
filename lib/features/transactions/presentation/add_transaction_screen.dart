@@ -29,6 +29,7 @@ import '../../categories/data/default_categories.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
+import '../domain/entities/transaction_place.dart';
 import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
 import '../../payment_methods/providers.dart';
@@ -36,6 +37,7 @@ import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
 import 'widgets/transaction_edit_sheets.dart';
+import 'widgets/place_picker.dart';
 import 'widgets/platform_picker.dart';
 import 'widgets/wallet_picker.dart';
 import '../../../core/permissions/permission_gateway.dart';
@@ -73,6 +75,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   /// The app it was bought on (Shopee, Grab...); null for none.
   String? _platformId;
+
+  /// Where it was spent; null for none.
+  TransactionPlace? _place;
   DateTime _date = DateTime.now();
   bool _showErrors = false;
   final GlobalKey _amountAnchor = GlobalKey();
@@ -234,6 +239,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         onChanged: (String id) => setState(() => _walletId = id),
                       ),
                       AppRow(label: l10n.detailPlatform, onTap: _pickPlatform, trailing: PlatformValue(platformId: _platformId)),
+                      AppRow(label: l10n.detailPlace, onTap: _pickPlace, trailing: PlaceValue(place: _place)),
                       if (_photo != null)
                         AppRow(
                           label: l10n.billsTitle,
@@ -296,6 +302,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (picked != null && mounted) setState(() => _platformId = picked.id);
   }
 
+  Future<void> _pickPlace() async {
+    final ({TransactionPlace? value})? picked = await PlaceSheet.show(context, _place);
+
+    if (picked != null && mounted) setState(() => _place = picked.value);
+  }
+
   /// The same date and time wheels as the transaction detail screen.
   Future<void> _pickDate() async {
     final DateTime? picked = await TransactionEditSheets.day(context, _date);
@@ -354,6 +366,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               title: _title.trim(),
               occurredAt: _date,
               platformId: _platformId,
+              place: _place,
             ),
           );
       final TransactionRecord? saved = _photo == null ? null : await ref.read(transactionRepositoryProvider).get(id);

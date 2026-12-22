@@ -5,8 +5,8 @@ import 'package:penny/core/router/glass_tab_bar.dart';
 import 'package:penny/core/theme/app_style.dart';
 import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/core/widgets/app_floating_button.dart';
-import 'package:penny/core/widgets/app_glass.dart';
 import 'package:penny/core/widgets/app_primitives.dart';
+import 'package:system_design_v6/v6.dart';
 
 import '../helpers/test_app.dart';
 
@@ -31,17 +31,17 @@ void main() {
   testWidgets('the classic look draws no glass', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
-    expect(find.byType(AppGlass), findsNothing);
+    expect(find.byType(SdGlassV6), findsNothing);
     await app.close(tester);
   });
 
   testWidgets('Liquid Glass: the nav bar and buttons are glass, and adding a category still works', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, style: AppStyle.glass);
 
-    expect(find.byType(AppGlass), findsWidgets);
+    expect(find.byType(SdGlassV6), findsWidgets);
     await app.open(tester, AppRoutes.categories);
-    expect(find.ancestor(of: find.byType(AppFloatingButton).hitTestable(), matching: find.byType(AppGlass)), findsNothing);
-    expect(find.descendant(of: find.byType(AppFloatingButton).hitTestable(), matching: find.byType(AppGlass)), findsOneWidget);
+    expect(find.ancestor(of: find.byType(AppFloatingButton).hitTestable(), matching: find.byType(SdGlassV6)), findsNothing);
+    expect(find.descendant(of: find.byType(AppFloatingButton).hitTestable(), matching: find.byType(SdGlassV6)), findsOneWidget);
     await tester.tap(find.byType(AppFloatingButton).hitTestable());
     await TestApp.settle(tester);
     await tester.enterText(find.byType(EditableText).first, 'Cây cảnh');

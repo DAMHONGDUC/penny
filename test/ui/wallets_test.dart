@@ -1,12 +1,14 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show EditableText;
+import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/core/widgets/app_floating_button.dart';
 import 'package:penny/core/widgets/app_controls.dart';
 import 'package:penny/features/transactions/presentation/widgets/wallet_picker.dart';
+import 'package:penny/features/wallets/data/local_wallet_repository.dart';
 
 import '../helpers/test_app.dart';
 
@@ -85,4 +87,22 @@ void main() {
     await app.close(tester);
   });
 
+
+  testWidgets('a new fixed item starts on the last picked source', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: <String, Object>{PreferenceKeys.lastWallet: 'vcb'});
+
+    await app.open(tester, AppRoutes.fixedBill);
+    expect(find.text('Vietcombank'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('a new fixed item never starts on a source hidden since it was last picked', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: <String, Object>{PreferenceKeys.lastWallet: 'vcb'});
+
+    await tester.runAsync(() => LocalWalletRepository(app.db).setHidden('vcb', hidden: true));
+    await app.open(tester, AppRoutes.fixedBill);
+    expect(find.text('Vietcombank'), findsNothing);
+    expect(find.text('Tiền mặt'), findsOneWidget);
+    await app.close(tester);
+  });
 }

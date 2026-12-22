@@ -32,9 +32,9 @@ final class MockScanController extends Notifier<bool> {
     state = on;
     try {
       await ref.read(preferencesProvider).setBool(PreferenceKeys.mockScan, on);
-      AppLogger.info(LogFlow.qr, 'mock scan', <String, Object?>{'on': on});
+      AppLogger.info(LogFlow.qr, 'scan/mock', <String, Object?>{'on': on});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.qr, 'mock scan not saved', error, stackTrace, <String, Object?>{'on': on});
+      AppLogger.error(LogFlow.qr, 'scan/mock', error, stackTrace, <String, Object?>{'on': on});
     }
   }
 }

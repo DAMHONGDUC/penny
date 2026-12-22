@@ -31,9 +31,9 @@ final class LocalReceiptRepository implements ReceiptRepository {
               createdAt: DateTime.now(),
             ),
           );
-      AppLogger.info(LogFlow.receipts, 'receipt recorded', <String, Object?>{'key': key, 'transaction': transactionId});
+      AppLogger.info(LogFlow.receipts, 'receipt/record', <String, Object?>{'key': key, 'transaction': transactionId});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.receipts, 'receipt not recorded', error, stackTrace, <String, Object?>{'key': key});
+      AppLogger.error(LogFlow.receipts, 'receipt/record', error, stackTrace, <String, Object?>{'key': key});
       rethrow;
     }
   }

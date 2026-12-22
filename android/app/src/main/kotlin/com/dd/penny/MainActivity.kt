@@ -5,8 +5,12 @@ import io.flutter.embedding.engine.FlutterEngine
 
 // local_auth shows the biometric prompt as a fragment, so the activity must host fragments.
 class MainActivity : FlutterFragmentActivity() {
+    // Made with the activity: a permission launcher must be registered before the activity starts.
+    private val location = PennyLocationChannel(this)
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         PennyWidgetChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        location.register(flutterEngine.dartExecutor.binaryMessenger)
     }
 }

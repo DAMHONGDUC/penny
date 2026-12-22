@@ -101,15 +101,17 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('a sign-in waits on its own button, then goes back once synced', (WidgetTester tester) async {
+  testWidgets('a sign-in holds the whole screen, then goes back once synced', (WidgetTester tester) async {
     final TestApp app = await pump(tester);
 
     await app.open(tester, AppRoutes.signIn);
     await tester.tap(find.text(_google));
     await tester.pump();
     expect(find.text(_running), findsOneWidget);
-    // Apple waits too: a second sign-in cannot start.
-    await tester.tap(find.text(_apple));
+    // Neither button nor the header can be reached: no second sign-in, no leaving half way.
+    expect(find.text(_apple).hitTestable(), findsNothing);
+    expect(find.byTooltip('Quay lại').hitTestable(), findsNothing);
+    await tester.tapAt(tester.getCenter(find.text(_apple)));
     expect(sync.asked, <AccountProvider>[AccountProvider.google]);
 
     account.enter('u1');

@@ -2982,7 +2982,7 @@
   "permissionLocationWhy": "Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
   "@permissionLocationWhy": {"description": "Permission guide sheet"},
   "signInRunning": "Đang đăng nhập…",
-  "@signInRunning": {"description": "Sign-in screen: the tapped button while it works"},
+  "@signInRunning": {"description": "Sign-in screen: over the whole screen while it signs in and syncs the first time"},
   "signInCloudTitle": "Bản sao trên đám mây",
   "@signInCloudTitle": {"description": "Sign-in screen: first benefit"},
   "signInCloudBody": "Tự đồng bộ 6 tiếng một lần. Mất máy vẫn còn dữ liệu.",

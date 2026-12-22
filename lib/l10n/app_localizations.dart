@@ -4763,7 +4763,7 @@ abstract class AppLocalizations {
   /// **'Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
   String get permissionLocationWhy;
 
-  /// Sign-in screen: the tapped button while it works
+  /// Sign-in screen: over the whole screen while it signs in and syncs the first time
   ///
   /// In vi, this message translates to:
   /// **'Đang đăng nhập…'**

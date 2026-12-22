@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../l10n/app_localizations.dart';
 
 /// A titled explanation in a bottom sheet.
-typedef AppExplainSheet = SdExplainSheetV6;
+typedef AppExplainSheet = SDExplainSheet;
 
 /// The info icon beside a title: a section's explanation lives behind it, never as a paragraph on the screen.
 class AppInfoButton extends StatelessWidget {
@@ -20,6 +20,6 @@ class AppInfoButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return SdInfoButtonV6(title: title, message: message, tooltip: l10n.infoButtonLabel, closeLabel: l10n.commonClose);
+    return SDInfoButton(title: title, message: message, tooltip: l10n.infoButtonLabel, closeLabel: l10n.commonClose);
   }
 }

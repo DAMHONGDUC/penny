@@ -1,5 +1,5 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // One status as a small tinted pill with its icon.
-typedef AppStatusKind = SdStatusKindV6;
-typedef AppStatusPill = SdStatusPillV6;
+typedef AppStatusKind = SDStatusKind;
+typedef AppStatusPill = SDStatusPill;

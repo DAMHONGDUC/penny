@@ -1,4 +1,4 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // The one card of a detail screen, its title above it.
-typedef AppCardSection = SdCardSectionV6;
+typedef AppCardSection = SDCardSection;

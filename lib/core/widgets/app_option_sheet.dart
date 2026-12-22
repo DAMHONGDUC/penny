@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'app_presenters.dart';
 
 /// One choice in an [AppOptionSheet].
-typedef AppOption<T> = SdOptionV6<T>;
+typedef AppOption<T> = SDOption<T>;
 
 /// A titled list of choices with a check on the current one; pops the picked value.
 class AppOptionSheet<T> extends StatelessWidget {
@@ -19,7 +19,7 @@ class AppOptionSheet<T> extends StatelessWidget {
   Future<T?> show(BuildContext context) => AppSheet(child: this).show<T>(context);
 
   @override
-  Widget build(BuildContext context) => SdOptionSheetV6<T>(title: title, options: options, selected: selected);
+  Widget build(BuildContext context) => SDOptionSheet<T>(title: title, options: options, selected: selected);
 }
 
 /// A settings row that shows its current choice and opens its options in a sheet.
@@ -32,7 +32,7 @@ class AppOptionRow<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => SdOptionRowV6<T>(
+  Widget build(BuildContext context) => SDOptionRow<T>(
         label: label,
         options: options,
         selected: selected,

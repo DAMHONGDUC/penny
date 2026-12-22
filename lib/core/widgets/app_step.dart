@@ -1,4 +1,4 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // Numbered instructions, one line each.
-typedef AppSteps = SdStepsV6;
+typedef AppSteps = SDSteps;

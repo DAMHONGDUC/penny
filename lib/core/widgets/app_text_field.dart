@@ -1,4 +1,4 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // The one text input of the app.
-typedef AppTextField = SdTextFieldV6;
+typedef AppTextField = SDTextField;

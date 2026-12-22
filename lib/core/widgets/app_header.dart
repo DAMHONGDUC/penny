@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../l10n/app_localizations.dart';
 
@@ -18,13 +18,13 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> actions;
 
   @override
-  Size get preferredSize => Size.fromHeight(SdSpacingConstant.h56 + SdSpacingConstant.h12);
+  Size get preferredSize => Size.fromHeight(SDSpacingConstant.h56 + SDSpacingConstant.h12);
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return SdHeaderBarV6(
+    return SDHeaderBar(
       title: title,
       large: large,
       close: close,

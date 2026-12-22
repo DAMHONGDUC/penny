@@ -1,4 +1,4 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // A short highlighted tag beside a value.
-typedef AppTagPill = SdTagPillV6;
+typedef AppTagPill = SDTagPill;

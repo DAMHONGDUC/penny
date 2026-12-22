@@ -35,7 +35,7 @@ final class StatsRangeController extends Notifier<(DateTime, DateTime)?> {
   }
 
   void set((DateTime, DateTime)? range) {
-    AppLogger.info(LogFlow.stats, 'range', <String, Object?>{'start': range?.$1.toIso8601String(), 'end': range?.$2.toIso8601String()});
+    AppLogger.info(LogFlow.stats, 'range/choose', <String, Object?>{'start': range?.$1.toIso8601String(), 'end': range?.$2.toIso8601String()});
     state = range;
   }
 }
@@ -85,9 +85,9 @@ final class StatsChartController extends Notifier<StatsChart> {
     state = chart;
     try {
       await ref.read(preferencesProvider).setString(PreferenceKeys.statsChart, chart.name);
-      AppLogger.info(LogFlow.stats, 'chart', <String, Object?>{'chart': chart.name});
+      AppLogger.info(LogFlow.stats, 'chart/choose', <String, Object?>{'chart': chart.name});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.stats, 'chart not saved', error, stackTrace, <String, Object?>{'chart': chart.name});
+      AppLogger.error(LogFlow.stats, 'chart/choose', error, stackTrace, <String, Object?>{'chart': chart.name});
     }
   }
 }

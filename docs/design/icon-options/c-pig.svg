@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8B4D"/><stop offset="1" stop-color="#D2430C"/></linearGradient>
+<linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="830"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE9DB"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDC6B"/><stop offset="1" stop-color="#FFB91F"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#bg)"/><circle cx="490" cy="270" r="84" fill="url(#g)"/>
+<g fill="url(#w)"><rect x="318" y="640" width="112" height="170" rx="40"/><rect x="560" y="640" width="112" height="170" rx="40"/>
+<ellipse cx="490" cy="570" rx="272" ry="196"/><rect x="690" y="508" width="136" height="150" rx="46"/><path d="M590 420L672 356Q716 326 720 380L732 520Z"/></g>
+<path d="M232 560Q176 552 184 492" fill="none" stroke="#FFF6F0" stroke-width="34" stroke-linecap="round"/>
+<circle cx="662" cy="530" r="24" fill="#D9480F"/><rect x="400" y="432" width="180" height="30" rx="15" fill="#D9480F"/></svg>

@@ -18,6 +18,7 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../bills/providers.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../../fixed_bills/presentation/fixed_bill_tile.dart';
 import '../../fixed_bills/providers.dart';
@@ -57,7 +58,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   /// One code at a time: the camera keeps reporting the same code while it is in view.
   bool _handling = false;
 
-  late ScanMode _mode = widget.receipt && !widget.pick ? ScanMode.receipt : ScanMode.qr;
+  /// The Bill mode is offered: not while picking a code, nor while bill photos are off.
+  late final bool _offersReceipt = !widget.pick && ref.read(billPhotosProvider);
+
+  late ScanMode _mode = widget.receipt && _offersReceipt ? ScanMode.receipt : ScanMode.qr;
   final GlobalKey<ReceiptCameraState> _receiptCamera = GlobalKey<ReceiptCameraState>();
   bool _shooting = false;
 
@@ -159,7 +163,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           icon: AppIcon(AppIcons.close, size: AppIconSize.large, color: dark.ink),
                         ),
                         Expanded(
-                          child: widget.pick
+                          child: !_offersReceipt
                               ? Text(l10n.scanTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(dark))
                               : Center(
                                   child: AppSegmented<ScanMode>(

@@ -15,6 +15,7 @@ import '../../core/logging/app_logger.dart';
 import '../account/domain/account_gateway.dart';
 import '../account/providers.dart';
 import '../bills/data/bill_cloud.dart';
+import '../bills/providers.dart';
 import '../transactions/providers.dart';
 import 'data/cloud_unlock_gate.dart';
 import 'data/local_changes.dart';
@@ -142,7 +143,7 @@ class SyncController extends Notifier<SyncState> {
         _preferences,
         changes,
         photos: ref.read(billPhotoStoreProvider),
-        cloud: FirebaseBillCloud(FirebaseStorage.instance, uid),
+        cloud: ref.read(billPhotosProvider) ? FirebaseBillCloud(FirebaseStorage.instance, uid) : null,
       ).run();
       final DateTime now = DateTime.now();
 

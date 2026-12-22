@@ -14,6 +14,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../bills/providers.dart';
 import '../providers.dart';
 import 'wallet_mark.dart';
 
@@ -54,13 +55,15 @@ class PaymentMethodsScreen extends ConsumerWidget {
               action: _Action(l10n.scanTitle, () => unawaited(context.push(AppRoutes.scan))),
             ),
             SizedBox(height: AppSpacing.h12),
-            _MethodCard(
-              icon: AppIcons.camera,
-              title: l10n.paymentCardTitle,
-              body: l10n.paymentCardBody,
-              action: _Action(l10n.homeQuickBill, () => unawaited(context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'))),
-            ),
-            SizedBox(height: AppSpacing.h12),
+            if (ref.watch(billPhotosProvider)) ...<Widget>[
+              _MethodCard(
+                icon: AppIcons.camera,
+                title: l10n.paymentCardTitle,
+                body: l10n.paymentCardBody,
+                action: _Action(l10n.homeQuickBill, () => unawaited(context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'))),
+              ),
+              SizedBox(height: AppSpacing.h12),
+            ],
             _MethodCard(
               icon: AppIcons.add,
               title: l10n.paymentCashTitle,

@@ -19,7 +19,9 @@ import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v19.dart' as v19;
 import 'generated/schema_v22.dart' as v22;
 import 'generated/schema_v24.dart' as v24;
+import 'generated/schema_v20.dart' as v20;
 import 'generated/schema_v25.dart' as v25;
+import 'generated/schema_v26.dart' as v26;
 
 void main() {
   late SchemaVerifier verifier;
@@ -454,6 +456,66 @@ void main() {
 
     expect((await db.select(db.categoryTemplates).get()).where((CategoryTemplateRow r) => r.secondary).map((CategoryTemplateRow r) => r.id), <String>['restaurant']);
     expect((await db.select(db.monthCategories).get()).where((MonthCategoryRow r) => r.secondary).map((MonthCategoryRow r) => r.id), <String>['restaurant']);
+    await db.close();
+  });
+
+  test('v20 to v27: a transaction is kept and starts with no place', () async {
+    final InitializedSchema schema = await verifier.schemaAt(20);
+    final v20.DatabaseAtV20 old = v20.DatabaseAtV20(schema.newConnection());
+    final int at = DateTime(2026, 12, 1).millisecondsSinceEpoch ~/ 1000;
+
+    await old.into(old.ledgerTransactions).insert(
+          v20.LedgerTransactionsCompanion.insert(
+            id: 't1',
+            monthKey: '2026-12',
+            kind: 'expense',
+            amount: 45000,
+            categoryId: 'food',
+            categoryName: 'Ăn uống',
+            categoryIcon: 'food',
+            categoryRole: 'spending',
+            walletId: 'cash',
+            occurredAt: at,
+            createdAt: at,
+            updatedAt: at,
+          ),
+        );
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final TransactionRow row = await db.select(db.ledgerTransactions).getSingle();
+
+    expect((row.id, row.amount, row.platformId, row.placeName, row.latitude, row.longitude), ('t1', 45000, null, null, null, null));
+    await db.close();
+  });
+
+  test('v26 to v27: a transaction is kept and starts with no place', () async {
+    final InitializedSchema schema = await verifier.schemaAt(26);
+    final v26.DatabaseAtV26 old = v26.DatabaseAtV26(schema.newConnection());
+    final int at = DateTime(2026, 12, 1).millisecondsSinceEpoch ~/ 1000;
+
+    await old.into(old.ledgerTransactions).insert(
+          v26.LedgerTransactionsCompanion.insert(
+            id: 't1',
+            monthKey: '2026-12',
+            kind: 'expense',
+            amount: 45000,
+            categoryId: 'food',
+            categoryName: 'Ăn uống',
+            categoryIcon: 'food',
+            categoryRole: 'spending',
+            walletId: 'cash',
+            occurredAt: at,
+            createdAt: at,
+            updatedAt: at,
+          ),
+        );
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final TransactionRow row = await db.select(db.ledgerTransactions).getSingle();
+
+    expect((row.id, row.amount, row.platformId, row.placeName, row.latitude, row.longitude), ('t1', 45000, null, null, null, null));
     await db.close();
   });
 }

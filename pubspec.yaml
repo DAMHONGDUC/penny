@@ -46,6 +46,12 @@ dependencies:
   url_launcher: ^6.3.3
   uuid: ^4.7.0
 
+  # The shared design kit (submodule): its common layer and v6, the generation Penny renders.
+  system_design_core:
+    path: packages/flutter-system-design-kit/packages/system_design_core
+  system_design_v6:
+    path: packages/flutter-system-design-kit/packages/system_design_v6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

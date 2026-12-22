@@ -393,7 +393,7 @@ WHERE category_role = 'cardPayment' ''');
       final int months = await (update(monthCategories)..where(($MonthCategoriesTable c) => c.id.equals(seed.id) & c.name.isIn(oldNames)))
           .write(MonthCategoriesCompanion(name: Value<String>(seed.name)));
 
-      AppLogger.info(LogFlow.categories, 'defaults/renameCatchAll', <String, Object?>{'id': seed.id, 'templates': templates, 'months': months});
+      AppLogger.info(LogFlow.categories, 'defaults/renameCatchAll', 'catch-all category renamed', <String, Object?>{'id': seed.id, 'templates': templates, 'months': months});
     }
   }
 
@@ -404,7 +404,7 @@ WHERE category_role = 'cardPayment' ''');
     final int months = await (update(monthCategories)..where(($MonthCategoriesTable c) => c.id.isIn(ids)))
         .write(const MonthCategoriesCompanion(secondary: Value<bool>(true)));
 
-    AppLogger.info(LogFlow.categories, 'defaults/moveToSecondary', <String, Object?>{'templates': templates, 'months': months});
+    AppLogger.info(LogFlow.categories, 'defaults/moveToSecondary', 'default categories moved to the secondary group', <String, Object?>{'templates': templates, 'months': months});
   }
 
   /// Adds the seeded category [id] just before its kind's catch-all ("Other"), in [now]'s month onwards; earlier months keep

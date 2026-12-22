@@ -68,7 +68,7 @@ final class DataCopier {
       final int pruned = prune ? await _prune(transactions, monthCategories) : 0;
       final int uploaded = await photos?.upload(_photoPaths(transactions), to: cloud) ?? 0;
 
-      AppLogger.info(LogFlow.sync, 'upload/finish', <String, Object?>{
+      AppLogger.special(LogFlow.sync, 'upload/finish', 'phone data moved to the cloud', <String, Object?>{
         'uid': _store.uid,
         'docs': writes.length,
         'pruned': pruned,
@@ -78,7 +78,7 @@ final class DataCopier {
 
       return transactions.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'upload/finish', error, stackTrace, <String, Object?>{'uid': _store.uid});
+      AppLogger.error(LogFlow.sync, 'upload/finish', 'could not move the phone data to the cloud', error, stackTrace, <String, Object?>{'uid': _store.uid});
       rethrow;
     }
   }
@@ -116,7 +116,7 @@ final class DataCopier {
         final bool wipe = replace && !changed;
         final InsertMode keep = wipe ? InsertMode.insert : InsertMode.insertOrIgnore;
 
-        if (replace && changed) AppLogger.info(LogFlow.sync, 'download/turnIntoMerge', <String, Object?>{'uid': _store.uid});
+        if (replace && changed) AppLogger.special(LogFlow.sync, 'download/turnIntoMerge', 'data changed during the download, merging instead of replacing', <String, Object?>{'uid': _store.uid});
         if (wipe) await _db.wipe(reseed: templates.isEmpty);
         await _db.batch((Batch batch) {
           batch.insertAll(_db.categoryTemplates, templates, mode: wipe ? InsertMode.insertOrReplace : keep);
@@ -138,7 +138,7 @@ final class DataCopier {
       final BillCloud? remote = cloud;
       final int downloaded = remote == null ? 0 : await photos?.downloadMissing(_photoPaths(transactions), from: remote) ?? 0;
 
-      AppLogger.info(LogFlow.sync, replace ? 'download/replace' : 'download/merge', <String, Object?>{
+      AppLogger.special(LogFlow.sync, replace ? 'download/replace' : 'download/merge', replace ? 'phone data replaced with the cloud data' : 'cloud data merged into the phone data', <String, Object?>{
         'uid': _store.uid,
         'transactions': transactions.length,
         'months': months.length,
@@ -147,7 +147,7 @@ final class DataCopier {
 
       return transactions.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, replace ? 'download/replace' : 'download/merge', error, stackTrace, <String, Object?>{'uid': _store.uid});
+      AppLogger.error(LogFlow.sync, replace ? 'download/replace' : 'download/merge', 'could not bring the cloud data to the phone', error, stackTrace, <String, Object?>{'uid': _store.uid});
       rethrow;
     }
   }

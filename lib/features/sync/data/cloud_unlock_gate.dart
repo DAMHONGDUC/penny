@@ -56,9 +56,9 @@ final class CloudUnlockGate {
         'createdAt': CloudTime.write(DateTime.now()),
       });
       await _preferences.setString(PreferenceKeys.cloudDeviceId, id);
-      AppLogger.info(LogFlow.sync, 'device/register', <String, Object?>{'uid': uid, 'device': id, 'key': publicKey != null});
+      AppLogger.info(LogFlow.sync, 'device/register', 'device registered for sync', <String, Object?>{'uid': uid, 'device': id, 'key': publicKey != null});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'device/register', error, stackTrace, <String, Object?>{'uid': uid, 'device': id});
+      AppLogger.error(LogFlow.sync, 'device/register', 'could not register the device for sync', error, stackTrace, <String, Object?>{'uid': uid, 'device': id});
       rethrow;
     }
   }
@@ -70,9 +70,9 @@ final class CloudUnlockGate {
     try {
       if (await SecureEnclave.isAvailable()) await SecureEnclave.deleteKey();
       await _preferences.remove(PreferenceKeys.cloudDeviceId);
-      AppLogger.info(LogFlow.sync, 'device/forget', <String, Object?>{'device': id});
+      AppLogger.special(LogFlow.sync, 'device/forget', 'device removed from sync', <String, Object?>{'device': id});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'device/forget', error, stackTrace, <String, Object?>{'device': id});
+      AppLogger.error(LogFlow.sync, 'device/forget', 'could not remove the device from sync', error, stackTrace, <String, Object?>{'device': id});
       rethrow;
     }
   }
@@ -87,7 +87,7 @@ final class CloudUnlockGate {
 
       return unlockedAt is num && DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(unlockedAt.toInt() * 1000)) < claimsLifetime;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'cloudUnlock/checkClaims', error, stackTrace, <String, Object?>{'device': deviceId});
+      AppLogger.error(LogFlow.sync, 'cloudUnlock/checkClaims', 'could not check whether the cloud is unlocked', error, stackTrace, <String, Object?>{'device': deviceId});
 
       return false;
     }
@@ -98,7 +98,7 @@ final class CloudUnlockGate {
     final String? uid = _auth.currentUser?.uid;
 
     if (id == null || uid == null) {
-      AppLogger.warning(LogFlow.sync, 'cloudUnlock/noDevice', <String, Object?>{'device': id, 'uid': uid});
+      AppLogger.warning(LogFlow.sync, 'cloudUnlock/noDevice', 'cloud not unlocked, no registered device or account', <String, Object?>{'device': id, 'uid': uid});
 
       return CloudUnlockOutcome.needsSignIn;
     }
@@ -106,24 +106,24 @@ final class CloudUnlockGate {
       final String token = await SecureEnclave.isAvailable() ? await _serverToken(id, reason) : await _devToken(id);
 
       await _auth.signInWithCustomToken(token);
-      AppLogger.info(LogFlow.sync, 'cloudUnlock/unlock', <String, Object?>{'uid': uid, 'device': id});
+      AppLogger.info(LogFlow.sync, 'cloudUnlock/unlock', 'cloud data unlocked', <String, Object?>{'uid': uid, 'device': id});
 
       return CloudUnlockOutcome.unlocked;
     } on SecureEnclaveException catch (error) {
-      AppLogger.warning(LogFlow.sync, 'cloudUnlock/keyRefused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
+      AppLogger.warning(LogFlow.sync, 'cloudUnlock/keyRefused', 'cloud not unlocked, the device key was refused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
 
       return outcomeForKey(error.failure);
     } on FirebaseFunctionsException catch (error, stackTrace) {
       if (offlineCodes.contains(error.code)) {
-        AppLogger.info(LogFlow.sync, 'cloudUnlock/offline', <String, Object?>{'code': error.code});
+        AppLogger.special(LogFlow.sync, 'cloudUnlock/offline', 'cloud not unlocked, the phone is offline', <String, Object?>{'code': error.code});
 
         return CloudUnlockOutcome.offline;
       }
-      AppLogger.error(LogFlow.sync, 'cloudUnlock/unlock', error, stackTrace, <String, Object?>{'code': error.code, 'device': id});
+      AppLogger.error(LogFlow.sync, 'cloudUnlock/unlock', 'could not unlock the cloud data', error, stackTrace, <String, Object?>{'code': error.code, 'device': id});
 
       return outcomeForServer(error.code, error.message);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'cloudUnlock/unlock', error, stackTrace, <String, Object?>{'device': id});
+      AppLogger.error(LogFlow.sync, 'cloudUnlock/unlock', 'could not unlock the cloud data', error, stackTrace, <String, Object?>{'device': id});
 
       return CloudUnlockOutcome.failed;
     }

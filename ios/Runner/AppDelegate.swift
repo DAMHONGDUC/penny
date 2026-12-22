@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreLocation
 import CryptoKit
 import Flutter
 import LocalAuthentication
@@ -42,10 +43,13 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyWidget") {
       WidgetChannel.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyLocation") {
+      LocationChannel.register(with: registrar.messenger())
+    }
   }
 }
 
-/// Where a permission stands ("granted", "undetermined", "denied"), the camera and photos dialogs, and Penny's page in Settings.
+/// Where a permission stands ("granted", "undetermined", "denied"), the camera, photos and location dialogs, and Penny's page in Settings.
 /// Notifications are asked through flutter_local_notifications; only their status is read here.
 enum PermissionsChannel {
   static func register(with messenger: FlutterBinaryMessenger) {
@@ -92,6 +96,12 @@ enum PermissionsChannel {
       case .authorized, .limited: done("granted")
       default: done("denied")
       }
+    case "location":
+      switch CLLocationManager().authorizationStatus {
+      case .notDetermined: done("undetermined")
+      case .authorizedWhenInUse, .authorizedAlways: done("granted")
+      default: done("denied")
+      }
     default:
       done("granted")
     }
@@ -103,6 +113,8 @@ enum PermissionsChannel {
       AVCaptureDevice.requestAccess(for: .video, completionHandler: done)
     case "photos":
       PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in done(status == .authorized || status == .limited) }
+    case "location":
+      LocationRequest.start { request in request.askPermission(done) }
     default:
       done(false)
     }
@@ -240,6 +252,98 @@ enum TextChannel {
         }
       }
     }
+  }
+}
+
+/// The phone's position, once per call, with the name of the place there. Naming asks Apple's geocoder, so it needs the network;
+/// without it the coordinates come back alone.
+enum LocationChannel {
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/location", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "current" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let locale = (call.arguments as? String).map { Locale(identifier: $0) }
+
+      LocationRequest.start { request in
+        request.locate { location, error in
+          guard let location else {
+            result(FlutterError(code: "location", message: error?.localizedDescription, details: nil))
+            return
+          }
+          CLGeocoder().reverseGeocodeLocation(location, preferredLocale: locale) { places, _ in
+            var values: [String: Any] = ["latitude": location.coordinate.latitude, "longitude": location.coordinate.longitude]
+
+            if let name = places?.first.flatMap({ Self.name(of: $0) }) { values["name"] = name }
+            DispatchQueue.main.async { result(values) }
+          }
+        }
+      }
+    }
+  }
+
+  /// "12 Lê Lợi, Bến Nghé": the street address or landmark, then the area it is in.
+  private static func name(of place: CLPlacemark) -> String? {
+    var parts = [String]()
+
+    for part in [place.name, place.subLocality ?? place.locality].compactMap({ $0 }) where !parts.contains(part) { parts.append(part) }
+
+    return parts.isEmpty ? nil : parts.joined(separator: ", ")
+  }
+}
+
+/// One question to CLLocationManager, which answers through a delegate: it keeps itself alive until it has answered, once.
+final class LocationRequest: NSObject, CLLocationManagerDelegate {
+  private static var active = Set<LocationRequest>()
+
+  private let manager = CLLocationManager()
+  private var onPermission: ((Bool) -> Void)?
+  private var onLocation: ((CLLocation?, Error?) -> Void)?
+
+  static func start(_ ask: (LocationRequest) -> Void) {
+    let request = LocationRequest()
+
+    active.insert(request)
+    ask(request)
+  }
+
+  func askPermission(_ done: @escaping (Bool) -> Void) {
+    onPermission = done
+    manager.delegate = self
+    manager.requestWhenInUseAuthorization()
+  }
+
+  func locate(_ done: @escaping (CLLocation?, Error?) -> Void) {
+    onLocation = done
+    manager.delegate = self
+    manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+    manager.requestLocation()
+  }
+
+  func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    // Also called as the delegate is set, before the user has answered.
+    guard let done = onPermission, manager.authorizationStatus != .notDetermined else { return }
+    onPermission = nil
+    done(manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways)
+    Self.active.remove(self)
+  }
+
+  func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    answer(locations.last, nil)
+  }
+
+  func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    answer(nil, error)
+  }
+
+  private func answer(_ location: CLLocation?, _ error: Error?) {
+    guard let done = onLocation else { return }
+    onLocation = nil
+    done(location, error)
+    Self.active.remove(self)
   }
 }
 

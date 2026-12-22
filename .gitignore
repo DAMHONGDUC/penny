@@ -58,3 +58,6 @@ play-service-account*.json
 env_assets/
 **/fastlane/.env
 Release/
+
+# Third-party APKs kept for analysis, too big for GitHub
+/apk_analyst/

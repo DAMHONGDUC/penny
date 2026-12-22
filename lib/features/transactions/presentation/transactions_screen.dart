@@ -338,7 +338,7 @@ class _DayTotal extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: palette.amountWash(tone),
+        color: palette.toneWash(tone),
         border: Border.all(color: tone, width: AppSpacing.hairline),
         borderRadius: BorderRadius.circular(AppSpacing.rPill),
       ),

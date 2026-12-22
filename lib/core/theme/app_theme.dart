@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_palette.dart';
 import 'app_style.dart';
-import 'app_typography.dart';
 
 /// Builds the light and dark [ThemeData] from the palette; nothing else defines colours.
 final class AppTheme {
@@ -27,7 +26,7 @@ final class AppTheme {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: palette.background,
-      fontFamily: AppTypography.fontFamily,
+      fontFamily: palette.fontFamily,
       // A calm press on every card, row and tile: a faint wash, no ripple, no hover tint.
       splashFactory: NoSplash.splashFactory,
       highlightColor: palette.pressed,

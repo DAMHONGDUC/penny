@@ -17,9 +17,9 @@ final class ApplePayReadyController extends Notifier<bool> {
     try {
       await ref.read(preferencesProvider).setBool(PreferenceKeys.applePayReady, true);
       state = true;
-      AppLogger.info(LogFlow.settings, 'applePay/setUp');
+      AppLogger.info(LogFlow.settings, 'applePay/setUp', 'Apple Pay shortcut marked as set up');
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'applePay/setUp', error, stackTrace);
+      AppLogger.error(LogFlow.settings, 'applePay/setUp', 'could not save the Apple Pay setup', error, stackTrace);
     }
   }
 }

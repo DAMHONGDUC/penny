@@ -46,7 +46,7 @@ final class InboxNotificationGateway implements NotificationGateway {
     try {
       await _inbox().dropUpcoming(id, _now());
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'inbox/dropUpcoming', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.notifications, 'inbox/dropUpcoming', 'could not take the upcoming notification out of the inbox', error, stackTrace, <String, Object?>{'id': id});
     }
   }
 
@@ -66,7 +66,7 @@ final class InboxNotificationGateway implements NotificationGateway {
       );
     } catch (error, stackTrace) {
       // The OS notice is out already; a missed line in the list must not undo that.
-      AppLogger.error(LogFlow.notifications, 'inbox/keep', error, stackTrace, <String, Object?>{'id': notice.id});
+      AppLogger.error(LogFlow.notifications, 'inbox/keep', 'could not keep the notification in the inbox', error, stackTrace, <String, Object?>{'id': notice.id});
     }
   }
 }

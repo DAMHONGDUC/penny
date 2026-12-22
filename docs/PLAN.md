@@ -136,7 +136,7 @@ Each feature exposes only its public surface (repository interface + providers);
 | Area | Signed out | Signed in |
 |---|---|---|
 | Source of truth | drift (SQLite) in the app's documents folder | Same; Firestore holds a copy |
-| Bill photos | App documents folder | Same; the sync uploads missing ones to Storage `users/{uid}/bills/` and downloads ones this device lacks |
+| Bill photos (off for now, §2.6) | App documents folder | Same; the sync uploads missing ones to Storage `users/{uid}/bills/` and downloads ones this device lacks |
 | App lock | `local_auth`, see below | Same |
 | Copy off the device | None (no backup file since 2026-12-22); optional OS backup switch | The cloud copy |
 | Delete | Delete all data on this device | Delete account removes the cloud copy; the device data stays |
@@ -201,6 +201,17 @@ The Statistics screen has a chart picker; the choice is saved per device (shared
 All four come from the same month query (§1.2 #12), plus one query for the last 6 months' totals, so the picker adds no data work.
 
 ### 2.6 Bill photos: in-app viewer and "Penny" album
+
+**Off for now (2026-12-22, owner's call).** The code stays; `billPhotosProvider` (`lib/features/bills/providers.dart`) hides it.
+
+| What | While off |
+|---|---|
+| Screens | No Bills screen entry, photo card, Bill camera mode, card / paper receipt method or album switch |
+| Photos already saved | Stay on the phone, not shown |
+| "Khớp bằng biên lai" | Still confirms a pending payment; the picture is not kept |
+| Sync and Storage | No photo is uploaded or downloaded; no Storage bucket is needed |
+
+To turn it back on: create the bucket, set `billPhotosProvider` and `billPhotosInCloud` (`firebase/functions/src/index.ts`) to true, put `"storage": {"rules": "storage.rules"}` back in `firebase/firebase.json`, then deploy. The onboarding and permission texts no longer mention bill photos.
 
 Every bill photo the app receives — taken in bill scan (week 10) or shared in from a bank app or Photos (Share Extension / Android share intent) — is kept with its transaction, can be viewed again inside Penny, and can also be saved to a **"Penny" album** in the phone's photo library.
 

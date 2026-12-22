@@ -1297,6 +1297,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsBillAlbum => 'Save bills to a Penny album';
 
   @override
+  String get settingsBillAlbumInfo =>
+      'On: every bill photo you take or pick is also copied to a \"Penny\" album in the Photos app. Needs access to Photos.\n\nAlbum photos belong to your library: with iCloud Photos on, iOS may upload them, and deleting a transaction leaves the album copy.\n\nOff (default): bill photos stay inside Penny, and in the cloud if you sync.';
+
+  @override
   String get settingsBillAlbumBody =>
       'Album photos belong to your library; iCloud Photos may upload them.';
 

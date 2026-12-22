@@ -2417,6 +2417,12 @@ abstract class AppLocalizations {
   /// **'Lưu hoá đơn vào album Penny'**
   String get settingsBillAlbum;
 
+  /// Sheet explaining what the bill album switch does
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật: mỗi ảnh hoá đơn bạn chụp hoặc chọn được chép thêm vào album \"Penny\" trong ứng dụng Ảnh. Cần quyền truy cập Ảnh.\n\nẢnh trong album thuộc thư viện Ảnh: nếu bật iCloud Ảnh, iOS có thể tải chúng lên iCloud, và xoá giao dịch không xoá ảnh trong album.\n\nTắt (mặc định): ảnh hoá đơn chỉ nằm trong Penny, và trên đám mây nếu bạn đồng bộ.'**
+  String get settingsBillAlbumInfo;
+
   /// Under the Penny album switch
   ///
   /// In vi, this message translates to:

@@ -1290,6 +1290,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsBillAlbum => 'Lưu hoá đơn vào album Penny';
 
   @override
+  String get settingsBillAlbumInfo =>
+      'Bật: mỗi ảnh hoá đơn bạn chụp hoặc chọn được chép thêm vào album \"Penny\" trong ứng dụng Ảnh. Cần quyền truy cập Ảnh.\n\nẢnh trong album thuộc thư viện Ảnh: nếu bật iCloud Ảnh, iOS có thể tải chúng lên iCloud, và xoá giao dịch không xoá ảnh trong album.\n\nTắt (mặc định): ảnh hoá đơn chỉ nằm trong Penny, và trên đám mây nếu bạn đồng bộ.';
+
+  @override
   String get settingsBillAlbumBody =>
       'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.';
 

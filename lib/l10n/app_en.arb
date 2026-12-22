@@ -387,6 +387,7 @@
   "fixedBillQrSaved": "QR image saved to Photos",
   "photosDenied": "Penny may not save to Photos. Allow it in iPhone Settings.",
   "settingsBillAlbum": "Save bills to a Penny album",
+  "settingsBillAlbumInfo": "On: every bill photo you take or pick is also copied to a \"Penny\" album in the Photos app. Needs access to Photos.\n\nAlbum photos belong to your library: with iCloud Photos on, iOS may upload them, and deleting a transaction leaves the album copy.\n\nOff (default): bill photos stay inside Penny, and in the cloud if you sync.",
   "settingsBillAlbumBody": "Album photos belong to your library; iCloud Photos may upload them.",
   "receiptFromPhoto": "Match a receipt",
   "receiptNoAmount": "No amount could be read in this picture",

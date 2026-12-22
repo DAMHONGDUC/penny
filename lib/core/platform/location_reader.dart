@@ -20,11 +20,11 @@ abstract final class LocationReader {
       final String? name = found?['name'] as String?;
       final LocationFix fix = (latitude: found!['latitude']! as double, longitude: found['longitude']! as double, name: name);
 
-      AppLogger.info(LogFlow.transactions, 'location read', <String, Object?>{'named': name != null});
+      AppLogger.info(LogFlow.transactions, 'place/read', <String, Object?>{'named': name != null});
 
       return fix;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.transactions, 'location read failed', error, stackTrace);
+      AppLogger.error(LogFlow.transactions, 'place/read', error, stackTrace);
       rethrow;
     }
   }

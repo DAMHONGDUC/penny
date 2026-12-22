@@ -1203,10 +1203,6 @@
   "@homePickMonth": {
     "description": "Month picker sheet title and button label"
   },
-  "txList": "Danh sách",
-  "@txList": {
-    "description": "Transactions tab segment"
-  },
   "txBills": "Hoá đơn",
   "@txBills": {
     "description": "Transactions tab segment"

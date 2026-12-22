@@ -265,7 +265,6 @@
   "homeRecentTitle": "Recent",
   "homeSeeAll": "See all",
   "homePickMonth": "Choose a month",
-  "txList": "List",
   "txBills": "Bills",
   "txMonthBills": "{month} · {count} bills",
   "pendingTitle": "Needs confirmation",

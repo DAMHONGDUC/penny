@@ -879,9 +879,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePickMonth => 'Choose a month';
 
   @override
-  String get txList => 'List';
-
-  @override
   String get txBills => 'Bills';
 
   @override

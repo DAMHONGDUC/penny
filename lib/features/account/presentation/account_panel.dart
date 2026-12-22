@@ -1,14 +1,11 @@
 import '../../../core/widgets/app_round_icon.dart';
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/date_formats.dart';
-import '../../../core/firebase/firebase_boot.dart';
-import '../../../core/logging/app_logger.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -16,13 +13,12 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../sync/domain/sync_state.dart';
+import '../../sync/presentation/sync_outcome_notice.dart';
 import '../../sync/providers.dart';
-import '../domain/account_gateway.dart';
 import '../providers.dart';
-import 'account_sign_in_sheet.dart';
 
 /// The account part of Settings' account card, with no card of its own. The data always lives on the device; signing in with Google or Apple adds a
-/// cloud copy that syncs every 6 hours and on "Sync now". Before Firebase is set up the button says sign-in is coming.
+/// cloud copy that syncs every 6 hours and on "Sync now".
 class AccountPanel extends ConsumerWidget {
   const AccountPanel({super.key});
 
@@ -71,47 +67,17 @@ class AccountPanel extends ConsumerWidget {
               SizedBox(height: AppSpacing.actionGap),
               AppButton(label: l10n.accountSignOut, variant: AppButtonVariant.secondary, onPressed: running ? null : () => _signOut(context, ref)),
             ] else
-              AppButton(label: l10n.accountSignIn, onPressed: () => _signIn(context, ref)),
+              AppButton(label: l10n.accountSignIn, onPressed: () => context.push(AppRoutes.signIn)),
           ],
         ),
     );
-  }
-
-  static Future<void> _signIn(BuildContext context, WidgetRef ref) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    if (!ref.read(cloudReadyProvider) || ref.read(accountGatewayProvider) == null) {
-      AppLogger.special(LogFlow.account, 'session/signInUnavailable', 'sign-in tapped, but Firebase is not set up');
-      AppNotice(message: l10n.accountSoon).show(context);
-
-      return;
-    }
-    final AccountProvider? provider = await const AppSheet(child: AccountSignInSheet()).show<AccountProvider>(context);
-
-    if (provider == null || !context.mounted) return;
-    final SyncOutcome outcome = await ref.read(syncProvider.notifier).signIn(provider, l10n.lockReason);
-
-    if (context.mounted) _show(context, l10n, outcome);
   }
 
   static Future<void> _syncNow(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final SyncOutcome outcome = await ref.read(syncProvider.notifier).syncNow(l10n.lockReason);
 
-    if (context.mounted) _show(context, l10n, outcome);
-  }
-
-  static void _show(BuildContext context, AppLocalizations l10n, SyncOutcome outcome) {
-    final String? message = switch (outcome) {
-      SyncOutcome.synced => l10n.syncDone,
-      SyncOutcome.cancelled => null,
-      SyncOutcome.offline => l10n.syncOffline,
-      SyncOutcome.needsSignIn => l10n.syncSignInAgain,
-      SyncOutcome.failed => l10n.commonFailed,
-    };
-
-    if (outcome != SyncOutcome.synced && outcome != SyncOutcome.cancelled) unawaited(AppMotion.failure());
-    if (message != null) AppNotice(message: message, kind: outcome == SyncOutcome.synced ? AppNoticeKind.success : AppNoticeKind.error).show(context);
+    if (context.mounted) SyncOutcomeNotice.show(context, outcome);
   }
 
   static Future<void> _signOut(BuildContext context, WidgetRef ref) async {

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 // Flutter's shortcuts library has a LockState too.
 import 'package:material_ui/material_ui.dart' hide LockState;
 
+import '../../features/account/presentation/sign_in_screen.dart';
 import '../../features/transactions/domain/entities/transaction_record.dart';
 import '../../features/wallets/presentation/add_wallet_screen.dart';
 import '../../features/wallets/presentation/wallet_screen.dart';
@@ -138,6 +139,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext _, GoRouterState state) => TransactionDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? ''),
       ),
       GoRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) => const BillsScreen()),
+      GoRoute(path: AppRoutes.signIn, builder: (BuildContext _, GoRouterState _) => const SignInScreen()),
       GoRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) => const ExportScreen()),
       GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) => const ApplePayScreen()),
       GoRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) => const PaymentMethodsScreen()),

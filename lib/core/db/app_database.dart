@@ -47,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -140,9 +140,19 @@ class AppDatabase extends _$AppDatabase {
           // v20: Penny has no card payments any more.
           if (from < 20) {
             await dropCardPayments();
-            // The card and fee columns came with v8 and v17. The rebuild makes the current shape, so v21's platform_id starts empty.
+            // The card and fee columns came with v8 and v17. The rebuild makes the current shape, so v21's platform_id and v27's place start empty.
             if (from >= 8) {
-              await migrator.alterTable(TableMigration(ledgerTransactions, newColumns: <GeneratedColumn<Object>>[ledgerTransactions.platformId]));
+              await migrator.alterTable(
+                TableMigration(
+                  ledgerTransactions,
+                  newColumns: <GeneratedColumn<Object>>[
+                    ledgerTransactions.platformId,
+                    ledgerTransactions.placeName,
+                    ledgerTransactions.latitude,
+                    ledgerTransactions.longitude,
+                  ],
+                ),
+              );
             }
           }
           // v21: a transaction names the app it was bought on; AI and four everyday categories join the expense ones.
@@ -167,6 +177,12 @@ class AppDatabase extends _$AppDatabase {
           }
           // v26: two sections. The wide v25 set moves to Secondary; everything else stays in Main.
           if (from < 26) await moveToSecondary(DefaultCategories.addedV25);
+          // v27: where a transaction was made. As with v21, the v20 rebuild already gave v8 to v19 these columns.
+          if (from < 8 || from >= 20) {
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.placeName);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.latitude);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.longitude);
+          }
         },
       );
 

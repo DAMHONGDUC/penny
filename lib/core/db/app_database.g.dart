@@ -1718,6 +1718,39 @@ class $LedgerTransactionsTable extends LedgerTransactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _placeNameMeta = const VerificationMeta(
+    'placeName',
+  );
+  @override
+  late final GeneratedColumn<String> placeName = GeneratedColumn<String>(
+    'place_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1740,6 +1773,9 @@ class $LedgerTransactionsTable extends LedgerTransactions
     billPhotoPath,
     billThumbPath,
     platformId,
+    placeName,
+    latitude,
+    longitude,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1912,6 +1948,24 @@ class $LedgerTransactionsTable extends LedgerTransactions
         platformId.isAcceptableOrUnknown(data['platform_id']!, _platformIdMeta),
       );
     }
+    if (data.containsKey('place_name')) {
+      context.handle(
+        _placeNameMeta,
+        placeName.isAcceptableOrUnknown(data['place_name']!, _placeNameMeta),
+      );
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    }
     return context;
   }
 
@@ -2001,6 +2055,18 @@ class $LedgerTransactionsTable extends LedgerTransactions
         DriftSqlType.string,
         data['${effectivePrefix}platform_id'],
       ),
+      placeName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place_name'],
+      ),
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      ),
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      ),
     );
   }
 
@@ -2045,6 +2111,11 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
 
   /// The app it was bought on (Shopee, Grab...), by its id in TransactionPlatforms; null for none (v21).
   final String? platformId;
+
+  /// Where it was spent: the place's name, and its coordinates when it came from the phone's location (v27).
+  final String? placeName;
+  final double? latitude;
+  final double? longitude;
   const TransactionRow({
     required this.id,
     required this.monthKey,
@@ -2066,6 +2137,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     this.billPhotoPath,
     this.billThumbPath,
     this.platformId,
+    this.placeName,
+    this.latitude,
+    this.longitude,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2099,6 +2173,15 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     }
     if (!nullToAbsent || platformId != null) {
       map['platform_id'] = Variable<String>(platformId);
+    }
+    if (!nullToAbsent || placeName != null) {
+      map['place_name'] = Variable<String>(placeName);
+    }
+    if (!nullToAbsent || latitude != null) {
+      map['latitude'] = Variable<double>(latitude);
+    }
+    if (!nullToAbsent || longitude != null) {
+      map['longitude'] = Variable<double>(longitude);
     }
     return map;
   }
@@ -2135,6 +2218,15 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       platformId: platformId == null && nullToAbsent
           ? const Value.absent()
           : Value(platformId),
+      placeName: placeName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(placeName),
+      latitude: latitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitude),
+      longitude: longitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitude),
     );
   }
 
@@ -2164,6 +2256,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       billPhotoPath: serializer.fromJson<String?>(json['billPhotoPath']),
       billThumbPath: serializer.fromJson<String?>(json['billThumbPath']),
       platformId: serializer.fromJson<String?>(json['platformId']),
+      placeName: serializer.fromJson<String?>(json['placeName']),
+      latitude: serializer.fromJson<double?>(json['latitude']),
+      longitude: serializer.fromJson<double?>(json['longitude']),
     );
   }
   @override
@@ -2190,6 +2285,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'billPhotoPath': serializer.toJson<String?>(billPhotoPath),
       'billThumbPath': serializer.toJson<String?>(billThumbPath),
       'platformId': serializer.toJson<String?>(platformId),
+      'placeName': serializer.toJson<String?>(placeName),
+      'latitude': serializer.toJson<double?>(latitude),
+      'longitude': serializer.toJson<double?>(longitude),
     };
   }
 
@@ -2214,6 +2312,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     Value<String?> billPhotoPath = const Value.absent(),
     Value<String?> billThumbPath = const Value.absent(),
     Value<String?> platformId = const Value.absent(),
+    Value<String?> placeName = const Value.absent(),
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
   }) => TransactionRow(
     id: id ?? this.id,
     monthKey: monthKey ?? this.monthKey,
@@ -2239,6 +2340,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
         ? billThumbPath.value
         : this.billThumbPath,
     platformId: platformId.present ? platformId.value : this.platformId,
+    placeName: placeName.present ? placeName.value : this.placeName,
+    latitude: latitude.present ? latitude.value : this.latitude,
+    longitude: longitude.present ? longitude.value : this.longitude,
   );
   TransactionRow copyWithCompanion(LedgerTransactionsCompanion data) {
     return TransactionRow(
@@ -2280,6 +2384,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       platformId: data.platformId.present
           ? data.platformId.value
           : this.platformId,
+      placeName: data.placeName.present ? data.placeName.value : this.placeName,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
     );
   }
 
@@ -2305,13 +2412,16 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('savedQrId: $savedQrId, ')
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath, ')
-          ..write('platformId: $platformId')
+          ..write('platformId: $platformId, ')
+          ..write('placeName: $placeName, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     monthKey,
     kind,
@@ -2332,7 +2442,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     billPhotoPath,
     billThumbPath,
     platformId,
-  );
+    placeName,
+    latitude,
+    longitude,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2356,7 +2469,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.savedQrId == this.savedQrId &&
           other.billPhotoPath == this.billPhotoPath &&
           other.billThumbPath == this.billThumbPath &&
-          other.platformId == this.platformId);
+          other.platformId == this.platformId &&
+          other.placeName == this.placeName &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude);
 }
 
 class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -2380,6 +2496,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<String?> billPhotoPath;
   final Value<String?> billThumbPath;
   final Value<String?> platformId;
+  final Value<String?> placeName;
+  final Value<double?> latitude;
+  final Value<double?> longitude;
   final Value<int> rowid;
   const LedgerTransactionsCompanion({
     this.id = const Value.absent(),
@@ -2402,6 +2521,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
     this.platformId = const Value.absent(),
+    this.placeName = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LedgerTransactionsCompanion.insert({
@@ -2425,6 +2547,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.billPhotoPath = const Value.absent(),
     this.billThumbPath = const Value.absent(),
     this.platformId = const Value.absent(),
+    this.placeName = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        monthKey = Value(monthKey),
@@ -2459,6 +2584,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<String>? billPhotoPath,
     Expression<String>? billThumbPath,
     Expression<String>? platformId,
+    Expression<String>? placeName,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2482,6 +2610,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (billPhotoPath != null) 'bill_photo_path': billPhotoPath,
       if (billThumbPath != null) 'bill_thumb_path': billThumbPath,
       if (platformId != null) 'platform_id': platformId,
+      if (placeName != null) 'place_name': placeName,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2507,6 +2638,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<String?>? billPhotoPath,
     Value<String?>? billThumbPath,
     Value<String?>? platformId,
+    Value<String?>? placeName,
+    Value<double?>? latitude,
+    Value<double?>? longitude,
     Value<int>? rowid,
   }) {
     return LedgerTransactionsCompanion(
@@ -2530,6 +2664,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
       billPhotoPath: billPhotoPath ?? this.billPhotoPath,
       billThumbPath: billThumbPath ?? this.billThumbPath,
       platformId: platformId ?? this.platformId,
+      placeName: placeName ?? this.placeName,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2597,6 +2734,15 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (platformId.present) {
       map['platform_id'] = Variable<String>(platformId.value);
     }
+    if (placeName.present) {
+      map['place_name'] = Variable<String>(placeName.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2626,6 +2772,9 @@ class LedgerTransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('billPhotoPath: $billPhotoPath, ')
           ..write('billThumbPath: $billThumbPath, ')
           ..write('platformId: $platformId, ')
+          ..write('placeName: $placeName, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7345,6 +7494,9 @@ typedef $$LedgerTransactionsTableCreateCompanionBuilder =
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
       Value<String?> platformId,
+      Value<String?> placeName,
+      Value<double?> latitude,
+      Value<double?> longitude,
       Value<int> rowid,
     });
 typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
@@ -7369,6 +7521,9 @@ typedef $$LedgerTransactionsTableUpdateCompanionBuilder =
       Value<String?> billPhotoPath,
       Value<String?> billThumbPath,
       Value<String?> platformId,
+      Value<String?> placeName,
+      Value<double?> latitude,
+      Value<double?> longitude,
       Value<int> rowid,
     });
 
@@ -7478,6 +7633,21 @@ class $$LedgerTransactionsTableFilterComposer
 
   ColumnFilters<String> get platformId => $composableBuilder(
     column: $table.platformId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get placeName => $composableBuilder(
+    column: $table.placeName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7590,6 +7760,21 @@ class $$LedgerTransactionsTableOrderingComposer
     column: $table.platformId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get placeName => $composableBuilder(
+    column: $table.placeName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LedgerTransactionsTableAnnotationComposer
@@ -7678,6 +7863,15 @@ class $$LedgerTransactionsTableAnnotationComposer
     column: $table.platformId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get placeName =>
+      $composableBuilder(column: $table.placeName, builder: (column) => column);
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
 }
 
 class $$LedgerTransactionsTableTableManager
@@ -7740,6 +7934,9 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
                 Value<String?> platformId = const Value.absent(),
+                Value<String?> placeName = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerTransactionsCompanion(
                 id: id,
@@ -7762,6 +7959,9 @@ class $$LedgerTransactionsTableTableManager
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
                 platformId: platformId,
+                placeName: placeName,
+                latitude: latitude,
+                longitude: longitude,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7786,6 +7986,9 @@ class $$LedgerTransactionsTableTableManager
                 Value<String?> billPhotoPath = const Value.absent(),
                 Value<String?> billThumbPath = const Value.absent(),
                 Value<String?> platformId = const Value.absent(),
+                Value<String?> placeName = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerTransactionsCompanion.insert(
                 id: id,
@@ -7808,6 +8011,9 @@ class $$LedgerTransactionsTableTableManager
                 billPhotoPath: billPhotoPath,
                 billThumbPath: billThumbPath,
                 platformId: platformId,
+                placeName: placeName,
+                latitude: latitude,
+                longitude: longitude,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

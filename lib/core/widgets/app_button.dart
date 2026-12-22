@@ -1,5 +1,8 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_style.dart';
@@ -12,12 +15,15 @@ enum AppButtonVariant { primary, secondary, danger }
 
 /// The one labelled button; the look is the [variant], size and padding are the same for all.
 class AppButton extends StatelessWidget {
-  const AppButton({super.key, required this.label, required this.onPressed, this.variant = AppButtonVariant.primary, this.icon});
+  const AppButton({super.key, required this.label, required this.onPressed, this.variant = AppButtonVariant.primary, this.icon, this.logo});
 
   final String label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
   final IconData? icon;
+
+  /// An SVG asset in place of [icon], for a button that names another company. `currentColor` in it is the label's colour.
+  final String? logo;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,10 @@ class AppButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 if (icon case final IconData glyph) ...<Widget>[AppIcon(glyph, color: foreground), SizedBox(width: AppSpacing.w8)],
+                if (logo case final String asset) ...<Widget>[
+                  SvgPicture.asset(asset, width: AppIconSize.medium.value.r, height: AppIconSize.medium.value.r, theme: SvgTheme(currentColor: foreground)),
+                  SizedBox(width: AppSpacing.w8),
+                ],
                 // Long labels and large text sizes shorten the label instead of overflowing the pill.
                 Flexible(
                   child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette).copyWith(color: foreground)),

@@ -60,6 +60,7 @@ flutter:
   generate: true
   assets:
     - assets/fonts/OFL.txt
+    - assets/auth/
     - assets/banks/
     - assets/platforms/
     - assets/wallets/

@@ -45,35 +45,13 @@ Logic tests sit next to their feature under `test/features/`; widget tests that 
 
 Offline first: the app always reads and writes an on-device SQLite database (drift). Signing in with Google or Apple is optional and adds a cloud copy that syncs every 6 hours and on **Sync now** (docs/PLAN.md §2.3); it needs the flavor's `GoogleService-Info.plist` in `env_assets/<flavor>/`, which `make env-<flavor>` installs and the iOS build bundles; without it the app runs phone-only. There is no backup file (removed 2026-12-22): the app is local first, and signing in to sync is the way to keep a copy off the phone.
 
-The shared design system is the `packages/flutter-system-design-kit` submodule, one package per generation. Penny renders **v6** (`system_design_v6`), made from its own shared widgets, and no other generation. The `App…` names in `lib/core/widgets/` and `lib/core/theme/` are typedefs of the kit's `Sd…V6` classes, or thin wrappers that add the app's strings and router; the colours stay in `AppPalette`, which extends `SdThemeV6`. A change to how a shared widget looks or behaves is made in the kit. What knows money, dates or Riverpod (amount input, day header, calendar, wheel picker, reorder list, refresh) stays in the app.
+The shared design system is the `packages/mobile-system-design-kit` submodule: `system_design`, one UI version for every Flutter app. The `App…` names in `lib/core/widgets/` and `lib/core/theme/` are typedefs of the kit's `SD…` classes, or thin wrappers that add the app's strings and router; the colours stay in `AppPalette`, which extends `SDTheme`. A change to how a shared widget looks or behaves is made in the kit. What knows money, dates or Riverpod (amount input, day header, calendar, wheel picker, reorder list, refresh) stays in the app.
 
 ## Commands (script-tools)
 
-The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). The root `Makefile` gives them short names; `make` lists them. Settings are in `script-tools.properties`: Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
+The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). `make help` lists every command; settings are in `script-tools.properties`. Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
 
-| Command | Does |
-|---|---|
-| `make setup` / `make setup-deep` | Wipe build outputs, submodules onto their branch, `pub get`, l10n, build_runner (`-deep` also clears DerivedData) |
-| `make analyze` / `make test [TEST=<path>]` | `flutter analyze --fatal-infos` / the tests |
-| `make pull` / `make push` | Submodules and the project to their latest / pushed, never forced |
-| `make check-env` | Checks `env_assets/` (fastlane, dev, prod) and prints key names and verdicts, never a value; the way to check that folder without opening it |
-| `make env-dev` / `make env-prod` | Copies the flavor's real config from `env_assets/` (gitignored) into place |
-| `make release-ios-dev` / `make release-ios-prod [NOTE="..."]` | `env-<flavor>`, then fastlane `beta`: builds the IPA, uploads to TestFlight |
-| `make release-android-<flavor>` | `env-<flavor>`, then the release APK and AAB into `Release/` |
-| `make icon` | Launcher icons from `assets/images/app_icon.png` |
-
-`env_assets/` (none of it is committed) holds one folder per flavor and the shared files at the top:
-
-```text
-env_assets/
-  fastlane.env        shared: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_FILEPATH, MATCH_GIT_URL, MATCH_PASSWORD
-  dev/
-    env.json          dart-defines {"FLAVOR": "dev"}, read in place by make run-dev / release-ios-dev; shown in Settings
-    Info.plist        -> ios/Runner/Info.plist (a copy of the committed one)
-  prod/
-    env.json
-    Info.plist
-```
+The layout of `env_assets/` (none of it is committed) is in the Flutter part of [script-tools' README](packages/script-tools/README.md). `make setup-env` creates it, `make check-env` checks it and prints key names, never a value.
 
 The iOS lanes are imported from script-tools (`ios/fastlane/Fastfile` only declares the team, the app and its share extension): `beta`, `upload`, `preflight`, `certificates`. Signing is fastlane match (`ios/fastlane/Matchfile`). Never archive from Xcode.
 

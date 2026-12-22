@@ -493,7 +493,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Folder layout from §2.2, theme (light/dark), go_router, logger
 - [ ] drift setup: schema v1 mirroring §3, migration test harness
 - [ ] `app/theme/motion.dart`: duration + curve tokens, Reduce Motion helper, haptics helper (§2.7)
-- [x] Wire the design kit: `system_design_core` + `system_design_v6`
+- [x] Wire the design kit: `system_design` + `system_design_core`
 - [ ] Basic security rules + emulator tests
 - [ ] **Spikes on a real device** (record results in `docs/spikes.md`):
   - VCB / VietinBank / MoMo URL schemes open the app on a real phone

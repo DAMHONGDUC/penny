@@ -99,9 +99,9 @@ final class DemoSeeder {
       }
       await _fixedBillsAndPending(db, transactions, today);
       await LocalBudgetRepository(db).save(const BudgetSettings(dailyAmount: dailyBudget));
-      AppLogger.info(LogFlow.settings, 'demo seeded', <String, Object?>{'transactions': count});
+      AppLogger.info(LogFlow.settings, 'demo/seed', <String, Object?>{'transactions': count});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'demo seed failed', error, stackTrace, <String, Object?>{'transactions': count});
+      AppLogger.error(LogFlow.settings, 'demo/seed', error, stackTrace, <String, Object?>{'transactions': count});
       rethrow;
     }
   }

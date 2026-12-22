@@ -1,6 +1,7 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../logging/app_logger.dart';
@@ -20,14 +21,22 @@ final class FirebaseBoot {
       await FirebaseAppCheck.instance.activate(
         providerApple: kDebugMode ? const AppleDebugProvider() : const AppleAppAttestWithDeviceCheckFallbackProvider(),
       );
-      AppLogger.info(LogFlow.startup, 'firebase', <String, Object?>{'apps': Firebase.apps.length, 'appCheckDebug': kDebugMode});
+      AppLogger.info(LogFlow.startup, 'firebase/start', <String, Object?>{'apps': Firebase.apps.length, 'appCheckDebug': kDebugMode});
 
       return true;
     } catch (error, stackTrace) {
-      // Expected until GoogleService-Info.plist is added; cloud mode stays unavailable.
-      AppLogger.warning(LogFlow.startup, 'firebase skipped', <String, Object?>{'error': error.toString(), 'stack': stackTrace.toString().split('\n').first});
+      if (_isMissingConfig(error)) {
+        AppLogger.info(LogFlow.startup, 'firebase/skip', <String, Object?>{'reason': 'no config file in this build'});
+      } else {
+        AppLogger.error(LogFlow.startup, 'firebase/start', error, stackTrace);
+      }
 
       return false;
     }
   }
+
+  /// Expected until the Firebase config files are added: iOS says "not-initialized", Android finds no resource.
+  static bool _isMissingConfig(Object error) =>
+      (error is FirebaseException && error.code == 'not-initialized') ||
+      (error is PlatformException && (error.message ?? '').contains('FirebaseOptions from resource'));
 }

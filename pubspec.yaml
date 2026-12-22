@@ -53,6 +53,7 @@ dev_dependencies:
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
   flutter_launcher_icons: ^0.14.4
+  fake_cloud_firestore: ^4.5.0
 
 flutter:
   uses-material-design: true

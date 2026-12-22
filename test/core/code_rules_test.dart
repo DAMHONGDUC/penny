@@ -42,7 +42,7 @@ void main() {
   });
 
   test('every log names its flow and action as flow/action', () {
-    final RegExp call = RegExp(r'AppLogger\.(?:info|warning|error)\(\s*(?:LogFlow\.\w+|flow)\s*,\s*([^,)]+)');
+    final RegExp call = RegExp(r'AppLogger\.(?:info|special|warning|error)\(\s*(?:LogFlow\.\w+|flow)\s*,\s*([^,)]+)');
     final RegExp step = RegExp(r"^'[a-z][A-Za-z0-9]*/[a-z$][A-Za-z0-9${}]*'$");
     final List<String> found = <String>[
       for (final File file in sources)

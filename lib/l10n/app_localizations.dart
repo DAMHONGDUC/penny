@@ -1226,8 +1226,8 @@ abstract class AppLocalizations {
   /// Notification body, amounts hidden
   ///
   /// In vi, this message translates to:
-  /// **'Đã dùng 80% ngân sách hôm nay'**
-  String get budgetNotice80Hidden;
+  /// **'Đã dùng {percent}% ngân sách hôm nay'**
+  String budgetNoticeUsedHidden(int percent);
 
   /// Notification body, amounts hidden
   ///
@@ -1239,7 +1239,7 @@ abstract class AppLocalizations {
   ///
   /// In vi, this message translates to:
   /// **'Đã chi {spent} trên {limit} hôm nay'**
-  String budgetNotice80(String spent, String limit);
+  String budgetNoticeUsed(String spent, String limit);
 
   /// Notification body with amounts
   ///
@@ -1376,7 +1376,7 @@ abstract class AppLocalizations {
   /// Manage categories hint
   ///
   /// In vi, this message translates to:
-  /// **'Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.'**
+  /// **'Chạm để sửa, ẩn hoặc chuyển giữa Chính và Phụ. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.'**
   String get categoriesHint;
 
   /// Restore button
@@ -1388,7 +1388,7 @@ abstract class AppLocalizations {
   /// Restore confirm body
   ///
   /// In vi, this message translates to:
-  /// **'Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.'**
+  /// **'Hiện lại mọi danh mục và trả tên, biểu tượng, nhóm mặc định.'**
   String get categoriesRestoreBody;
 
   /// Hidden badge
@@ -2081,52 +2081,34 @@ abstract class AppLocalizations {
   /// **'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.'**
   String get applePayIntro;
 
-  /// Apple Pay quick setup step 1: add the shortcut.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.'**
-  String get applePayQuick1;
-
-  /// Apple Pay quick setup step 2: create the Transaction automation.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bật tự chạy: tab Tự động hoá → + → Giao dịch → chọn thẻ → Chạy ngay → chọn phím tắt Ghi vào Penny.'**
-  String get applePayQuick2;
-
-  /// Button that opens the Shortcuts app.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mở app Phím tắt'**
-  String get applePayOpenShortcuts;
-
   /// Apple Pay guide: heading over the steps
   ///
   /// In vi, this message translates to:
-  /// **'Cài thủ công'**
+  /// **'Các bước'**
   String get applePaySteps;
 
   /// Apple Pay guide step 1
   ///
   /// In vi, this message translates to:
-  /// **'Mở app Phím tắt, chọn tab Tự động hoá, bấm +.'**
+  /// **'Bấm Tạo ngay bên dưới, rồi chọn Giao dịch (iOS 26: Ví).'**
   String get applePayStep1;
 
   /// Apple Pay guide step 2
   ///
   /// In vi, this message translates to:
-  /// **'Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.'**
+  /// **'Chọn thẻ Apple Pay của bạn, chọn Chạy ngay lập tức, rồi bấm Tiếp.'**
   String get applePayStep2;
 
   /// Apple Pay guide step 3
   ///
   /// In vi, this message translates to:
-  /// **'Chọn Tác vụ trống mới, thêm tác vụ Mở URL.'**
+  /// **'Chọn Tự động hóa trống mới (iOS 26: Tạo phím tắt mới), bấm Thêm tác vụ, tìm Penny, chọn Ghi vào Penny.'**
   String get applePayStep3;
 
   /// Apple Pay guide step 4
   ///
   /// In vi, this message translates to:
-  /// **'Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.'**
+  /// **'Chạm ô Số tiền, chọn Đầu vào phím tắt, chạm lại rồi chọn số tiền (Amount). Làm tương tự với ô Nơi mua, chọn Điểm bán hàng.'**
   String get applePayStep4;
 
   /// Apple Pay guide step 5
@@ -2134,24 +2116,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bấm Xong. Lần trả tiền tiếp theo, Penny sẽ tự mở.'**
   String get applePayStep5;
-
-  /// Apple Pay guide: heading over the link
-  ///
-  /// In vi, this message translates to:
-  /// **'Link để dán'**
-  String get applePayLink;
-
-  /// Apple Pay guide: copies the link
-  ///
-  /// In vi, this message translates to:
-  /// **'Chép link'**
-  String get applePayCopy;
-
-  /// Notice after copying the Apple Pay link
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã chép link'**
-  String get applePayCopied;
 
   /// Apple Pay guide: opens the add screen the way the shortcut would
   ///
@@ -2162,7 +2126,7 @@ abstract class AppLocalizations {
   /// Apple Pay guide: limits
   ///
   /// In vi, this message translates to:
-  /// **'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.'**
+  /// **'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán. iOS không cho app nào tự cài tự động hoá, nên bạn cần tạo một lần theo các bước.'**
   String get applePayLimits;
 
   /// Grid tile that opens every category in a sheet
@@ -2453,12 +2417,6 @@ abstract class AppLocalizations {
   /// **'Hình thức thanh toán'**
   String get paymentMethodsTitle;
 
-  /// Home quick access tile that opens the payment methods guide
-  ///
-  /// In vi, this message translates to:
-  /// **'Thanh toán'**
-  String get homeQuickPayments;
-
   /// Payment methods guide: one line under the title
   ///
   /// In vi, this message translates to:
@@ -2717,17 +2675,47 @@ abstract class AppLocalizations {
   /// **'Bỏ mã QR'**
   String get fixedBillRemoveQr;
 
-  /// Add category: header over ready-made categories
+  /// Category colour: the dot and sheet that take any ARGB colour
   ///
   /// In vi, this message translates to:
-  /// **'Gợi ý'**
-  String get catSuggestions;
+  /// **'Màu tuỳ chọn'**
+  String get catColorCustom;
 
-  /// Add category: header over the icon grid
+  /// Custom colour: title of the hex code field
   ///
   /// In vi, this message translates to:
-  /// **'Biểu tượng'**
-  String get catIconHeader;
+  /// **'Mã màu ARGB'**
+  String get catColorHex;
+
+  /// Custom colour: the hex code is incomplete
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã màu gồm 8 ký tự ARGB hoặc 6 ký tự RGB'**
+  String get catColorHexInvalid;
+
+  /// Custom colour: the alpha channel
+  ///
+  /// In vi, this message translates to:
+  /// **'A · Độ đậm'**
+  String get catColorAlpha;
+
+  /// Custom colour: the red channel
+  ///
+  /// In vi, this message translates to:
+  /// **'R · Đỏ'**
+  String get catColorRed;
+
+  /// Custom colour: the green channel
+  ///
+  /// In vi, this message translates to:
+  /// **'G · Xanh lá'**
+  String get catColorGreen;
+
+  /// Custom colour: the blue channel
+  ///
+  /// In vi, this message translates to:
+  /// **'B · Xanh dương'**
+  String get catColorBlue;
 
   /// Add category: picks a random colour
   ///
@@ -3395,311 +3383,845 @@ abstract class AppLocalizations {
   /// **'Thông tin'**
   String get cardDetails;
 
-  /// Title of the ready-made shortcut card
-  ///
-  /// In vi, this message translates to:
-  /// **'Cài nhanh'**
-  String get applePayQuickTitle;
-
-  /// Title of the card with the link to paste
-  ///
-  /// In vi, this message translates to:
-  /// **'Link phím tắt'**
-  String get applePayLinkTitle;
-
   /// Title of the stats chart card
   ///
   /// In vi, this message translates to:
   /// **'Biểu đồ'**
   String get statsChartTitle;
 
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Cà phê'**
-  String get catSuggestCoffee;
-
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
   /// **'Nhà hàng'**
-  String get catSuggestRestaurant;
+  String get seedCategoryRestaurant;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
   /// **'Đi chợ'**
-  String get catSuggestGrocery;
+  String get seedCategoryGrocery;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
-  /// **'Xăng xe'**
-  String get catSuggestFuel;
+  /// **'Đặt đồ ăn'**
+  String get seedCategoryDelivery;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
-  /// **'Gửi xe'**
-  String get catSuggestParking;
+  /// **'Ăn vặt'**
+  String get seedCategorySnack;
 
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Taxi'**
-  String get catSuggestTaxi;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Quần áo'**
-  String get catSuggestClothes;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Làm đẹp'**
-  String get catSuggestCosmetics;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Cắt tóc'**
-  String get catSuggestHaircut;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Thuốc men'**
-  String get catSuggestMedicine;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Khám bệnh'**
-  String get catSuggestHospital;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Bảo hiểm'**
-  String get catSuggestInsurance;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Internet'**
-  String get catSuggestInternet;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Điện'**
-  String get catSuggestElectric;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Nước'**
-  String get catSuggestWater;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Điện thoại'**
-  String get catSuggestPhone;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa chữa'**
-  String get catSuggestRepair;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Nội thất'**
-  String get catSuggestFurniture;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Giặt ủi'**
-  String get catSuggestLaundry;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Phim ảnh'**
-  String get catSuggestMovie;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Âm nhạc'**
-  String get catSuggestMusic;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Game'**
-  String get catSuggestGame;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Sách'**
-  String get catSuggestBook;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Khoá học'**
-  String get catSuggestCourse;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Thể thao'**
-  String get catSuggestSport;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Thú cưng'**
-  String get catSuggestPets;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Con cái'**
-  String get catSuggestKids;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Từ thiện'**
-  String get catSuggestCharity;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Tiệc tùng'**
-  String get catSuggestParty;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng ký dịch vụ'**
-  String get catSuggestSubscription;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Khách sạn'**
-  String get catSuggestHotel;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Bia rượu'**
-  String get catSuggestBeer;
-
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
   /// **'Trà sữa'**
-  String get catSuggestTea;
+  String get seedCategoryTea;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
-  /// **'Thuế'**
-  String get catSuggestTax;
+  /// **'Bia rượu'**
+  String get seedCategoryBeer;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
-  /// **'Trả nợ'**
-  String get catSuggestLoan;
+  /// **'Xăng xe'**
+  String get seedCategoryFuel;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
-  /// **'Đầu tư'**
-  String get catSuggestInvest;
+  /// **'Gửi xe'**
+  String get seedCategoryParking;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
-  /// **'Chứng khoán'**
-  String get catSuggestStock;
+  /// **'Taxi'**
+  String get seedCategoryTaxi;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
-  /// **'Vàng'**
-  String get catSuggestGold;
+  /// **'Xe buýt'**
+  String get seedCategoryBus;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo dưỡng xe'**
+  String get seedCategoryCarCare;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí cầu đường'**
+  String get seedCategoryToll;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Quần áo'**
+  String get seedCategoryClothes;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỹ phẩm'**
+  String get seedCategoryCosmetics;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Cắt tóc'**
+  String get seedCategoryHaircut;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồ điện tử'**
+  String get seedCategoryElectronics;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội thất'**
+  String get seedCategoryFurniture;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồ gia dụng'**
+  String get seedCategoryHousehold;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền thuê nhà'**
+  String get seedCategoryRent;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Điện'**
+  String get seedCategoryElectric;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước'**
+  String get seedCategoryWater;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Gas'**
+  String get seedCategoryGas;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Internet'**
+  String get seedCategoryInternet;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Điện thoại'**
+  String get seedCategoryPhone;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa chữa'**
+  String get seedCategoryRepair;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Giặt ủi'**
+  String get seedCategoryLaundry;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuốc men'**
+  String get seedCategoryMedicine;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Khám bệnh'**
+  String get seedCategoryHospital;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Nha khoa'**
+  String get seedCategoryDentist;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo hiểm'**
+  String get seedCategoryInsurance;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phim ảnh'**
+  String get seedCategoryMovie;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm nhạc'**
+  String get seedCategoryMusic;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Game'**
+  String get seedCategoryGame;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Sách'**
+  String get seedCategoryBook;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Karaoke'**
+  String get seedCategoryKaraoke;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiệc tùng'**
+  String get seedCategoryParty;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách sạn'**
+  String get seedCategoryHotel;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký dịch vụ'**
+  String get seedCategorySubscription;
+
+  /// Seeded expense category
   ///
   /// In vi, this message translates to:
   /// **'Hoa'**
-  String get catSuggestFlower;
+  String get seedCategoryFlower;
 
-  /// A ready-made category name on Add category
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Em bé'**
+  String get seedCategoryBaby;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Biếu bố mẹ'**
+  String get seedCategoryParents;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ thiện'**
+  String get seedCategoryCharity;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Lễ chùa'**
+  String get seedCategoryTemple;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá học'**
+  String get seedCategoryCourse;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn phòng phẩm'**
+  String get seedCategoryStationery;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuế'**
+  String get seedCategoryTax;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả nợ'**
+  String get seedCategoryLoan;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí ngân hàng'**
+  String get seedCategoryFee;
+
+  /// Seeded expense category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền phạt'**
+  String get seedCategoryFine;
+
+  /// Seeded income category
   ///
   /// In vi, this message translates to:
   /// **'Lãi tiết kiệm'**
-  String get catSuggestIncomeInterest;
+  String get seedIncomeInterest;
 
-  /// A ready-made category name on Add category
+  /// Seeded income category
   ///
   /// In vi, this message translates to:
   /// **'Cổ tức'**
-  String get catSuggestIncomeStock;
+  String get seedIncomeDividend;
 
-  /// A ready-made category name on Add category
+  /// Seeded income category
   ///
   /// In vi, this message translates to:
-  /// **'Làm thêm'**
-  String get catSuggestIncomeFreelance;
+  /// **'Lãi đầu tư'**
+  String get seedIncomeInvest;
 
-  /// A ready-made category name on Add category
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Kinh doanh'**
+  String get seedIncomeBusiness;
+
+  /// Seeded income category
   ///
   /// In vi, this message translates to:
   /// **'Cho thuê'**
-  String get catSuggestIncomeRent;
+  String get seedIncomeRent;
 
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Hoàn tiền'**
-  String get catSuggestIncomeRefund;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Trợ cấp'**
-  String get catSuggestIncomeAllowance;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Được tặng'**
-  String get catSuggestIncomeGifts;
-
-  /// A ready-made category name on Add category
-  ///
-  /// In vi, this message translates to:
-  /// **'Đầu tư'**
-  String get catSuggestIncomeInvest;
-
-  /// A ready-made category name on Add category
+  /// Seeded income category
   ///
   /// In vi, this message translates to:
   /// **'Công việc phụ'**
-  String get catSuggestIncomeWork;
+  String get seedIncomeSideJob;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm thêm giờ'**
+  String get seedIncomeOvertime;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoa hồng'**
+  String get seedIncomeCommission;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền tip'**
+  String get seedIncomeTip;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạy thêm'**
+  String get seedIncomeTeaching;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm nội dung'**
+  String get seedIncomeContent;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản quyền'**
+  String get seedIncomeRoyalty;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ cấp'**
+  String get seedIncomeAllowance;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương hưu'**
+  String get seedIncomePension;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Học bổng'**
+  String get seedIncomeScholarship;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia đình cho'**
+  String get seedIncomeFamily;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Được tặng'**
+  String get seedIncomeGift;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trúng thưởng'**
+  String get seedIncomePrize;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền'**
+  String get seedIncomeRefund;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền thẻ'**
+  String get seedIncomeCashback;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu nợ'**
+  String get seedIncomeDebtBack;
+
+  /// Seeded income category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền số'**
+  String get seedIncomeCrypto;
+
+  /// Add category: title over the ready-made names
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý'**
+  String get catSuggestions;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn sáng'**
+  String get catSuggestBreakfast;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn trưa'**
+  String get catSuggestLunch;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn tối'**
+  String get catSuggestDinner;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trái cây'**
+  String get catSuggestFruit;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Rau củ'**
+  String get catSuggestVegetable;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bánh kẹo'**
+  String get catSuggestCake;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Kem'**
+  String get catSuggestIceCream;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuốc lá'**
+  String get catSuggestSmoking;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Vé máy bay'**
+  String get catSuggestFlight;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Vé tàu'**
+  String get catSuggestTrain;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuê xe'**
+  String get catSuggestCarRental;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Rửa xe'**
+  String get catSuggestCarWash;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Xe máy'**
+  String get catSuggestBicycle;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Giày dép'**
+  String get catSuggestShoes;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Túi xách'**
+  String get catSuggestBag;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Trang sức'**
+  String get catSuggestJewelry;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng hồ'**
+  String get catSuggestWatch;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồ chơi'**
+  String get catSuggestToy;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí'**
+  String get catSuggestTuition;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoại ngữ'**
+  String get catSuggestLanguage;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phòng gym'**
+  String get catSuggestGym;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bơi lội'**
+  String get catSuggestSwim;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Yoga'**
+  String get catSuggestYoga;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đá bóng'**
+  String get catSuggestFootball;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Massage'**
+  String get catSuggestMassage;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm móng'**
+  String get catSuggestNails;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực phẩm chức năng'**
+  String get catSuggestVitamin;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thú y'**
+  String get catSuggestVet;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thức ăn thú cưng'**
+  String get catSuggestPetFood;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Giúp việc'**
+  String get catSuggestHousekeeper;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí chung cư'**
+  String get catSuggestBuilding;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Truyền hình'**
+  String get catSuggestTelevision;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Cây cảnh'**
+  String get catSuggestGarden;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy ảnh'**
+  String get catSuggestCamera;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ kiện công nghệ'**
+  String get catSuggestHeadphones;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ đám mây'**
+  String get catSuggestCloud;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần mềm'**
+  String get catSuggestSoftware;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem ca nhạc'**
+  String get catSuggestConcert;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem kịch'**
+  String get catSuggestTheater;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh nhật'**
+  String get catSuggestBirthday;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Đám cưới'**
+  String get catSuggestWedding;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Lì xì'**
+  String get catSuggestLuckyMoney;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Quà lưu niệm'**
+  String get catSuggestSouvenir;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí giao hàng'**
+  String get catSuggestShipping;
+
+  /// A ready-made expense category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'In ấn'**
+  String get catSuggestPrinting;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bán hàng online'**
+  String get catSuggestIncomeOnlineShop;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thưởng Tết'**
+  String get catSuggestIncomeTetBonus;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thưởng dự án'**
+  String get catSuggestIncomeProjectBonus;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền lì xì'**
+  String get catSuggestIncomeLuckyMoneyIn;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ cấp ăn trưa'**
+  String get catSuggestIncomeMealAllowance;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ cấp đi lại'**
+  String get catSuggestIncomeTravelAllowance;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tư vấn'**
+  String get catSuggestIncomeConsulting;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết kế'**
+  String get catSuggestIncomeDesign;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập trình'**
+  String get catSuggestIncomeCoding;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết lách'**
+  String get catSuggestIncomeWriting;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch thuật'**
+  String get catSuggestIncomeTranslation;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh'**
+  String get catSuggestIncomePhotography;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạy xe'**
+  String get catSuggestIncomeDriving;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao hàng'**
+  String get catSuggestIncomeCourier;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho thuê phòng'**
+  String get catSuggestIncomeRoomRent;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bán đồ cũ'**
+  String get catSuggestIncomeSecondHand;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thuế'**
+  String get catSuggestIncomeTaxRefund;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo hiểm chi trả'**
+  String get catSuggestIncomeClaim;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bồi thường'**
+  String get catSuggestIncomeCompensation;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp thị liên kết'**
+  String get catSuggestIncomeAffiliate;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Quảng cáo'**
+  String get catSuggestIncomeAds;
+
+  /// A ready-made income category name on Add category
+  ///
+  /// In vi, this message translates to:
+  /// **'Bán vàng'**
+  String get catSuggestIncomeGoldSale;
 
   /// A default category name, stored when the app seeds its data
   ///
@@ -3992,14 +4514,8 @@ abstract class AppLocalizations {
   /// The one button that sets up Apple Pay logging
   ///
   /// In vi, this message translates to:
-  /// **'Cài tự động'**
+  /// **'Tạo ngay'**
   String get applePaySetup;
-
-  /// Notice after the setup button copied the link and opened Shortcuts
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.'**
-  String get applePaySetupCopied;
 
   /// Button on a fixed item's detail that takes back the last period marked paid or received
   ///
@@ -4036,6 +4552,162 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhấn giữ một khoản rồi kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.'**
   String get fixedReorderHint;
+
+  /// Switch
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi dùng 50%'**
+  String get budgetAlert50;
+
+  /// Daily nudges to write down spending: settings row and screen title
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc ghi chi tiêu'**
+  String get logRemindTitle;
+
+  /// Sheet explaining the daily nudges
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny nhắc bạn ghi chi tiêu mỗi ngày vào các giờ bạn chọn, kể cả khi bạn không mở ứng dụng.\n\nChạm vào thông báo để mở ngay màn thêm giao dịch.\n\nCác lời nhắc này không nằm trong màn Thông báo.'**
+  String get logRemindInfo;
+
+  /// Master switch of the daily nudges
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc mỗi ngày'**
+  String get logRemindOn;
+
+  /// Header over the three nudges
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ nhắc'**
+  String get logRemindTimes;
+
+  /// Part of the day
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi sáng'**
+  String get logRemindMorning;
+
+  /// Part of the day
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi trưa'**
+  String get logRemindNoon;
+
+  /// Part of the day
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều tối'**
+  String get logRemindEvening;
+
+  /// Notification body, morning
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng nay bạn đã mua gì chưa? Ghi lại chỉ mất vài giây.'**
+  String get logNoticeMorning;
+
+  /// Notification body, midday
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn trưa xong rồi? Ghi luôn khoản vừa chi nhé.'**
+  String get logNoticeNoon;
+
+  /// Notification body, evening
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi chợ, mua sắm xong rồi? Ghi lại các khoản chi hôm nay nhé.'**
+  String get logNoticeEvening;
+
+  /// Section of the everyday categories
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính'**
+  String get categoriesMain;
+
+  /// Section of the less used categories
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ'**
+  String get categoriesSecondary;
+
+  /// Moves a category to the Main section
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển sang Chính'**
+  String get categoriesToMain;
+
+  /// Moves a category to the Secondary section
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển sang Phụ'**
+  String get categoriesToSecondary;
+
+  /// Sheet shown before the bank app opens
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã QR đã lưu vào Ảnh'**
+  String get bankHandoffTitle;
+
+  /// Bank app hand-off
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Mở {bank} bên dưới.'**
+  String bankHandoffStep1(String bank);
+
+  /// Bank app hand-off
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong {bank}, chọn Quét QR rồi chọn ảnh từ thư viện.'**
+  String bankHandoffStep2(String bank);
+
+  /// Last step, when the code carries the amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh mới nhất. Người nhận, số tiền và nội dung sẽ tự điền.'**
+  String get bankHandoffStep3;
+
+  /// Last step, when the code has no amount
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh mới nhất, rồi dán số tiền đã chép.'**
+  String get bankHandoffStep3Paste;
+
+  /// Bank app hand-off
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở {bank}'**
+  String bankHandoffOpen(String bank);
+
+  /// Apple Pay setup on iOS 27 and later, step 1
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm Tạo ngay bên dưới. Nếu thấy nút Sửa ở góc trên, bấm vào đó.'**
+  String get applePayNewStep1;
+
+  /// Apple Pay setup on iOS 27 and later, step 2
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn Tự động hóa, kéo xuống rồi chọn Ví.'**
+  String get applePayNewStep2;
+
+  /// Apple Pay setup on iOS 27 and later, step 3
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở ô tìm kiếm bên dưới, tìm Penny rồi chọn Ghi vào Penny.'**
+  String get applePayNewStep3;
+
+  /// Apple Pay setup on iOS 27 and later, step 4
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm ô Số tiền, bấm Chọn biến, chọn Giao dịch, chạm lại Giao dịch rồi chọn số tiền (Amount). Làm tương tự với ô Nơi mua, chọn Điểm bán hàng.'**
+  String get applePayNewStep4;
+
+  /// Apple Pay setup on iOS 27 and later, step 5
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm nút quay lại để lưu. Lần trả tiền tiếp theo, Penny sẽ tự mở.'**
+  String get applePayNewStep5;
 }
 
 class _AppLocalizationsDelegate

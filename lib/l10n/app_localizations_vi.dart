@@ -611,14 +611,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeGoalSetUp => 'Thiết lập mục tiêu';
 
   @override
-  String get budgetNotice80Hidden => 'Đã dùng 80% ngân sách hôm nay';
+  String budgetNoticeUsedHidden(int percent) {
+    return 'Đã dùng $percent% ngân sách hôm nay';
+  }
 
   @override
   String get budgetNoticeOverHidden =>
       'Đã chạm ngân sách hôm nay — mở Penny để xem';
 
   @override
-  String budgetNotice80(String spent, String limit) {
+  String budgetNoticeUsed(String spent, String limit) {
     return 'Đã chi $spent trên $limit hôm nay';
   }
 
@@ -712,14 +714,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get categoriesHint =>
-      'Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.';
+      'Chạm để sửa, ẩn hoặc chuyển giữa Chính và Phụ. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.';
 
   @override
   String get categoriesRestore => 'Khôi phục';
 
   @override
   String get categoriesRestoreBody =>
-      'Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.';
+      'Hiện lại mọi danh mục và trả tên, biểu tượng, nhóm mặc định.';
 
   @override
   String get categoriesHidden => 'Đã ẩn';
@@ -1095,52 +1097,34 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cài một lần trong app Phím tắt. Sau đó mỗi lần bạn chạm iPhone để trả bằng Apple Pay, Penny tự mở với số tiền và nơi mua đã điền sẵn (vẫn sửa được), bạn chọn danh mục rồi Lưu.';
 
   @override
-  String get applePayQuick1 =>
-      'Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.';
+  String get applePaySteps => 'Các bước';
 
   @override
-  String get applePayQuick2 =>
-      'Bật tự chạy: tab Tự động hoá → + → Giao dịch → chọn thẻ → Chạy ngay → chọn phím tắt Ghi vào Penny.';
-
-  @override
-  String get applePayOpenShortcuts => 'Mở app Phím tắt';
-
-  @override
-  String get applePaySteps => 'Cài thủ công';
-
-  @override
-  String get applePayStep1 => 'Mở app Phím tắt, chọn tab Tự động hoá, bấm +.';
+  String get applePayStep1 =>
+      'Bấm Tạo ngay bên dưới, rồi chọn Giao dịch (iOS 26: Ví).';
 
   @override
   String get applePayStep2 =>
-      'Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.';
+      'Chọn thẻ Apple Pay của bạn, chọn Chạy ngay lập tức, rồi bấm Tiếp.';
 
   @override
-  String get applePayStep3 => 'Chọn Tác vụ trống mới, thêm tác vụ Mở URL.';
+  String get applePayStep3 =>
+      'Chọn Tự động hóa trống mới (iOS 26: Tạo phím tắt mới), bấm Thêm tác vụ, tìm Penny, chọn Ghi vào Penny.';
 
   @override
   String get applePayStep4 =>
-      'Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.';
+      'Chạm ô Số tiền, chọn Đầu vào phím tắt, chạm lại rồi chọn số tiền (Amount). Làm tương tự với ô Nơi mua, chọn Điểm bán hàng.';
 
   @override
   String get applePayStep5 =>
       'Bấm Xong. Lần trả tiền tiếp theo, Penny sẽ tự mở.';
 
   @override
-  String get applePayLink => 'Link để dán';
-
-  @override
-  String get applePayCopy => 'Chép link';
-
-  @override
-  String get applePayCopied => 'Đã chép link';
-
-  @override
   String get applePayTry => 'Thử ngay';
 
   @override
   String get applePayLimits =>
-      'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.';
+      'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán. iOS không cho app nào tự cài tự động hoá, nên bạn cần tạo một lần theo các bước.';
 
   @override
   String get categoryMore => 'Xem tất cả';
@@ -1312,9 +1296,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paymentMethodsTitle => 'Hình thức thanh toán';
 
   @override
-  String get homeQuickPayments => 'Thanh toán';
-
-  @override
   String get paymentMethodsIntro =>
       'Mỗi cách trả tiền có một cách ghi vào Penny nhanh nhất.';
 
@@ -1464,10 +1445,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedBillRemoveQr => 'Bỏ mã QR';
 
   @override
-  String get catSuggestions => 'Gợi ý';
+  String get catColorCustom => 'Màu tuỳ chọn';
 
   @override
-  String get catIconHeader => 'Biểu tượng';
+  String get catColorHex => 'Mã màu ARGB';
+
+  @override
+  String get catColorHexInvalid => 'Mã màu gồm 8 ký tự ARGB hoặc 6 ký tự RGB';
+
+  @override
+  String get catColorAlpha => 'A · Độ đậm';
+
+  @override
+  String get catColorRed => 'R · Đỏ';
+
+  @override
+  String get catColorGreen => 'G · Xanh lá';
+
+  @override
+  String get catColorBlue => 'B · Xanh dương';
 
   @override
   String get catToneRandom => 'Ngẫu nhiên';
@@ -1840,157 +1836,424 @@ class AppLocalizationsVi extends AppLocalizations {
   String get cardDetails => 'Thông tin';
 
   @override
-  String get applePayQuickTitle => 'Cài nhanh';
-
-  @override
-  String get applePayLinkTitle => 'Link phím tắt';
-
-  @override
   String get statsChartTitle => 'Biểu đồ';
 
   @override
-  String get catSuggestCoffee => 'Cà phê';
+  String get seedCategoryRestaurant => 'Nhà hàng';
 
   @override
-  String get catSuggestRestaurant => 'Nhà hàng';
+  String get seedCategoryGrocery => 'Đi chợ';
 
   @override
-  String get catSuggestGrocery => 'Đi chợ';
+  String get seedCategoryDelivery => 'Đặt đồ ăn';
 
   @override
-  String get catSuggestFuel => 'Xăng xe';
+  String get seedCategorySnack => 'Ăn vặt';
 
   @override
-  String get catSuggestParking => 'Gửi xe';
+  String get seedCategoryTea => 'Trà sữa';
 
   @override
-  String get catSuggestTaxi => 'Taxi';
+  String get seedCategoryBeer => 'Bia rượu';
 
   @override
-  String get catSuggestClothes => 'Quần áo';
+  String get seedCategoryFuel => 'Xăng xe';
 
   @override
-  String get catSuggestCosmetics => 'Làm đẹp';
+  String get seedCategoryParking => 'Gửi xe';
 
   @override
-  String get catSuggestHaircut => 'Cắt tóc';
+  String get seedCategoryTaxi => 'Taxi';
 
   @override
-  String get catSuggestMedicine => 'Thuốc men';
+  String get seedCategoryBus => 'Xe buýt';
 
   @override
-  String get catSuggestHospital => 'Khám bệnh';
+  String get seedCategoryCarCare => 'Bảo dưỡng xe';
 
   @override
-  String get catSuggestInsurance => 'Bảo hiểm';
+  String get seedCategoryToll => 'Phí cầu đường';
 
   @override
-  String get catSuggestInternet => 'Internet';
+  String get seedCategoryClothes => 'Quần áo';
 
   @override
-  String get catSuggestElectric => 'Điện';
+  String get seedCategoryCosmetics => 'Mỹ phẩm';
 
   @override
-  String get catSuggestWater => 'Nước';
+  String get seedCategoryHaircut => 'Cắt tóc';
 
   @override
-  String get catSuggestPhone => 'Điện thoại';
+  String get seedCategoryElectronics => 'Đồ điện tử';
 
   @override
-  String get catSuggestRepair => 'Sửa chữa';
+  String get seedCategoryFurniture => 'Nội thất';
 
   @override
-  String get catSuggestFurniture => 'Nội thất';
+  String get seedCategoryHousehold => 'Đồ gia dụng';
 
   @override
-  String get catSuggestLaundry => 'Giặt ủi';
+  String get seedCategoryRent => 'Tiền thuê nhà';
 
   @override
-  String get catSuggestMovie => 'Phim ảnh';
+  String get seedCategoryElectric => 'Điện';
 
   @override
-  String get catSuggestMusic => 'Âm nhạc';
+  String get seedCategoryWater => 'Nước';
 
   @override
-  String get catSuggestGame => 'Game';
+  String get seedCategoryGas => 'Gas';
 
   @override
-  String get catSuggestBook => 'Sách';
+  String get seedCategoryInternet => 'Internet';
 
   @override
-  String get catSuggestCourse => 'Khoá học';
+  String get seedCategoryPhone => 'Điện thoại';
 
   @override
-  String get catSuggestSport => 'Thể thao';
+  String get seedCategoryRepair => 'Sửa chữa';
 
   @override
-  String get catSuggestPets => 'Thú cưng';
+  String get seedCategoryLaundry => 'Giặt ủi';
 
   @override
-  String get catSuggestKids => 'Con cái';
+  String get seedCategoryMedicine => 'Thuốc men';
 
   @override
-  String get catSuggestCharity => 'Từ thiện';
+  String get seedCategoryHospital => 'Khám bệnh';
 
   @override
-  String get catSuggestParty => 'Tiệc tùng';
+  String get seedCategoryDentist => 'Nha khoa';
 
   @override
-  String get catSuggestSubscription => 'Đăng ký dịch vụ';
+  String get seedCategoryInsurance => 'Bảo hiểm';
 
   @override
-  String get catSuggestHotel => 'Khách sạn';
+  String get seedCategoryMovie => 'Phim ảnh';
 
   @override
-  String get catSuggestBeer => 'Bia rượu';
+  String get seedCategoryMusic => 'Âm nhạc';
 
   @override
-  String get catSuggestTea => 'Trà sữa';
+  String get seedCategoryGame => 'Game';
 
   @override
-  String get catSuggestTax => 'Thuế';
+  String get seedCategoryBook => 'Sách';
 
   @override
-  String get catSuggestLoan => 'Trả nợ';
+  String get seedCategoryKaraoke => 'Karaoke';
 
   @override
-  String get catSuggestInvest => 'Đầu tư';
+  String get seedCategoryParty => 'Tiệc tùng';
 
   @override
-  String get catSuggestStock => 'Chứng khoán';
+  String get seedCategoryHotel => 'Khách sạn';
 
   @override
-  String get catSuggestGold => 'Vàng';
+  String get seedCategorySubscription => 'Đăng ký dịch vụ';
 
   @override
-  String get catSuggestFlower => 'Hoa';
+  String get seedCategoryFlower => 'Hoa';
 
   @override
-  String get catSuggestIncomeInterest => 'Lãi tiết kiệm';
+  String get seedCategoryBaby => 'Em bé';
 
   @override
-  String get catSuggestIncomeStock => 'Cổ tức';
+  String get seedCategoryParents => 'Biếu bố mẹ';
 
   @override
-  String get catSuggestIncomeFreelance => 'Làm thêm';
+  String get seedCategoryCharity => 'Từ thiện';
 
   @override
-  String get catSuggestIncomeRent => 'Cho thuê';
+  String get seedCategoryTemple => 'Lễ chùa';
 
   @override
-  String get catSuggestIncomeRefund => 'Hoàn tiền';
+  String get seedCategoryCourse => 'Khoá học';
 
   @override
-  String get catSuggestIncomeAllowance => 'Trợ cấp';
+  String get seedCategoryStationery => 'Văn phòng phẩm';
 
   @override
-  String get catSuggestIncomeGifts => 'Được tặng';
+  String get seedCategoryTax => 'Thuế';
 
   @override
-  String get catSuggestIncomeInvest => 'Đầu tư';
+  String get seedCategoryLoan => 'Trả nợ';
 
   @override
-  String get catSuggestIncomeWork => 'Công việc phụ';
+  String get seedCategoryFee => 'Phí ngân hàng';
+
+  @override
+  String get seedCategoryFine => 'Tiền phạt';
+
+  @override
+  String get seedIncomeInterest => 'Lãi tiết kiệm';
+
+  @override
+  String get seedIncomeDividend => 'Cổ tức';
+
+  @override
+  String get seedIncomeInvest => 'Lãi đầu tư';
+
+  @override
+  String get seedIncomeBusiness => 'Kinh doanh';
+
+  @override
+  String get seedIncomeRent => 'Cho thuê';
+
+  @override
+  String get seedIncomeSideJob => 'Công việc phụ';
+
+  @override
+  String get seedIncomeOvertime => 'Làm thêm giờ';
+
+  @override
+  String get seedIncomeCommission => 'Hoa hồng';
+
+  @override
+  String get seedIncomeTip => 'Tiền tip';
+
+  @override
+  String get seedIncomeTeaching => 'Dạy thêm';
+
+  @override
+  String get seedIncomeContent => 'Làm nội dung';
+
+  @override
+  String get seedIncomeRoyalty => 'Bản quyền';
+
+  @override
+  String get seedIncomeAllowance => 'Trợ cấp';
+
+  @override
+  String get seedIncomePension => 'Lương hưu';
+
+  @override
+  String get seedIncomeScholarship => 'Học bổng';
+
+  @override
+  String get seedIncomeFamily => 'Gia đình cho';
+
+  @override
+  String get seedIncomeGift => 'Được tặng';
+
+  @override
+  String get seedIncomePrize => 'Trúng thưởng';
+
+  @override
+  String get seedIncomeRefund => 'Hoàn tiền';
+
+  @override
+  String get seedIncomeCashback => 'Hoàn tiền thẻ';
+
+  @override
+  String get seedIncomeDebtBack => 'Thu nợ';
+
+  @override
+  String get seedIncomeCrypto => 'Tiền số';
+
+  @override
+  String get catSuggestions => 'Gợi ý';
+
+  @override
+  String get catSuggestBreakfast => 'Ăn sáng';
+
+  @override
+  String get catSuggestLunch => 'Ăn trưa';
+
+  @override
+  String get catSuggestDinner => 'Ăn tối';
+
+  @override
+  String get catSuggestFruit => 'Trái cây';
+
+  @override
+  String get catSuggestVegetable => 'Rau củ';
+
+  @override
+  String get catSuggestCake => 'Bánh kẹo';
+
+  @override
+  String get catSuggestIceCream => 'Kem';
+
+  @override
+  String get catSuggestSmoking => 'Thuốc lá';
+
+  @override
+  String get catSuggestFlight => 'Vé máy bay';
+
+  @override
+  String get catSuggestTrain => 'Vé tàu';
+
+  @override
+  String get catSuggestCarRental => 'Thuê xe';
+
+  @override
+  String get catSuggestCarWash => 'Rửa xe';
+
+  @override
+  String get catSuggestBicycle => 'Xe máy';
+
+  @override
+  String get catSuggestShoes => 'Giày dép';
+
+  @override
+  String get catSuggestBag => 'Túi xách';
+
+  @override
+  String get catSuggestJewelry => 'Trang sức';
+
+  @override
+  String get catSuggestWatch => 'Đồng hồ';
+
+  @override
+  String get catSuggestToy => 'Đồ chơi';
+
+  @override
+  String get catSuggestTuition => 'Học phí';
+
+  @override
+  String get catSuggestLanguage => 'Ngoại ngữ';
+
+  @override
+  String get catSuggestGym => 'Phòng gym';
+
+  @override
+  String get catSuggestSwim => 'Bơi lội';
+
+  @override
+  String get catSuggestYoga => 'Yoga';
+
+  @override
+  String get catSuggestFootball => 'Đá bóng';
+
+  @override
+  String get catSuggestMassage => 'Massage';
+
+  @override
+  String get catSuggestNails => 'Làm móng';
+
+  @override
+  String get catSuggestVitamin => 'Thực phẩm chức năng';
+
+  @override
+  String get catSuggestVet => 'Thú y';
+
+  @override
+  String get catSuggestPetFood => 'Thức ăn thú cưng';
+
+  @override
+  String get catSuggestHousekeeper => 'Giúp việc';
+
+  @override
+  String get catSuggestBuilding => 'Phí chung cư';
+
+  @override
+  String get catSuggestTelevision => 'Truyền hình';
+
+  @override
+  String get catSuggestGarden => 'Cây cảnh';
+
+  @override
+  String get catSuggestCamera => 'Máy ảnh';
+
+  @override
+  String get catSuggestHeadphones => 'Phụ kiện công nghệ';
+
+  @override
+  String get catSuggestCloud => 'Lưu trữ đám mây';
+
+  @override
+  String get catSuggestSoftware => 'Phần mềm';
+
+  @override
+  String get catSuggestConcert => 'Xem ca nhạc';
+
+  @override
+  String get catSuggestTheater => 'Xem kịch';
+
+  @override
+  String get catSuggestBirthday => 'Sinh nhật';
+
+  @override
+  String get catSuggestWedding => 'Đám cưới';
+
+  @override
+  String get catSuggestLuckyMoney => 'Lì xì';
+
+  @override
+  String get catSuggestSouvenir => 'Quà lưu niệm';
+
+  @override
+  String get catSuggestShipping => 'Phí giao hàng';
+
+  @override
+  String get catSuggestPrinting => 'In ấn';
+
+  @override
+  String get catSuggestIncomeOnlineShop => 'Bán hàng online';
+
+  @override
+  String get catSuggestIncomeTetBonus => 'Thưởng Tết';
+
+  @override
+  String get catSuggestIncomeProjectBonus => 'Thưởng dự án';
+
+  @override
+  String get catSuggestIncomeLuckyMoneyIn => 'Tiền lì xì';
+
+  @override
+  String get catSuggestIncomeMealAllowance => 'Phụ cấp ăn trưa';
+
+  @override
+  String get catSuggestIncomeTravelAllowance => 'Phụ cấp đi lại';
+
+  @override
+  String get catSuggestIncomeConsulting => 'Tư vấn';
+
+  @override
+  String get catSuggestIncomeDesign => 'Thiết kế';
+
+  @override
+  String get catSuggestIncomeCoding => 'Lập trình';
+
+  @override
+  String get catSuggestIncomeWriting => 'Viết lách';
+
+  @override
+  String get catSuggestIncomeTranslation => 'Dịch thuật';
+
+  @override
+  String get catSuggestIncomePhotography => 'Chụp ảnh';
+
+  @override
+  String get catSuggestIncomeDriving => 'Chạy xe';
+
+  @override
+  String get catSuggestIncomeCourier => 'Giao hàng';
+
+  @override
+  String get catSuggestIncomeRoomRent => 'Cho thuê phòng';
+
+  @override
+  String get catSuggestIncomeSecondHand => 'Bán đồ cũ';
+
+  @override
+  String get catSuggestIncomeTaxRefund => 'Hoàn thuế';
+
+  @override
+  String get catSuggestIncomeClaim => 'Bảo hiểm chi trả';
+
+  @override
+  String get catSuggestIncomeCompensation => 'Bồi thường';
+
+  @override
+  String get catSuggestIncomeAffiliate => 'Tiếp thị liên kết';
+
+  @override
+  String get catSuggestIncomeAds => 'Quảng cáo';
+
+  @override
+  String get catSuggestIncomeGoldSale => 'Bán vàng';
 
   @override
   String get seedCategoryFood => 'Ăn uống';
@@ -2137,11 +2400,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get seedCategoryKids => 'Con cái';
 
   @override
-  String get applePaySetup => 'Cài tự động';
-
-  @override
-  String get applePaySetupCopied =>
-      'Đã chép link. Trong Phím tắt: Tự động hoá → + → Giao dịch → Mở URL → dán.';
+  String get applePaySetup => 'Tạo ngay';
 
   @override
   String get fixedUndoPaid => 'Hoàn tác';
@@ -2161,4 +2420,97 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get fixedReorderHint =>
       'Nhấn giữ một khoản rồi kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.';
+
+  @override
+  String get budgetAlert50 => 'Khi dùng 50%';
+
+  @override
+  String get logRemindTitle => 'Nhắc ghi chi tiêu';
+
+  @override
+  String get logRemindInfo =>
+      'Penny nhắc bạn ghi chi tiêu mỗi ngày vào các giờ bạn chọn, kể cả khi bạn không mở ứng dụng.\n\nChạm vào thông báo để mở ngay màn thêm giao dịch.\n\nCác lời nhắc này không nằm trong màn Thông báo.';
+
+  @override
+  String get logRemindOn => 'Nhắc mỗi ngày';
+
+  @override
+  String get logRemindTimes => 'Giờ nhắc';
+
+  @override
+  String get logRemindMorning => 'Buổi sáng';
+
+  @override
+  String get logRemindNoon => 'Buổi trưa';
+
+  @override
+  String get logRemindEvening => 'Chiều tối';
+
+  @override
+  String get logNoticeMorning =>
+      'Sáng nay bạn đã mua gì chưa? Ghi lại chỉ mất vài giây.';
+
+  @override
+  String get logNoticeNoon => 'Ăn trưa xong rồi? Ghi luôn khoản vừa chi nhé.';
+
+  @override
+  String get logNoticeEvening =>
+      'Đi chợ, mua sắm xong rồi? Ghi lại các khoản chi hôm nay nhé.';
+
+  @override
+  String get categoriesMain => 'Chính';
+
+  @override
+  String get categoriesSecondary => 'Phụ';
+
+  @override
+  String get categoriesToMain => 'Chuyển sang Chính';
+
+  @override
+  String get categoriesToSecondary => 'Chuyển sang Phụ';
+
+  @override
+  String get bankHandoffTitle => 'Mã QR đã lưu vào Ảnh';
+
+  @override
+  String bankHandoffStep1(String bank) {
+    return 'Bấm Mở $bank bên dưới.';
+  }
+
+  @override
+  String bankHandoffStep2(String bank) {
+    return 'Trong $bank, chọn Quét QR rồi chọn ảnh từ thư viện.';
+  }
+
+  @override
+  String get bankHandoffStep3 =>
+      'Chọn ảnh mới nhất. Người nhận, số tiền và nội dung sẽ tự điền.';
+
+  @override
+  String get bankHandoffStep3Paste =>
+      'Chọn ảnh mới nhất, rồi dán số tiền đã chép.';
+
+  @override
+  String bankHandoffOpen(String bank) {
+    return 'Mở $bank';
+  }
+
+  @override
+  String get applePayNewStep1 =>
+      'Bấm Tạo ngay bên dưới. Nếu thấy nút Sửa ở góc trên, bấm vào đó.';
+
+  @override
+  String get applePayNewStep2 => 'Chọn Tự động hóa, kéo xuống rồi chọn Ví.';
+
+  @override
+  String get applePayNewStep3 =>
+      'Ở ô tìm kiếm bên dưới, tìm Penny rồi chọn Ghi vào Penny.';
+
+  @override
+  String get applePayNewStep4 =>
+      'Chạm ô Số tiền, bấm Chọn biến, chọn Giao dịch, chạm lại Giao dịch rồi chọn số tiền (Amount). Làm tương tự với ô Nơi mua, chọn Điểm bán hàng.';
+
+  @override
+  String get applePayNewStep5 =>
+      'Bấm nút quay lại để lưu. Lần trả tiền tiếp theo, Penny sẽ tự mở.';
 }

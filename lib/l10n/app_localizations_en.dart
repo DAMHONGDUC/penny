@@ -611,14 +611,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGoalSetUp => 'Set a goal';
 
   @override
-  String get budgetNotice80Hidden => '80% of today\'s budget used';
+  String budgetNoticeUsedHidden(int percent) {
+    return '$percent% of today\'s budget used';
+  }
 
   @override
   String get budgetNoticeOverHidden =>
       'Today\'s budget is reached — open Penny for details';
 
   @override
-  String budgetNotice80(String spent, String limit) {
+  String budgetNoticeUsed(String spent, String limit) {
     return 'Spent $spent of $limit today';
   }
 
@@ -712,14 +714,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesHint =>
-      'Tap to edit or hide. Hold a category, then drag to reorder. Changes apply from this month.';
+      'Tap to edit, hide, or move between Main and Secondary. Hold a category, then drag to reorder. Changes apply from this month.';
 
   @override
   String get categoriesRestore => 'Restore';
 
   @override
   String get categoriesRestoreBody =>
-      'Shows every category again with default names and icons.';
+      'Shows every category again and gives back the default names, icons and sections.';
 
   @override
   String get categoriesHidden => 'Hidden';
@@ -1101,54 +1103,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set it up once in the Shortcuts app. Then each time you pay with Apple Pay, Penny opens with the amount and the merchant filled in (still editable); you pick the category and save.';
 
   @override
-  String get applePayQuick1 =>
-      'Tap Add shortcut, then Add in the Shortcuts app.';
-
-  @override
-  String get applePayQuick2 =>
-      'Turn on auto-run: Automation tab → + → Transaction → pick your card → Run Immediately → choose the Log to Penny shortcut.';
-
-  @override
-  String get applePayOpenShortcuts => 'Open Shortcuts';
-
-  @override
-  String get applePaySteps => 'Set up by hand';
+  String get applePaySteps => 'Steps';
 
   @override
   String get applePayStep1 =>
-      'Open Shortcuts, go to the Automation tab, tap +.';
+      'Tap Create below, then choose Transaction (iOS 26: Wallet).';
 
   @override
   String get applePayStep2 =>
-      'Choose Transaction, pick your Apple Pay card, choose Run Immediately, then Next.';
+      'Pick your Apple Pay card, choose Run Immediately, then tap Next.';
 
   @override
   String get applePayStep3 =>
-      'Choose New Blank Automation and add the Open URLs action.';
+      'Choose New Blank Automation (iOS 26: Create New Shortcut), tap Add Action, search for Penny, choose Ghi vào Penny.';
 
   @override
   String get applePayStep4 =>
-      'Paste the link below as the URL. Replace AMOUNT with the Amount variable and MERCHANT with the Merchant variable.';
+      'Tap the Số tiền field, choose Shortcut Input, tap it again and choose Amount. Do the same for the Nơi mua field and choose Merchant.';
 
   @override
   String get applePayStep5 =>
       'Tap Done. Next time you pay, Penny opens by itself.';
 
   @override
-  String get applePayLink => 'Link to paste';
-
-  @override
-  String get applePayCopy => 'Copy link';
-
-  @override
-  String get applePayCopied => 'Link copied';
-
-  @override
   String get applePayTry => 'Try it';
 
   @override
   String get applePayLimits =>
-      'Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till.';
+      'Needs iOS 17 or later. Runs only when you tap an Apple Pay card at a till. iOS lets no app install an automation, so you create it once by following the steps.';
 
   @override
   String get categoryMore => 'See all';
@@ -1319,9 +1301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentMethodsTitle => 'Payment methods';
 
   @override
-  String get homeQuickPayments => 'Payments';
-
-  @override
   String get paymentMethodsIntro =>
       'Each way you pay has a quickest way into Penny.';
 
@@ -1471,10 +1450,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixedBillRemoveQr => 'Remove QR code';
 
   @override
-  String get catSuggestions => 'Suggestions';
+  String get catColorCustom => 'Custom colour';
 
   @override
-  String get catIconHeader => 'Icon';
+  String get catColorHex => 'ARGB code';
+
+  @override
+  String get catColorHexInvalid => 'Enter 8 ARGB digits or 6 RGB digits';
+
+  @override
+  String get catColorAlpha => 'A · Opacity';
+
+  @override
+  String get catColorRed => 'R · Red';
+
+  @override
+  String get catColorGreen => 'G · Green';
+
+  @override
+  String get catColorBlue => 'B · Blue';
 
   @override
   String get catToneRandom => 'Random';
@@ -1849,157 +1843,424 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardDetails => 'Details';
 
   @override
-  String get applePayQuickTitle => 'Quick setup';
-
-  @override
-  String get applePayLinkTitle => 'Shortcut link';
-
-  @override
   String get statsChartTitle => 'Chart';
 
   @override
-  String get catSuggestCoffee => 'Coffee';
+  String get seedCategoryRestaurant => 'Restaurants';
 
   @override
-  String get catSuggestRestaurant => 'Restaurants';
+  String get seedCategoryGrocery => 'Groceries';
 
   @override
-  String get catSuggestGrocery => 'Groceries';
+  String get seedCategoryDelivery => 'Food delivery';
 
   @override
-  String get catSuggestFuel => 'Fuel';
+  String get seedCategorySnack => 'Snacks';
 
   @override
-  String get catSuggestParking => 'Parking';
+  String get seedCategoryTea => 'Milk tea';
 
   @override
-  String get catSuggestTaxi => 'Taxi';
+  String get seedCategoryBeer => 'Drinks';
 
   @override
-  String get catSuggestClothes => 'Clothes';
+  String get seedCategoryFuel => 'Fuel';
 
   @override
-  String get catSuggestCosmetics => 'Beauty';
+  String get seedCategoryParking => 'Parking';
 
   @override
-  String get catSuggestHaircut => 'Haircut';
+  String get seedCategoryTaxi => 'Taxi';
 
   @override
-  String get catSuggestMedicine => 'Medicine';
+  String get seedCategoryBus => 'Bus';
 
   @override
-  String get catSuggestHospital => 'Doctor visits';
+  String get seedCategoryCarCare => 'Vehicle care';
 
   @override
-  String get catSuggestInsurance => 'Insurance';
+  String get seedCategoryToll => 'Road tolls';
 
   @override
-  String get catSuggestInternet => 'Internet';
+  String get seedCategoryClothes => 'Clothes';
 
   @override
-  String get catSuggestElectric => 'Electricity';
+  String get seedCategoryCosmetics => 'Cosmetics';
 
   @override
-  String get catSuggestWater => 'Water';
+  String get seedCategoryHaircut => 'Haircut';
 
   @override
-  String get catSuggestPhone => 'Phone';
+  String get seedCategoryElectronics => 'Electronics';
 
   @override
-  String get catSuggestRepair => 'Repairs';
+  String get seedCategoryFurniture => 'Furniture';
 
   @override
-  String get catSuggestFurniture => 'Furniture';
+  String get seedCategoryHousehold => 'Household goods';
 
   @override
-  String get catSuggestLaundry => 'Laundry';
+  String get seedCategoryRent => 'Rent';
 
   @override
-  String get catSuggestMovie => 'Movies';
+  String get seedCategoryElectric => 'Electricity';
 
   @override
-  String get catSuggestMusic => 'Music';
+  String get seedCategoryWater => 'Water';
 
   @override
-  String get catSuggestGame => 'Games';
+  String get seedCategoryGas => 'Gas';
 
   @override
-  String get catSuggestBook => 'Books';
+  String get seedCategoryInternet => 'Internet';
 
   @override
-  String get catSuggestCourse => 'Courses';
+  String get seedCategoryPhone => 'Phone';
 
   @override
-  String get catSuggestSport => 'Sports';
+  String get seedCategoryRepair => 'Repairs';
 
   @override
-  String get catSuggestPets => 'Pets';
+  String get seedCategoryLaundry => 'Laundry';
 
   @override
-  String get catSuggestKids => 'Children';
+  String get seedCategoryMedicine => 'Medicine';
 
   @override
-  String get catSuggestCharity => 'Charity';
+  String get seedCategoryHospital => 'Doctor visits';
 
   @override
-  String get catSuggestParty => 'Parties';
+  String get seedCategoryDentist => 'Dentist';
 
   @override
-  String get catSuggestSubscription => 'Subscriptions';
+  String get seedCategoryInsurance => 'Insurance';
 
   @override
-  String get catSuggestHotel => 'Hotels';
+  String get seedCategoryMovie => 'Movies';
 
   @override
-  String get catSuggestBeer => 'Drinks';
+  String get seedCategoryMusic => 'Music';
 
   @override
-  String get catSuggestTea => 'Milk tea';
+  String get seedCategoryGame => 'Games';
 
   @override
-  String get catSuggestTax => 'Tax';
+  String get seedCategoryBook => 'Books';
 
   @override
-  String get catSuggestLoan => 'Loan repayment';
+  String get seedCategoryKaraoke => 'Karaoke';
 
   @override
-  String get catSuggestInvest => 'Investing';
+  String get seedCategoryParty => 'Parties';
 
   @override
-  String get catSuggestStock => 'Stocks';
+  String get seedCategoryHotel => 'Hotels';
 
   @override
-  String get catSuggestGold => 'Gold';
+  String get seedCategorySubscription => 'Subscriptions';
 
   @override
-  String get catSuggestFlower => 'Flowers';
+  String get seedCategoryFlower => 'Flowers';
 
   @override
-  String get catSuggestIncomeInterest => 'Savings interest';
+  String get seedCategoryBaby => 'Baby';
 
   @override
-  String get catSuggestIncomeStock => 'Dividends';
+  String get seedCategoryParents => 'Parents';
 
   @override
-  String get catSuggestIncomeFreelance => 'Side jobs';
+  String get seedCategoryCharity => 'Charity';
 
   @override
-  String get catSuggestIncomeRent => 'Rental income';
+  String get seedCategoryTemple => 'Temple visits';
 
   @override
-  String get catSuggestIncomeRefund => 'Refunds';
+  String get seedCategoryCourse => 'Courses';
 
   @override
-  String get catSuggestIncomeAllowance => 'Allowance';
+  String get seedCategoryStationery => 'Stationery';
 
   @override
-  String get catSuggestIncomeGifts => 'Gifts received';
+  String get seedCategoryTax => 'Tax';
 
   @override
-  String get catSuggestIncomeInvest => 'Investing';
+  String get seedCategoryLoan => 'Loan repayment';
 
   @override
-  String get catSuggestIncomeWork => 'Second job';
+  String get seedCategoryFee => 'Bank fees';
+
+  @override
+  String get seedCategoryFine => 'Fines';
+
+  @override
+  String get seedIncomeInterest => 'Savings interest';
+
+  @override
+  String get seedIncomeDividend => 'Dividends';
+
+  @override
+  String get seedIncomeInvest => 'Investment gains';
+
+  @override
+  String get seedIncomeBusiness => 'Business';
+
+  @override
+  String get seedIncomeRent => 'Rental income';
+
+  @override
+  String get seedIncomeSideJob => 'Second job';
+
+  @override
+  String get seedIncomeOvertime => 'Overtime';
+
+  @override
+  String get seedIncomeCommission => 'Commission';
+
+  @override
+  String get seedIncomeTip => 'Tips';
+
+  @override
+  String get seedIncomeTeaching => 'Tutoring';
+
+  @override
+  String get seedIncomeContent => 'Content creation';
+
+  @override
+  String get seedIncomeRoyalty => 'Royalties';
+
+  @override
+  String get seedIncomeAllowance => 'Allowance';
+
+  @override
+  String get seedIncomePension => 'Pension';
+
+  @override
+  String get seedIncomeScholarship => 'Scholarship';
+
+  @override
+  String get seedIncomeFamily => 'From family';
+
+  @override
+  String get seedIncomeGift => 'Gifts received';
+
+  @override
+  String get seedIncomePrize => 'Prizes';
+
+  @override
+  String get seedIncomeRefund => 'Refunds';
+
+  @override
+  String get seedIncomeCashback => 'Card cashback';
+
+  @override
+  String get seedIncomeDebtBack => 'Debts repaid';
+
+  @override
+  String get seedIncomeCrypto => 'Crypto';
+
+  @override
+  String get catSuggestions => 'Suggestions';
+
+  @override
+  String get catSuggestBreakfast => 'Breakfast';
+
+  @override
+  String get catSuggestLunch => 'Lunch';
+
+  @override
+  String get catSuggestDinner => 'Dinner';
+
+  @override
+  String get catSuggestFruit => 'Fruit';
+
+  @override
+  String get catSuggestVegetable => 'Vegetables';
+
+  @override
+  String get catSuggestCake => 'Sweets';
+
+  @override
+  String get catSuggestIceCream => 'Ice cream';
+
+  @override
+  String get catSuggestSmoking => 'Tobacco';
+
+  @override
+  String get catSuggestFlight => 'Flights';
+
+  @override
+  String get catSuggestTrain => 'Train tickets';
+
+  @override
+  String get catSuggestCarRental => 'Vehicle rental';
+
+  @override
+  String get catSuggestCarWash => 'Car wash';
+
+  @override
+  String get catSuggestBicycle => 'Motorbike';
+
+  @override
+  String get catSuggestShoes => 'Shoes';
+
+  @override
+  String get catSuggestBag => 'Bags';
+
+  @override
+  String get catSuggestJewelry => 'Jewellery';
+
+  @override
+  String get catSuggestWatch => 'Watches';
+
+  @override
+  String get catSuggestToy => 'Toys';
+
+  @override
+  String get catSuggestTuition => 'Tuition';
+
+  @override
+  String get catSuggestLanguage => 'Languages';
+
+  @override
+  String get catSuggestGym => 'Gym';
+
+  @override
+  String get catSuggestSwim => 'Swimming';
+
+  @override
+  String get catSuggestYoga => 'Yoga';
+
+  @override
+  String get catSuggestFootball => 'Football';
+
+  @override
+  String get catSuggestMassage => 'Massage';
+
+  @override
+  String get catSuggestNails => 'Nails';
+
+  @override
+  String get catSuggestVitamin => 'Supplements';
+
+  @override
+  String get catSuggestVet => 'Vet';
+
+  @override
+  String get catSuggestPetFood => 'Pet food';
+
+  @override
+  String get catSuggestHousekeeper => 'Housekeeping';
+
+  @override
+  String get catSuggestBuilding => 'Building fees';
+
+  @override
+  String get catSuggestTelevision => 'Television';
+
+  @override
+  String get catSuggestGarden => 'Plants';
+
+  @override
+  String get catSuggestCamera => 'Cameras';
+
+  @override
+  String get catSuggestHeadphones => 'Tech accessories';
+
+  @override
+  String get catSuggestCloud => 'Cloud storage';
+
+  @override
+  String get catSuggestSoftware => 'Software';
+
+  @override
+  String get catSuggestConcert => 'Concerts';
+
+  @override
+  String get catSuggestTheater => 'Theatre';
+
+  @override
+  String get catSuggestBirthday => 'Birthdays';
+
+  @override
+  String get catSuggestWedding => 'Weddings';
+
+  @override
+  String get catSuggestLuckyMoney => 'Lucky money';
+
+  @override
+  String get catSuggestSouvenir => 'Souvenirs';
+
+  @override
+  String get catSuggestShipping => 'Shipping';
+
+  @override
+  String get catSuggestPrinting => 'Printing';
+
+  @override
+  String get catSuggestIncomeOnlineShop => 'Online shop';
+
+  @override
+  String get catSuggestIncomeTetBonus => 'Tet bonus';
+
+  @override
+  String get catSuggestIncomeProjectBonus => 'Project bonus';
+
+  @override
+  String get catSuggestIncomeLuckyMoneyIn => 'Lucky money';
+
+  @override
+  String get catSuggestIncomeMealAllowance => 'Meal allowance';
+
+  @override
+  String get catSuggestIncomeTravelAllowance => 'Travel allowance';
+
+  @override
+  String get catSuggestIncomeConsulting => 'Consulting';
+
+  @override
+  String get catSuggestIncomeDesign => 'Design';
+
+  @override
+  String get catSuggestIncomeCoding => 'Programming';
+
+  @override
+  String get catSuggestIncomeWriting => 'Writing';
+
+  @override
+  String get catSuggestIncomeTranslation => 'Translation';
+
+  @override
+  String get catSuggestIncomePhotography => 'Photography';
+
+  @override
+  String get catSuggestIncomeDriving => 'Driving';
+
+  @override
+  String get catSuggestIncomeCourier => 'Deliveries';
+
+  @override
+  String get catSuggestIncomeRoomRent => 'Room rental';
+
+  @override
+  String get catSuggestIncomeSecondHand => 'Second-hand sales';
+
+  @override
+  String get catSuggestIncomeTaxRefund => 'Tax refund';
+
+  @override
+  String get catSuggestIncomeClaim => 'Insurance payout';
+
+  @override
+  String get catSuggestIncomeCompensation => 'Compensation';
+
+  @override
+  String get catSuggestIncomeAffiliate => 'Affiliate income';
+
+  @override
+  String get catSuggestIncomeAds => 'Advertising';
+
+  @override
+  String get catSuggestIncomeGoldSale => 'Gold sales';
 
   @override
   String get seedCategoryFood => 'Food & drink';
@@ -2146,11 +2407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seedCategoryKids => 'Kids';
 
   @override
-  String get applePaySetup => 'Set it up';
-
-  @override
-  String get applePaySetupCopied =>
-      'Link copied. In Shortcuts: Automation → + → Transaction → Open URL → paste.';
+  String get applePaySetup => 'Create';
 
   @override
   String get fixedUndoPaid => 'Undo';
@@ -2170,4 +2427,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fixedReorderHint =>
       'Hold an item, then drag to change the order. New items go to the end.';
+
+  @override
+  String get budgetAlert50 => 'At 50%';
+
+  @override
+  String get logRemindTitle => 'Spending reminders';
+
+  @override
+  String get logRemindInfo =>
+      'Penny reminds you to write down your spending every day at the times you pick, even when you do not open the app.\n\nTap the notification to go straight to adding a transaction.\n\nThese reminders are not listed on the Notifications screen.';
+
+  @override
+  String get logRemindOn => 'Remind me daily';
+
+  @override
+  String get logRemindTimes => 'Reminder times';
+
+  @override
+  String get logRemindMorning => 'Morning';
+
+  @override
+  String get logRemindNoon => 'Midday';
+
+  @override
+  String get logRemindEvening => 'Evening';
+
+  @override
+  String get logNoticeMorning =>
+      'Bought anything this morning? Writing it down takes seconds.';
+
+  @override
+  String get logNoticeNoon =>
+      'Done with lunch? Write down what you just spent.';
+
+  @override
+  String get logNoticeEvening =>
+      'Shopping done? Write down what you spent today.';
+
+  @override
+  String get categoriesMain => 'Main';
+
+  @override
+  String get categoriesSecondary => 'Secondary';
+
+  @override
+  String get categoriesToMain => 'Move to Main';
+
+  @override
+  String get categoriesToSecondary => 'Move to Secondary';
+
+  @override
+  String get bankHandoffTitle => 'The QR code is in Photos';
+
+  @override
+  String bankHandoffStep1(String bank) {
+    return 'Tap Open $bank below.';
+  }
+
+  @override
+  String bankHandoffStep2(String bank) {
+    return 'In $bank, choose Scan QR, then pick a picture from the library.';
+  }
+
+  @override
+  String get bankHandoffStep3 =>
+      'Pick the newest picture. The payee, amount and message fill in by themselves.';
+
+  @override
+  String get bankHandoffStep3Paste =>
+      'Pick the newest picture, then paste the copied amount.';
+
+  @override
+  String bankHandoffOpen(String bank) {
+    return 'Open $bank';
+  }
+
+  @override
+  String get applePayNewStep1 =>
+      'Tap Create below. If there is an Edit button at the top, tap it.';
+
+  @override
+  String get applePayNewStep2 =>
+      'Choose Automation, scroll down and choose Wallet.';
+
+  @override
+  String get applePayNewStep3 =>
+      'In the search field at the bottom, search for Penny and choose Ghi vào Penny.';
+
+  @override
+  String get applePayNewStep4 =>
+      'Tap the Số tiền field, tap Select Variable, choose Transaction, tap Transaction again and choose Amount. Do the same for the Nơi mua field and choose Merchant.';
+
+  @override
+  String get applePayNewStep5 =>
+      'Tap the back button to save. Next time you pay, Penny opens by itself.';
 }

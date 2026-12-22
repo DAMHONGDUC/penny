@@ -1,6 +1,7 @@
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/db/app_database.dart';
+import 'package:penny/features/categories/data/default_categories.dart';
 
 import 'generated/schema.dart';
 import 'package:drift/drift.dart' show OrderClauseGenerator, OrderingTerm, Value;
@@ -17,14 +18,19 @@ import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v19.dart' as v19;
 import 'generated/schema_v22.dart' as v22;
+import 'generated/schema_v24.dart' as v24;
+import 'generated/schema_v20.dart' as v20;
+import 'generated/schema_v25.dart' as v25;
+import 'generated/schema_v26.dart' as v26;
 
 void main() {
   late SchemaVerifier verifier;
+  final Iterable<String> expenseV25 = DefaultCategories.addedV25.where((String id) => !id.startsWith('income_'));
 
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   // The app always migrates to its current version, so every older schema is checked against it.
-  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21, 22]) {
+  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21, 22, 23, 24, 25]) {
     test('v$from upgrades to exactly the current schema', () async {
       final InitializedSchema schema = await verifier.schemaAt(from);
       final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
@@ -132,6 +138,8 @@ void main() {
     expect(bill.remindOverdue, isFalse);
     expect(budget.notify, isTrue);
     expect(budget.alertAt80, isFalse);
+    // v24's threshold starts on.
+    expect(budget.alertAt50, isTrue);
     await db.close();
   });
 
@@ -169,13 +177,13 @@ void main() {
       return rows.map((MonthCategoryRow r) => r.id).toList();
     }
 
-    expect(await order(thisMonth), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', 'other']);
+    expect(await order(thisMonth), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', ...expenseV25, 'other']);
     expect(await order(pastMonth), <String>['food', 'health', 'gifts', 'other']);
     final List<CategoryTemplateRow> templates = await (db.select(db.categoryTemplates)
           ..where(($CategoryTemplatesTable c) => c.kind.equals('expense'))
           ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)]))
         .get();
-    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', 'other']);
+    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'travel', 'gifts', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', ...expenseV25, 'other']);
     await db.close();
   });
 
@@ -196,7 +204,7 @@ void main() {
           ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)]))
         .get();
 
-    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'my-trip', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids']);
+    expect(templates.map((CategoryTemplateRow r) => r.id), <String>['food', 'my-trip', 'health', 'invest', 'sport', 'ai', 'coffee', 'beauty', 'pets', 'kids', ...expenseV25]);
     await db.close();
   });
 
@@ -403,6 +411,111 @@ void main() {
     expect(templates['other'], 'Chưa rõ');
     expect(templates['other_income'], 'Linh tinh');
     expect(month.single.name, 'Chưa rõ');
+    await db.close();
+  });
+
+  test('v24 to v25: the wider set joins before "Chưa rõ", without a second one of a name the user already made', () async {
+    final InitializedSchema schema = await verifier.schemaAt(24);
+    final v24.DatabaseAtV24 old = v24.DatabaseAtV24(schema.newConnection());
+
+    for (final (int i, (String id, String name)) in <(String, String)>[('food', 'Ăn uống'), ('mine', 'nhà hàng'), ('other', 'Chưa rõ')].indexed) {
+      await old.into(old.categoryTemplates).insert(
+            v24.CategoryTemplatesCompanion.insert(id: id, name: name, iconKey: 'food', kind: 'expense', role: 'spending', sortOrder: i, inDailyBudget: 1),
+          );
+    }
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final List<CategoryTemplateRow> rows = await (db.select(db.categoryTemplates)
+          ..orderBy(<OrderClauseGenerator<$CategoryTemplatesTable>>[($CategoryTemplatesTable c) => OrderingTerm(expression: c.sortOrder)]))
+        .get();
+    final List<String> expense = <String>[for (final CategoryTemplateRow r in rows) if (r.kind == 'expense') r.id];
+
+    expect(expense, isNot(contains('restaurant')));
+    expect(expense, containsAll(<String>['grocery', 'electric', 'fine']));
+    expect(expense.last, 'other');
+    expect(rows.map((CategoryTemplateRow r) => r.id), containsAll(DefaultCategories.addedV25.where((String id) => id.startsWith('income_'))));
+    await db.close();
+  });
+
+  test('v25 to v26: the wide set moves to Secondary, the everyday ones and the user\'s own stay in Main', () async {
+    final InitializedSchema schema = await verifier.schemaAt(25);
+    final v25.DatabaseAtV25 old = v25.DatabaseAtV25(schema.newConnection());
+
+    for (final (int i, String id) in <String>['food', 'mine', 'restaurant', 'other'].indexed) {
+      await old.into(old.categoryTemplates).insert(
+            v25.CategoryTemplatesCompanion.insert(id: id, name: id, iconKey: 'food', kind: 'expense', role: 'spending', sortOrder: i, inDailyBudget: 1),
+          );
+      await old.into(old.monthCategories).insert(
+            v25.MonthCategoriesCompanion.insert(monthKey: '2026-12', id: id, name: id, iconKey: 'food', kind: 'expense', role: 'spending', sortOrder: i, inDailyBudget: 1),
+          );
+    }
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+
+    expect((await db.select(db.categoryTemplates).get()).where((CategoryTemplateRow r) => r.secondary).map((CategoryTemplateRow r) => r.id), <String>['restaurant']);
+    expect((await db.select(db.monthCategories).get()).where((MonthCategoryRow r) => r.secondary).map((MonthCategoryRow r) => r.id), <String>['restaurant']);
+    await db.close();
+  });
+
+  test('v20 to v27: a transaction is kept and starts with no place', () async {
+    final InitializedSchema schema = await verifier.schemaAt(20);
+    final v20.DatabaseAtV20 old = v20.DatabaseAtV20(schema.newConnection());
+    final int at = DateTime(2026, 12, 1).millisecondsSinceEpoch ~/ 1000;
+
+    await old.into(old.ledgerTransactions).insert(
+          v20.LedgerTransactionsCompanion.insert(
+            id: 't1',
+            monthKey: '2026-12',
+            kind: 'expense',
+            amount: 45000,
+            categoryId: 'food',
+            categoryName: 'Ăn uống',
+            categoryIcon: 'food',
+            categoryRole: 'spending',
+            walletId: 'cash',
+            occurredAt: at,
+            createdAt: at,
+            updatedAt: at,
+          ),
+        );
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final TransactionRow row = await db.select(db.ledgerTransactions).getSingle();
+
+    expect((row.id, row.amount, row.platformId, row.placeName, row.latitude, row.longitude), ('t1', 45000, null, null, null, null));
+    await db.close();
+  });
+
+  test('v26 to v27: a transaction is kept and starts with no place', () async {
+    final InitializedSchema schema = await verifier.schemaAt(26);
+    final v26.DatabaseAtV26 old = v26.DatabaseAtV26(schema.newConnection());
+    final int at = DateTime(2026, 12, 1).millisecondsSinceEpoch ~/ 1000;
+
+    await old.into(old.ledgerTransactions).insert(
+          v26.LedgerTransactionsCompanion.insert(
+            id: 't1',
+            monthKey: '2026-12',
+            kind: 'expense',
+            amount: 45000,
+            categoryId: 'food',
+            categoryName: 'Ăn uống',
+            categoryIcon: 'food',
+            categoryRole: 'spending',
+            walletId: 'cash',
+            occurredAt: at,
+            createdAt: at,
+            updatedAt: at,
+          ),
+        );
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+    final TransactionRow row = await db.select(db.ledgerTransactions).getSingle();
+
+    expect((row.id, row.amount, row.platformId, row.placeName, row.latitude, row.longitude), ('t1', 45000, null, null, null, null));
     await db.close();
   });
 }

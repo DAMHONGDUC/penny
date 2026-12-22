@@ -15,10 +15,16 @@ void main() {
       sortOrder: 3,
       inDailyBudget: false,
       hidden: true,
+      secondary: true,
       tone: 6,
     );
 
     expect(CloudRows.templateRow(row.id, CloudRows.template(row)), row);
+  });
+
+  test('a document from before the sections puts the wide set in Secondary and the rest in Main', () {
+    expect(CloudRows.templateRow('restaurant', const <String, Object?>{}).secondary, isTrue);
+    expect(CloudRows.templateRow('food', const <String, Object?>{}).secondary, isFalse);
   });
 
   test('a month category keeps its month', () {
@@ -32,6 +38,7 @@ void main() {
       sortOrder: 0,
       inDailyBudget: true,
       hidden: false,
+      secondary: true,
     );
 
     expect(CloudRows.monthCategoryRow(row.monthKey, row.id, CloudRows.monthCategory(row)), row);
@@ -48,6 +55,9 @@ void main() {
       categoryIcon: 'bills',
       categoryRole: 'fixed',
       categoryTone: 3,
+      placeName: 'Phở Thìn',
+      latitude: 21.01845,
+      longitude: 105.8552,
       title: 'Tiền điện',
       walletId: 'bank',
       note: 'điện',
@@ -93,7 +103,7 @@ void main() {
   });
 
   test('budget settings and excluded categories share one document', () {
-    const BudgetSettingsRow row = BudgetSettingsRow(id: 1, dailyAmount: 300000, notify: false, alertAt80: false, alertOver: true, hideAmounts: false);
+    const BudgetSettingsRow row = BudgetSettingsRow(id: 1, dailyAmount: 300000, notify: false, alertAt50: false, alertAt80: true, alertOver: true, hideAmounts: false);
     const List<BudgetExcludedCategoryRow> excluded = <BudgetExcludedCategoryRow>[
       BudgetExcludedCategoryRow(categoryId: 'rent'),
       BudgetExcludedCategoryRow(categoryId: 'bills'),

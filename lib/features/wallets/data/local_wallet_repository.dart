@@ -42,11 +42,11 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
               creditOwedAt: Value<DateTime?>(credit ? DateTime.now() : null),
             ),
           );
-      AppLogger.info(LogFlow.wallets, 'add', logData);
+      AppLogger.info(LogFlow.wallets, 'wallet/add', 'wallet added', logData);
 
       return id;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.wallets, 'add failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.wallets, 'wallet/add', 'could not add the wallet', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -64,17 +64,17 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
 
       if (uses.read<int>('uses') > 0) return _blocked(WalletDeleteBlock.inUse, logData);
       await (_db.delete(_db.wallets)..where(($WalletsTable w) => w.id.equals(id))).go();
-      AppLogger.info(LogFlow.wallets, 'delete', logData);
+      AppLogger.info(LogFlow.wallets, 'wallet/delete', 'wallet deleted', logData);
 
       return null;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.wallets, 'delete failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.wallets, 'wallet/delete', 'could not delete the wallet', error, stackTrace, logData);
       rethrow;
     }
   }
 
   WalletDeleteBlock _blocked(WalletDeleteBlock block, Map<String, Object?> logData) {
-    AppLogger.info(LogFlow.wallets, 'delete refused', <String, Object?>{...logData, 'why': block.name});
+    AppLogger.special(LogFlow.wallets, 'wallet/deleteRefused', 'wallet kept, it is still in use', <String, Object?>{...logData, 'why': block.name});
 
     return block;
   }
@@ -86,9 +86,9 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
     try {
       await (_db.update(_db.wallets)..where(($WalletsTable w) => w.id.equals(cardId)))
           .write(WalletsCompanion(creditOwed: Value<int?>(owed), creditOwedAt: Value<DateTime?>(DateTime.now())));
-      AppLogger.info(LogFlow.wallets, 'set owed', logData);
+      AppLogger.info(LogFlow.wallets, 'credit/setOwed', 'credit card debt set', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.wallets, 'set owed failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.wallets, 'credit/setOwed', 'could not set the credit card debt', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -100,9 +100,9 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
 
     try {
       await (_db.update(_db.wallets)..where(($WalletsTable w) => w.id.equals(id))).write(WalletsCompanion(hidden: Value<bool>(hidden)));
-      AppLogger.info(LogFlow.wallets, 'set hidden', logData);
+      AppLogger.info(LogFlow.wallets, 'wallet/hide', 'wallet shown or hidden', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.wallets, 'set hidden failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.wallets, 'wallet/hide', 'could not show or hide the wallet', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -117,9 +117,9 @@ FROM wallets w WHERE w.kind = 'credit' ORDER BY w.sort_order''';
           await (_db.update(_db.wallets)..where(($WalletsTable w) => w.id.equals(id))).write(WalletsCompanion(sortOrder: Value<int>(index)));
         }
       });
-      AppLogger.info(LogFlow.wallets, 'reorder', logData);
+      AppLogger.info(LogFlow.wallets, 'wallet/reorder', 'wallets reordered', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.wallets, 'reorder failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.wallets, 'wallet/reorder', 'could not reorder the wallets', error, stackTrace, logData);
       rethrow;
     }
   }

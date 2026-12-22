@@ -7,12 +7,12 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/widgets/app_floating_button.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
+import '../../../core/widgets/app_pinned_switch.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_reorder.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -24,7 +24,7 @@ import '../../../core/widgets/app_header.dart';
 import '../../../core/widgets/app_info_sheet.dart';
 import 'category_badge.dart';
 import 'category_grid.dart';
-import 'category_tone_picker.dart';
+import 'category_look_sheet.dart';
 
 /// Manage categories: hide, rename, change icon, drag to reorder, restore defaults. Changes apply from this month on.
 class ManageCategoriesScreen extends ConsumerStatefulWidget {
@@ -62,25 +62,20 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         onAdd: () => context.push('${AppRoutes.addCategory}?${AppRoutes.kindParam}=${_kind.name}'),
         child: SafeArea(
           bottom: false,
-          child: Column(
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    AppSegmented<CategoryKind>(
-                      segments: <AppSegment<CategoryKind>>[
-                        AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
-                        AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
-                      ],
-                      selected: _kind,
-                      onChanged: (CategoryKind kind) => setState(() => _kind = kind),
-                    ),
+          // The switch stays on top while the tiles scroll under it.
+          child: CustomScrollView(
+            slivers: <Widget>[
+              AppPinnedSwitch(
+                child: AppSegmented<CategoryKind>(
+                  segments: <AppSegment<CategoryKind>>[
+                    AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
+                    AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
                   ],
+                  selected: _kind,
+                  onChanged: (CategoryKind kind) => setState(() => _kind = kind),
                 ),
               ),
-              Expanded(
+              SliverToBoxAdapter(
                 child: _ManageGrid(categories: categories, onTap: (Category category) => _actions(categories, category), onReorder: _saveOrder),
               ),
             ],
@@ -94,8 +89,12 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
 
   /// A tile's actions; moving one place either way is the way to reorder without dragging (screen readers).
   Future<void> _actions(List<Category> categories, Category category) async {
-    final int index = categories.indexOf(category);
-    final _Action? action = await AppSheet(child: _ActionSheet(category: category, first: index == 0, last: index == categories.length - 1)).show<_Action>(context);
+    // Earlier and later stay inside the tile's own section; a hidden tile has no place to move.
+    final List<Category> section = categories.where((Category c) => !c.hidden && c.secondary == category.secondary).toList();
+    final int index = section.indexOf(category);
+    final _Action? action = await AppSheet(
+      child: _ActionSheet(category: category, first: index <= 0, last: index < 0 || index == section.length - 1),
+    ).show<_Action>(context);
 
     switch (action) {
       case _Action.rename:
@@ -104,11 +103,13 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         await _icon(category);
       case _Action.toggleHidden:
         await _update(category.id, hidden: !category.hidden);
+      case _Action.toggleSection:
+        await _update(category.id, secondary: !category.secondary);
       case _Action.earlier || _Action.later:
-        final List<String> ids = categories.map((Category c) => c.id).toList()..removeAt(index);
-
-        ids.insert(action == _Action.earlier ? index - 1 : index + 1, category.id);
-        await _run(() => _saveOrder(ids));
+        section
+          ..removeAt(index)
+          ..insert(action == _Action.earlier ? index - 1 : index + 1, category);
+        await _run(() => _saveOrder(_ManageGrid.orderOf(categories, section, secondary: category.secondary)));
       case null:
         break;
     }
@@ -121,13 +122,13 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   }
 
   Future<void> _icon(Category category) async {
-    final ({String iconKey, int? tone})? look = await AppSheet(child: _LookSheet(category: category)).show<({String iconKey, int? tone})>(context);
+    final CategoryLook? look = await CategoryLookSheet.show(context, (iconKey: category.iconKey, tone: category.tone));
 
     if (look != null) await _update(category.id, iconKey: look.iconKey, tone: look.tone);
   }
 
-  Future<void> _update(String id, {String? name, String? iconKey, int? tone, bool? hidden}) =>
-      _run(() => ref.read(categoryRepositoryProvider).update(monthKey: _monthKey, id: id, name: name, iconKey: iconKey, tone: tone, hidden: hidden));
+  Future<void> _update(String id, {String? name, String? iconKey, int? tone, bool? hidden, bool? secondary}) =>
+      _run(() => ref.read(categoryRepositoryProvider).update(monthKey: _monthKey, id: id, name: name, iconKey: iconKey, tone: tone, hidden: hidden, secondary: secondary));
 
   Future<void> _restore() async {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -151,7 +152,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
   }
 }
 
-/// Shown categories five per row, then the hidden ones. A tap opens a tile's actions; holding a shown one moves it.
+/// Main then Secondary, five per row, then the hidden ones. A tap opens a tile's actions; holding a shown one moves it.
 class _ManageGrid extends StatelessWidget {
   const _ManageGrid({required this.categories, required this.onTap, required this.onReorder});
 
@@ -161,30 +162,44 @@ class _ManageGrid extends StatelessWidget {
   /// Saves every category's id in the new order; it throws when that fails.
   final Future<void> Function(List<String> ids) onReorder;
 
-  @override
-  Widget build(BuildContext context) {
-    final List<Category> shown = categories.where((Category c) => !c.hidden).toList();
+  /// Every id in its new place once one section reads [moved]: Main, Secondary, then the hidden ones.
+  static List<String> orderOf(List<Category> categories, List<Category> moved, {required bool secondary}) {
+    final List<Category> other = categories.where((Category c) => !c.hidden && c.secondary != secondary).toList();
     final List<Category> hidden = categories.where((Category c) => c.hidden).toList();
 
-    return SingleChildScrollView(
+    return <Category>[...secondary ? other : moved, ...secondary ? moved : other, ...hidden].map((Category c) => c.id).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<Category> hidden = categories.where((Category c) => c.hidden).toList();
+    final List<(bool, List<Category>)> sections = CategoryGrid.sectionsOf(categories.where((Category c) => !c.hidden));
+
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          AppReorderGrid<Category>(
-            items: shown,
-            idOf: (Category category) => category.id,
-            itemBuilder: (Category category) => _ManageTile(category: category, onTap: () => onTap(category)),
-            // Hidden categories keep their places after the shown ones.
-            onReorder: (List<Category> moved) => onReorder(<Category>[...moved, ...hidden].map((Category c) => c.id).toList()),
-            columns: CategoryGrid.columns,
-            tileExtent: CategoryGrid.tileExtent(context),
-            mainGap: AppSpacing.h12,
-            crossGap: AppSpacing.w4,
-          ),
+          for (final (int index, (bool secondary, List<Category> shown)) in sections.indexed) ...<Widget>[
+            if (index > 0) SizedBox(height: AppSpacing.sectionGap),
+            AppSectionHeader(secondary ? l10n.categoriesSecondary : l10n.categoriesMain),
+            SizedBox(height: AppSpacing.h12),
+            AppReorderGrid<Category>(
+              key: ValueKey<bool>(secondary),
+              items: shown,
+              idOf: (Category category) => category.id,
+              itemBuilder: (Category category) => _ManageTile(category: category, onTap: () => onTap(category)),
+              onReorder: (List<Category> moved) => onReorder(orderOf(categories, moved, secondary: secondary)),
+              columns: CategoryGrid.columns,
+              tileExtent: CategoryGrid.tileExtent(context),
+              mainGap: AppSpacing.h12,
+              crossGap: AppSpacing.w4,
+            ),
+          ],
           if (hidden.isNotEmpty) ...<Widget>[
             SizedBox(height: AppSpacing.sectionGap),
-            AppSectionHeader(AppLocalizations.of(context).categoriesHiddenHeader),
+            AppSectionHeader(l10n.categoriesHiddenHeader),
             SizedBox(height: AppSpacing.h12),
             GridView(
               shrinkWrap: true,
@@ -241,7 +256,7 @@ class _ManageTile extends StatelessWidget {
   }
 }
 
-enum _Action { rename, look, toggleHidden, earlier, later }
+enum _Action { rename, look, toggleSection, toggleHidden, earlier, later }
 
 /// What can be done to one category, under its badge and name.
 class _ActionSheet extends StatelessWidget {
@@ -286,6 +301,7 @@ class _ActionSheet extends StatelessWidget {
           SizedBox(height: AppSpacing.h8),
           item(_Action.rename, AppIcons.edit, l10n.categoriesRename),
           item(_Action.look, AppIcons.forCategory(category.iconKey), l10n.categoriesLook),
+          item(_Action.toggleSection, AppIcons.categories, category.secondary ? l10n.categoriesToMain : l10n.categoriesToSecondary),
           item(_Action.toggleHidden, category.hidden ? AppIcons.visible : AppIcons.hidden, category.hidden ? l10n.categoriesShow : l10n.categoriesHide),
           if (!first) item(_Action.earlier, AppIcons.moveEarlier, l10n.categoriesMoveEarlier),
           if (!last) item(_Action.later, AppIcons.moveLater, l10n.categoriesMoveLater),
@@ -325,64 +341,6 @@ class _RenameSheetState extends State<_RenameSheet> {
           AppTextField(controller: _name, autofocus: true, textInputAction: TextInputAction.done, onSubmitted: (String text) => context.pop(text.trim())),
           SizedBox(height: AppSpacing.h16),
           SizedBox(width: double.infinity, child: AppButton(label: l10n.commonSave, onPressed: () => context.pop(_name.text.trim()))),
-        ],
-      ),
-    );
-  }
-}
-
-/// Icon and colour of one category; pops the pair on save, nothing on close.
-class _LookSheet extends StatefulWidget {
-  const _LookSheet({required this.category});
-
-  final Category category;
-
-  @override
-  State<_LookSheet> createState() => _LookSheetState();
-}
-
-class _LookSheetState extends State<_LookSheet> {
-  static const int columns = 5;
-
-  late String _iconKey = widget.category.iconKey;
-  late int? _tone = widget.category.tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.gutter),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: columns,
-            mainAxisSpacing: AppSpacing.h12,
-            crossAxisSpacing: AppSpacing.w12,
-            children: <Widget>[
-              for (final String key in AppIcons.category.keys)
-                Semantics(
-                  button: true,
-                  selected: key == _iconKey,
-                  label: key,
-                  excludeSemantics: true,
-                  child: InkResponse(
-                    onTap: () => setState(() => _iconKey = key),
-                    child: Center(child: CategoryBadge(iconKey: key, tone: _tone, selected: key == _iconKey)),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.h20),
-          AppSectionHeader(l10n.catToneHeader),
-          SizedBox(height: AppSpacing.h8),
-          CategoryTonePicker(selected: CategoryTones.resolve(_iconKey, _tone), onChanged: (int tone) => setState(() => _tone = tone)),
-          SizedBox(height: AppSpacing.h20),
-          AppButton(label: l10n.commonSave, onPressed: () => context.pop((iconKey: _iconKey, tone: _tone))),
         ],
       ),
     );

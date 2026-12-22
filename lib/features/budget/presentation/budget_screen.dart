@@ -113,6 +113,12 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                       child: Column(
                         children: <Widget>[
                           AppRow(
+                            label: l10n.budgetAlert50,
+                            emphasized: true,
+                            trailing: AppSwitch(value: settings.alertAt50, semanticLabel: l10n.budgetAlert50, onChanged: (bool v) => _save(settings.copyWith(alertAt50: v))),
+                          ),
+                          const AppDivider(),
+                          AppRow(
                             label: l10n.budgetAlert80,
                             emphasized: true,
                             trailing: AppSwitch(value: settings.alertAt80, semanticLabel: l10n.budgetAlert80, onChanged: (bool v) => _save(settings.copyWith(alertAt80: v))),
@@ -183,17 +189,21 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               children: <Widget>[
                 Text(l10n.budgetExcluded, style: AppTypography.overline(palette)),
                 SizedBox(height: AppSpacing.h12),
-                Wrap(
-                  spacing: AppSpacing.w8,
-                  runSpacing: AppSpacing.h8,
-                  children: <Widget>[
-                    for (final Category category in categories)
-                      AppChoiceChip(
-                        label: category.name,
-                        selected: settings.excludedCategoryIds.contains(category.id) || !category.inDailyBudget,
-                        onTap: () => _toggleExcluded(settings, category.id),
-                      ),
-                  ],
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Wrap(
+                      spacing: AppSpacing.w8,
+                      runSpacing: AppSpacing.h8,
+                      children: <Widget>[
+                        for (final Category category in categories)
+                          AppChoiceChip(
+                            label: category.name,
+                            selected: settings.excludedCategoryIds.contains(category.id) || !category.inDailyBudget,
+                            onTap: () => _toggleExcluded(settings, category.id),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             );
@@ -243,6 +253,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       BudgetSettings(
         excludedCategoryIds: settings.excludedCategoryIds,
         notify: settings.notify,
+        alertAt50: settings.alertAt50,
         alertAt80: settings.alertAt80,
         alertOver: settings.alertOver,
         hideAmounts: settings.hideAmounts,

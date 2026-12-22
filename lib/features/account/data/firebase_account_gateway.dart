@@ -51,19 +51,19 @@ final class FirebaseAccountGateway implements AccountGateway {
       final UserCredential credential = await _auth.signInWithProvider(_authProvider(provider));
       final String? signedIn = credential.user?.uid;
 
-      AppLogger.info(LogFlow.account, 'sign in', <String, Object?>{'provider': provider.name, 'uid': signedIn});
+      AppLogger.special(LogFlow.account, 'session/signIn', 'signed in', <String, Object?>{'provider': provider.name, 'uid': signedIn});
 
       return signedIn;
     } on FirebaseAuthException catch (error, stackTrace) {
       if (error.code == _cancelled || error.code == _appleCancelled) {
-        AppLogger.info(LogFlow.account, 'sign in cancelled', <String, Object?>{'provider': provider.name, 'code': error.code});
+        AppLogger.special(LogFlow.account, 'session/signInCancelled', 'user cancelled the sign-in', <String, Object?>{'provider': provider.name, 'code': error.code});
 
         return null;
       }
-      AppLogger.error(LogFlow.account, 'sign in failed', error, stackTrace, <String, Object?>{'provider': provider.name, 'code': error.code});
+      AppLogger.error(LogFlow.account, 'session/signIn', 'could not sign in', error, stackTrace, <String, Object?>{'provider': provider.name, 'code': error.code});
       rethrow;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.account, 'sign in failed', error, stackTrace, <String, Object?>{'provider': provider.name});
+      AppLogger.error(LogFlow.account, 'session/signIn', 'could not sign in', error, stackTrace, <String, Object?>{'provider': provider.name});
       rethrow;
     }
   }
@@ -81,19 +81,19 @@ final class FirebaseAccountGateway implements AccountGateway {
       if (credential.user?.uid != user.uid) throw const AccountMismatch();
       if (used == AccountProvider.apple && code != null) await _auth.revokeTokenWithAuthorizationCode(code);
       await _functions.httpsCallable(deleteUserData).call<Object?>();
-      AppLogger.info(LogFlow.account, 'account deleted', <String, Object?>{'uid': user.uid, 'provider': used.name, 'revoked': code != null});
+      AppLogger.special(LogFlow.account, 'account/delete', 'account deleted', <String, Object?>{'uid': user.uid, 'provider': used.name, 'revoked': code != null});
 
       return true;
     } on FirebaseAuthException catch (error, stackTrace) {
       if (error.code == _cancelled || error.code == _appleCancelled) {
-        AppLogger.info(LogFlow.account, 'delete cancelled', <String, Object?>{'provider': used.name, 'code': error.code});
+        AppLogger.special(LogFlow.account, 'account/deleteCancelled', 'user cancelled deleting the account', <String, Object?>{'provider': used.name, 'code': error.code});
 
         return false;
       }
-      AppLogger.error(LogFlow.account, 'delete failed', error, stackTrace, <String, Object?>{'provider': used.name, 'code': error.code});
+      AppLogger.error(LogFlow.account, 'account/delete', 'could not delete the account', error, stackTrace, <String, Object?>{'provider': used.name, 'code': error.code});
       rethrow;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.account, 'delete failed', error, stackTrace, <String, Object?>{'uid': user.uid, 'provider': used.name});
+      AppLogger.error(LogFlow.account, 'account/delete', 'could not delete the account', error, stackTrace, <String, Object?>{'uid': user.uid, 'provider': used.name});
       rethrow;
     }
   }
@@ -104,9 +104,9 @@ final class FirebaseAccountGateway implements AccountGateway {
 
     try {
       await _auth.signOut();
-      AppLogger.info(LogFlow.account, 'sign out', <String, Object?>{'uid': before});
+      AppLogger.special(LogFlow.account, 'session/signOut', 'signed out', <String, Object?>{'uid': before});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.account, 'sign out failed', error, stackTrace, <String, Object?>{'uid': before});
+      AppLogger.error(LogFlow.account, 'session/signOut', 'could not sign out', error, stackTrace, <String, Object?>{'uid': before});
       rethrow;
     }
   }

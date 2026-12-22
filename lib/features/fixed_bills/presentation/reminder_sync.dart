@@ -78,7 +78,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync> {
         unawaited(router.push(confirm));
       }
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'notice paid failed', error, stackTrace, <String, Object?>{'payload': payload});
+      AppLogger.error(LogFlow.fixedBills, 'notice/markPaid', 'could not mark paid from the notification', error, stackTrace, <String, Object?>{'payload': payload});
       unawaited(router.push(confirm));
     }
   }

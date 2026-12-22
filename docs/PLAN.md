@@ -31,7 +31,7 @@ Review of the "Penny – Sổ chi tiêu" spec (2026-12-09). The project folder i
 | 7 | Local data encryption with AES wrapped by ECIES | The Firestore offline cache cannot take custom encryption; the app sandbox already has iOS Data Protection. | **Drop.** |
 | 8 | Scan screenshots on return to the app | Needs **full read** access to Photos (the opt-in "Penny" album in §2.6 asks for it separately); with "Limited Access" new screenshots are invisible; draws App Review questions. | Move to **v1.1** as an opt-in setting. MVP: Share Extension + manual confirm. |
 | 9 | Payee name (EMVCo tag 59) | Personal-account QRs often **lack** tag 59, or carry the account holder's name; non-EMVCo codes carry nothing. | No name → "Không rõ người nhận"; the user names a fixed bill once. Category memory is keyed `merchants/{bin_account}` for bank transfer codes, else `qr_<FNV-1a hash>` of the merchant account templates (or the raw text). No code is refused. |
-| 10 | Bank app links | No prefill is possible. | Open the picked wallet's app by its own URL scheme (`vietcombankmobile://`, `vietinbankipay://`, `momo://`, declared in `LSApplicationQueriesSchemes` and Android `<queries>`), never a web page in between; the amount goes to the clipboard. |
+| 10 | Bank app links | No bank publishes a link of its own that carries the transfer (checked 2026-12-22: public app-link files, and Zalo's APK, which gets its bank links from its server). MoMo's app is the exception: `momo://?action=shareExtension&code=<QR content>` (read from its Android app 5.19.0, undocumented, not confirmed on iOS) opens its QR payment with the code, so Penny uses it (`BankApp.codeLink`) and skips the sheet. Vietcombank 6.6.3 and VietinBank 6.1.2 ship encrypted code (DexProtector), which Penny does not break; their manifests show only schemes that open the app. A third-party page such as `dl.vietqr.io` stays ruled out. | Open the picked wallet's app by its own URL scheme (`vietcombankmobile://`, `vietinbankipay://`, `momo://`, declared in `LSApplicationQueriesSchemes` and Android `<queries>`), never a web page in between; the amount goes to the clipboard and the QR, with its amount, to Photos. A sheet (`BankHandoffSheet`) says how to pick that picture before the bank opens. |
 | 11 | Wallets are v1.1, but the QR confirm screen already has "Choose wallet" | Contradiction. | MVP: seed 4 wallets (Cash, VCB, VietinBank, MoMo), **no balance**. v1.1 adds `balance`, updated with `FieldValue.increment` in the same batch as the transaction. |
 | 12 | Statistics | Firestore aggregation queries (`sum`) need network. | Load the month's transactions (`monthKey ==`) and compute on the client — a month is a few hundred docs. |
 | 13 | Per-user daily Gemini quota | Firebase AI Logic only has a **per-minute** per-user rate limit. | MVP: `firebase_ai` + App Check (limited-use tokens) + per-minute rate limit + GCP budget alert. Daily quota ships with the Pro tier (v1.1) via a Cloud Function. |
@@ -131,7 +131,7 @@ Each feature exposes only its public surface (repository interface + providers);
 
 ### 2.3 Offline first, optional sync
 
-**Decided:** the device database is the only source the app reads and writes. There is no first-launch storage choice; the welcome pages lead straight to Home. Signing in with Google or Apple (Settings → Sao lưu & đồng bộ) is optional and only adds a cloud copy that syncs **every 6 hours** and when the user taps **Đồng bộ ngay**.
+**Decided:** the device database is the only source the app reads and writes. There is no first-launch storage choice; the welcome pages lead straight to Home. Signing in with Google or Apple (Settings => Tài khoản => Đăng nhập, the `/sign-in` screen) is optional and only adds a cloud copy that syncs **every 6 hours** and when the user taps **Đồng bộ ngay**.
 
 | Area | Signed out | Signed in |
 |---|---|---|
@@ -141,7 +141,7 @@ Each feature exposes only its public surface (repository interface + providers);
 | Copy off the device | None (no backup file since 2026-12-22); optional OS backup switch | The cloud copy |
 | Delete | Delete all data on this device | Delete account removes the cloud copy; the device data stays |
 
-**How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write outside a sync.
+**How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write except the sync's own (`LocalChanges`). A change made while a sync runs keeps the flag set for the next one, and turns a running download into a merge so it is not wiped.
 
 | Cloud changed since last sync? | Device changed? | Action |
 |---|---|---|
@@ -165,7 +165,9 @@ A merge never loses a record, but a record deleted on one device while the other
 |---|---|
 | Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, payment source, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
 
-**Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees. Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores.
+**Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees, and the coordinates the system geocoder (Apple or Google) turns into a place name when the user taps "Dùng vị trí hiện tại". Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores, precise location included.
+
+**Location (schema v27).** A transaction may carry a place ("Vị trí", on Add transaction and the detail screen). Its sheet takes a typed name, or reads the phone's position once when the user taps the button: opening the sheet never does, and nothing is read in the background. The name stays editable; clearing it drops the coordinates. The `penny/location` channel uses CoreLocation on iOS and `LocationManager` on Android, with no SDK added, and the position is never logged. Not in the CSV or PDF export.
 
 ### 2.4 Daily budget and alerts
 
@@ -174,7 +176,7 @@ One spending limit per day. The user picks an amount (quick picks 200k / 300k / 
 | Item | Decision |
 |---|---|
 | What counts | Expenses with `occurredAt` today (device time zone), status `paid` or `pending` — a pending QR payment is money the user meant to spend; it stops counting when they answer "Not this one" |
-| Thresholds | 80% and 100%, each switchable. Each fires **at most once per day**: the day key + threshold is stored (`budget_alerts` table / shared preferences) |
+| Thresholds | 50%, 80% and 100%, each switchable (50% since schema v24). A save that passes several at once raises only the highest. Each fires **at most once per day**: the day key + threshold is stored (`budget_alerts` table / shared preferences) |
 | When it is checked | Right after a transaction is saved, edited or confirmed, on the device that did it. A past-date entry never alerts |
 | How it is sent | **Local notification** (`flutter_local_notifications`) — no server, so it works in local-only mode and offline |
 | Permission | Asked when the user first turns the budget on (iOS prompt, Android 13+ `POST_NOTIFICATIONS`), never at launch. Denied → the Home row still shows the state |
@@ -183,7 +185,7 @@ One spending limit per day. The user picks an amount (quick picks 200k / 300k / 
 | Home | "Today 420,000 / 500,000" row with a progress ring, opens the budget screen |
 | Cloud mode, two devices | MVP: only the device that saved alerts. v1.1: a Firestore-triggered function sends FCM to the user's other devices |
 
-Data: cloud `users/{uid}/settings/budget` {`dailyAmount`, `excludedCategoryIds`, `alertAt80`, `alertOver`, `hideAmounts`}; local, the same fields in a `settings` table.
+Data: cloud `users/{uid}/settings/budget` {`dailyAmount`, `excludedCategoryIds`, `alertAt50`, `alertAt80`, `alertOver`, `hideAmounts`}; local, the same fields in a `settings` table.
 
 ### 2.5 Statistics chart types
 
@@ -376,12 +378,24 @@ TransactionActions.add / confirmPending ──InboxNotes──▶ inbox_entries
 inbox_entries ──▶ Home bell (unread badge) ──▶ /notifications ──tap──▶ mark read + NoticeRouter
 ```
 
-1. Every notice the app raises is kept in `inbox_entries` (schema v12), **on the device only**: not synced, not in the backup.
+1. Every notice the app raises, the daily spending reminders (§2.10) aside, is kept in `inbox_entries` (schema v12), **on the device only**: not synced, not in the backup.
 2. A scheduled notice is stored when it is planned, with `fire_at` in the future, and is listed only once that time has passed. A replan or cancel drops the rows of that notice id that are not due yet; what already fired stays.
 3. Transactions raise no OS notice, but they are kept in the inbox too: spent, received, waiting for confirmation, confirmed. Each one names its amount.
 4. The OS text still follows "hide amounts" (§2.4, §2.8 point 5). The inbox always shows the amount: as the full budget text, or as a coloured amount on the row (out red, in green, fixed bill yellow).
 5. Unread rows are tinted and dotted. A tap marks the row read and opens its payload through `NoticeRouter`: `bill` opens the fixed bill, `budget` the budget, `savings` the savings goal, `tx:<id>` the transaction, `pending` the confirm list. "Mark all read" sits at the bottom while anything is unread.
 6. The Home bell shows the unread count ("9+" above 9). It refreshes when the app resumes, so a notice that fell due in the background is counted.
+
+### 2.10 Daily spending reminders
+
+Three local notifications a day remind the user to write down what they spent, around the times people shop and eat. Settings => Nhắc ghi chi tiêu (`/log-reminder`).
+
+| Item | Decision |
+|---|---|
+| Times | Morning 08:30 · midday 12:30 · evening 19:00; each has its own time and switch, under one master switch |
+| Default | On; the choice is per device (shared preferences) |
+| Schedule | Each repeats daily by itself, so it takes one of iOS's 64 pending slots and keeps firing while the app stays closed. `ReminderPlanner` leaves 3 slots for them |
+| Tap | Opens manual entry (payload `log`) |
+| Inbox | Not listed and not counted by the bell: three lines a day would bury the rest |
 
 ## 3. Firestore – changes from the spec
 
@@ -399,10 +413,11 @@ users/{uid}
     occurredAt  ← NEW, monthKey derived from it
     createdAt, updatedAt, paidAt
     billPhoto   ← NEW: {storagePath, sha256, source: camera|share|library, inAlbum} (§2.6)
+    placeName, latitude, longitude  ← v27: where it was made; coordinates only when read from the phone
     ...other fields as in spec
   receipts/{bankKey_txId}       ← NEW: transactionId, amount, occurredAt, source
   saved_qrs/{id}                ← NEW: kind (v10; missing = expense), name, description (v13), icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
-  settings/budget               ← NEW: dailyAmount, excludedCategoryIds, alertAt80, alertOver, hideAmounts (§2.4)
+  settings/budget               ← NEW: dailyAmount, excludedCategoryIds, alertAt50, alertAt80, alertOver, hideAmounts (§2.4)
 ```
 
 | Item | Content |
@@ -411,7 +426,7 @@ users/{uid}
 | Firestore rules | Own `users/{uid}` only; every path except `devices` requires the `deviceId` + `unlockedAt` ≤ 30 days claims (§2.1); `challenges/` denied to clients. Field checks: `amount` int > 0, `type` ∈ {expense, income}, `monthKey` matches `^\d{4}-\d{2}$` |
 | Storage rules | `users/{uid}/**` only, same claims as Firestore, `image/*`, < 2 MB |
 
-**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 15: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Du lịch `travel` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Sức khoẻ `health` · Thể thao `sport` · Tiết kiệm `savings` · Đầu tư `invest` (stocks, gold; kept out of spending like Tiết kiệm, with its own monthly goal) · Khác `other`. Income, 5: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Freelancer `freelance` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. The add screen's grid shows the first nine and a "Khác" tile that opens the rest in a sheet, Sức khoẻ among them. Schema v7 moves an existing device the same way: Travel takes Health's slot from the current month on, earlier months keep their list. Schema v10 adds Thể thao and Freelancer the same way, each before its kind's Khác. Nhà cửa, Hoá đơn and Tiết kiệm start excluded from the daily budget (§2.4).
+**Default categories** (seeded with fixed IDs, editable and hideable later). Expense, 15: Ăn uống `food` · Di chuyển `transport` · Mua sắm `shopping` · Nhà cửa `housing` · Hoá đơn `bills` · Du lịch `travel` · Giải trí `entertainment` · Hẹn hò `dating` · Học tập `education` · Hiếu hỉ `gifts` (weddings, funerals, presents) · Sức khoẻ `health` · Thể thao `sport` · Tiết kiệm `savings` · Đầu tư `invest` (stocks, gold; kept out of spending like Tiết kiệm, with its own monthly goal) · Khác `other`. Income, 5: Lương `salary` · Thưởng `bonus` · Bán đồ `selling` · Freelancer `freelance` · Khác `other_income`. The picker shows them 5 per row, 3 rows, the 14th tile being "+ Add", which opens category creation. The add screen's grid shows the first nine and a "Khác" tile that opens the rest in a sheet, Sức khoẻ among them. Schema v7 moves an existing device the same way: Travel takes Health's slot from the current month on, earlier months keep their list. Schema v10 adds Thể thao and Freelancer the same way, each before its kind's Khác. Nhà cửa, Hoá đơn and Tiết kiệm start excluded from the daily budget (§2.4). Schema v21 adds AI, Cà phê, Làm đẹp, Thú cưng and Con cái. Schema v25 widens the set to 69 expense and 27 income categories (`DefaultCategories.addedV25`), each before its kind's catch-all from the current month on; one whose name the user already made is left out, and rent, utilities, insurance, tax and loans start excluded from the daily budget. Add category also offers narrower suggestions (45 expense, 22 income) that never repeat a default; one the month already has, hidden or not, is left out.
 
 One category moves money rather than spend it, so stats treat it apart:
 
@@ -422,7 +437,9 @@ One category moves money rather than spend it, so stats treat it apart:
 It still lowers "Còn lại tháng này", since the money has left the wallet.
 
 
-**Custom categories.** The Add category screen asks for name, icon, type (expense / income), whether it counts toward the daily budget, and a scope (§1.2 #15):
+**Two sections.** Each kind shows its categories under Chính and Phụ (`secondary`, schema v26) in Manage categories and in the full category lists. The everyday defaults, and any category the user makes, start in Chính; the wider set added in v25 starts in Phụ. A tile's actions move it to the other section, dragging sorts inside one section, and restoring defaults puts the default ones back in their section.
+
+**Custom categories.** The Add category screen asks for name, icon and colour (picked together in a sheet, `CategoryLookSheet`, shared with Manage categories; 16 theme colours, or any ARGB colour by sliders or hex in `CategoryColorSheet`, stored in the same `tone` field as 0xAARRGGBB with at least 20% alpha), type (expense / income), whether it counts toward the daily budget, and a scope (§1.2 #15):
 
 | Scope | Writes | Next month |
 |---|---|---|
@@ -459,10 +476,10 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 | Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore, icon change; a colour picked apart from the icon (schema v4: `tone` on categories, `categoryTone` snapshot on transactions, cloud field `tone`; null follows the icon, restore defaults clears it) | — |
 | Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan |
 | Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
-| Sync §2.3 | Offline first: every repository is drift. Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Google / Apple sign-in through `signInWithProvider` from Settings → Sao lưu & đồng bộ; `SyncController` syncs on launch, every 15 minutes while open and on resume once 6 hours have passed, and on **Đồng bộ ngay**; `SyncPlan` picks upload / download / merge from `syncRev` and the dirty flag; `DataCopier` copies, merges and prunes (batches of 400) | Firebase project files not bundled yet, so sync is off in every build |
-| Account §2.3 | Settings → Sao lưu & đồng bộ: sign in, sync status, sync now, sign out (key and sync state forgotten, data stays on the device and in the cloud); Settings → Tài khoản: delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user; the device data stays) | — |
+| Sync §2.3 | Offline first: every repository is drift. Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Google / Apple sign-in through `signInWithProvider` from `SignInScreen`; `SyncController` syncs on launch, every 15 minutes while open and on resume once 6 hours have passed, and on **Đồng bộ ngay**; `SyncPlan` picks upload / download / merge from `syncRev` and the dirty flag; `DataCopier` copies, merges and prunes (batches of 400) | Sync is on only in a flavor whose `GoogleService-Info.plist` is in `env_assets/`: `make env-<flavor>` installs it and the Xcode phase "Firebase Config" bundles it. Android has no Firebase wiring yet |
+| Account §2.3 | `SignInScreen` (`/sign-in`, opened from Settings => Tài khoản): Apple, Google, then the first sync; Settings => Tài khoản: sync status, sync now, sign out (key and sync state forgotten, data stays on the device and in the cloud); Settings => Tài khoản: delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user; the device data stays) | — |
 | Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`); `CloudUnlockGate` (in `sync/`): device registered at sign-in, server unlock → custom token only when the claims are missing or older than 29 days, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); a lost key signs the device out | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
-| Payment methods | Home quick access → Hình thức thanh toán: Apple Pay, payment QR / transfer, card / paper receipt, cash, each with how to record it, a tag (ready to use / needs setup) and its button; Apple Pay needs the Shortcuts automation (`penny://app/add?amount=&note=`) and turns ready the first time that link opens Penny (the guide's test run does not count) | Apple Pay automation checked on a real iPhone |
+| Payment methods | Settings => Hình thức thanh toán (Danh mục took its place in Home's quick access): Apple Pay, payment QR / transfer, card / paper receipt, cash, each with how to record it, a tag (ready to use / needs setup) and its button; Apple Pay needs a Shortcuts automation the user makes once (iOS lets no app create one): the guide opens a new one and lists the steps for iOS 17–26 or iOS 27 and later; the action it adds is Penny's own, "Ghi vào Penny" (`LogToPennyIntent`), which opens `penny://app/add?amount=&note=`, and turns ready the first time that link opens Penny (the guide's test run does not count) | Apple Pay automation checked on a real iPhone |
 | Look | Two looks picked from the OS (`AppLook`): Liquid Glass on iOS 26 and later (`AppGlass`: blur with a colour boost, tint, a rim lit top-left; the iOS 26 tab bar `GlassTabBar` with icon-only tabs, a sliding lens, drag to switch and the scan button in its middle; round and pill buttons, filled buttons, segmented controls, notices and sheets), the classic look on older iOS and Android; content cards stay solid | Android device check |
 | Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |
 
@@ -476,7 +493,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Folder layout from §2.2, theme (light/dark), go_router, logger
 - [ ] drift setup: schema v1 mirroring §3, migration test harness
 - [ ] `app/theme/motion.dart`: duration + curve tokens, Reduce Motion helper, haptics helper (§2.7)
-- [ ] Wire the design kit (`system_design_core` + one generation) if used
+- [x] Wire the design kit: `system_design_core` + `system_design_v6`
 - [ ] Basic security rules + emulator tests
 - [ ] **Spikes on a real device** (record results in `docs/spikes.md`):
   - VCB / VietinBank / MoMo URL schemes open the app on a real phone
@@ -590,7 +607,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Motion pass (§2.7): budget ring colour (#4), Reduce Motion on every screen, haptics on/off, profile-mode frame check on a low-end Android phone and an older iPhone
 - [ ] Confirm the name in App Store Connect (check for duplicates), Bundle ID
 - [ ] Privacy policy, App Privacy labels, `PrivacyInfo.xcprivacy`
-- [ ] Info.plist: `NSCameraUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSFaceIDUsageDescription`, `LSApplicationQueriesSchemes` `NSPhotoLibraryUsageDescription` (needed for the "Penny" album and for picking a bill from the library, §2.6)
+- [ ] Info.plist: `NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSFaceIDUsageDescription`, `LSApplicationQueriesSchemes` `NSPhotoLibraryUsageDescription` (needed for the "Penny" album and for picking a bill from the library, §2.6)
 - [ ] App Store screenshots, TestFlight, submit for review
 
 ---

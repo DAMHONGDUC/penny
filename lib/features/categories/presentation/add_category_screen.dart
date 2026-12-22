@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +7,6 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/month_utils.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/widgets/app_form_errors.dart';
@@ -27,7 +24,7 @@ import '../domain/enums/category_enums.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_header.dart';
 import 'category_badge.dart';
-import 'category_tone_picker.dart';
+import 'category_look_sheet.dart';
 
 /// Add category (20): name, icon and colour, which months it applies to, and the daily budget switch.
 class AddCategoryScreen extends ConsumerStatefulWidget {
@@ -42,7 +39,6 @@ class AddCategoryScreen extends ConsumerStatefulWidget {
 class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
   final TextEditingController _name = TextEditingController();
   String _iconKey = AppIcons.defaultKey;
-  final Random _random = Random();
 
   /// Null until the user picks one: the colour then follows the icon.
   int? _tone;
@@ -63,8 +59,9 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int month = DateTime.now().month;
-    final Set<String> taken = (ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), widget.kind))).value ?? const <Category>[])
-        .map((Category c) => c.name.toLowerCase())
+    // Hidden categories count as taken too: showing one again is better than a second one of its name.
+    final Set<String> taken = (ref.watch(manageCategoriesProvider((MonthUtils.currentKey(), widget.kind))).value ?? const <Category>[])
+        .map((Category c) => c.name.trim().toLowerCase())
         .toSet();
     final List<CategorySuggestion> suggestions = CategorySuggestions.of(l10n, widget.kind).where((CategorySuggestion s) => !taken.contains(s.name.toLowerCase())).toList();
 
@@ -79,8 +76,6 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                 scrollCacheExtent: AppFormErrors.formCache,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                 children: <Widget>[
-                  Center(child: CategoryBadge(iconKey: _iconKey, tone: _tone)),
-                  SizedBox(height: AppSpacing.h16),
                   if (suggestions.isNotEmpty) ...<Widget>[
                     AppSectionHeader(l10n.catSuggestions),
                     SizedBox(height: AppSpacing.h8),
@@ -119,46 +114,22 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
                     onChanged: (String _) => setState(() {}),
                   ),
                   SizedBox(height: AppSpacing.h16),
-                  AppSectionHeader(l10n.catIconHeader),
-                  SizedBox(height: AppSpacing.h8),
-                  // Many icons, so three rows show and the rest scroll; the plain tag first is the default when none fits.
-                  SizedBox(
-                    height: AppSpacing.categoryCircle * 3 + AppSpacing.h8 * 2,
-                    child: GridView.count(
-                    crossAxisCount: 6,
-                    mainAxisSpacing: AppSpacing.h8,
-                    crossAxisSpacing: AppSpacing.w8,
-                    children: <Widget>[
-                      for (final (int index, String key) in AppIcons.pickable.indexed)
-                        Semantics(
-                          button: true,
-                          selected: key == _iconKey,
-                          label: l10n.catIconLabel(index + 1),
-                          excludeSemantics: true,
-                          child: InkResponse(
-                            onTap: () {
-                              AppMotion.selection();
-                              setState(() => _iconKey = key);
-                            },
-                            child: CategoryBadge(iconKey: key, selected: key == _iconKey),
-                          ),
-                        ),
-                    ],
-                  ),
-                  ),
-                  SizedBox(height: AppSpacing.sectionGap),
-                  Row(
-                    children: <Widget>[
-                      Expanded(child: AppSectionHeader(l10n.catToneHeader)),
-                      TextButton.icon(
-                        onPressed: _randomTone,
-                        icon: AppIcon(AppIcons.shuffle, size: AppIconSize.small, color: palette.primary),
-                        label: Text(l10n.catToneRandom, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                  // The icon and its colour are picked together in a sheet; the badge shows the pair in use.
+                  AppCard(
+                    child: AppRow(
+                      label: l10n.categoriesLook,
+                      emphasized: true,
+                      onTap: _pickLook,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          CategoryBadge(iconKey: _iconKey, tone: _tone),
+                          SizedBox(width: AppSpacing.w4),
+                          AppIcon(AppIcons.chevron, size: AppIconSize.small, color: palette.muted),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                  SizedBox(height: AppSpacing.h8),
-                  CategoryTonePicker(selected: CategoryTones.resolve(_iconKey, _tone), onChanged: (int tone) => setState(() => _tone = tone)),
                   SizedBox(height: AppSpacing.sectionGap),
                   AppSectionHeader(l10n.catScopeHeader),
                   SizedBox(height: AppSpacing.h8),
@@ -202,13 +173,14 @@ class _AddCategoryScreenState extends ConsumerState<AddCategoryScreen> {
     );
   }
 
-  /// Any colour but the one showing, so the button always changes something.
-  void _randomTone() {
-    final int current = CategoryTones.resolve(_iconKey, _tone);
-    final int next = (current + 1 + _random.nextInt(CategoryTones.count - 1)) % CategoryTones.count;
+  Future<void> _pickLook() async {
+    final CategoryLook? look = await CategoryLookSheet.show(context, (iconKey: _iconKey, tone: _tone));
 
-    AppMotion.selection();
-    setState(() => _tone = next);
+    if (look == null || !mounted) return;
+    setState(() {
+      _iconKey = look.iconKey;
+      _tone = look.tone;
+    });
   }
 
   Future<void> _add() async {

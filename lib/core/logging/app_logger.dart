@@ -2,35 +2,50 @@ import 'dart:developer' as developer;
 
 import 'crash_reporter.dart';
 
-/// Flow tags: every log line names one, so a flow filters as one.
-enum LogFlow { startup, sync, lock, transactions, categories, stats, settings, database, notifications, qr, fixedBills, budget, bills, export, receipts, account, permissions, wallets }
+/// Flow tags: the feature a log line belongs to, its first part.
+enum LogFlow { startup, sync, lock, transactions, categories, stats, settings, database, notifications, qr, fixedBills, budget, bills, export, receipts, account, permissions, wallets, navigation }
 
-/// The one logger. `warning` prints; `error` prints and reports.
+/// The one logger. Every line reads `[feature/flow/action] - what happened {data}`; `step` is `flow/action` in camelCase.
+/// Green `info`: a normal step. Yellow `special`, `warning`: worth noticing. Red `error`: failed, and reported.
 final class AppLogger {
+  static const String _green = '\x1B[22;32m';
+  static const String _yellow = '\x1B[22;33m';
+  static const String _red = '\x1B[22;31m';
+  static const String _reset = '\x1B[0m';
+
   static CrashReporter _reporter = const NoopCrashReporter();
 
   static void attach(CrashReporter reporter) {
     _reporter = reporter;
   }
 
-  static void info(LogFlow flow, String message, [Map<String, Object?> data = const <String, Object?>{}]) {
-    developer.log('$message ${_format(data)}', name: flow.name, level: 800);
-  }
+  static void info(LogFlow flow, String step, String message, [Map<String, Object?> data = const <String, Object?>{}]) =>
+      developer.log(_paint(_green, text(message, data)), name: _paint(_green, tag(flow, step)), level: 800);
 
-  static void warning(LogFlow flow, String message, [Map<String, Object?> data = const <String, Object?>{}]) {
-    developer.log('$message ${_format(data)}', name: flow.name, level: 900);
-  }
+  /// A normal step that changes where the user is or what the app works on: a new screen, sign-in, sample data.
+  static void special(LogFlow flow, String step, String message, [Map<String, Object?> data = const <String, Object?>{}]) =>
+      developer.log(_paint(_yellow, text(message, data)), name: _paint(_yellow, tag(flow, step)), level: 800);
+
+  static void warning(LogFlow flow, String step, String message, [Map<String, Object?> data = const <String, Object?>{}]) =>
+      developer.log(_paint(_yellow, text(message, data)), name: _paint(_yellow, tag(flow, step)), level: 900);
 
   static void error(
     LogFlow flow,
+    String step,
     String message,
     Object error,
     StackTrace stackTrace, [
     Map<String, Object?> data = const <String, Object?>{},
   ]) {
-    developer.log('$message ${_format(data)}', name: flow.name, level: 1000, error: error, stackTrace: stackTrace);
-    _reporter.report(flow: flow.name, message: message, error: error, stackTrace: stackTrace, data: data);
+    developer.log(_paint(_red, text(message, data)), name: _paint(_red, tag(flow, step)), level: 1000, error: error, stackTrace: stackTrace);
+    _reporter.report(flow: flow.name, message: '$step: $message', error: error, stackTrace: stackTrace, data: data);
   }
 
-  static String _format(Map<String, Object?> data) => data.isEmpty ? '' : data.toString();
+  /// `feature/flow/action`; the console puts the brackets around it.
+  static String tag(LogFlow flow, String step) => '${flow.name}/$step';
+
+  /// `- transaction added {id: 1}`: what happened, then the data when there is any.
+  static String text(String message, Map<String, Object?> data) => data.isEmpty ? '- $message' : '- $message $data';
+
+  static String _paint(String colour, String text) => '$colour$text$_reset';
 }

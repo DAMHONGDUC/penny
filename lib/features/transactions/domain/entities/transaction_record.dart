@@ -1,4 +1,5 @@
 import '../../../categories/domain/enums/category_enums.dart';
+import 'transaction_place.dart';
 
 /// `pending` is a QR payment the user has not confirmed yet; it already counts as spent.
 enum TransactionStatus { paid, pending }
@@ -23,6 +24,7 @@ final class TransactionRecord {
     this.billPhotoPath,
     this.billThumbPath,
     this.platformId,
+    this.place,
   });
 
   final String id;
@@ -57,6 +59,9 @@ final class TransactionRecord {
   /// The app it was bought on, by its id in TransactionPlatforms; null for none.
   final String? platformId;
 
+  /// Where it was spent; null for none.
+  final TransactionPlace? place;
+
   bool get isIncome => kind == CategoryKind.income;
 
   bool get isPending => status == TransactionStatus.pending;
@@ -87,6 +92,7 @@ final class TransactionRecord {
         savedQrId: savedQrId,
         categoryTone: categoryTone,
         platformId: platformId,
+        place: place,
       );
 }
 
@@ -107,6 +113,7 @@ final class TransactionDraft {
     this.savedQrId,
     this.categoryTone,
     this.platformId,
+    this.place,
   });
 
   final CategoryKind kind;
@@ -123,8 +130,9 @@ final class TransactionDraft {
   final String? savedQrId;
   final int? categoryTone;
   final String? platformId;
+  final TransactionPlace? place;
 
-  /// [platformId] is a record, so null can be set: `(id: null)` clears it, leaving it out keeps it.
+  /// [platform] and [place] are records, so null can be set: `(id: null)` clears it, leaving it out keeps it.
   TransactionDraft copyWith({
     CategoryKind? kind,
     int? amount,
@@ -133,6 +141,7 @@ final class TransactionDraft {
     String? title,
     DateTime? occurredAt,
     ({String? id})? platform,
+    ({TransactionPlace? value})? place,
   }) => TransactionDraft(
         kind: kind ?? this.kind,
         amount: amount ?? this.amount,
@@ -148,6 +157,7 @@ final class TransactionDraft {
         savedQrId: savedQrId,
         categoryTone: categoryTone,
         platformId: platform == null ? platformId : platform.id,
+        place: place == null ? this.place : place.value,
       );
 
   /// The draft moved to another category, taking that category's kind with it.
@@ -166,6 +176,7 @@ final class TransactionDraft {
         savedQrId: savedQrId,
         categoryTone: tone,
         platformId: platformId,
+        place: place,
       );
 }
 

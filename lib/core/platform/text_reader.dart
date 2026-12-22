@@ -11,11 +11,11 @@ abstract final class TextReader {
     try {
       final List<String> lines = (await _channel.invokeListMethod<String>('read', imagePath)) ?? const <String>[];
 
-      AppLogger.info(LogFlow.receipts, 'text read', <String, Object?>{'lines': lines.length});
+      AppLogger.info(LogFlow.receipts, 'text/read', 'text read from the photo', <String, Object?>{'lines': lines.length});
 
       return lines;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.receipts, 'text read failed', error, stackTrace);
+      AppLogger.error(LogFlow.receipts, 'text/read', 'could not read text from the photo', error, stackTrace);
       rethrow;
     }
   }

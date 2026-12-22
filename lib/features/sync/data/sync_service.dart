@@ -9,13 +9,14 @@ import '../../../core/logging/app_logger.dart';
 import '../../bills/data/bill_cloud.dart';
 import '../../bills/data/bill_photo_store.dart';
 import 'data_copier.dart';
+import 'local_changes.dart';
 import '../domain/sync_plan.dart';
 
 /// One sync between the device database and the user's cloud copy, whose revision every upload bumps.
 /// [SyncPlan] picks upload, download, merge or nothing from it, the last seen revision and the dirty flag.
 final class SyncService {
-  SyncService(AppDatabase db, this._store, this._preferences, {BillPhotoStore? photos, BillCloud? cloud})
-      : _copier = DataCopier(db, _store, photos: photos, cloud: cloud);
+  SyncService(AppDatabase db, this._store, this._preferences, this._changes, {BillPhotoStore? photos, BillCloud? cloud})
+      : _copier = DataCopier(db, _store, _changes, photos: photos, cloud: cloud);
 
   /// Fields on the cloud user document.
   static const String revField = 'syncRev';
@@ -23,20 +24,19 @@ final class SyncService {
 
   final UserStore _store;
   final SharedPreferences _preferences;
+  final LocalChanges _changes;
   final DataCopier _copier;
 
   int get localRev => _preferences.getInt(PreferenceKeys.syncRev) ?? 0;
 
-  /// Unknown counts as changed: a merge never loses records, a wrong "clean" could.
-  bool get dirty => _preferences.getBool(PreferenceKeys.syncDirty) ?? true;
-
   Future<SyncAction> run() async {
+    await _changes.syncStarted();
     final DocumentSnapshot<Map<String, Object?>> user = await _store.user.get(const GetOptions(source: Source.server));
     final int cloudRev = (user.data()?[revField] as num?)?.toInt() ?? 0;
-    final SyncAction action = SyncPlan.decide(localRev: localRev, cloudRev: cloudRev, dirty: dirty);
+    final SyncAction action = SyncPlan.decide(localRev: localRev, cloudRev: cloudRev, dirty: _changes.dirty);
     int rev = cloudRev;
 
-    AppLogger.info(LogFlow.sync, 'sync start', <String, Object?>{'uid': _store.uid, 'local': localRev, 'cloud': cloudRev, 'dirty': dirty, 'action': action.name});
+    AppLogger.info(LogFlow.sync, 'run/start', 'sync started', <String, Object?>{'uid': _store.uid, 'local': localRev, 'cloud': cloudRev, 'dirty': _changes.dirty, 'action': action.name});
     switch (action) {
       case SyncAction.nothing:
         break;
@@ -51,8 +51,8 @@ final class SyncService {
         rev = await _bump(cloudRev);
     }
     await _preferences.setInt(PreferenceKeys.syncRev, rev);
-    await _preferences.setBool(PreferenceKeys.syncDirty, false);
-    AppLogger.info(LogFlow.sync, 'sync done', <String, Object?>{'uid': _store.uid, 'action': action.name, 'rev': rev});
+    await _changes.syncFinished();
+    AppLogger.info(LogFlow.sync, 'run/finish', 'sync finished', <String, Object?>{'uid': _store.uid, 'action': action.name, 'rev': rev, 'dirty': _changes.dirty});
 
     return action;
   }

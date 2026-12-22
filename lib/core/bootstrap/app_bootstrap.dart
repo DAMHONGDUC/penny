@@ -22,10 +22,10 @@ final class AppBootstrap {
 
   static Future<void> run() async {
     WidgetsFlutterBinding.ensureInitialized();
-    _guard('crash reporter', () => AppLogger.attach(const NoopCrashReporter()));
-    _guard('error hooks', _hookErrors);
-    _guard('font licence', _registerFontLicence);
-    await _guardAsync('date symbols', () => initializeDateFormatting('vi'));
+    _guard('crashReporter', () => AppLogger.attach(const NoopCrashReporter()));
+    _guard('errorHooks', _hookErrors);
+    _guard('fontLicence', _registerFontLicence);
+    await _guardAsync('dateSymbols', () => initializeDateFormatting('vi'));
 
     final SharedPreferences preferences;
 
@@ -33,15 +33,15 @@ final class AppBootstrap {
       preferences = await SharedPreferences.getInstance();
     } catch (error, stackTrace) {
       // Every gate reads preferences; without them there is no safe first screen.
-      AppLogger.error(LogFlow.startup, 'preferences failed', error, stackTrace);
+      AppLogger.error(LogFlow.startup, 'boot/preferences', 'could not load saved settings', error, stackTrace);
       rethrow;
     }
     // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
-    await _guardAsync('os backup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
+    await _guardAsync('osBackup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
 
     final bool cloudReady = await FirebaseBoot.start();
 
-    AppLogger.info(LogFlow.startup, 'ready', <String, Object?>{'cloudReady': cloudReady});
+    AppLogger.info(LogFlow.startup, 'app/ready', 'app is ready', <String, Object?>{'cloudReady': cloudReady});
     runApp(
       ProviderScope(
         overrides: <Override>[preferencesProvider.overrideWithValue(preferences), cloudReadyProvider.overrideWithValue(cloudReady)],
@@ -61,12 +61,12 @@ final class AppBootstrap {
 
   static void _hookErrors() {
     FlutterError.onError = (FlutterErrorDetails details) {
-      AppLogger.error(LogFlow.startup, 'flutter error', details.exception, details.stack ?? StackTrace.current, <String, Object?>{
+      AppLogger.error(LogFlow.startup, 'app/flutterError', 'Flutter reported an error', details.exception, details.stack ?? StackTrace.current, <String, Object?>{
         'library': details.library,
       });
     };
     PlatformDispatcher.instance.onError = (Object error, StackTrace stackTrace) {
-      AppLogger.error(LogFlow.startup, 'uncaught error', error, stackTrace);
+      AppLogger.error(LogFlow.startup, 'app/uncaughtError', 'error nobody caught', error, stackTrace);
 
       return true;
     };
@@ -75,18 +75,18 @@ final class AppBootstrap {
   static void _guard(String step, VoidCallback body) {
     try {
       body();
-      AppLogger.info(LogFlow.startup, step);
+      AppLogger.info(LogFlow.startup, 'boot/$step', 'startup step is ready');
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.startup, '$step failed', error, stackTrace);
+      AppLogger.error(LogFlow.startup, 'boot/$step', 'startup step did not run, the app goes on without it', error, stackTrace);
     }
   }
 
   static Future<void> _guardAsync(String step, Future<void> Function() body) async {
     try {
       await body();
-      AppLogger.info(LogFlow.startup, step);
+      AppLogger.info(LogFlow.startup, 'boot/$step', 'startup step is ready');
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.startup, '$step failed', error, stackTrace);
+      AppLogger.error(LogFlow.startup, 'boot/$step', 'startup step did not run, the app goes on without it', error, stackTrace);
     }
   }
 }

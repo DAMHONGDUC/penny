@@ -12,6 +12,7 @@ final class CategoryDoc {
   static const String inDailyBudget = 'inDailyBudget';
   static const String hidden = 'hidden';
   static const String tone = 'tone';
+  static const String secondary = 'secondary';
 
   /// On the month document: when its categories were copied from the templates.
   static const String initializedAt = 'initializedAt';
@@ -25,6 +26,7 @@ final class CategoryDoc {
         inDailyBudget: category.inDailyBudget,
         hidden: category.hidden,
         tone: category.tone,
+        secondary: category.secondary,
       };
 
   static Category read(String id, Map<String, Object?> data) => Category(
@@ -37,7 +39,11 @@ final class CategoryDoc {
         inDailyBudget: data[inDailyBudget] as bool? ?? true,
         hidden: data[hidden] as bool? ?? false,
         tone: (data[tone] as num?)?.toInt(),
+        secondary: readSecondary(id, data),
       );
+
+  /// A document written before v26 has no section: the seeded one stands.
+  static bool readSecondary(String id, Map<String, Object?> data) => data[secondary] as bool? ?? DefaultCategories.isSecondary(id);
 
   /// The seeded template for [category], placed at [index].
   static Map<String, Object?> fromDefault(DefaultCategory category, int index) => write(
@@ -49,6 +55,7 @@ final class CategoryDoc {
           role: category.role,
           sortOrder: index,
           inDailyBudget: category.inDailyBudget,
+          secondary: category.secondary,
         ),
       );
 }

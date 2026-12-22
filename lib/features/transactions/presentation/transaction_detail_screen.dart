@@ -25,9 +25,11 @@ import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
 import '../../qr/presentation/pending_section.dart';
+import '../domain/entities/transaction_place.dart';
 import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
 import '../providers.dart';
+import 'widgets/place_picker.dart';
 import 'widgets/platform_picker.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
@@ -112,6 +114,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                         ),
                       ),
                       AppRow(label: l10n.detailPlatform, onTap: () => _editPlatform(context, ref, record), trailing: PlatformValue(platformId: record.platformId)),
+                      AppRow(label: l10n.detailPlace, onTap: () => _editPlace(context, ref, record), trailing: PlaceValue(place: record.place)),
                       AppRow(
                         label: l10n.detailStatus,
                         trailing: Row(
@@ -263,6 +266,13 @@ class TransactionDetailScreen extends ConsumerWidget {
     await _save(context, ref, record, record.toDraft().copyWith(platform: picked));
   }
 
+  Future<void> _editPlace(BuildContext context, WidgetRef ref, TransactionRecord record) async {
+    final ({TransactionPlace? value})? picked = await PlaceSheet.show(context, record.place);
+
+    if (picked == null || picked.value == record.place || !context.mounted) return;
+    await _save(context, ref, record, record.toDraft().copyWith(place: picked));
+  }
+
   Future<void> _editDate(BuildContext context, WidgetRef ref, TransactionRecord record) async {
     final DateTime? picked = await TransactionEditSheets.day(context, record.occurredAt);
 
@@ -295,7 +305,7 @@ class TransactionDetailScreen extends ConsumerWidget {
       await AppMotion.success();
       if (context.mounted) AppNotice(message: l10n.editSaved).show(context);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.transactions, 'edit transaction failed', error, stackTrace, <String, Object?>{'id': record.id});
+      AppLogger.error(LogFlow.transactions, 'transaction/edit', 'could not save the edited transaction', error, stackTrace, <String, Object?>{'id': record.id});
       await AppMotion.failure();
       if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     }
@@ -325,7 +335,7 @@ class TransactionDetailScreen extends ConsumerWidget {
       ref.invalidate(transactionProvider(id));
       await AppMotion.success();
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'attach photo failed', error, stackTrace, <String, Object?>{'transaction': record.id, 'source': source.name});
+      AppLogger.error(LogFlow.bills, 'photo/attach', 'could not attach the bill photo', error, stackTrace, <String, Object?>{'transaction': record.id, 'source': source.name});
       await AppMotion.failure();
       if (context.mounted) AppNotice(message: l10n.photoFailed, kind: AppNoticeKind.error).show(context);
     }

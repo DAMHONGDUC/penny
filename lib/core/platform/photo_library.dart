@@ -28,11 +28,11 @@ abstract final class PhotoLibrary {
       });
       final PhotoSaveResult saved = PhotoSaveResult.values.asNameMap()[result] ?? PhotoSaveResult.denied;
 
-      AppLogger.info(LogFlow.bills, 'photo saved', <String, Object?>{'album': album, 'result': saved.name, 'bytes': bytes.length});
+      AppLogger.info(LogFlow.bills, 'photo/save', 'phone album answered the save', <String, Object?>{'album': album, 'result': saved.name, 'bytes': bytes.length});
 
       return saved;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'photo save failed', error, stackTrace, <String, Object?>{'album': album, 'bytes': bytes.length});
+      AppLogger.error(LogFlow.bills, 'photo/save', 'could not save the photo to the phone album', error, stackTrace, <String, Object?>{'album': album, 'bytes': bytes.length});
       rethrow;
     }
   }

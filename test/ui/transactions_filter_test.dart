@@ -127,6 +127,9 @@ void main() {
     expect(find.text('Đổi danh mục'), findsOneWidget);
     expect(find.text('Lưu'), findsNothing);
     // A tap picks: the sheet closes and the pick is saved, with no Save button.
+    // The catch-all sits at the end of a long list.
+    await tester.ensureVisible(find.text('Chưa rõ').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Chưa rõ').last);
     await TestApp.settle(tester);
     expect(find.text('Đổi danh mục'), findsNothing);

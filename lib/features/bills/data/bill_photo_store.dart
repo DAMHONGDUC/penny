@@ -76,7 +76,7 @@ final class BillPhotoStore {
       await bills.create(recursive: true);
       await File(p.join(root.path, paths.photoPath)).writeAsBytes(files.photo, flush: true);
       await File(p.join(root.path, paths.thumbPath)).writeAsBytes(files.thumb, flush: true);
-      AppLogger.info(LogFlow.bills, 'save photo', <String, Object?>{
+      AppLogger.info(LogFlow.bills, 'photo/export', 'bill photo saved in the app', <String, Object?>{
         'transaction': transactionId,
         'sourceBytes': source.length,
         'photoBytes': files.photo.length,
@@ -87,7 +87,7 @@ final class BillPhotoStore {
 
       return paths;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'save photo failed', error, stackTrace, <String, Object?>{'transaction': transactionId, 'bytes': source.length});
+      AppLogger.error(LogFlow.bills, 'photo/export', 'could not save the bill photo in the app', error, stackTrace, <String, Object?>{'transaction': transactionId, 'bytes': source.length});
       rethrow;
     }
   }
@@ -103,7 +103,7 @@ final class BillPhotoStore {
     try {
       await remote.download(relativePath, file);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'fetch photo failed', error, stackTrace, <String, Object?>{'path': relativePath});
+      AppLogger.error(LogFlow.bills, 'cloudPhoto/fetch', 'could not fetch the bill photo to show it', error, stackTrace, <String, Object?>{'path': relativePath});
     }
 
     return file;
@@ -127,7 +127,7 @@ final class BillPhotoStore {
         }
         await queue?.remove(remote.owner, path);
       } catch (error, stackTrace) {
-        AppLogger.error(LogFlow.bills, 'upload photo failed', error, stackTrace, <String, Object?>{'path': path});
+        AppLogger.error(LogFlow.bills, 'cloudPhoto/upload', 'could not upload the bill photo', error, stackTrace, <String, Object?>{'path': path});
         await queue?.add(remote.owner, path);
       }
     }
@@ -143,7 +143,7 @@ final class BillPhotoStore {
     if (pending.isEmpty) return 0;
     final int landed = await upload(pending);
 
-    AppLogger.info(LogFlow.bills, 'upload retry', <String, Object?>{'pending': pending.length, 'landed': landed});
+    AppLogger.info(LogFlow.bills, 'uploadQueue/retry', 'waiting bill photos uploaded again', <String, Object?>{'pending': pending.length, 'landed': landed});
 
     return landed;
   }
@@ -160,7 +160,7 @@ final class BillPhotoStore {
         if (await file.exists()) continue;
         if (await from.download(path, file)) arrived++;
       } catch (error, stackTrace) {
-        AppLogger.error(LogFlow.bills, 'download photo failed', error, stackTrace, <String, Object?>{'path': path});
+        AppLogger.error(LogFlow.bills, 'cloudPhoto/download', 'could not download the bill photo', error, stackTrace, <String, Object?>{'path': path});
       }
     }
 
@@ -178,7 +178,7 @@ final class BillPhotoStore {
 
         if (await file.exists()) await file.delete();
       } catch (error, stackTrace) {
-        AppLogger.error(LogFlow.bills, 'delete photo failed', error, stackTrace, <String, Object?>{'path': path});
+        AppLogger.error(LogFlow.bills, 'photo/delete', 'could not delete the bill photo', error, stackTrace, <String, Object?>{'path': path});
       }
       if (remote == null) continue;
       await queue?.remove(remote.owner, path);

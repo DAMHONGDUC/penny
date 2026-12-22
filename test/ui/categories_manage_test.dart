@@ -5,6 +5,8 @@ import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/utils/month_utils.dart';
 import 'package:penny/core/widgets/app_bottom_actions.dart';
+import 'package:penny/core/widgets/app_reorder.dart';
+import 'package:penny/features/categories/domain/entities/category.dart';
 
 import '../helpers/test_app.dart';
 
@@ -67,6 +69,9 @@ void main() {
     await TestApp.settle(tester);
     expect((await _shown(tester, app)).map((MonthCategoryRow r) => r.id), isNot(contains(before[0].id)));
 
+    // Hidden tiles come after every shown one.
+    await tester.ensureVisible(find.bySemanticsLabel('${before[0].name}, Đã ẩn'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('${before[0].name}, Đã ẩn'));
     await TestApp.settle(tester);
     await tester.tap(find.text('Hiện').hitTestable());
@@ -86,6 +91,29 @@ void main() {
 
     await _drag(tester, before[0].name, before[1].name);
     expect((await _shown(tester, app)).take(3).map((MonthCategoryRow r) => r.id), <String>[before[0].id, before[1].id, before[2].id]);
+    await app.close(tester);
+  });
+
+  testWidgets('tiles sit under Chính and Phụ, and a tile\'s actions move it to the other section', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, AppRoutes.categories);
+    expect(find.text('Chính'), findsOneWidget);
+    expect(find.text('Phụ', skipOffstage: false), findsOneWidget);
+    final MonthCategoryRow first = (await _shown(tester, app)).first;
+    expect(first.secondary, isFalse);
+    expect(tester.getTopLeft(find.text(first.name)).dy, lessThan(tester.getTopLeft(find.text('Phụ', skipOffstage: false)).dy));
+
+    await tester.tap(find.bySemanticsLabel(first.name));
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Chuyển sang Phụ').hitTestable());
+    await TestApp.settle(tester);
+
+    expect((await _shown(tester, app)).firstWhere((MonthCategoryRow r) => r.id == first.id).secondary, isTrue);
+    expect(
+      tester.getTopLeft(find.text(first.name, skipOffstage: false)).dy,
+      greaterThan(tester.getTopLeft(find.text('Phụ', skipOffstage: false)).dy),
+    );
     await app.close(tester);
   });
 
@@ -123,9 +151,28 @@ void main() {
 
     await tester.tap(restore);
     await TestApp.settle(tester);
-    expect(find.text('Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.'), findsOneWidget);
+    expect(find.text('Hiện lại mọi danh mục và trả tên, biểu tượng, nhóm mặc định.'), findsOneWidget);
     await tester.tap(find.text('Huỷ').hitTestable());
     await TestApp.settle(tester);
+    await app.close(tester);
+  });
+
+  testWidgets('the Chi / Thu switch stays on top while the tiles scroll under it', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await app.open(tester, AppRoutes.categories);
+    final Finder chi = find.text('Chi').hitTestable();
+    final double top = tester.getTopLeft(chi).dy;
+    final String first = (await _shown(tester, app)).first.name;
+
+    await tester.drag(find.byType(AppReorderGrid<Category>).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text(first).hitTestable(), findsNothing);
+    expect(tester.getTopLeft(chi).dy, top);
+
+    await tester.tap(find.text('Thu').hitTestable());
+    await TestApp.settle(tester);
+    expect(find.text('Cổ tức'), findsOneWidget);
     await app.close(tester);
   });
 }

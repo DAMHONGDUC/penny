@@ -25,7 +25,7 @@ abstract final class AppFormErrors {
     final AppFormCheck? first = checks.where((AppFormCheck c) => c.missing).firstOrNull;
 
     if (first == null) return true;
-    AppLogger.info(flow, 'action blocked by an unmet field', <String, Object?>{'unmet': checks.where((AppFormCheck c) => c.missing).length});
+    AppLogger.special(flow, 'form/blocked', 'a required field is empty, the button did nothing', <String, Object?>{'unmet': checks.where((AppFormCheck c) => c.missing).length});
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final BuildContext? field = first.key.currentContext;
 

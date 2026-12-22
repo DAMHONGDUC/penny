@@ -9,7 +9,14 @@ void main() {
     final Uri sample = Uri(path: AppRoutes.add, queryParameters: <String, String>{AppRoutes.amountParam: '₫1.000', AppRoutes.sampleParam: '1'});
     final Uri link = Uri(path: AppRoutes.add, queryParameters: <String, String>{AppRoutes.amountParam: '₫1.000', AppRoutes.noteParam: 'Siêu thị'});
 
-    await tester.tap(find.text('Thanh toán'));
+    // Home opens the categories; payment methods sit in Settings.
+    expect(find.text('Thanh toán'), findsNothing);
+    expect(find.text('Danh mục'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Cài đặt'));
+    await TestApp.settle(tester);
+    expect(find.text('Danh mục'), findsNothing);
+    await TestApp.scrollTo(tester, find.text('Hình thức thanh toán'));
+    await tester.tap(find.text('Hình thức thanh toán'));
     await TestApp.settle(tester);
     expect(find.text('Cần cài đặt'), findsOneWidget);
     expect(find.text('Sẵn sàng'), findsWidgets);

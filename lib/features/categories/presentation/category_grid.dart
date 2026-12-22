@@ -5,13 +5,14 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/entities/category.dart';
 import 'category_badge.dart';
 
-/// Five per row, the month's order, ending in a "+ Add" tile.
+/// Five per row, the month's order, in a Main and a Secondary section; "+ Add" ends Main, where a new category goes.
 /// With [visible] set, it shows that many tiles, the last one "See all" opening every category in a sheet.
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({
@@ -29,6 +30,12 @@ class CategoryGrid extends StatelessWidget {
 
   /// Two rows: what an inline picker shows before "See all".
   static const int twoRows = columns * 2;
+
+  /// The sections with something in them: (is Secondary, its categories in order).
+  static List<(bool, List<Category>)> sectionsOf(Iterable<Category> categories) => <(bool, List<Category>)>[
+    for (final bool secondary in const <bool>[false, true])
+      if (categories.any((Category c) => c.secondary == secondary)) (secondary, categories.where((Category c) => c.secondary == secondary).toList()),
+  ];
 
   /// A tile's height: circle, gap and two lines of label at the user's text size, however narrow the grid.
   static double tileExtent(BuildContext context) {
@@ -61,6 +68,11 @@ class CategoryGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final int? limit = visible;
 
+    if (limit == null) {
+      final List<(bool, List<Category>)> sections = sectionsOf(categories);
+
+      if (sections.length > 1) return _sectioned(context, sections);
+    }
     if (limit == null || categories.length < limit) {
       return _TileGrid(
         children: <Widget>[
@@ -79,6 +91,28 @@ class CategoryGrid extends StatelessWidget {
       children: <Widget>[
         for (final Category category in shown) _CategoryTile(category: category, selectedId: selectedId, onSelected: onSelected),
         _Tile(label: AppLocalizations.of(context).categoryMore, selected: false, onTap: onMore ?? () => showAll(context), badge: const _IconBadge(AppIcons.categories)),
+      ],
+    );
+  }
+
+  Widget _sectioned(BuildContext context, List<(bool, List<Category>)> sections) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final (int index, (bool secondary, List<Category> shown)) in sections.indexed) ...<Widget>[
+          if (index > 0) SizedBox(height: AppSpacing.sectionGap),
+          AppSectionHeader(secondary ? l10n.categoriesSecondary : l10n.categoriesMain),
+          SizedBox(height: AppSpacing.h12),
+          _TileGrid(
+            children: <Widget>[
+              for (final Category category in shown) _CategoryTile(category: category, selectedId: selectedId, onSelected: onSelected),
+              if (!secondary) _Tile(label: addLabel, selected: false, onTap: onAdd, badge: const _IconBadge(AppIcons.add)),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -153,7 +187,7 @@ class _CategoryTile extends StatelessWidget {
           AppMotion.selection();
           onSelected(category);
         },
-        badge: CategoryBadge(iconKey: category.iconKey, selected: category.id == selectedId),
+        badge: CategoryBadge(iconKey: category.iconKey, tone: category.tone, selected: category.id == selectedId),
       );
 }
 

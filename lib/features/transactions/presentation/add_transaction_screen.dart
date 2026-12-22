@@ -29,6 +29,7 @@ import '../../categories/data/default_categories.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
+import '../domain/entities/transaction_place.dart';
 import '../domain/entities/transaction_record.dart';
 import '../../bills/providers.dart';
 import '../../payment_methods/providers.dart';
@@ -36,6 +37,7 @@ import '../providers.dart';
 import 'widgets/row_value.dart';
 import 'widgets/transaction_cards.dart';
 import 'widgets/transaction_edit_sheets.dart';
+import 'widgets/place_picker.dart';
 import 'widgets/platform_picker.dart';
 import 'widgets/wallet_picker.dart';
 import '../../../core/permissions/permission_gateway.dart';
@@ -73,6 +75,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   /// The app it was bought on (Shopee, Grab...); null for none.
   String? _platformId;
+
+  /// Where it was spent; null for none.
+  TransactionPlace? _place;
   DateTime _date = DateTime.now();
   bool _showErrors = false;
   final GlobalKey _amountAnchor = GlobalKey();
@@ -101,7 +106,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (amount != null && amount > 0) _amount = amount;
     if (title.isNotEmpty) _title = title;
     if (amount != null || title.isNotEmpty) {
-      AppLogger.info(LogFlow.transactions, 'add opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
+      AppLogger.special(LogFlow.transactions, 'transaction/openAddFromLink', 'add screen opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
     }
     if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
     unawaited(_suggest());
@@ -119,7 +124,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       await _suggest();
     } catch (error, stackTrace) {
       // Only the hints are lost; the screen still works without them.
-      AppLogger.error(LogFlow.transactions, 'category hints not loaded', error, stackTrace);
+      AppLogger.error(LogFlow.transactions, 'category/loadHints', 'could not load the category suggestions', error, stackTrace);
     }
   }
 
@@ -234,6 +239,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         onChanged: (String id) => setState(() => _walletId = id),
                       ),
                       AppRow(label: l10n.detailPlatform, onTap: _pickPlatform, trailing: PlatformValue(platformId: _platformId)),
+                      AppRow(label: l10n.detailPlace, onTap: _pickPlace, trailing: PlaceValue(place: _place)),
                       if (_photo != null)
                         AppRow(
                           label: l10n.billsTitle,
@@ -283,7 +289,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
       return true;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'bill photo not taken', error, stackTrace, <String, Object?>{'from': 'add'});
+      AppLogger.error(LogFlow.bills, 'photo/take', 'could not take the bill photo', error, stackTrace, <String, Object?>{'from': 'add'});
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
 
       return false;
@@ -294,6 +300,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final ({String? id})? picked = await PlatformSheet.show(context, _platformId);
 
     if (picked != null && mounted) setState(() => _platformId = picked.id);
+  }
+
+  Future<void> _pickPlace() async {
+    final ({TransactionPlace? value})? picked = await PlaceSheet.show(context, _place);
+
+    if (picked != null && mounted) setState(() => _place = picked.value);
   }
 
   /// The same date and time wheels as the transaction detail screen.
@@ -354,6 +366,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               title: _title.trim(),
               occurredAt: _date,
               platformId: _platformId,
+              place: _place,
             ),
           );
       final TransactionRecord? saved = _photo == null ? null : await ref.read(transactionRepositoryProvider).get(id);

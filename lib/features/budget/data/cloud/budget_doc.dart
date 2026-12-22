@@ -5,6 +5,7 @@ final class BudgetDoc {
   static const String dailyAmount = 'dailyAmount';
   static const String excludedCategoryIds = 'excludedCategoryIds';
   static const String notify = 'notify';
+  static const String alertAt50 = 'alertAt50';
   static const String alertAt80 = 'alertAt80';
   static const String alertOver = 'alertOver';
   static const String hideAmounts = 'hideAmounts';
@@ -16,6 +17,7 @@ final class BudgetDoc {
         dailyAmount: settings.dailyAmount,
         excludedCategoryIds: settings.excludedCategoryIds.toList()..sort(),
         notify: settings.notify,
+        alertAt50: settings.alertAt50,
         alertAt80: settings.alertAt80,
         alertOver: settings.alertOver,
         hideAmounts: settings.hideAmounts,
@@ -26,6 +28,7 @@ final class BudgetDoc {
         dailyAmount: (data?[dailyAmount] as num?)?.toInt(),
         excludedCategoryIds: ((data?[excludedCategoryIds] as List<Object?>?) ?? const <Object?>[]).whereType<String>().toSet(),
         notify: data?[notify] as bool? ?? true,
+        alertAt50: data?[alertAt50] as bool? ?? true,
         alertAt80: data?[alertAt80] as bool? ?? true,
         alertOver: data?[alertOver] as bool? ?? true,
         hideAmounts: data?[hideAmounts] as bool? ?? true,

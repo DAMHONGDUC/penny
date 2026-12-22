@@ -25,7 +25,7 @@ class AppRefresh extends ConsumerWidget {
     color: context.palette.primary,
     onRefresh: () async {
       providers.forEach(ref.invalidate);
-      AppLogger.info(LogFlow.database, 'pull to refresh', <String, Object?>{'screen': screen, 'providers': providers.length});
+      AppLogger.info(LogFlow.database, 'screen/refresh', 'screen pulled to refresh', <String, Object?>{'screen': screen, 'providers': providers.length});
       await AppMotion.selection();
       // Long enough for the spinner to read as "done" rather than flicker; the streams refill on their own.
       await Future<void>.delayed(AppMotion.base);

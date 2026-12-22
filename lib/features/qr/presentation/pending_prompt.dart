@@ -59,7 +59,7 @@ class _PendingPromptState extends ConsumerState<PendingPrompt> {
 
       ref.read(pendingPromptProvider.notifier).clear();
       if (record == null || !record.isPending || !mounted) return;
-      AppLogger.info(LogFlow.qr, 'ask pending', <String, Object?>{'id': id});
+      AppLogger.info(LogFlow.qr, 'pending/ask', 'asking whether the pending payment went through', <String, Object?>{'id': id});
       final bool? paid = await AppSheet(child: PendingSheet(record: record)).show<bool>(context);
 
       if (!mounted || paid == null) return;

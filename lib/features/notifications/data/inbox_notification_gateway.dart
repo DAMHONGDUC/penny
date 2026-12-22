@@ -4,7 +4,7 @@ import '../../../core/utils/id_utils.dart';
 import '../domain/inbox_entry.dart';
 import '../domain/inbox_repository.dart';
 
-/// Wraps the OS gateway: whatever it shows or schedules is also kept for the Notifications screen.
+/// Wraps the OS gateway: whatever it shows or schedules is also kept for the Notifications screen, a daily nudge aside.
 /// The repository is read per call, so a switch of database (sample data) never leaves it pointing at a closed one.
 final class InboxNotificationGateway implements NotificationGateway {
   InboxNotificationGateway(this._inner, this._inbox, {DateTime Function()? clock}) : _now = clock ?? DateTime.now;
@@ -31,6 +31,7 @@ final class InboxNotificationGateway implements NotificationGateway {
 
     if (at == null) return show(notice);
     await _inner.schedule(notice);
+    if (notice.daily) return;
     await _drop(notice.id);
     await _keep(notice, at);
   }
@@ -45,7 +46,7 @@ final class InboxNotificationGateway implements NotificationGateway {
     try {
       await _inbox().dropUpcoming(id, _now());
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.notifications, 'inbox drop failed', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.notifications, 'inbox/dropUpcoming', 'could not take the upcoming notification out of the inbox', error, stackTrace, <String, Object?>{'id': id});
     }
   }
 
@@ -65,7 +66,7 @@ final class InboxNotificationGateway implements NotificationGateway {
       );
     } catch (error, stackTrace) {
       // The OS notice is out already; a missed line in the list must not undo that.
-      AppLogger.error(LogFlow.notifications, 'inbox keep failed', error, stackTrace, <String, Object?>{'id': notice.id});
+      AppLogger.error(LogFlow.notifications, 'inbox/keep', 'could not keep the notification in the inbox', error, stackTrace, <String, Object?>{'id': notice.id});
     }
   }
 }

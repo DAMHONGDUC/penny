@@ -26,9 +26,9 @@ class LanguageController extends Notifier<AppLanguage?> {
     state = language;
     try {
       await ref.read(preferencesProvider).setString(PreferenceKeys.language, language.name);
-      AppLogger.info(LogFlow.settings, 'language', <String, Object?>{'language': language.name});
+      AppLogger.special(LogFlow.settings, 'language/change', 'app language changed', <String, Object?>{'language': language.name});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'language not saved', error, stackTrace, <String, Object?>{'language': language.name});
+      AppLogger.error(LogFlow.settings, 'language/change', 'could not save the language', error, stackTrace, <String, Object?>{'language': language.name});
     }
   }
 }
@@ -49,9 +49,9 @@ class ThemeModeController extends Notifier<ThemeMode> {
     state = mode;
     try {
       await ref.read(preferencesProvider).setString(PreferenceKeys.themeMode, mode.name);
-      AppLogger.info(LogFlow.settings, 'theme mode', <String, Object?>{'mode': mode.name});
+      AppLogger.info(LogFlow.settings, 'theme/change', 'theme changed', <String, Object?>{'mode': mode.name});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'theme mode not saved', error, stackTrace, <String, Object?>{'mode': mode.name});
+      AppLogger.error(LogFlow.settings, 'theme/change', 'could not save the theme', error, stackTrace, <String, Object?>{'mode': mode.name});
     }
   }
 }
@@ -69,7 +69,7 @@ final class OsBackupController extends Notifier<bool> {
     try {
       await ref.read(preferencesProvider).setBool(PreferenceKeys.osBackup, included);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'os backup choice not saved', error, stackTrace, <String, Object?>{'included': included});
+      AppLogger.error(LogFlow.settings, 'osBackup/save', 'could not save the phone backup choice', error, stackTrace, <String, Object?>{'included': included});
     }
     state = included;
   }
@@ -87,9 +87,9 @@ final class DataActions {
     try {
       await _ref.read(databaseProvider).wipe(fixedBills: true);
       _ref.invalidate(monthReadyProvider);
-      AppLogger.info(LogFlow.settings, 'delete all');
+      AppLogger.special(LogFlow.settings, 'data/deleteAll', 'all data deleted');
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'delete all failed', error, stackTrace);
+      AppLogger.error(LogFlow.settings, 'data/deleteAll', 'could not delete all data', error, stackTrace);
       rethrow;
     }
   }

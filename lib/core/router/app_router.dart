@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 // Flutter's shortcuts library has a LockState too.
 import 'package:material_ui/material_ui.dart' hide LockState;
 
+import '../../features/account/presentation/sign_in_screen.dart';
 import '../../features/transactions/domain/entities/transaction_record.dart';
 import '../../features/wallets/presentation/add_wallet_screen.dart';
 import '../../features/wallets/presentation/wallet_screen.dart';
@@ -35,11 +36,13 @@ import '../../features/transactions/presentation/home_screen.dart';
 import '../../features/transactions/presentation/search_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
+import '../../features/log_reminder/presentation/log_reminder_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/providers.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
+import 'route_logger.dart';
 
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   // Bumped when a gate changes, so the redirect runs again without rebuilding the router.
@@ -122,6 +125,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) => const PendingScreen()),
       GoRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) => const NotificationsScreen()),
+      GoRoute(path: AppRoutes.logReminder, builder: (BuildContext _, GoRouterState _) => const LogReminderScreen()),
       GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) => const BudgetScreen()),
       GoRoute(
         path: AppRoutes.savings,
@@ -135,6 +139,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext _, GoRouterState state) => TransactionDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? ''),
       ),
       GoRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) => const BillsScreen()),
+      GoRoute(path: AppRoutes.signIn, builder: (BuildContext _, GoRouterState _) => const SignInScreen()),
       GoRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) => const ExportScreen()),
       GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) => const ApplePayScreen()),
       GoRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) => const PaymentMethodsScreen()),
@@ -157,7 +162,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     ],
   );
 
-  ref.onDispose(router.dispose);
+  final RouteLogger routeLogger = RouteLogger(router);
+
+  ref
+    ..onDispose(routeLogger.dispose)
+    ..onDispose(router.dispose);
 
   return router;
 });

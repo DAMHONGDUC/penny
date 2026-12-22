@@ -30,14 +30,14 @@ final class LocalInboxRepository implements InboxRepository {
             readAt: Value<DateTime?>(entry.readAt),
           ),
         );
-    AppLogger.info(LogFlow.notifications, 'inbox add', <String, Object?>{'id': entry.id, 'payload': entry.payload, 'amount': entry.amount, 'at': entry.fireAt.toIso8601String()});
+    AppLogger.info(LogFlow.notifications, 'inbox/add', 'notification added to the inbox', <String, Object?>{'id': entry.id, 'payload': entry.payload, 'amount': entry.amount, 'at': entry.fireAt.toIso8601String()});
   }
 
   @override
   Future<void> dropUpcoming(int noticeId, DateTime now) async {
     final int dropped = await (_db.delete(_db.inboxEntries)..where(($InboxEntriesTable e) => e.noticeId.equals(noticeId) & e.fireAt.isBiggerThanValue(now))).go();
 
-    if (dropped > 0) AppLogger.info(LogFlow.notifications, 'inbox drop upcoming', <String, Object?>{'noticeId': noticeId, 'dropped': dropped});
+    if (dropped > 0) AppLogger.info(LogFlow.notifications, 'inbox/dropUpcoming', 'upcoming notification taken out of the inbox', <String, Object?>{'noticeId': noticeId, 'dropped': dropped});
   }
 
   @override
@@ -61,7 +61,7 @@ final class LocalInboxRepository implements InboxRepository {
   @override
   Future<void> markRead(String id, DateTime now) async {
     await (_db.update(_db.inboxEntries)..where(($InboxEntriesTable e) => e.id.equals(id) & e.readAt.isNull())).write(InboxEntriesCompanion(readAt: Value<DateTime?>(now)));
-    AppLogger.info(LogFlow.notifications, 'inbox read', <String, Object?>{'id': id});
+    AppLogger.info(LogFlow.notifications, 'inbox/read', 'inbox notification marked read', <String, Object?>{'id': id});
   }
 
   @override
@@ -69,7 +69,7 @@ final class LocalInboxRepository implements InboxRepository {
     final int changed = await (_db.update(_db.inboxEntries)..where(($InboxEntriesTable e) => e.readAt.isNull() & e.fireAt.isSmallerOrEqualValue(now)))
         .write(InboxEntriesCompanion(readAt: Value<DateTime?>(now)));
 
-    AppLogger.info(LogFlow.notifications, 'inbox read all', <String, Object?>{'changed': changed});
+    AppLogger.info(LogFlow.notifications, 'inbox/readAll', 'all inbox notifications marked read', <String, Object?>{'changed': changed});
   }
 
   InboxEntry _toDomain(InboxRow row) => InboxEntry(

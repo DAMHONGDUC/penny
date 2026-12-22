@@ -29,9 +29,9 @@ final class BillUploadQueue {
   Future<void> _write(String uid, List<String> paths) async {
     try {
       await _preferences.setStringList(PreferenceKeys.billUploadQueue(uid), paths);
-      AppLogger.info(LogFlow.bills, 'upload queue', <String, Object?>{'uid': uid, 'pending': paths.length});
+      AppLogger.info(LogFlow.bills, 'uploadQueue/save', 'list of waiting bill photos saved', <String, Object?>{'uid': uid, 'pending': paths.length});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'upload queue not saved', error, stackTrace, <String, Object?>{'uid': uid, 'pending': paths.length});
+      AppLogger.error(LogFlow.bills, 'uploadQueue/save', 'could not save the list of waiting bill photos', error, stackTrace, <String, Object?>{'uid': uid, 'pending': paths.length});
     }
   }
 }

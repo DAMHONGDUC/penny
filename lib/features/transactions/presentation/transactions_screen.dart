@@ -288,7 +288,7 @@ class _MonthList extends ConsumerWidget {
       return true;
     } catch (error) {
       // The repository logged it with its stack.
-      AppLogger.warning(LogFlow.transactions, 'delete not done', <String, Object?>{'id': record.id, 'error': error.toString()});
+      AppLogger.warning(LogFlow.transactions, 'transaction/deleteNotDone', 'transaction not deleted', <String, Object?>{'id': record.id, 'error': error.toString()});
       if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
 
       return false;
@@ -323,7 +323,8 @@ class _DaySection {
   }
 }
 
-/// The day's net at the end of its title, signed and coloured like a row's amount; plain text, like the title.
+/// The day's net at the end of its title, signed and coloured like a row's amount.
+/// Framed as a pill: a hairline and a faint wash in the amount's colour, like the amount cards (owner's rule).
 class _DayTotal extends StatelessWidget {
   const _DayTotal({required this.net});
 
@@ -333,11 +334,18 @@ class _DayTotal extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final bool income = net >= 0;
+    final Color tone = palette.amountColor(income: income);
 
-    return Text(
-      MoneyUtils.signed(net.abs(), isIncome: income),
-      maxLines: 1,
-      style: AppTypography.captionStrong(palette).copyWith(color: palette.amountColor(income: income)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.toneWash(tone),
+        border: Border.all(color: tone, width: AppSpacing.hairline),
+        borderRadius: BorderRadius.circular(AppSpacing.rPill),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w8, vertical: AppSpacing.h2),
+        child: Text(MoneyUtils.signed(net.abs(), isIncome: income), maxLines: 1, style: AppTypography.captionStrong(palette).copyWith(color: tone)),
+      ),
     );
   }
 }

@@ -47,9 +47,9 @@ class ReceiptCameraState extends State<ReceiptCamera> {
         return;
       }
       setState(() => _controller = controller);
-      AppLogger.info(LogFlow.bills, 'receipt camera on');
+      AppLogger.info(LogFlow.bills, 'receiptCamera/open', 'receipt camera is on');
     } catch (error, stackTrace) {
-      AppLogger.warning(LogFlow.bills, 'receipt camera unavailable', <String, Object?>{'error': '$error', 'stack': stackTrace.toString().split('\n').first});
+      AppLogger.warning(LogFlow.bills, 'receiptCamera/unavailable', 'receipt camera is not available', <String, Object?>{'error': '$error', 'stack': stackTrace.toString().split('\n').first});
       if (mounted) setState(() => _unavailable = true);
     }
   }
@@ -64,7 +64,7 @@ class ReceiptCameraState extends State<ReceiptCamera> {
 
       return await shot.readAsBytes();
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'receipt photo not taken', error, stackTrace, <String, Object?>{'from': 'camera screen'});
+      AppLogger.error(LogFlow.bills, 'receiptCamera/take', 'could not take the receipt photo', error, stackTrace, <String, Object?>{'from': 'camera screen'});
 
       return null;
     }

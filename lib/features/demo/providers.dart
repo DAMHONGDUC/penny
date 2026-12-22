@@ -9,13 +9,15 @@ final Provider<DemoActions> demoActionsProvider = Provider<DemoActions>(DemoActi
 
 /// Flips the sample-data switch; turning it on starts the demo database fresh.
 final class DemoActions {
-  const DemoActions(this._ref);
+  DemoActions(this._ref);
 
   final Ref _ref;
+  Future<void>? _seeding;
 
   Future<void> set(bool on, AppLocalizations l10n) async {
     await _ref.read(demoDataProvider.notifier).set(on);
-    if (on) await DemoSeeder.seed(_ref.read(databaseProvider));
+    // Turned on again while it still fills: the same run, since two would wipe each other's records.
+    if (on) await (_seeding ??= DemoSeeder.seed(_ref.read(databaseProvider)).whenComplete(() => _seeding = null));
     await _ref.read(billReminderServiceProvider).reschedule(l10n);
   }
 }

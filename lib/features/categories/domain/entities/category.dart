@@ -11,6 +11,7 @@ final class Category {
     required this.sortOrder,
     required this.inDailyBudget,
     this.hidden = false,
+    this.secondary = false,
     this.tone,
   });
 
@@ -27,6 +28,9 @@ final class Category {
   /// Left out of pickers; past transactions keep their snapshot.
   final bool hidden;
 
-  /// A `CategoryTones` index the user picked; null follows [iconKey].
+  /// In the Secondary section of the lists; the everyday ones are in Main.
+  final bool secondary;
+
+  /// A `CategoryTones` index or an ARGB colour the user picked; null follows [iconKey].
   final int? tone;
 }

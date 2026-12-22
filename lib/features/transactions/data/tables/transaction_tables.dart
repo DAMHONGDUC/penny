@@ -37,6 +37,11 @@ class LedgerTransactions extends Table {
   /// The app it was bought on (Shopee, Grab...), by its id in TransactionPlatforms; null for none (v21).
   TextColumn get platformId => text().nullable()();
 
+  /// Where it was spent: the place's name, and its coordinates when it came from the phone's location (v27).
+  TextColumn get placeName => text().nullable()();
+  RealColumn get latitude => real().nullable()();
+  RealColumn get longitude => real().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }

@@ -1,10 +1,10 @@
-import 'package:flutter/rendering.dart' show SliverConstraints;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/app_pinned_switch.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
@@ -68,26 +68,15 @@ class _FixedBillsScreenState extends ConsumerState<FixedBillsScreen> {
                     padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h12),
                     sliver: SliverToBoxAdapter(child: FixedTotalsCard(bills: all)),
                   ),
-                // The switch stays on top while the rows scroll under it, with a hairline once something is under it.
-                SliverLayoutBuilder(
-                  builder: (BuildContext _, SliverConstraints scroll) => PinnedHeaderSliver(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: palette.background,
-                        border: Border(bottom: BorderSide(color: scroll.scrollOffset > 0 ? palette.line : palette.background, width: AppSpacing.hairline)),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
-                        child: AppSegmented<CategoryKind>(
-                          segments: <AppSegment<CategoryKind>>[
-                            AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
-                            AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
-                          ],
-                          selected: _kind,
-                          onChanged: (CategoryKind kind) => setState(() => _kind = kind),
-                        ),
-                      ),
-                    ),
+                // The switch stays on top while the rows scroll under it.
+                AppPinnedSwitch(
+                  child: AppSegmented<CategoryKind>(
+                    segments: <AppSegment<CategoryKind>>[
+                      AppSegment<CategoryKind>(CategoryKind.expense, l10n.addExpense),
+                      AppSegment<CategoryKind>(CategoryKind.income, l10n.addIncome),
+                    ],
+                    selected: _kind,
+                    onChanged: (CategoryKind kind) => setState(() => _kind = kind),
                   ),
                 ),
                 if (items.isNotEmpty)

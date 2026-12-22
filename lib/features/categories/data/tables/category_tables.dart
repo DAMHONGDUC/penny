@@ -14,7 +14,10 @@ class CategoryTemplates extends Table {
   /// Hidden from pickers; past transactions keep their snapshot (v2).
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
 
-  /// A `CategoryTones` index the user picked; null follows the icon (v4).
+  /// In the Secondary section rather than Main (v26).
+  BoolColumn get secondary => boolean().withDefault(const Constant(false))();
+
+  /// A `CategoryTones` index or an ARGB colour the user picked; null follows the icon (v4).
   IntColumn get tone => integer().nullable()();
 
   @override
@@ -36,7 +39,10 @@ class MonthCategories extends Table {
   /// Hidden from pickers; past transactions keep their snapshot (v2).
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
 
-  /// A `CategoryTones` index the user picked; null follows the icon (v4).
+  /// In the Secondary section rather than Main (v26).
+  BoolColumn get secondary => boolean().withDefault(const Constant(false))();
+
+  /// A `CategoryTones` index or an ARGB colour the user picked; null follows the icon (v4).
   IntColumn get tone => integer().nullable()();
 
   @override

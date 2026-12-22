@@ -9,17 +9,19 @@ import '../../bills/data/bill_cloud.dart';
 import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/local_budget_repository.dart';
 import 'cloud_rows.dart';
+import 'local_changes.dart';
 
 /// Copies every record between the device database and the user's Firestore paths, awaited, before the mode changes.
 /// Bill photos follow file by file; a photo that fails never stops the move.
 final class DataCopier {
-  const DataCopier(this._db, this._store, {this.photos, this.cloud});
+  const DataCopier(this._db, this._store, this._changes, {this.photos, this.cloud});
 
   /// A commit that has not reached the server by then is treated as offline.
   static const Duration commitTimeout = Duration(seconds: 60);
 
   final AppDatabase _db;
   final UserStore _store;
+  final LocalChanges _changes;
   final BillPhotoStore? photos;
   final BillCloud? cloud;
 
@@ -66,7 +68,7 @@ final class DataCopier {
       final int pruned = prune ? await _prune(transactions, monthCategories) : 0;
       final int uploaded = await photos?.upload(_photoPaths(transactions), to: cloud) ?? 0;
 
-      AppLogger.info(LogFlow.sync, 'moved to cloud', <String, Object?>{
+      AppLogger.special(LogFlow.sync, 'upload/finish', 'phone data moved to the cloud', <String, Object?>{
         'uid': _store.uid,
         'docs': writes.length,
         'pruned': pruned,
@@ -76,12 +78,13 @@ final class DataCopier {
 
       return transactions.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'move to cloud failed', error, stackTrace, <String, Object?>{'uid': _store.uid});
+      AppLogger.error(LogFlow.sync, 'upload/finish', 'could not move the phone data to the cloud', error, stackTrace, <String, Object?>{'uid': _store.uid});
       rethrow;
     }
   }
 
-  /// Cloud → device: read from the server (never a stale cache), then replace the device data.
+  /// Cloud → device: read from the server (never a stale cache), then replace the device data. Something the user
+  /// changed while it was read turns this into a merge, so that change is not wiped.
   Future<int> toDevice() => _intoDevice(replace: true);
 
   /// Cloud → device without losing anything here: cloud records the device lacks are added, and
@@ -90,7 +93,6 @@ final class DataCopier {
 
   Future<int> _intoDevice({required bool replace}) async {
     const GetOptions server = GetOptions(source: Source.server);
-    final InsertMode keep = replace ? InsertMode.insert : InsertMode.insertOrIgnore;
 
     try {
       final List<QueryDocumentSnapshot<Map<String, Object?>>> months = (await _store.months.get(server)).docs;
@@ -110,20 +112,24 @@ final class DataCopier {
         for (final QueryDocumentSnapshot<Map<String, Object?>> doc in (await _store.budgetAlerts.get(server)).docs) ...CloudRows.alertRows(doc.id, doc.data()),
       ];
 
-      await _db.transaction(() async {
-        if (replace) await _db.wipe(reseed: templates.isEmpty);
+      await _changes.apply((bool changed) async {
+        final bool wipe = replace && !changed;
+        final InsertMode keep = wipe ? InsertMode.insert : InsertMode.insertOrIgnore;
+
+        if (replace && changed) AppLogger.special(LogFlow.sync, 'download/turnIntoMerge', 'data changed during the download, merging instead of replacing', <String, Object?>{'uid': _store.uid});
+        if (wipe) await _db.wipe(reseed: templates.isEmpty);
         await _db.batch((Batch batch) {
-          batch.insertAll(_db.categoryTemplates, templates, mode: replace ? InsertMode.insertOrReplace : keep);
+          batch.insertAll(_db.categoryTemplates, templates, mode: wipe ? InsertMode.insertOrReplace : keep);
           batch.insertAll(_db.months, months.map((QueryDocumentSnapshot<Map<String, Object?>> doc) => CloudRows.monthRow(doc.id, doc.data())), mode: keep);
           batch.insertAll(_db.monthCategories, monthCategories, mode: keep);
           batch.insertAll(_db.ledgerTransactions, transactions, mode: keep);
-          batch.insertAll(_db.wallets, wallets, mode: replace ? InsertMode.insertOrReplace : keep);
+          batch.insertAll(_db.wallets, wallets, mode: wipe ? InsertMode.insertOrReplace : keep);
           batch.insertAll(_db.savedQrs, savedQrs, mode: keep);
           batch.insertAll(_db.budgetAlerts, alerts, mode: keep);
           batch.insertAll(_db.merchantCategories, merchants, mode: keep);
           batch.insertAll(_db.receipts, receipts, mode: keep);
           // A merge keeps this device's budget settings; a download takes the cloud's.
-          if (budget != null && replace) {
+          if (budget != null && wipe) {
             batch.insert(_db.budgetSettingsRows, CloudRows.budgetRow(LocalBudgetRepository.settingsRowId, budget));
             batch.insertAll(_db.budgetExcludedCategories, CloudRows.excludedRows(budget));
           }
@@ -132,7 +138,7 @@ final class DataCopier {
       final BillCloud? remote = cloud;
       final int downloaded = remote == null ? 0 : await photos?.downloadMissing(_photoPaths(transactions), from: remote) ?? 0;
 
-      AppLogger.info(LogFlow.sync, replace ? 'moved to device' : 'merged into device', <String, Object?>{
+      AppLogger.special(LogFlow.sync, replace ? 'download/replace' : 'download/merge', replace ? 'phone data replaced with the cloud data' : 'cloud data merged into the phone data', <String, Object?>{
         'uid': _store.uid,
         'transactions': transactions.length,
         'months': months.length,
@@ -141,7 +147,7 @@ final class DataCopier {
 
       return transactions.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, replace ? 'move to device failed' : 'merge into device failed', error, stackTrace, <String, Object?>{'uid': _store.uid});
+      AppLogger.error(LogFlow.sync, replace ? 'download/replace' : 'download/merge', 'could not bring the cloud data to the phone', error, stackTrace, <String, Object?>{'uid': _store.uid});
       rethrow;
     }
   }

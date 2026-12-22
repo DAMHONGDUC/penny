@@ -38,6 +38,7 @@ final class LocalBudgetRepository implements BudgetRepository {
       'daily': settings.dailyAmount,
       'excluded': settings.excludedCategoryIds.length,
       'notify': settings.notify,
+      'at50': settings.alertAt50,
       'at80': settings.alertAt80,
       'over': settings.alertOver,
       'hide': settings.hideAmounts,
@@ -50,6 +51,7 @@ final class LocalBudgetRepository implements BudgetRepository {
                 id: const Value<int>(settingsRowId),
                 dailyAmount: Value<int?>(settings.dailyAmount),
                 notify: Value<bool>(settings.notify),
+                alertAt50: Value<bool>(settings.alertAt50),
                 alertAt80: Value<bool>(settings.alertAt80),
                 alertOver: Value<bool>(settings.alertOver),
                 hideAmounts: Value<bool>(settings.hideAmounts),
@@ -60,9 +62,9 @@ final class LocalBudgetRepository implements BudgetRepository {
           await _db.into(_db.budgetExcludedCategories).insert(BudgetExcludedCategoriesCompanion.insert(categoryId: id));
         }
       });
-      AppLogger.info(LogFlow.budget, 'save', logData);
+      AppLogger.info(LogFlow.budget, 'settings/save', 'budget saved', logData);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.budget, 'save failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.budget, 'settings/save', 'could not save the budget', error, stackTrace, logData);
       rethrow;
     }
   }
@@ -77,12 +79,13 @@ final class LocalBudgetRepository implements BudgetRepository {
   @override
   Future<void> markSent(String dayKey, int threshold) async {
     await _db.into(_db.budgetAlerts).insert(BudgetAlertsCompanion.insert(dayKey: dayKey, threshold: threshold), mode: InsertMode.insertOrIgnore);
-    AppLogger.info(LogFlow.budget, 'alert sent', <String, Object?>{'day': dayKey, 'threshold': threshold});
+    AppLogger.special(LogFlow.budget, 'alert/send', 'budget warning sent', <String, Object?>{'day': dayKey, 'threshold': threshold});
   }
 
   BudgetSettings _toDomain(BudgetSettingsRow? row, List<BudgetExcludedCategoryRow> excluded) => BudgetSettings(
         dailyAmount: row?.dailyAmount,
         notify: row?.notify ?? true,
+        alertAt50: row?.alertAt50 ?? true,
         alertAt80: row?.alertAt80 ?? true,
         alertOver: row?.alertOver ?? true,
         hideAmounts: row?.hideAmounts ?? true,

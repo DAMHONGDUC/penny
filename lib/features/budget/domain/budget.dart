@@ -7,6 +7,7 @@ final class BudgetSettings {
     this.dailyAmount,
     this.excludedCategoryIds = const <String>{},
     this.notify = true,
+    this.alertAt50 = true,
     this.alertAt80 = true,
     this.alertOver = true,
     this.hideAmounts = true,
@@ -17,8 +18,9 @@ final class BudgetSettings {
   /// Left out by the user, on top of categories marked "not in the daily budget".
   final Set<String> excludedCategoryIds;
 
-  /// The master switch: off sends no budget notice, and keeps [alertAt80] / [alertOver] as they were for when it comes back on.
+  /// The master switch: off sends no budget notice, and keeps the thresholds as they were for when it comes back on.
   final bool notify;
+  final bool alertAt50;
   final bool alertAt80;
   final bool alertOver;
 
@@ -27,11 +29,12 @@ final class BudgetSettings {
 
   bool get isOn => (dailyAmount ?? 0) > 0;
 
-  BudgetSettings copyWith({int? dailyAmount, Set<String>? excludedCategoryIds, bool? notify, bool? alertAt80, bool? alertOver, bool? hideAmounts}) =>
+  BudgetSettings copyWith({int? dailyAmount, Set<String>? excludedCategoryIds, bool? notify, bool? alertAt50, bool? alertAt80, bool? alertOver, bool? hideAmounts}) =>
       BudgetSettings(
         dailyAmount: dailyAmount ?? this.dailyAmount,
         excludedCategoryIds: excludedCategoryIds ?? this.excludedCategoryIds,
         notify: notify ?? this.notify,
+        alertAt50: alertAt50 ?? this.alertAt50,
         alertAt80: alertAt80 ?? this.alertAt80,
         alertOver: alertOver ?? this.alertOver,
         hideAmounts: hideAmounts ?? this.hideAmounts,
@@ -40,6 +43,7 @@ final class BudgetSettings {
 
 /// Today's spending against the limit, and which alerts a save should send.
 final class BudgetMath {
+  static const int halfPercent = 50;
   static const int warnPercent = 80;
   static const int overPercent = 100;
 
@@ -54,7 +58,7 @@ final class BudgetMath {
   static bool counts(TransactionRecord record, {required Set<String> outOfBudget}) =>
       !record.isIncome && record.categoryRole == CategoryRole.spending && !outOfBudget.contains(record.categoryId);
 
-  /// Thresholds crossed by saving [saved], given today's records including it. A past date never alerts.
+  /// Thresholds crossed by saving [saved], lowest first, given today's records including it. A past date never alerts.
   static List<int> alertsFor({
     required BudgetSettings settings,
     required TransactionRecord saved,
@@ -70,6 +74,7 @@ final class BudgetMath {
     final int before = after - saved.amount;
 
     return <int>[
+      if (settings.alertAt50) halfPercent,
       if (settings.alertAt80) warnPercent,
       if (settings.alertOver) overPercent,
     ].where((int percent) => !alreadySent.contains(percent) && before * 100 < percent * limit && after * 100 >= percent * limit).toList();

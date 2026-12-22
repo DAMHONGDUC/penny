@@ -33,7 +33,7 @@ abstract final class SecureEnclave {
     try {
       return await _channel.invokeMethod<bool>('isAvailable') ?? false;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, 'secure enclave check failed', error, stackTrace);
+      AppLogger.error(LogFlow.lock, 'deviceKey/support', 'could not check for the Secure Enclave', error, stackTrace);
 
       return false;
     }
@@ -45,9 +45,9 @@ abstract final class SecureEnclave {
   static Future<void> deleteKey() async {
     try {
       await _channel.invokeMethod<void>('deleteKey');
-      AppLogger.info(LogFlow.lock, 'device key deleted');
+      AppLogger.special(LogFlow.lock, 'deviceKey/delete', 'device key deleted');
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, 'device key delete failed', error, stackTrace);
+      AppLogger.error(LogFlow.lock, 'deviceKey/delete', 'could not delete the device key', error, stackTrace);
       rethrow;
     }
   }
@@ -59,11 +59,11 @@ abstract final class SecureEnclave {
     try {
       final bool valid = await _channel.invokeMethod<bool>('verifyLocal', <String, Object?>{'nonce': nonce, 'signature': signature}) ?? false;
 
-      AppLogger.info(LogFlow.lock, 'verify local', <String, Object?>{'valid': valid});
+      AppLogger.info(LogFlow.lock, 'deviceKey/verify', 'signature checked on this phone', <String, Object?>{'valid': valid});
 
       return valid;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, 'verify local failed', error, stackTrace);
+      AppLogger.error(LogFlow.lock, 'deviceKey/verify', 'could not check the signature', error, stackTrace);
 
       return false;
     }
@@ -74,16 +74,16 @@ abstract final class SecureEnclave {
       final Uint8List? bytes = await _channel.invokeMethod<Uint8List>(method, arguments);
 
       if (bytes == null) throw SecureEnclaveException(SecureEnclaveFailure.failed, '$method returned nothing');
-      AppLogger.info(LogFlow.lock, method, <String, Object?>{'bytes': bytes.length});
+      AppLogger.info(LogFlow.lock, 'deviceKey/$method', 'the Secure Enclave answered', <String, Object?>{'bytes': bytes.length});
 
       return bytes;
     } on PlatformException catch (error, stackTrace) {
       final SecureEnclaveFailure failure = SecureEnclaveFailure.values.asNameMap()[error.code] ?? SecureEnclaveFailure.failed;
 
-      AppLogger.warning(LogFlow.lock, '$method refused', <String, Object?>{'failure': failure.name, 'message': error.message, 'stack': stackTrace.toString()});
+      AppLogger.warning(LogFlow.lock, 'deviceKey/${method}Refused', 'the phone refused the device key request', <String, Object?>{'failure': failure.name, 'message': error.message, 'stack': stackTrace.toString()});
       throw SecureEnclaveException(failure, error.message ?? error.code);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.lock, '$method failed', error, stackTrace);
+      AppLogger.error(LogFlow.lock, 'deviceKey/$method', 'could not use the device key', error, stackTrace);
       rethrow;
     }
   }

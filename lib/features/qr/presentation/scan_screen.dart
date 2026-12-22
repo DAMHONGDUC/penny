@@ -75,7 +75,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   /// One camera at a time: leaving QR releases the scanner before the photo camera starts, and back again.
   void _switch(ScanMode mode) {
     if (mode == _mode) return;
-    AppLogger.info(LogFlow.qr, 'camera mode', <String, Object?>{'mode': mode.name});
+    AppLogger.info(LogFlow.qr, 'scan/changeMode', 'camera mode changed', <String, Object?>{'mode': mode.name});
     if (mode == ScanMode.receipt) {
       _controller?.dispose();
       _controller = null;
@@ -135,7 +135,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           controller: _camera,
                           onDetect: _onDetect,
                           scanWindow: frame,
-                          errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error),
+                          errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error, frame: frame),
                         ),
                 ),
                 if (!receipt) Positioned.fill(child: ScanOverlay(frame: frame)),
@@ -247,13 +247,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       if (image == null || !mounted) return;
       await _openAdd(await image.readAsBytes());
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'bill photo not picked', error, stackTrace);
+      AppLogger.error(LogFlow.bills, 'photo/pick', 'could not pick a bill photo', error, stackTrace);
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     }
   }
 
   Future<void> _openAdd(Uint8List photo) async {
-    AppLogger.info(LogFlow.bills, 'bill photo taken', <String, Object?>{'bytes': photo.length});
+    AppLogger.info(LogFlow.bills, 'photo/take', 'bill photo taken', <String, Object?>{'bytes': photo.length});
     await AppMotion.success();
     if (mounted) context.pushReplacement(AppRoutes.add, extra: photo);
   }
@@ -275,7 +275,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       final BarcodeCapture? capture = await _camera.analyzeImage(image.path, formats: const <BarcodeFormat>[BarcodeFormat.qrCode]);
       final String? raw = capture?.barcodes.map((Barcode code) => code.rawValue).nonNulls.firstOrNull;
 
-      AppLogger.info(LogFlow.qr, 'photo analysed', <String, Object?>{'found': raw != null});
+      AppLogger.info(LogFlow.qr, 'scan/readPhoto', 'photo searched for a QR code', <String, Object?>{'found': raw != null});
       if (raw == null || raw.trim().isEmpty) {
         await AppMotion.failure();
         if (mounted) AppNotice(message: l10n.scanNoCode, kind: AppNoticeKind.error).show(context);
@@ -284,7 +284,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       }
       await _handle(raw);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.qr, 'photo scan failed', error, stackTrace);
+      AppLogger.error(LogFlow.qr, 'scan/readPhoto', 'could not search the photo for a QR code', error, stackTrace);
       if (mounted) AppNotice(message: l10n.scanNoCode, kind: AppNoticeKind.error).show(context);
     }
   }
@@ -295,7 +295,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     try {
       final PaymentQr qr = PaymentQrReader.read(raw);
 
-      AppLogger.info(LogFlow.qr, 'scanned', <String, Object?>{
+      AppLogger.info(LogFlow.qr, 'scan/read', 'payment QR read', <String, Object?>{
         'bankTransfer': qr.isBankTransfer,
         'named': qr.payeeName != null,
         'amount': qr.amount != null,
@@ -338,9 +338,12 @@ class _HintPill extends StatelessWidget {
 }
 
 class _CameraProblem extends StatelessWidget {
-  const _CameraProblem({required this.error});
+  const _CameraProblem({required this.error, required this.frame});
 
   final MobileScannerException error;
+
+  /// The message stays inside it: the overlay dims everything around.
+  final Rect frame;
 
   @override
   Widget build(BuildContext context) {
@@ -348,20 +351,31 @@ class _CameraProblem extends StatelessWidget {
     final AppPalette palette = AppPalette.dark;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    AppLogger.warning(LogFlow.qr, 'camera unavailable', <String, Object?>{'code': error.errorCode.name});
+    AppLogger.warning(LogFlow.qr, 'scan/cameraUnavailable', 'scan camera is not available', <String, Object?>{'code': error.errorCode.name});
 
     return ColoredBox(
       color: palette.background,
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.w24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            AppIcon(AppIcons.camera, size: AppIconSize.large, color: palette.muted),
-            SizedBox(height: AppSpacing.h12),
-            Text(l10n.scanCameraDenied, textAlign: TextAlign.center, style: AppTypography.caption(palette)),
-          ],
-        ),
+      child: Stack(
+        children: <Widget>[
+          Positioned.fromRect(
+            rect: frame,
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.w24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  AppIcon(AppIcons.camera, size: AppIconSize.large, color: palette.muted),
+                  SizedBox(height: AppSpacing.h12),
+                  Text(
+                    error.errorCode == MobileScannerErrorCode.permissionDenied ? l10n.scanCameraDenied : l10n.scanCameraFailed,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption(palette),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

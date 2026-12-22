@@ -4,7 +4,7 @@ import '../logging/app_logger.dart';
 import '../notifications/notification_gateway.dart';
 
 /// What the app asks the OS for.
-enum AppPermission { notifications, camera, photos }
+enum AppPermission { notifications, camera, photos, location }
 
 /// Where a permission stands.
 enum PermissionState {
@@ -29,7 +29,7 @@ abstract interface class PermissionGateway {
 }
 
 /// A small `penny/permissions` channel (iOS only for now). Elsewhere, and on any channel failure, nothing is blocked:
-/// the camera and photo plugins ask for themselves, and notifications are asked through [NotificationGateway].
+/// the camera and photo plugins and the location channel ask for themselves, and notifications are asked through [NotificationGateway].
 final class ChannelPermissionGateway implements PermissionGateway {
   ChannelPermissionGateway(this._notifications);
 
@@ -43,13 +43,13 @@ final class ChannelPermissionGateway implements PermissionGateway {
       final String? result = await _channel.invokeMethod<String>('status', permission.name);
       final PermissionState state = PermissionState.values.asNameMap()[result] ?? PermissionState.undetermined;
 
-      AppLogger.info(LogFlow.permissions, 'status', <String, Object?>{'permission': permission.name, 'state': state.name});
+      AppLogger.info(LogFlow.permissions, 'system/status', 'permission state read', <String, Object?>{'permission': permission.name, 'state': state.name});
 
       return state;
     } on MissingPluginException {
       return permission == AppPermission.notifications ? PermissionState.undetermined : PermissionState.granted;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.permissions, 'status failed', error, stackTrace, <String, Object?>{'permission': permission.name});
+      AppLogger.error(LogFlow.permissions, 'system/status', 'could not read the permission state', error, stackTrace, <String, Object?>{'permission': permission.name});
 
       return PermissionState.undetermined;
     }
@@ -62,13 +62,13 @@ final class ChannelPermissionGateway implements PermissionGateway {
     try {
       final bool granted = await _channel.invokeMethod<bool>('request', permission.name) ?? false;
 
-      AppLogger.info(LogFlow.permissions, 'request', <String, Object?>{'permission': permission.name, 'granted': granted});
+      AppLogger.special(LogFlow.permissions, 'system/request', 'user answered a system permission', <String, Object?>{'permission': permission.name, 'granted': granted});
 
       return granted;
     } on MissingPluginException {
       return true;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.permissions, 'request failed', error, stackTrace, <String, Object?>{'permission': permission.name});
+      AppLogger.error(LogFlow.permissions, 'system/request', 'could not ask for the permission', error, stackTrace, <String, Object?>{'permission': permission.name});
 
       return false;
     }
@@ -78,11 +78,11 @@ final class ChannelPermissionGateway implements PermissionGateway {
   Future<void> openSettings() async {
     try {
       await _channel.invokeMethod<void>('openSettings');
-      AppLogger.info(LogFlow.permissions, 'open settings');
+      AppLogger.special(LogFlow.permissions, 'system/openSettings', 'phone settings opened');
     } on MissingPluginException {
       return;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.permissions, 'open settings failed', error, stackTrace);
+      AppLogger.error(LogFlow.permissions, 'system/openSettings', 'could not open the phone settings', error, stackTrace);
     }
   }
 }

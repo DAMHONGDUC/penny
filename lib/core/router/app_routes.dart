@@ -3,6 +3,7 @@ final class AppRoutes {
   static const String welcome = '/welcome';
   static const String lock = '/lock';
   static const String home = '/home';
+  static const String signIn = '/sign-in';
   static const String transactions = '/transactions';
   static const String stats = '/stats';
   static const String pending = '/pending';
@@ -16,6 +17,7 @@ final class AppRoutes {
   static const String fixedBillDetail = '/fixed-bill-detail';
   static const String savings = '/savings';
   static const String budget = '/budget';
+  static const String logReminder = '/log-reminder';
   static const String search = '/search';
   static const String categories = '/categories';
   static const String transaction = '/transaction';
@@ -49,9 +51,6 @@ final class AppRoutes {
 
   /// Set by the guide's "Try it", so a test run does not count as the shortcut being set up.
   static const String sampleParam = 'sample';
-
-  /// The link the Apple Pay shortcut opens; AMOUNT and MERCHANT are replaced by Shortcuts variables.
-  static const String applePayLink = 'penny://app/add?amount=AMOUNT&note=MERCHANT';
 
   /// Query parameter of [lock]: where a link was going before the lock stopped it.
   static const String nextParam = 'next';

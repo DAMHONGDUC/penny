@@ -47,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,6 +78,11 @@ class AppDatabase extends _$AppDatabase {
             await migrator.addColumn(categoryTemplates, categoryTemplates.tone);
             await migrator.addColumn(monthCategories, monthCategories.tone);
             await migrator.addColumn(ledgerTransactions, ledgerTransactions.categoryTone);
+          }
+          // v26's columns, added this early because the steps below read whole category rows.
+          if (from < 26) {
+            await migrator.addColumn(categoryTemplates, categoryTemplates.secondary);
+            await migrator.addColumn(monthCategories, monthCategories.secondary);
           }
           // v5: a fixed bill holds any payment code. Bank and account are read from its payload; the payee's name moves to payee_name.
           // A database older than v2 just created saved_qrs in its v5 shape.
@@ -135,9 +140,19 @@ class AppDatabase extends _$AppDatabase {
           // v20: Penny has no card payments any more.
           if (from < 20) {
             await dropCardPayments();
-            // The card and fee columns came with v8 and v17. The rebuild makes the current shape, so v21's platform_id starts empty.
+            // The card and fee columns came with v8 and v17. The rebuild makes the current shape, so v21's platform_id and v27's place start empty.
             if (from >= 8) {
-              await migrator.alterTable(TableMigration(ledgerTransactions, newColumns: <GeneratedColumn<Object>>[ledgerTransactions.platformId]));
+              await migrator.alterTable(
+                TableMigration(
+                  ledgerTransactions,
+                  newColumns: <GeneratedColumn<Object>>[
+                    ledgerTransactions.platformId,
+                    ledgerTransactions.placeName,
+                    ledgerTransactions.latitude,
+                    ledgerTransactions.longitude,
+                  ],
+                ),
+              );
             }
           }
           // v21: a transaction names the app it was bought on; AI and four everyday categories join the expense ones.
@@ -152,6 +167,22 @@ class AppDatabase extends _$AppDatabase {
           if (from >= 5 && from < 22) await migrator.addColumn(savedQrs, savedQrs.sortOrder);
           // v23: the catch-all is named "Unknown"; a name the user typed is kept.
           if (from >= 2 && from < 23) await renameCatchAll();
+          // v24: the daily budget also warns at half.
+          if (from >= 2 && from < 24) await migrator.addColumn(budgetSettingsRows, budgetSettingsRows.alertAt50);
+          // v25: no new columns. Many more categories of both kinds join, each before its kind's catch-all.
+          if (from < 25) {
+            for (final String id in DefaultCategories.addedV25) {
+              await addDefaultCategory(id, DateTime.now(), skipSameName: true);
+            }
+          }
+          // v26: two sections. The wide v25 set moves to Secondary; everything else stays in Main.
+          if (from < 26) await moveToSecondary(DefaultCategories.addedV25);
+          // v27: where a transaction was made. As with v21, the v20 rebuild already gave v8 to v19 these columns.
+          if (from < 8 || from >= 20) {
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.placeName);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.latitude);
+            await migrator.addColumn(ledgerTransactions, ledgerTransactions.longitude);
+          }
         },
       );
 
@@ -188,6 +219,7 @@ WHERE category_role = 'cardPayment' ''');
             role: category.role.name,
             sortOrder: index,
             inDailyBudget: category.inDailyBudget,
+            secondary: Value<bool>(category.secondary),
           ),
           mode: InsertMode.insertOrIgnore,
         );
@@ -361,19 +393,34 @@ WHERE category_role = 'cardPayment' ''');
       final int months = await (update(monthCategories)..where(($MonthCategoriesTable c) => c.id.equals(seed.id) & c.name.isIn(oldNames)))
           .write(MonthCategoriesCompanion(name: Value<String>(seed.name)));
 
-      AppLogger.info(LogFlow.categories, 'catch-all renamed', <String, Object?>{'id': seed.id, 'templates': templates, 'months': months});
+      AppLogger.info(LogFlow.categories, 'defaults/renameCatchAll', 'catch-all category renamed', <String, Object?>{'id': seed.id, 'templates': templates, 'months': months});
     }
   }
 
-  /// Adds the seeded category [id] just before its kind's catch-all ("Other"), in the template and in
-  /// [now]'s month onwards; earlier months keep the set they had. Safe to run twice.
-  Future<void> addDefaultCategory(String id, DateTime now) async {
+  /// Puts the categories named by [ids] in the Secondary section, in the templates and every month.
+  Future<void> moveToSecondary(List<String> ids) async {
+    final int templates = await (update(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.isIn(ids)))
+        .write(const CategoryTemplatesCompanion(secondary: Value<bool>(true)));
+    final int months = await (update(monthCategories)..where(($MonthCategoriesTable c) => c.id.isIn(ids)))
+        .write(const MonthCategoriesCompanion(secondary: Value<bool>(true)));
+
+    AppLogger.info(LogFlow.categories, 'defaults/moveToSecondary', 'default categories moved to the secondary group', <String, Object?>{'templates': templates, 'months': months});
+  }
+
+  /// Adds the seeded category [id] just before its kind's catch-all ("Other"), in [now]'s month onwards; earlier months keep
+  /// theirs. Safe to run twice. [skipSameName] leaves it out when the user already made one of that name.
+  Future<void> addDefaultCategory(String id, DateTime now, {bool skipSameName = false}) async {
     final String fromMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final DefaultCategory added = DefaultCategories.all.firstWhere((DefaultCategory c) => c.id == id);
     final String otherId = added.kind == CategoryKind.income ? DefaultCategories.otherIncomeId : DefaultCategories.otherId;
 
     await transaction(() async {
       if (await (select(categoryTemplates)..where(($CategoryTemplatesTable c) => c.id.equals(added.id))).getSingleOrNull() != null) return;
+      if (skipSameName) {
+        final List<CategoryTemplateRow> sameKind = await (select(categoryTemplates)..where(($CategoryTemplatesTable c) => c.kind.equals(added.kind.name))).get();
+
+        if (sameKind.any((CategoryTemplateRow c) => c.name.trim().toLowerCase() == added.name.toLowerCase())) return;
+      }
       final int last = await _lastSortOrder('category_templates', added.kind.name);
 
       await into(categoryTemplates).insert(
@@ -385,6 +432,7 @@ WHERE category_role = 'cardPayment' ''');
           role: added.role.name,
           sortOrder: last + 1,
           inDailyBudget: added.inDailyBudget,
+            secondary: Value<bool>(added.secondary),
         ),
         mode: InsertMode.insertOrIgnore,
       );
@@ -405,6 +453,7 @@ WHERE category_role = 'cardPayment' ''');
             role: added.role.name,
             sortOrder: monthLast + 1,
             inDailyBudget: added.inDailyBudget,
+            secondary: Value<bool>(added.secondary),
           ),
           mode: InsertMode.insertOrIgnore,
         );

@@ -1,49 +1,44 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:system_design_v6/v6.dart';
 
 import 'category_tone.dart';
 
-/// Every colour the app paints, one instance per brightness.
-/// Values mirror the design tokens in docs/design/README.md.
-final class AppPalette extends ThemeExtension<AppPalette> {
+/// Every colour the app paints, one instance per brightness; values mirror the tokens in docs/design/README.md.
+/// The kit's v6 paints from [SdThemeV6]'s colours; the ones declared here are Penny's own.
+final class AppPalette extends SdThemeV6 {
   const AppPalette({
-    required this.background,
-    required this.surface,
-    required this.ink,
-    required this.muted,
-    required this.faint,
-    required this.hint,
-    required this.line,
-    required this.track,
-    required this.segment,
-    required this.segmentOn,
-    required this.chip,
-    required this.primary,
-    required this.onPrimary,
-    required this.accentSoft,
-    required this.income,
-    required this.incomeSoft,
-    required this.danger,
+    required super.background,
+    required super.surface,
+    required super.ink,
+    required super.muted,
+    required super.faint,
+    required super.hint,
+    required super.line,
+    required super.track,
+    required super.segment,
+    required super.segmentOn,
+    required super.chip,
+    required super.primary,
+    required super.onPrimary,
+    required super.accentSoft,
+    required Color income,
+    required Color incomeSoft,
+    required super.danger,
     required this.dash,
     required this.expense,
-    required this.fixedBill,
+    required Color fixedBill,
     required this.chart,
     required this.categoryColors,
-  });
+  }) : super(success: income, successSoft: incomeSoft, warning: fixedBill, glassLight: onBrand, fontFamily: typeface);
+
+  /// The one font, bundled in assets/fonts.
+  static const String typeface = 'BeVietnamPro';
 
   /// Faded rows: hidden categories and the like; their label still says why.
-  static const double disabledOpacity = 0.5;
+  static const double disabledOpacity = SdThemeV6.disabledOpacity;
 
   /// A small dark badge laid over a photo, such as the zoom mark on a bill thumbnail.
   static const double badgeOpacity = 0.6;
-
-  /// A soft wash of a category's colour behind its icon in a list row.
-  static const double washOpacity = 0.12;
-
-  /// The faint tint of an amount input's card in its amount's colour: enough to tell Chi from Thu, never read as colour.
-  static const double amountWashOpacity = 0.04;
-
-  /// The deeper tint of an amount card while its amount is typed, over its resting wash.
-  static const double amountFocusOpacity = 0.12;
 
   /// QR codes stay dark on white in both themes so every scanner reads them.
   static const Color qrPaper = Color(0xFFFFFFFF);
@@ -138,30 +133,17 @@ final class AppPalette extends ThemeExtension<AppPalette> {
     ],
   );
 
-  final Color background;
-  final Color surface;
-  final Color ink;
-  final Color muted;
-  final Color faint;
-
-  /// A text field's placeholder: a step further from the ink than [faint], so it never reads as typed text.
-  final Color hint;
-  final Color line;
-  final Color track;
-  final Color segment;
-  final Color segmentOn;
-  final Color chip;
-  final Color primary;
-  final Color onPrimary;
-  final Color accentSoft;
-  final Color income;
-  final Color incomeSoft;
-  final Color danger;
   final Color dash;
 
   /// Amount colours (owner's rule): money out red, money in [income] green, a fixed bill payment yellow.
   final Color expense;
-  final Color fixedBill;
+
+  /// Money in is the kit's success green.
+  Color get income => success;
+  Color get incomeSoft => successSoft;
+
+  /// A fixed bill payment is the kit's warning yellow, so the app keeps one yellow.
+  Color get fixedBill => warning;
 
   /// Donut segments, largest category first; the rest fall back to the last.
   final List<Color> chart;
@@ -169,51 +151,26 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// One colour per [CategoryTones] index: the category's icon, and its slice in charts.
   final List<Color> categoryColors;
 
-  /// [tone] is the colour the user picked for the category; null follows [iconKey].
-  Color categoryColor(String iconKey, {int? tone}) => categoryColors[CategoryTones.resolve(iconKey, tone)];
+  /// [tone] is the colour the user picked for the category, from [categoryColors] or any ARGB one; null follows [iconKey].
+  Color categoryColor(String iconKey, {int? tone}) => CategoryTones.isCustom(tone) ? Color(tone!) : categoryColors[CategoryTones.resolve(iconKey, tone)];
+
+  /// A mark that reads on [fill], whatever colour the user picked: the darker or the lighter of ink and background.
+  Color markOn(Color fill) {
+    final bool inkIsLight = ink.computeLuminance() > background.computeLuminance();
+    final bool lightFill = ThemeData.estimateBrightnessForColor(Color.alphaBlend(fill, surface)) == Brightness.light;
+
+    return lightFill == inkIsLight ? background : ink;
+  }
 
   /// The colour of an amount; the sign and the fixed bill icon say the same without colour.
   Color amountColor({required bool income, bool fixedBill = false}) => income ? this.income : (fixedBill ? this.fixedBill : expense);
-
-  /// A card's surface faintly washed with [tone], such as an amount input's card in its amount's colour.
-  Color amountWash(Color tone) => Color.alphaBlend(tone.withValues(alpha: amountWashOpacity), surface);
-
-  /// The warning yellow, such as the amount cap under an amount's title: the fixed-bill yellow, so the app keeps one yellow.
-  Color get warning => fixedBill;
-
-  /// The faint wash over a card, row or tile while it is pressed (AppTheme turns the ripple off).
-  Color get pressed => ink.withValues(alpha: 0.04);
-
-
-  bool get _light => background.computeLuminance() > 0.5;
-
-  /// Liquid Glass (AppGlass): the tint over the blur, a denser one for sheets, the bright edge and the top-left shine.
-  Color get glassTint => surface.withValues(alpha: _light ? 0.55 : 0.6);
-
-  /// A glass track on the page itself (segmented control): dense enough that the white selection shows on a white page.
-  Color get glassTrack => segment.withValues(alpha: 0.85);
-
-  /// The tab bar: clearer glass, so the list scrolling under it shows through.
-  Color get glassClear => surface.withValues(alpha: _light ? 0.32 : 0.4);
-
-  /// The lens over the selected tab.
-  Color get glassLens => Colors.white.withValues(alpha: _light ? 0.7 : 0.14);
-
-  /// A brand-tinted glass action, such as the scan button beside the tab bar.
-  Color get glassProminent => primary.withValues(alpha: 0.88);
-
-  Color get glassSheet => surface.withValues(alpha: _light ? 0.82 : 0.86);
-
-  Color get glassEdge => Colors.white.withValues(alpha: _light ? 0.75 : 0.16);
-
-  Color get glassShine => Colors.white.withValues(alpha: _light ? 0.5 : 0.1);
 
   @override
   AppPalette copyWith() => this;
 
   @override
-  AppPalette lerp(covariant AppPalette? other, double t) {
-    if (other == null) return this;
+  AppPalette lerp(covariant SdThemeV6? other, double t) {
+    if (other is! AppPalette) return this;
 
     return AppPalette(
       background: Color.lerp(background, other.background, t)!,
@@ -245,5 +202,6 @@ final class AppPalette extends ThemeExtension<AppPalette> {
 }
 
 extension AppPaletteContext on BuildContext {
-  AppPalette get palette => Theme.of(this).extension<AppPalette>()!;
+  /// Registered under the kit's type, so its widgets and the app's read one instance.
+  AppPalette get palette => sdTheme6 as AppPalette;
 }

@@ -40,7 +40,7 @@ final class ExportService {
       final List<TransactionRecord> records = await _transactions.listBetween(span.start, span.end);
 
       if (records.isEmpty) {
-        AppLogger.info(LogFlow.export, 'nothing to export', logData);
+        AppLogger.special(LogFlow.export, 'file/empty', 'nothing to export in this range', logData);
 
         return 0;
       }
@@ -54,11 +54,11 @@ final class ExportService {
       await file.writeAsBytes(bytes, flush: true);
       final ShareResult result = await SharePlus.instance.share(ShareParams(files: <XFile>[XFile(file.path)]));
 
-      AppLogger.info(LogFlow.export, 'export', <String, Object?>{...logData, 'rows': records.length, 'bytes': bytes.length, 'status': result.status.name});
+      AppLogger.info(LogFlow.export, 'file/create', 'export file created and shared', <String, Object?>{...logData, 'rows': records.length, 'bytes': bytes.length, 'status': result.status.name});
 
       return records.length;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.export, 'export failed', error, stackTrace, logData);
+      AppLogger.error(LogFlow.export, 'file/create', 'could not create the export file', error, stackTrace, logData);
       rethrow;
     }
   }

@@ -92,6 +92,44 @@ abstract final class CategoryTones {
     'work': brown,
     'flower': rose,
     'ai': fuchsia,
+    'delivery': orange,
+    'fastfood': orange,
+    'icecream': rose,
+    'vegetable': green,
+    'train': blue,
+    'carwash': sky,
+    'toll': neutral,
+    'shipping': brown,
+    'shoes': rose,
+    'watch': neutral,
+    'computer': indigo,
+    'headphones': violet,
+    'tv': teal,
+    'printer': neutral,
+    'kitchen': brown,
+    'cleaning': cyan,
+    'gas': red,
+    'dentist': cyan,
+    'elder': brown,
+    'toys': amber,
+    'temple': amber,
+    'stationery': blue,
+    'language': indigo,
+    'theater': fuchsia,
+    'karaoke': fuchsia,
+    'swim': sky,
+    'yoga': violet,
+    'football': green,
+    'fee': neutral,
+    'fine': red,
+    'store': orange,
+    'overtime': amber,
+    'commission': teal,
+    'tip': lime,
+    'teaching': violet,
+    'video': red,
+    'copyright': neutral,
+    'prize': amber,
     'other': neutral,
   };
 
@@ -99,6 +137,30 @@ abstract final class CategoryTones {
 
   static int indexOf(String iconKey) => byIcon[iconKey] ?? neutral;
 
-  /// The tone the user picked, else the icon's; an out-of-range pick (a newer build's) falls back too.
+  /// Digits of a full ARGB hex code; six are read as an opaque RGB one.
+  static const int hexLength = 8;
+  static const int _rgbLength = 6;
+
+  /// The least alpha of a custom colour (20%), so an icon is never picked away to nothing.
+  static const int minAlpha = 0x33;
+
+  /// A stored tone is an index below [count], or any colour as 0xAARRGGBB. The alpha keeps the two ranges apart.
+  static bool isCustom(int? tone) => tone != null && tone >= minAlpha << 24 && tone <= 0xFFFFFFFF;
+
+  /// [argb] as a storable tone: its alpha raised to [minAlpha] when lower.
+  static int custom(int argb) => argb >> 24 < minAlpha ? (minAlpha << 24) | (argb & 0xFFFFFF) : argb;
+
+  static String hexOf(int argb) => argb.toRadixString(16).toUpperCase().padLeft(hexLength, '0');
+
+  /// The custom tone [hex] spells as AARRGGBB or RRGGBB; null for anything else.
+  static int? parseHex(String hex) {
+    final int? value = hex.length == hexLength || hex.length == _rgbLength ? int.tryParse(hex, radix: 16) : null;
+
+    if (value == null) return null;
+
+    return custom(hex.length == _rgbLength ? 0xFF000000 | value : value);
+  }
+
+  /// The palette index the user picked, else the icon's; a custom colour or an unknown pick falls back too.
   static int resolve(String iconKey, int? tone) => tone != null && tone >= 0 && tone < count ? tone : indexOf(iconKey);
 }

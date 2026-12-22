@@ -13,7 +13,7 @@ abstract final class HomeWidgetBridge {
     } on MissingPluginException {
       // No widget channel (tests, desktop): nothing to update.
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.startup, 'home widget update failed', error, stackTrace, <String, Object?>{'keys': values.keys.toList()});
+      AppLogger.error(LogFlow.startup, 'homeWidget/update', 'could not update the home widget', error, stackTrace, <String, Object?>{'keys': values.keys.toList()});
     }
   }
 }

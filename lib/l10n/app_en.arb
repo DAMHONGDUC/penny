@@ -8,7 +8,6 @@
   "commonFailed": "Not done. Try again.",
   "currencySuffix": "₫",
   "storageSignInTitle": "Sign in to sync",
-  "storageSignInBody": "Your data is kept in your account and opens on your other devices.",
   "storageSignInApple": "Continue with Apple",
   "storageSignInGoogle": "Continue with Google",
   "lockTitle": "Your ledger\nis locked",
@@ -778,5 +777,13 @@
   "placeOpenMap": "Open in Maps",
   "placeFailed": "Could not get your location. You can type the place instead.",
   "permissionLocation": "Location",
-  "permissionLocationWhy": "Penny needs your location to record where you spent when you tap Use current location. You turned this off, so only Settings can turn it back on."
+  "permissionLocationWhy": "Penny needs your location to record where you spent when you tap Use current location. You turned this off, so only Settings can turn it back on.",
+  "signInRunning": "Signing in…",
+  "signInCloudTitle": "A copy in the cloud",
+  "signInCloudBody": "Syncs by itself every 6 hours. Lose the phone, keep the data.",
+  "signInDevicesTitle": "Use it on more phones",
+  "signInDevicesBody": "Sign in with the same account on another phone to see everything.",
+  "signInLocalTitle": "Your data stays on the phone",
+  "signInLocalBody": "Signing out deletes nothing here.",
+  "signInOptional": "Penny works the same without signing in."
 }

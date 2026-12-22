@@ -64,12 +64,12 @@ final class BudgetAlertService {
       for (final int percent in crossed) {
         await _budget.markSent(dayKey, percent);
       }
-      AppLogger.info(LogFlow.budget, 'check', <String, Object?>{'spent': spent, 'limit': settings.dailyAmount, 'alerts': crossed});
+      AppLogger.info(LogFlow.budget, 'alert/check', <String, Object?>{'spent': spent, 'limit': settings.dailyAmount, 'alerts': crossed});
 
       return crossed;
     } catch (error, stackTrace) {
       // The transaction is saved already; a missed alert must not undo that.
-      AppLogger.error(LogFlow.budget, 'check failed', error, stackTrace, <String, Object?>{'transaction': saved.id});
+      AppLogger.error(LogFlow.budget, 'alert/check', error, stackTrace, <String, Object?>{'transaction': saved.id});
 
       return const <int>[];
     }

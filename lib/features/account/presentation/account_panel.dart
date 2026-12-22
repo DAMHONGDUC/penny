@@ -81,7 +81,7 @@ class AccountPanel extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     if (!ref.read(cloudReadyProvider) || ref.read(accountGatewayProvider) == null) {
-      AppLogger.info(LogFlow.account, 'sign in tapped before Firebase is set up');
+      AppLogger.info(LogFlow.account, 'session/signInUnavailable');
       AppNotice(message: l10n.accountSoon).show(context);
 
       return;

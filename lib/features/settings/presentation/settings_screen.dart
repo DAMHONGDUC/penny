@@ -104,7 +104,6 @@ class SettingsScreen extends ConsumerWidget {
                 // A tap on the row explains what an iPhone backup keeps; only the switch turns it on.
                 AppRow(
                   label: l10n.settingsOsBackup,
-                  subtitle: l10n.settingsOsBackupBody,
                   onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsOsBackup, message: l10n.settingsOsBackupInfo)).show<void>(context),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -115,17 +114,24 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 const AppDivider(),
+                // As above: the row explains the album in a sheet, the switch turns it on.
                 AppRow(
                   label: l10n.settingsBillAlbum,
-                  subtitle: l10n.settingsBillAlbumBody,
-                  trailing: AppSwitch(
-                    value: ref.watch(billAlbumProvider),
-                    semanticLabel: l10n.settingsBillAlbum,
-                    onChanged: (bool on) async {
-                      // The album needs Photos; refused before, the guide shows and the switch stays off.
-                      if (on && !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return;
-                      await ref.read(billAlbumProvider.notifier).set(on);
-                    },
+                  onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsBillAlbum, message: l10n.settingsBillAlbumInfo)).show<void>(context),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      AppInfoButton(title: l10n.settingsBillAlbum, message: l10n.settingsBillAlbumInfo),
+                      AppSwitch(
+                        value: ref.watch(billAlbumProvider),
+                        semanticLabel: l10n.settingsBillAlbum,
+                        onChanged: (bool on) async {
+                          // The album needs Photos; refused before, the guide shows and the switch stays off.
+                          if (on && !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return;
+                          await ref.read(billAlbumProvider.notifier).set(on);
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ],

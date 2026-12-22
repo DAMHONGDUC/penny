@@ -69,6 +69,7 @@ final class AppIcons {
   static const IconData down = Icons.arrow_downward_rounded;
   static const IconData flat = Icons.remove_rounded;
   static const IconData shuffle = Icons.shuffle_rounded;
+  static const IconData customColor = Icons.palette_outlined;
 
   /// Category icons by the key stored on each category; unknown keys fall back to [other].
   static const Map<String, IconData> category = <String, IconData>{
@@ -145,6 +146,44 @@ final class AppIcons {
     'work': Icons.work_outline_rounded,
     'flower': Icons.local_florist_outlined,
     'ai': Icons.auto_awesome_outlined,
+    'delivery': Icons.delivery_dining_outlined,
+    'fastfood': Icons.fastfood_outlined,
+    'icecream': Icons.icecream_outlined,
+    'vegetable': Icons.eco_outlined,
+    'train': Icons.train_outlined,
+    'carwash': Icons.local_car_wash_outlined,
+    'toll': Icons.toll_outlined,
+    'shipping': Icons.local_shipping_outlined,
+    'shoes': Icons.do_not_step_outlined,
+    'watch': Icons.watch_outlined,
+    'computer': Icons.computer_outlined,
+    'headphones': Icons.headphones_outlined,
+    'tv': Icons.tv_outlined,
+    'printer': Icons.print_outlined,
+    'kitchen': Icons.kitchen_outlined,
+    'cleaning': Icons.cleaning_services_outlined,
+    'gas': Icons.local_fire_department_outlined,
+    'dentist': Icons.masks_outlined,
+    'elder': Icons.elderly_outlined,
+    'toys': Icons.toys_outlined,
+    'temple': Icons.temple_buddhist_outlined,
+    'stationery': Icons.draw_outlined,
+    'language': Icons.translate_rounded,
+    'theater': Icons.theater_comedy_outlined,
+    'karaoke': Icons.mic_outlined,
+    'swim': Icons.pool_outlined,
+    'yoga': Icons.self_improvement_outlined,
+    'football': Icons.sports_soccer_outlined,
+    'fee': Icons.request_quote_outlined,
+    'fine': Icons.gavel_outlined,
+    'store': Icons.storefront_outlined,
+    'overtime': Icons.more_time_outlined,
+    'commission': Icons.handshake_outlined,
+    'tip': Icons.paid_outlined,
+    'teaching': Icons.cast_for_education_outlined,
+    'video': Icons.videocam_outlined,
+    'copyright': Icons.copyright_rounded,
+    'prize': Icons.emoji_events_outlined,
     'other': Icons.widgets_rounded,
   };
 
@@ -159,6 +198,9 @@ final class AppIcons {
     'electric', 'repair', 'furniture', 'laundry', 'movie', 'music', 'game', 'book', 'course', 'charity', 'party', 'baby', 'subscription',
     'cloud', 'tax', 'loan', 'invest', 'stock', 'crypto', 'gold', 'interest', 'freelance', 'rent', 'refund', 'allowance', 'garden',
     'camera', 'hotel', 'beer', 'tea', 'cake', 'smoking', 'work', 'flower', 'ai',
+    'delivery', 'fastfood', 'icecream', 'vegetable', 'train', 'carwash', 'toll', 'shipping', 'shoes', 'watch', 'computer', 'headphones', 'tv',
+    'printer', 'kitchen', 'cleaning', 'gas', 'dentist', 'elder', 'toys', 'temple', 'stationery', 'language', 'theater', 'karaoke', 'swim',
+    'yoga', 'football', 'fee', 'fine', 'store', 'overtime', 'commission', 'tip', 'teaching', 'video', 'copyright', 'prize',
   ];
 
   static IconData forCategory(String key) => category[key] ?? category['other']!;

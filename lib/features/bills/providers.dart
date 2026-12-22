@@ -4,6 +4,10 @@ import '../../core/bootstrap/core_providers.dart';
 import '../../core/constants/preference_keys.dart';
 import '../../core/logging/app_logger.dart';
 
+/// Bill photos, taken, shown and synced; off for now (owner's call, 2026-12-22). Photos already saved stay on the phone.
+/// Turning it on also needs the Storage bucket: `billPhotosInCloud` in firebase/functions and "storage" in firebase.json.
+final Provider<bool> billPhotosProvider = Provider<bool>((Ref ref) => false);
+
 /// Whether new bill photos are also copied to the "Penny" album; off by default (PLAN.md §2.6).
 final NotifierProvider<BillAlbumController, bool> billAlbumProvider = NotifierProvider<BillAlbumController, bool>(BillAlbumController.new);
 

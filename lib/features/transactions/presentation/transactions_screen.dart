@@ -23,6 +23,7 @@ import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/transaction_list_filter.dart';
+import '../../bills/providers.dart';
 import '../providers.dart';
 import 'widgets/date_filter_chip.dart';
 import 'widgets/filter_tag.dart';
@@ -154,7 +155,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       children: <Widget>[
                         Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
                         // The bill photos open on a screen of their own.
-                        AppRoundButton(icon: AppIcons.receipt, label: l10n.txBills, onTap: () => context.push(AppRoutes.bills)),
+                        if (ref.watch(billPhotosProvider)) AppRoundButton(icon: AppIcons.receipt, label: l10n.txBills, onTap: () => context.push(AppRoutes.bills)),
                         AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
                       ],
                     ),

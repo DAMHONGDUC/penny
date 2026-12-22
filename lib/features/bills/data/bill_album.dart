@@ -24,7 +24,7 @@ final class BillAlbum {
     final List<String> added = _preferences.getStringList(PreferenceKeys.billAlbumHashes) ?? <String>[];
 
     if (added.contains(hash)) {
-      AppLogger.info(LogFlow.bills, 'album/copySkipped', <String, Object?>{'hash': hash});
+      AppLogger.info(LogFlow.bills, 'album/copySkipped', 'photo is already in the album, not copied again', <String, Object?>{'hash': hash});
 
       return null;
     }
@@ -35,7 +35,7 @@ final class BillAlbum {
 
       await _preferences.setStringList(PreferenceKeys.billAlbumHashes, next.skip(next.length > keep ? next.length - keep : 0).toList());
     }
-    AppLogger.info(LogFlow.bills, 'album/copy', <String, Object?>{'hash': hash, 'result': result.name});
+    AppLogger.info(LogFlow.bills, 'album/copy', 'album answered the copy of the bill photo', <String, Object?>{'hash': hash, 'result': result.name});
 
     return result;
   }

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -208,79 +207,33 @@ class _ManageGrid extends StatelessWidget {
   }
 }
 
-/// A category as in the picker: its badge and name, with [corner] on the badge's top-left in edit mode.
-/// A hidden one is faded.
+/// A category as in the picker: its badge and name. A hidden one is faded.
 class _ManageTile extends StatelessWidget {
-  const _ManageTile({super.key, required this.category, this.onTap, this.corner});
+  const _ManageTile({super.key, required this.category, required this.onTap});
 
   final Category category;
-  final VoidCallback? onTap;
-  final Widget? corner;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Semantics(
-          button: true,
-          label: category.hidden ? '${category.name}, ${l10n.categoriesHidden}' : category.name,
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Opacity(
-              opacity: category.hidden ? AppPalette.disabledOpacity : 1,
-              child: Column(
-                children: <Widget>[
-                  CategoryBadge(iconKey: category.iconKey, tone: category.tone),
-                  SizedBox(height: AppSpacing.h4),
-                  Text(category.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
-                ],
-              ),
-            ),
-          ),
-        ),
-        // Outside the badge's top-left corner, as on the iOS home screen.
-        if (corner case final Widget button) Positioned(top: -AppSpacing.h12, left: -AppSpacing.w8, child: button),
-      ],
-    );
-  }
-}
-
-/// The round button on a tile in edit mode: minus hides the category, plus shows it again.
-class _CornerButton extends StatelessWidget {
-  const _CornerButton({required this.hide, required this.label, required this.onTap});
-
-  final bool hide;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-
     return Semantics(
       button: true,
-      label: label,
+      label: category.hidden ? '${category.name}, ${l10n.categoriesHidden}' : category.name,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          AppMotion.selection();
-          onTap();
-        },
-        // The visible circle is small; the padding keeps the target finger-sized.
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.w4),
-          child: Container(
-            width: AppSpacing.w24,
-            height: AppSpacing.w24,
-            decoration: BoxDecoration(color: hide ? palette.muted : palette.income, shape: BoxShape.circle, border: Border.all(color: palette.surface, width: 2)),
-            child: Center(child: AppIcon(hide ? AppIcons.remove : AppIcons.add, size: AppIconSize.small, color: palette.surface)),
+        onTap: onTap,
+        child: Opacity(
+          opacity: category.hidden ? AppPalette.disabledOpacity : 1,
+          child: Column(
+            children: <Widget>[
+              CategoryBadge(iconKey: category.iconKey, tone: category.tone),
+              SizedBox(height: AppSpacing.h4),
+              Text(category.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.caption(palette)),
+            ],
           ),
         ),
       ),

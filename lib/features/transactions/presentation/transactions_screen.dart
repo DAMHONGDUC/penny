@@ -128,68 +128,64 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     ref.listen<String?>(revealTransactionProvider, (String? _, String? id) => _take(id));
     ref.listen<AsyncValue<List<TransactionRecord>>>(listedTransactionsProvider, (AsyncValue<List<TransactionRecord>>? _, AsyncValue<List<TransactionRecord>> _) => _seek());
 
-    // A plus floating at the bottom right opens manual entry, the same screen as Home's "Manual".
-    return Stack(
-      children: <Widget>[
-        SafeArea(
-          bottom: false,
-          child: AppRefresh(
-            screen: 'transactions',
-            providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
-            child: CustomScrollView(
-              controller: _scroll,
-              scrollCacheExtent: _revealId != null && !_flash ? const ScrollCacheExtent.pixels(_revealCache) : null,
-              physics: AppRefresh.physics,
-              slivers: <Widget>[
-                // The title row scrolls away with the list and floats back on a small scroll up, above the pinned chips.
-                SliverFloatingHeader(
-                  child: ColoredBox(
-                    key: _titleKey,
-                    color: palette.background,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
-                          // The bill photos open on a screen of their own.
-                          AppRoundButton(icon: AppIcons.receipt, label: l10n.txBills, onTap: () => context.push(AppRoutes.bills)),
-                          AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
-                        ],
-                      ),
+    // A plus floating at the bottom right opens manual entry, the same screen as Home's "Add" tile.
+    return AppFloatingAdd(
+      label: l10n.homeQuickManual,
+      onAdd: () => context.push(AppRoutes.add),
+      overBar: true,
+      child: SafeArea(
+        bottom: false,
+        child: AppRefresh(
+          screen: 'transactions',
+          providers: <ProviderOrFamily>[listedTransactionsProvider, walletsProvider],
+          child: CustomScrollView(
+            controller: _scroll,
+            scrollCacheExtent: _revealId != null && !_flash ? const ScrollCacheExtent.pixels(_revealCache) : null,
+            physics: AppRefresh.physics,
+            slivers: <Widget>[
+              // The title row scrolls away with the list and floats back on a small scroll up, above the pinned chips.
+              SliverFloatingHeader(
+                child: ColoredBox(
+                  key: _titleKey,
+                  color: palette.background,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h12, AppSpacing.gutter, 0),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(child: Text(l10n.navTransactions, style: AppTypography.title(palette))),
+                        // The bill photos open on a screen of their own.
+                        AppRoundButton(icon: AppIcons.receipt, label: l10n.txBills, onTap: () => context.push(AppRoutes.bills)),
+                        AppRoundButton(icon: AppIcons.search, label: l10n.searchTitle, onTap: () => context.push(AppRoutes.search)),
+                      ],
                     ),
                   ),
                 ),
-                // The one chip row stays on top while the month scrolls under it, with a hairline once something is under it.
-                PinnedHeaderSliver(
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: _stuck,
-                    builder: (BuildContext _, bool stuck, Widget? row) => DecoratedBox(
-                      key: _pinnedKey,
-                      decoration: BoxDecoration(
-                        color: palette.background,
-                        border: Border(bottom: BorderSide(color: stuck ? palette.line : palette.background, width: AppSpacing.hairline)),
-                      ),
-                      child: row,
+              ),
+              // The one chip row stays on top while the month scrolls under it, with a hairline once something is under it.
+              PinnedHeaderSliver(
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _stuck,
+                  builder: (BuildContext _, bool stuck, Widget? row) => DecoratedBox(
+                    key: _pinnedKey,
+                    decoration: BoxDecoration(
+                      color: palette.background,
+                      border: Border(bottom: BorderSide(color: stuck ? palette.line : palette.background, width: AppSpacing.hairline)),
                     ),
-                    child: Padding(padding: EdgeInsets.only(top: AppSpacing.h8, bottom: AppSpacing.h4), child: const _FilterRow()),
+                    child: row,
                   ),
+                  child: Padding(padding: EdgeInsets.only(top: AppSpacing.h8, bottom: AppSpacing.h4), child: const _FilterRow()),
                 ),
-                // No month title: the Date chip names the month or the range on show.
-                // The list keeps no side gutter here: its day titles and rows carry the gutter inside, so their ink spans the width.
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context)),
-                  sliver: _MonthList(revealId: _revealId, revealKey: _revealKey, flash: _flash, onRevealed: _revealed),
-                ),
-              ],
-            ),
+              ),
+              // No month title: the Date chip names the month or the range on show.
+              // The list keeps no side gutter here: its day titles and rows carry the gutter inside, so their ink spans the width.
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(0, AppSpacing.h4, 0, AppFloatingButton.clearance(context)),
+                sliver: _MonthList(revealId: _revealId, revealKey: _revealKey, flash: _flash, onRevealed: _revealed),
+              ),
+            ],
           ),
         ),
-        Positioned(
-          right: AppSpacing.navInset,
-          bottom: AppFloatingButton.bottom(context),
-          child: AppFloatingButton(icon: AppIcons.add, label: l10n.homeQuickManual, onTap: () => context.push(AppRoutes.add)),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -70,10 +70,13 @@ class AppEmptyState extends StatelessWidget {
 
 /// [empty] as a sliver: it fills what is left of the scroll view, where the list would be, and sits in its middle.
 class AppEmptyFill extends StatelessWidget {
-  const AppEmptyFill({super.key, required this.empty});
+  const AppEmptyFill({super.key, required this.empty, this.clearance = 0});
 
   final AppEmptyState empty;
 
+  /// Room kept under it for a floating button or bar; a padding around the sliver would not lift it.
+  final double clearance;
+
   @override
-  Widget build(BuildContext context) => SliverFillRemaining(hasScrollBody: false, child: Center(child: empty));
+  Widget build(BuildContext context) => SliverFillRemaining(hasScrollBody: false, child: Padding(padding: EdgeInsets.only(bottom: clearance), child: Center(child: empty)));
 }

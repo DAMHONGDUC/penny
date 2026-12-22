@@ -169,8 +169,16 @@ final class AppPalette extends ThemeExtension<AppPalette> {
   /// One colour per [CategoryTones] index: the category's icon, and its slice in charts.
   final List<Color> categoryColors;
 
-  /// [tone] is the colour the user picked for the category; null follows [iconKey].
-  Color categoryColor(String iconKey, {int? tone}) => categoryColors[CategoryTones.resolve(iconKey, tone)];
+  /// [tone] is the colour the user picked for the category, from [categoryColors] or any ARGB one; null follows [iconKey].
+  Color categoryColor(String iconKey, {int? tone}) => CategoryTones.isCustom(tone) ? Color(tone!) : categoryColors[CategoryTones.resolve(iconKey, tone)];
+
+  /// A mark that reads on [fill], whatever colour the user picked: the darker or the lighter of ink and background.
+  Color markOn(Color fill) {
+    final bool inkIsLight = ink.computeLuminance() > background.computeLuminance();
+    final bool lightFill = ThemeData.estimateBrightnessForColor(Color.alphaBlend(fill, surface)) == Brightness.light;
+
+    return lightFill == inkIsLight ? background : ink;
+  }
 
   /// The colour of an amount; the sign and the fixed bill icon say the same without colour.
   Color amountColor({required bool income, bool fixedBill = false}) => income ? this.income : (fixedBill ? this.fixedBill : expense);

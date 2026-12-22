@@ -38,6 +38,7 @@ final class LocalBudgetRepository implements BudgetRepository {
       'daily': settings.dailyAmount,
       'excluded': settings.excludedCategoryIds.length,
       'notify': settings.notify,
+      'at50': settings.alertAt50,
       'at80': settings.alertAt80,
       'over': settings.alertOver,
       'hide': settings.hideAmounts,
@@ -50,6 +51,7 @@ final class LocalBudgetRepository implements BudgetRepository {
                 id: const Value<int>(settingsRowId),
                 dailyAmount: Value<int?>(settings.dailyAmount),
                 notify: Value<bool>(settings.notify),
+                alertAt50: Value<bool>(settings.alertAt50),
                 alertAt80: Value<bool>(settings.alertAt80),
                 alertOver: Value<bool>(settings.alertOver),
                 hideAmounts: Value<bool>(settings.hideAmounts),
@@ -83,6 +85,7 @@ final class LocalBudgetRepository implements BudgetRepository {
   BudgetSettings _toDomain(BudgetSettingsRow? row, List<BudgetExcludedCategoryRow> excluded) => BudgetSettings(
         dailyAmount: row?.dailyAmount,
         notify: row?.notify ?? true,
+        alertAt50: row?.alertAt50 ?? true,
         alertAt80: row?.alertAt80 ?? true,
         alertOver: row?.alertOver ?? true,
         hideAmounts: row?.hideAmounts ?? true,

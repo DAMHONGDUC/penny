@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The owner's code rules, checked over lib/: no Vietnamese written in code, comments of at most two lines,
-/// and no title in all caps.
+/// no title in all caps, and every log line tagged feature/flow/action.
 void main() {
   final RegExp vietnamese = RegExp('[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđĐ]', caseSensitive: false);
   final List<File> sources = Directory('lib')
@@ -37,6 +37,20 @@ void main() {
         }
       }
     }
+
+    expect(found, isEmpty);
+  });
+
+  test('every log names its flow and action as flow/action', () {
+    final RegExp call = RegExp(r'AppLogger\.(?:info|warning|error)\(\s*(?:LogFlow\.\w+|flow)\s*,\s*([^,)]+)');
+    final RegExp step = RegExp(r"^'[a-z][A-Za-z0-9]*/[a-z$][A-Za-z0-9${}]*'$");
+    final List<String> found = <String>[
+      for (final File file in sources)
+        for (final RegExpMatch match in call.allMatches(file.readAsStringSync()))
+          // A choice between two steps: both sides count.
+          for (final String part in match[1]!.contains(' ? ') ? match[1]!.split(' ? ').last.split(' : ') : <String>[match[1]!])
+            if (!step.hasMatch(part.trim())) '${file.path}: $part',
+    ];
 
     expect(found, isEmpty);
   });

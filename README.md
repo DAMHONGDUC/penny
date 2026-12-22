@@ -54,6 +54,7 @@ The shared scripts live in the `packages/script-tools` submodule (clone with `gi
 | `make setup` / `make setup-deep` | Wipe build outputs, submodules onto their branch, `pub get`, l10n, build_runner (`-deep` also clears DerivedData) |
 | `make analyze` / `make test [TEST=<path>]` | `flutter analyze --fatal-infos` / the tests |
 | `make pull` / `make push` | Submodules and the project to their latest / pushed, never forced |
+| `make check-env` | Checks `env_assets/` (fastlane, dev, prod) and prints key names and verdicts, never a value; the way to check that folder without opening it |
 | `make env-dev` / `make env-prod` | Copies the flavor's real config from `env_assets/` (gitignored) into place |
 | `make release-ios-dev` / `make release-ios-prod [NOTE="..."]` | `env-<flavor>`, then fastlane `beta`: builds the IPA, uploads to TestFlight |
 | `make release-android-<flavor>` | `env-<flavor>`, then the release APK and AAB into `Release/` |

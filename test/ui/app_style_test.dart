@@ -56,7 +56,7 @@ void main() {
   testWidgets('Liquid Glass tab bar: icon tabs with labels for screen readers, a tap or a drag opens a tab, scan in the middle', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, style: AppStyle.glass);
     final Finder bar = find.byType(GlassTabBar);
-    final Finder billsToggle = find.byWidgetPredicate((Widget w) => w is AppRoundButton && w.label == 'Hoá đơn');
+    final Finder searchButton = find.byWidgetPredicate((Widget w) => w is AppRoundButton && w.label == 'Tìm giao dịch');
 
     expect(bar, findsOneWidget);
     expect(find.descendant(of: bar, matching: find.text('Giao dịch')), findsNothing);
@@ -64,15 +64,15 @@ void main() {
     expect(find.descendant(of: bar, matching: find.byType(GlassActionButton)), findsOneWidget);
     await tester.tap(find.descendant(of: bar, matching: find.bySemanticsLabel('Giao dịch')));
     await TestApp.settle(tester);
-    // The Transactions tab: its view toggle offers the bills.
-    expect(billsToggle, findsOneWidget);
+    // The Transactions tab: its header offers the search.
+    expect(searchButton, findsOneWidget);
 
     final Rect area = tester.getRect(find.descendant(of: bar, matching: find.byType(Stack)).first);
 
     await tester.dragFrom(Offset(area.left + area.width * 0.3, area.center.dy), Offset(area.width * 0.6, 0));
     await TestApp.settle(tester);
     expect(find.text('Cài đặt'), findsWidgets);
-    expect(billsToggle, findsNothing);
+    expect(searchButton, findsNothing);
     await app.close(tester);
   });
 }

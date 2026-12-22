@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:penny/features/bills/providers.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
@@ -56,7 +58,7 @@ void main() {
   });
 
   testWidgets('search finds a note without accents and opens its detail', (WidgetTester tester) async {
-    final TestApp app = await TestApp.pump(tester);
+    final TestApp app = await TestApp.pump(tester, overrides: <Override>[billPhotosProvider.overrideWithValue(true)]);
 
     await addExpense(app, tester);
     await addExpense(app, tester, note: 'Taxi', amount: 120000);
@@ -80,6 +82,10 @@ void main() {
     final String id = await addExpense(app, tester);
 
     await app.open(tester, '${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
+    // Bill photos are off, so the body ends with the date card.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -2000));
+    await TestApp.settle(tester);
+    expect(find.text('Thêm ảnh'), findsNothing);
     // Delete is the bar's own button; one tap deletes.
     await tester.tap(find.bySemanticsLabel('Xoá'));
     await TestApp.settle(tester);

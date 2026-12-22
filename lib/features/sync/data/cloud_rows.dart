@@ -25,6 +25,7 @@ abstract final class CloudRows {
         CategoryDoc.inDailyBudget: row.inDailyBudget,
         CategoryDoc.hidden: row.hidden,
         CategoryDoc.tone: row.tone,
+        CategoryDoc.secondary: row.secondary,
       };
 
   static CategoryTemplateRow templateRow(String id, Map<String, Object?> data) => CategoryTemplateRow(
@@ -37,6 +38,7 @@ abstract final class CloudRows {
         inDailyBudget: data[CategoryDoc.inDailyBudget] as bool? ?? true,
         hidden: data[CategoryDoc.hidden] as bool? ?? false,
         tone: (data[CategoryDoc.tone] as num?)?.toInt(),
+        secondary: CategoryDoc.readSecondary(id, data),
       );
 
   static Map<String, Object?> monthCategory(MonthCategoryRow row) => template(
@@ -50,6 +52,7 @@ abstract final class CloudRows {
           inDailyBudget: row.inDailyBudget,
           hidden: row.hidden,
           tone: row.tone,
+          secondary: row.secondary,
         ),
       );
 
@@ -67,6 +70,7 @@ abstract final class CloudRows {
       inDailyBudget: category.inDailyBudget,
       hidden: category.hidden,
       tone: category.tone,
+      secondary: category.secondary,
     );
   }
 
@@ -195,6 +199,7 @@ abstract final class CloudRows {
         BudgetDoc.dailyAmount: row?.dailyAmount,
         BudgetDoc.excludedCategoryIds: excluded.map((BudgetExcludedCategoryRow e) => e.categoryId).toList()..sort(),
         BudgetDoc.notify: row?.notify ?? true,
+        BudgetDoc.alertAt50: row?.alertAt50 ?? true,
         BudgetDoc.alertAt80: row?.alertAt80 ?? true,
         BudgetDoc.alertOver: row?.alertOver ?? true,
         BudgetDoc.hideAmounts: row?.hideAmounts ?? true,
@@ -207,6 +212,7 @@ abstract final class CloudRows {
       id: id,
       dailyAmount: settings.dailyAmount,
       notify: settings.notify,
+      alertAt50: settings.alertAt50,
       alertAt80: settings.alertAt80,
       alertOver: settings.alertOver,
       hideAmounts: settings.hideAmounts,

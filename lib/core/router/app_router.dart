@@ -41,6 +41,7 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/providers.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
+import 'route_logger.dart';
 
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   // Bumped when a gate changes, so the redirect runs again without rebuilding the router.
@@ -159,7 +160,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     ],
   );
 
-  ref.onDispose(router.dispose);
+  final RouteLogger routeLogger = RouteLogger(router);
+
+  ref
+    ..onDispose(routeLogger.dispose)
+    ..onDispose(router.dispose);
 
   return router;
 });

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 /// Every icon the app draws, and the sizes they come in.
 final class AppIcons {
@@ -215,4 +215,4 @@ final class AppIcons {
 }
 
 /// Icon sizes; a widget never types a number for an icon.
-typedef AppIconSize = SdIconSizeV6;
+typedef AppIconSize = SDIconSize;

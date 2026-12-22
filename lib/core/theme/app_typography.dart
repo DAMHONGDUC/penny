@@ -1,4 +1,4 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // The type scale; its font is the one AppPalette names.
-typedef AppTypography = SdTextStyleV6;
+typedef AppTypography = SDTextStyle;

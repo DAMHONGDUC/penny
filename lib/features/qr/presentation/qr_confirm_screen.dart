@@ -379,7 +379,7 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
           bank != null &&
           bank.appLink != null &&
           !await BankHandoffSheet.show(context, bank: bank.name, carriesAmount: VietQrBuilder.forPayment(_qr, amount) != null)) {
-        AppLogger.info(LogFlow.qr, 'bank hand-off closed', <String, Object?>{'wallet': walletId});
+        AppLogger.info(LogFlow.qr, 'bank/close', <String, Object?>{'wallet': walletId});
         if (mounted) context.go(AppRoutes.home);
         return;
       }
@@ -458,11 +458,11 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
       final PhotoSaveResult result = await PhotoLibrary.save(await QrPicture.png(payload), album: false);
       final bool saved = result != PhotoSaveResult.denied;
 
-      AppLogger.info(LogFlow.qr, 'qr to photos for the bank app', <String, Object?>{'saved': saved, 'rebuilt': payload != _qr.payload});
+      AppLogger.info(LogFlow.qr, 'bank/saveCode', <String, Object?>{'saved': saved, 'rebuilt': payload != _qr.payload});
 
       return saved;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.qr, 'qr to photos failed', error, stackTrace);
+      AppLogger.error(LogFlow.qr, 'bank/saveCode', error, stackTrace);
 
       return false;
     }
@@ -475,11 +475,11 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     try {
       final bool opened = await launchUrl(link, mode: LaunchMode.externalApplication);
 
-      AppLogger.info(LogFlow.qr, 'open bank', <String, Object?>{'wallet': walletId, 'opened': opened});
+      AppLogger.info(LogFlow.qr, 'bank/open', <String, Object?>{'wallet': walletId, 'opened': opened});
 
       return opened;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.qr, 'open bank failed', error, stackTrace, <String, Object?>{'wallet': walletId});
+      AppLogger.error(LogFlow.qr, 'bank/open', error, stackTrace, <String, Object?>{'wallet': walletId});
 
       return false;
     }

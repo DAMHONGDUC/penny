@@ -95,7 +95,7 @@ class SyncController extends Notifier<SyncState> {
       if (await accounts.signIn(provider) == null) return SyncOutcome.cancelled;
       await gate.register();
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'sign in failed', error, stackTrace, <String, Object?>{'provider': provider.name});
+      AppLogger.error(LogFlow.sync, 'session/signIn', error, stackTrace, <String, Object?>{'provider': provider.name});
       await _leave();
 
       return SyncOutcome.failed;
@@ -151,7 +151,7 @@ class SyncController extends Notifier<SyncState> {
 
       return SyncOutcome.synced;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'sync failed', error, stackTrace, <String, Object?>{'uid': uid, 'manual': reason != null});
+      AppLogger.error(LogFlow.sync, 'run/finish', error, stackTrace, <String, Object?>{'uid': uid, 'manual': reason != null});
       state = state.copyWith(status: SyncStatus.failed);
 
       return SyncOutcome.failed;
@@ -161,7 +161,7 @@ class SyncController extends Notifier<SyncState> {
   }
 
   Future<SyncOutcome> _unlockFailed(CloudUnlockOutcome unlocked) async {
-    AppLogger.warning(LogFlow.sync, 'sync not unlocked', <String, Object?>{'outcome': unlocked.name});
+    AppLogger.warning(LogFlow.sync, 'run/notUnlocked', <String, Object?>{'outcome': unlocked.name});
     switch (unlocked) {
       case CloudUnlockOutcome.needsSignIn:
         // The device key is gone: sign out, so the next sign-in makes a new one.
@@ -191,9 +191,9 @@ class SyncController extends Notifier<SyncState> {
       for (final String key in <String>[PreferenceKeys.syncRev, PreferenceKeys.syncDirty, PreferenceKeys.syncAt]) {
         await _preferences.remove(key);
       }
-      AppLogger.info(LogFlow.sync, 'signed out');
+      AppLogger.info(LogFlow.sync, 'session/signOut');
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.sync, 'sign out failed', error, stackTrace);
+      AppLogger.error(LogFlow.sync, 'session/signOut', error, stackTrace);
       rethrow;
     }
   }

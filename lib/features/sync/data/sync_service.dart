@@ -36,7 +36,7 @@ final class SyncService {
     final SyncAction action = SyncPlan.decide(localRev: localRev, cloudRev: cloudRev, dirty: _changes.dirty);
     int rev = cloudRev;
 
-    AppLogger.info(LogFlow.sync, 'sync start', <String, Object?>{'uid': _store.uid, 'local': localRev, 'cloud': cloudRev, 'dirty': _changes.dirty, 'action': action.name});
+    AppLogger.info(LogFlow.sync, 'run/start', <String, Object?>{'uid': _store.uid, 'local': localRev, 'cloud': cloudRev, 'dirty': _changes.dirty, 'action': action.name});
     switch (action) {
       case SyncAction.nothing:
         break;
@@ -52,7 +52,7 @@ final class SyncService {
     }
     await _preferences.setInt(PreferenceKeys.syncRev, rev);
     await _changes.syncFinished();
-    AppLogger.info(LogFlow.sync, 'sync done', <String, Object?>{'uid': _store.uid, 'action': action.name, 'rev': rev, 'dirty': _changes.dirty});
+    AppLogger.info(LogFlow.sync, 'run/finish', <String, Object?>{'uid': _store.uid, 'action': action.name, 'rev': rev, 'dirty': _changes.dirty});
 
     return action;
   }

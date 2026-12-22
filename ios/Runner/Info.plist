@@ -56,7 +56,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Penny dùng Face ID để mở khoá sổ chi tiêu của bạn.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Penny dùng vị trí để ghi nơi bạn chi tiêu khi bạn chọn Dùng vị trí hiện tại.</string>
+    <string>Penny dùng vị trí để ghi nơi bạn chi tiêu khi bạn chọn Dùng vị trí hiện tại.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Penny lưu ảnh mã QR vào Ảnh khi bạn chọn Lưu ảnh QR.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

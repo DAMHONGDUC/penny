@@ -818,16 +818,17 @@
   "@homeGoalSetUp": {
     "description": "Home savings or investing card with no target yet: invites to set one"
   },
-  "budgetNotice80Hidden": "Đã dùng 80% ngân sách hôm nay",
-  "@budgetNotice80Hidden": {
-    "description": "Notification body, amounts hidden"
+  "budgetNoticeUsedHidden": "Đã dùng {percent}% ngân sách hôm nay",
+  "@budgetNoticeUsedHidden": {
+    "description": "Notification body, amounts hidden",
+    "placeholders": {"percent": {"type": "int"}}
   },
   "budgetNoticeOverHidden": "Đã chạm ngân sách hôm nay — mở Penny để xem",
   "@budgetNoticeOverHidden": {
     "description": "Notification body, amounts hidden"
   },
-  "budgetNotice80": "Đã chi {spent} trên {limit} hôm nay",
-  "@budgetNotice80": {
+  "budgetNoticeUsed": "Đã chi {spent} trên {limit} hôm nay",
+  "@budgetNoticeUsed": {
     "description": "Notification body with amounts",
     "placeholders": {
       "spent": {
@@ -990,7 +991,7 @@
   "@categoriesTitle": {
     "description": "Manage categories title"
   },
-  "categoriesHint": "Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.",
+  "categoriesHint": "Chạm để sửa, ẩn hoặc chuyển giữa Chính và Phụ. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.",
   "@categoriesHint": {
     "description": "Manage categories hint"
   },
@@ -998,7 +999,7 @@
   "@categoriesRestore": {
     "description": "Restore button"
   },
-  "categoriesRestoreBody": "Hiện lại mọi danh mục và trả tên, biểu tượng mặc định.",
+  "categoriesRestoreBody": "Hiện lại mọi danh mục và trả tên, biểu tượng, nhóm mặc định.",
   "@categoriesRestoreBody": {
     "description": "Restore confirm body"
   },
@@ -1528,35 +1529,23 @@
   "@applePayIntro": {
     "description": "Apple Pay guide: what the shortcut does"
   },
-  "applePayQuick1": "Bấm Thêm phím tắt, rồi bấm Thêm trong app Phím tắt.",
-  "@applePayQuick1": {
-    "description": "Apple Pay quick setup step 1: add the shortcut."
-  },
-  "applePayQuick2": "Bật tự chạy: tab Tự động hoá → + → Giao dịch → chọn thẻ → Chạy ngay → chọn phím tắt Ghi vào Penny.",
-  "@applePayQuick2": {
-    "description": "Apple Pay quick setup step 2: create the Transaction automation."
-  },
-  "applePayOpenShortcuts": "Mở app Phím tắt",
-  "@applePayOpenShortcuts": {
-    "description": "Button that opens the Shortcuts app."
-  },
-  "applePaySteps": "Cài thủ công",
+  "applePaySteps": "Các bước",
   "@applePaySteps": {
     "description": "Apple Pay guide: heading over the steps"
   },
-  "applePayStep1": "Mở app Phím tắt, chọn tab Tự động hoá, bấm +.",
+  "applePayStep1": "Bấm Tạo ngay bên dưới, rồi chọn Giao dịch (iOS 26: Ví).",
   "@applePayStep1": {
     "description": "Apple Pay guide step 1"
   },
-  "applePayStep2": "Chọn Giao dịch, chọn thẻ Apple Pay của bạn, chọn Chạy ngay, rồi bấm Tiếp.",
+  "applePayStep2": "Chọn thẻ Apple Pay của bạn, chọn Chạy ngay lập tức, rồi bấm Tiếp.",
   "@applePayStep2": {
     "description": "Apple Pay guide step 2"
   },
-  "applePayStep3": "Chọn Tác vụ trống mới, thêm tác vụ Mở URL.",
+  "applePayStep3": "Chọn Tự động hóa trống mới (iOS 26: Tạo phím tắt mới), bấm Thêm tác vụ, tìm Penny, chọn Ghi vào Penny.",
   "@applePayStep3": {
     "description": "Apple Pay guide step 3"
   },
-  "applePayStep4": "Dán link bên dưới vào ô URL. Thay AMOUNT bằng biến Số tiền, MERCHANT bằng biến Người bán.",
+  "applePayStep4": "Chạm ô Số tiền, chọn Đầu vào phím tắt, chạm lại rồi chọn số tiền (Amount). Làm tương tự với ô Nơi mua, chọn Điểm bán hàng.",
   "@applePayStep4": {
     "description": "Apple Pay guide step 4"
   },
@@ -1564,23 +1553,11 @@
   "@applePayStep5": {
     "description": "Apple Pay guide step 5"
   },
-  "applePayLink": "Link để dán",
-  "@applePayLink": {
-    "description": "Apple Pay guide: heading over the link"
-  },
-  "applePayCopy": "Chép link",
-  "@applePayCopy": {
-    "description": "Apple Pay guide: copies the link"
-  },
-  "applePayCopied": "Đã chép link",
-  "@applePayCopied": {
-    "description": "Notice after copying the Apple Pay link"
-  },
   "applePayTry": "Thử ngay",
   "@applePayTry": {
     "description": "Apple Pay guide: opens the add screen the way the shortcut would"
   },
-  "applePayLimits": "Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán.",
+  "applePayLimits": "Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán. iOS không cho app nào tự cài tự động hoá, nên bạn cần tạo một lần theo các bước.",
   "@applePayLimits": {
     "description": "Apple Pay guide: limits"
   },
@@ -1818,10 +1795,6 @@
   "@paymentMethodsTitle": {
     "description": "Title of the payment methods guide"
   },
-  "homeQuickPayments": "Thanh toán",
-  "@homeQuickPayments": {
-    "description": "Home quick access tile that opens the payment methods guide"
-  },
   "paymentMethodsIntro": "Mỗi cách trả tiền có một cách ghi vào Penny nhanh nhất.",
   "@paymentMethodsIntro": {
     "description": "Payment methods guide: one line under the title"
@@ -1999,13 +1972,33 @@
   "@fixedBillRemoveQr": {
     "description": "Fixed bill form: removes the bill's QR code"
   },
-  "catSuggestions": "Gợi ý",
-  "@catSuggestions": {
-    "description": "Add category: header over ready-made categories"
+  "catColorCustom": "Màu tuỳ chọn",
+  "@catColorCustom": {
+    "description": "Category colour: the dot and sheet that take any ARGB colour"
   },
-  "catIconHeader": "Biểu tượng",
-  "@catIconHeader": {
-    "description": "Add category: header over the icon grid"
+  "catColorHex": "Mã màu ARGB",
+  "@catColorHex": {
+    "description": "Custom colour: title of the hex code field"
+  },
+  "catColorHexInvalid": "Mã màu gồm 8 ký tự ARGB hoặc 6 ký tự RGB",
+  "@catColorHexInvalid": {
+    "description": "Custom colour: the hex code is incomplete"
+  },
+  "catColorAlpha": "A · Độ đậm",
+  "@catColorAlpha": {
+    "description": "Custom colour: the alpha channel"
+  },
+  "catColorRed": "R · Đỏ",
+  "@catColorRed": {
+    "description": "Custom colour: the red channel"
+  },
+  "catColorGreen": "G · Xanh lá",
+  "@catColorGreen": {
+    "description": "Custom colour: the green channel"
+  },
+  "catColorBlue": "B · Xanh dương",
+  "@catColorBlue": {
+    "description": "Custom colour: the blue channel"
   },
   "catToneRandom": "Ngẫu nhiên",
   "@catToneRandom": {
@@ -2527,10 +2520,6 @@
   },
   "cardDetails": "Thông tin",
   "@cardDetails": {"description": "Title of a card holding the main fields of an item"},
-  "applePayQuickTitle": "Cài nhanh",
-  "@applePayQuickTitle": {"description": "Title of the ready-made shortcut card"},
-  "applePayLinkTitle": "Link phím tắt",
-  "@applePayLinkTitle": {"description": "Title of the card with the link to paste"},
   "statsChartTitle": "Biểu đồ",
   "@statsChartTitle": {"description": "Title of the stats chart card"},
   "catSuggestCoffee": "Cà phê",

@@ -56,32 +56,29 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                     _FormatCard(choice: choice, selected: choice == _choice, onTap: () => setState(() => _choice = choice)),
                     SizedBox(height: AppSpacing.h8),
                   ],
-                  // A range, then a plain warning that the file is not encrypted.
-                  ...<Widget>[
-                    SizedBox(height: AppSpacing.h12),
-                    AppSectionHeader(l10n.exportRange),
-                    SizedBox(height: AppSpacing.h8),
-                    Wrap(
-                      spacing: AppSpacing.w8,
-                      runSpacing: AppSpacing.h8,
-                      children: <Widget>[
-                        for (final ExportRange range in ExportRange.values)
-                          AppChoiceChip(label: _rangeLabel(l10n, range), selected: range == _range, onTap: () => setState(() => _range = range)),
-                      ],
-                    ),
-                    SizedBox(height: AppSpacing.h16),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Padding(
-                          padding: EdgeInsets.only(top: AppSpacing.h4),
-                          child: AppIcon(AppIcons.warning, size: AppIconSize.small, color: palette.danger),
-                        ),
-                        SizedBox(width: AppSpacing.w8),
-                        Expanded(child: Text(l10n.exportWarning, style: AppTypography.caption(palette))),
-                      ],
-                    ),
-                  ],
+                  SizedBox(height: AppSpacing.h12),
+                  AppSectionHeader(l10n.exportRange),
+                  SizedBox(height: AppSpacing.h8),
+                  Wrap(
+                    spacing: AppSpacing.w8,
+                    runSpacing: AppSpacing.h8,
+                    children: <Widget>[
+                      for (final ExportRange range in ExportRange.values)
+                        AppChoiceChip(label: _rangeLabel(l10n, range), selected: range == _range, onTap: () => setState(() => _range = range)),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.h16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Padding(
+                        padding: EdgeInsets.only(top: AppSpacing.h4),
+                        child: AppIcon(AppIcons.warning, size: AppIconSize.small, color: palette.danger),
+                      ),
+                      SizedBox(width: AppSpacing.w8),
+                      Expanded(child: Text(l10n.exportWarning, style: AppTypography.caption(palette))),
+                    ],
+                  ),
                 ],
               ),
             ),

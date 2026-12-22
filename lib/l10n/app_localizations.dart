@@ -1688,12 +1688,6 @@ abstract class AppLocalizations {
   /// Transactions tab segment
   ///
   /// In vi, this message translates to:
-  /// **'Danh sách'**
-  String get txList;
-
-  /// Transactions tab segment
-  ///
-  /// In vi, this message translates to:
   /// **'Hoá đơn'**
   String get txBills;
 

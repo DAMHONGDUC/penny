@@ -873,9 +873,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homePickMonth => 'Chọn tháng';
 
   @override
-  String get txList => 'Danh sách';
-
-  @override
   String get txBills => 'Hoá đơn';
 
   @override

@@ -40,6 +40,7 @@ import '../../transactions/domain/entities/transaction_record.dart';
 import '../../transactions/providers.dart';
 import '../../transactions/presentation/widgets/category_picker_card.dart';
 import '../../transactions/presentation/widgets/transaction_edit_sheets.dart';
+import '../../wallets/domain/wallet_group.dart';
 import '../../wallets/providers.dart';
 import '../domain/reminder_planner.dart';
 import '../domain/saved_qr.dart';
@@ -122,6 +123,15 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     createdAt: DateTime.now(),
   );
 
+  /// A new item never starts on a source hidden since it was last picked; checked once the sources are loaded.
+  void _keepOffered(List<Wallet> wallets) {
+    final SavedQr? draft = _draft;
+    final List<Wallet> offered = WalletGroup.offered(wallets);
+
+    if (draft == null || offered.isEmpty || offered.any((Wallet w) => w.id == draft.walletId)) return;
+    _draft = draft.copyWith(walletId: WalletGroup.pickDefault(offered, ref.read(defaultWalletProvider)));
+  }
+
   void _fill(SavedQr bill) {
     final SavedQr? before = _filledFrom;
 
@@ -141,6 +151,9 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
+
+    _keepOffered(wallets);
     final SavedQr? bill = _draft ?? (ref.watch(savedQrsProvider).value ?? const <SavedQr>[]).where((SavedQr b) => b.id == widget.id).firstOrNull;
     final bool adding = _draft != null;
 
@@ -152,7 +165,6 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
     }
     _fill(bill);
     final List<Category> categories = ref.watch(monthCategoriesProvider((MonthUtils.currentKey(), bill.kind))).value ?? const <Category>[];
-    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final Category? category = categories.where((Category c) => c.id == bill.categoryId).firstOrNull;
     final bool missingAmount = (MoneyUtils.parse(_amount.text) ?? 0) == 0;
 

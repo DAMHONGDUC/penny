@@ -138,7 +138,7 @@ Each feature exposes only its public surface (repository interface + providers);
 | Source of truth | drift (SQLite) in the app's documents folder | Same; Firestore holds a copy |
 | Bill photos | App documents folder | Same; the sync uploads missing ones to Storage `users/{uid}/bills/` and downloads ones this device lacks |
 | App lock | `local_auth`, see below | Same |
-| Copy off the device | None (no backup file since 2026-12-23); optional OS backup switch | The cloud copy |
+| Copy off the device | None (no backup file since 2026-12-22); optional OS backup switch | The cloud copy |
 | Delete | Delete all data on this device | Delete account removes the cloud copy; the device data stays |
 
 **How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write outside a sync.
@@ -159,7 +159,7 @@ A merge never loses a record, but a record deleted on one device while the other
 
 **Bill scan.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings.
 
-**Export.** The encrypted `.penny` backup and its restore were removed on 2026-12-23: Penny is local first, and a user who wants a copy off the phone signs in and syncs.
+**Export.** The encrypted `.penny` backup and its restore were removed on 2026-12-22: Penny is local first, and a user who wants a copy off the phone signs in and syncs.
 
 | Action | How |
 |---|---|
@@ -522,7 +522,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Statistics: donut by category for the month (`fl_chart`); the other chart types come in phase 3
 - [ ] Theme mode in Settings → Giao diện: Tự động (follows the system) · Sáng · Tối; `ThemeMode` stored per device (`shared_preferences`), applied before the first frame so the lock screen never flashes the wrong theme; light ⇄ dark blend per §2.7 #17
 - [ ] Empty states, errors, offline, 3-screen onboarding, app icon
-- [x] ~~Encrypted export / import (`.penny`)~~ removed 2026-12-23 (local first; sync is the copy)
+- [x] ~~Encrypted export / import (`.penny`)~~ removed 2026-12-22 (local first; sync is the copy)
 - [ ] Setting for OS backups (excluded by default: `isExcludedFromBackup` on iOS, `dataExtractionRules` on Android)
 - [ ] "Delete all data on this device"
 - [ ] Tests: migration interrupted halfway then retried gives no duplicates

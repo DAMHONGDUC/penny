@@ -37,8 +37,8 @@ void main() {
     expect(alerts(<TransactionRecord>[...first, spend('c', 5000)], sent: <int>{80}), isEmpty);
   });
 
-  test('one save across both lines sends both', () {
-    expect(alerts(<TransactionRecord>[spend('a', 100000), spend('b', 450000)]), <int>[80, 100]);
+  test('one save across every line crosses them all', () {
+    expect(alerts(<TransactionRecord>[spend('a', 100000), spend('b', 450000)]), <int>[50, 80, 100]);
   });
 
   test('excluded categories do not count', () {

@@ -68,10 +68,30 @@ void main() {
   test('80% alerts once a day, then over alerts once; hidden text has no amount', () async {
     await budget.save(const BudgetSettings(dailyAmount: 500000));
 
-    expect(await service.afterSave(await spend(410000), categories: const [], l10n: l10n, now: now), <int>[80]);
+    expect(await service.afterSave(await spend(410000), categories: const [], l10n: l10n, now: now), <int>[50, 80]);
     expect(await service.afterSave(await spend(10000), categories: const [], l10n: l10n, now: now), isEmpty);
     expect(await service.afterSave(await spend(100000), categories: const [], l10n: l10n, now: now), <int>[100]);
-    expect(gateway.shown.map((Notice n) => n.body), <String>[l10n.budgetNotice80Hidden, l10n.budgetNoticeOverHidden]);
+    expect(gateway.shown.map((Notice n) => n.body), <String>[l10n.budgetNoticeUsedHidden(80), l10n.budgetNoticeOverHidden]);
+  });
+
+  test('half the budget alerts on its own, unless it is switched off', () async {
+    await budget.save(const BudgetSettings(dailyAmount: 500000));
+    expect(await service.afterSave(await spend(250000), categories: const [], l10n: l10n, now: now), <int>[50]);
+    expect(gateway.shown.single.body, l10n.budgetNoticeUsedHidden(50));
+    expect(gateway.shown.single.id, NoticeIds.budgetHalf);
+  });
+
+  test('with the 50% alert off, passing half says nothing', () async {
+    await budget.save(const BudgetSettings(dailyAmount: 500000, alertAt50: false));
+    expect((await budget.read()).alertAt50, isFalse);
+    expect(await service.afterSave(await spend(250000), categories: const [], l10n: l10n, now: now), isEmpty);
+  });
+
+  test('one save past every threshold raises only the 100% alert', () async {
+    await budget.save(const BudgetSettings(dailyAmount: 500000));
+    expect(await service.afterSave(await spend(600000), categories: const [], l10n: l10n, now: now), <int>[50, 80, 100]);
+    expect(gateway.shown.single.id, NoticeIds.budgetOver);
+    expect(await budget.sentOn(BudgetMath.dayKey(now)), <int>{50, 80, 100});
   });
 
   test('with amounts shown the text names spent and limit', () {

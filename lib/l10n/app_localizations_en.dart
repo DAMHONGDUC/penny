@@ -712,7 +712,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesHint =>
-      'Tap to edit. Tap Edit or hold a category to hide and reorder. Changes apply from this month.';
+      'Tap to edit or hide. Hold a category, then drag to reorder. Changes apply from this month.';
 
   @override
   String get categoriesRestore => 'Restore';
@@ -1274,10 +1274,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'On: whenever the iPhone backs itself up (iCloud Backup in iOS Settings, or a backup to a computer), Penny\'s data goes with it. Penny uploads nothing itself.\n\nGetting it back: only by restoring the whole iPhone, for example when setting up a new phone from that backup.\n\nNot the same as sync: sync needs sign-in, runs every 6 hours and works across devices.\n\nOff (default): data stays on this phone, and in the cloud if you sync.';
 
   @override
-  String get settingsOsBackupBody =>
-      'Off: data stays on this phone, and in the cloud if you sync.';
-
-  @override
   String get billActionPayNow => 'Pay now';
 
   @override
@@ -1299,10 +1295,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsBillAlbumInfo =>
       'On: every bill photo you take or pick is also copied to a \"Penny\" album in the Photos app. Needs access to Photos.\n\nAlbum photos belong to your library: with iCloud Photos on, iOS may upload them, and deleting a transaction leaves the album copy.\n\nOff (default): bill photos stay inside Penny, and in the cloud if you sync.';
-
-  @override
-  String get settingsBillAlbumBody =>
-      'Album photos belong to your library; iCloud Photos may upload them.';
 
   @override
   String get receiptFromPhoto => 'Match a receipt';
@@ -1671,25 +1663,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoriesDone => 'Done';
-
-  @override
-  String get categoriesEditHint =>
-      'Drag to reorder. Minus hides a category, plus shows it again.';
-
-  @override
   String get categoriesHiddenHeader => 'Hidden';
 
   @override
   String get walletsReorderHint =>
-      'Tap Edit or hold a source to change the order.';
-
-  @override
-  String get walletsEditHint =>
-      'Drag to change the order. The default source is picked first when logging; with none set, the first source is.';
-
-  @override
-  String get walletsDragHandle => 'Drag to reorder';
+      'Hold a source, then drag to change the order.';
 
   @override
   String get walletsCreditHeader => 'Credit';
@@ -2194,9 +2172,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fixedReorderHint =>
-      'Tap Edit or hold an item to change the order.';
-
-  @override
-  String get fixedReorderEditHint =>
-      'Drag to change the order. New items go to the end.';
+      'Hold an item, then drag to change the order. New items go to the end.';
 }

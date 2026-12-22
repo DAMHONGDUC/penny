@@ -712,7 +712,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get categoriesHint =>
-      'Chạm để sửa. Bấm Sửa hoặc giữ một danh mục để ẩn và đổi thứ tự. Thay đổi áp dụng từ tháng này.';
+      'Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.';
 
   @override
   String get categoriesRestore => 'Khôi phục';
@@ -1267,10 +1267,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bật: mỗi khi iPhone tự sao lưu (iCloud Backup trong Cài đặt iOS, hoặc sao lưu qua máy tính), dữ liệu Penny được chép kèm. Penny không tự tải gì lên.\n\nLấy lại: chỉ khi khôi phục cả iPhone, ví dụ lúc cài máy mới từ bản sao lưu đó.\n\nKhác đồng bộ: đồng bộ cần đăng nhập, chạy mỗi 6 giờ và dùng được trên nhiều máy.\n\nTắt (mặc định): dữ liệu chỉ nằm trên máy này, và trên đám mây nếu bạn đồng bộ.';
 
   @override
-  String get settingsOsBackupBody =>
-      'Tắt: dữ liệu chỉ nằm trên máy, và trên đám mây nếu bạn đồng bộ.';
-
-  @override
   String get billActionPayNow => 'Trả ngay';
 
   @override
@@ -1292,10 +1288,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsBillAlbumInfo =>
       'Bật: mỗi ảnh hoá đơn bạn chụp hoặc chọn được chép thêm vào album \"Penny\" trong ứng dụng Ảnh. Cần quyền truy cập Ảnh.\n\nẢnh trong album thuộc thư viện Ảnh: nếu bật iCloud Ảnh, iOS có thể tải chúng lên iCloud, và xoá giao dịch không xoá ảnh trong album.\n\nTắt (mặc định): ảnh hoá đơn chỉ nằm trong Penny, và trên đám mây nếu bạn đồng bộ.';
-
-  @override
-  String get settingsBillAlbumBody =>
-      'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.';
 
   @override
   String get receiptFromPhoto => 'Khớp bằng biên lai';
@@ -1663,25 +1655,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get categoriesDone => 'Xong';
-
-  @override
-  String get categoriesEditHint =>
-      'Kéo để đổi thứ tự. Nút trừ ẩn danh mục, nút cộng hiện lại.';
-
-  @override
   String get categoriesHiddenHeader => 'ĐÃ ẨN';
 
   @override
   String get walletsReorderHint =>
-      'Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.';
-
-  @override
-  String get walletsEditHint =>
-      'Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.';
-
-  @override
-  String get walletsDragHandle => 'Kéo để đổi thứ tự';
+      'Nhấn giữ một nguồn rồi kéo để đổi thứ tự xuất hiện.';
 
   @override
   String get walletsCreditHeader => 'Tín dụng';
@@ -2184,9 +2162,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fixedIncomeListTitle => 'Khoản thu cố định';
 
   @override
-  String get fixedReorderHint => 'Bấm Sửa hoặc giữ một khoản để đổi thứ tự.';
-
-  @override
-  String get fixedReorderEditHint =>
-      'Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.';
+  String get fixedReorderHint =>
+      'Nhấn giữ một khoản rồi kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.';
 }

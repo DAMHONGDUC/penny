@@ -990,7 +990,7 @@
   "@categoriesTitle": {
     "description": "Manage categories title"
   },
-  "categoriesHint": "Chạm để sửa. Bấm Sửa hoặc giữ một danh mục để ẩn và đổi thứ tự. Thay đổi áp dụng từ tháng này.",
+  "categoriesHint": "Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.",
   "@categoriesHint": {
     "description": "Manage categories hint"
   },
@@ -1758,10 +1758,6 @@
   "@settingsOsBackup": {
     "description": "Settings switch: let iCloud/computer backups carry Penny's data"
   },
-  "settingsOsBackupBody": "Tắt: dữ liệu chỉ nằm trên máy, và trên đám mây nếu bạn đồng bộ.",
-  "@settingsOsBackupBody": {
-    "description": "Under the OS backup switch"
-  },
   "billActionPayNow": "Trả ngay",
   "@billActionPayNow": {
     "description": "Bill reminder action: opens the QR confirm screen"
@@ -1788,10 +1784,6 @@
   },
   "settingsBillAlbumInfo": "Bật: mỗi ảnh hoá đơn bạn chụp hoặc chọn được chép thêm vào album \"Penny\" trong ứng dụng Ảnh. Cần quyền truy cập Ảnh.\n\nẢnh trong album thuộc thư viện Ảnh: nếu bật iCloud Ảnh, iOS có thể tải chúng lên iCloud, và xoá giao dịch không xoá ảnh trong album.\n\nTắt (mặc định): ảnh hoá đơn chỉ nằm trong Penny, và trên đám mây nếu bạn đồng bộ.",
   "@settingsBillAlbumInfo": {"description": "Sheet explaining what the bill album switch does"},
-  "settingsBillAlbumBody": "Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.",
-  "@settingsBillAlbumBody": {
-    "description": "Under the Penny album switch"
-  },
   "receiptFromPhoto": "Khớp bằng biên lai",
   "@receiptFromPhoto": {
     "description": "Pending screen: pick a receipt screenshot to confirm a payment"
@@ -2278,29 +2270,13 @@
       }
     }
   },
-  "categoriesDone": "Xong",
-  "@categoriesDone": {
-    "description": "Manage categories: leaves edit mode"
-  },
-  "categoriesEditHint": "Kéo để đổi thứ tự. Nút trừ ẩn danh mục, nút cộng hiện lại.",
-  "@categoriesEditHint": {
-    "description": "Manage categories: hint in edit mode"
-  },
   "categoriesHiddenHeader": "ĐÃ ẨN",
   "@categoriesHiddenHeader": {
     "description": "Manage categories: header over hidden categories"
   },
-  "walletsReorderHint": "Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.",
+  "walletsReorderHint": "Nhấn giữ một nguồn rồi kéo để đổi thứ tự xuất hiện.",
   "@walletsReorderHint": {
     "description": "Payment sources: how to reorder them"
-  },
-  "walletsEditHint": "Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.",
-  "@walletsEditHint": {
-    "description": "Payment sources: hint in edit mode"
-  },
-  "walletsDragHandle": "Kéo để đổi thứ tự",
-  "@walletsDragHandle": {
-    "description": "Payment sources: label of a row's drag handle"
   },
   "walletsCreditHeader": "Tín dụng",
   "@walletsCreditHeader": {
@@ -2768,8 +2744,6 @@
   "@fixedExpenseListTitle": {"description": "Title of the card listing fixed expenses"},
   "fixedIncomeListTitle": "Khoản thu cố định",
   "@fixedIncomeListTitle": {"description": "Title of the card listing fixed incomes"},
-  "fixedReorderHint": "Bấm Sửa hoặc giữ một khoản để đổi thứ tự.",
-  "@fixedReorderHint": {"description": "Fixed items list: how to reorder them"},
-  "fixedReorderEditHint": "Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.",
-  "@fixedReorderEditHint": {"description": "Fixed items list in edit mode: how dragging works"}
+  "fixedReorderHint": "Nhấn giữ một khoản rồi kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.",
+  "@fixedReorderHint": {"description": "Fixed items list: how to reorder them"}
 }

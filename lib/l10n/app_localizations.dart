@@ -1376,7 +1376,7 @@ abstract class AppLocalizations {
   /// Manage categories hint
   ///
   /// In vi, this message translates to:
-  /// **'Chạm để sửa. Bấm Sửa hoặc giữ một danh mục để ẩn và đổi thứ tự. Thay đổi áp dụng từ tháng này.'**
+  /// **'Chạm để sửa hoặc ẩn. Nhấn giữ một danh mục rồi kéo để đổi thứ tự. Thay đổi áp dụng từ tháng này.'**
   String get categoriesHint;
 
   /// Restore button
@@ -2375,12 +2375,6 @@ abstract class AppLocalizations {
   /// **'Bật: mỗi khi iPhone tự sao lưu (iCloud Backup trong Cài đặt iOS, hoặc sao lưu qua máy tính), dữ liệu Penny được chép kèm. Penny không tự tải gì lên.\n\nLấy lại: chỉ khi khôi phục cả iPhone, ví dụ lúc cài máy mới từ bản sao lưu đó.\n\nKhác đồng bộ: đồng bộ cần đăng nhập, chạy mỗi 6 giờ và dùng được trên nhiều máy.\n\nTắt (mặc định): dữ liệu chỉ nằm trên máy này, và trên đám mây nếu bạn đồng bộ.'**
   String get settingsOsBackupInfo;
 
-  /// Under the OS backup switch
-  ///
-  /// In vi, this message translates to:
-  /// **'Tắt: dữ liệu chỉ nằm trên máy, và trên đám mây nếu bạn đồng bộ.'**
-  String get settingsOsBackupBody;
-
   /// Bill reminder action: opens the QR confirm screen
   ///
   /// In vi, this message translates to:
@@ -2422,12 +2416,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bật: mỗi ảnh hoá đơn bạn chụp hoặc chọn được chép thêm vào album \"Penny\" trong ứng dụng Ảnh. Cần quyền truy cập Ảnh.\n\nẢnh trong album thuộc thư viện Ảnh: nếu bật iCloud Ảnh, iOS có thể tải chúng lên iCloud, và xoá giao dịch không xoá ảnh trong album.\n\nTắt (mặc định): ảnh hoá đơn chỉ nằm trong Penny, và trên đám mây nếu bạn đồng bộ.'**
   String get settingsBillAlbumInfo;
-
-  /// Under the Penny album switch
-  ///
-  /// In vi, this message translates to:
-  /// **'Ảnh trong album thuộc thư viện Ảnh, iCloud Ảnh có thể tải lên.'**
-  String get settingsBillAlbumBody;
 
   /// Pending screen: pick a receipt screenshot to confirm a payment
   ///
@@ -3071,18 +3059,6 @@ abstract class AppLocalizations {
   /// **'Ngân sách ngày · vượt {amount}'**
   String budgetHomeOver(String amount);
 
-  /// Manage categories: leaves edit mode
-  ///
-  /// In vi, this message translates to:
-  /// **'Xong'**
-  String get categoriesDone;
-
-  /// Manage categories: hint in edit mode
-  ///
-  /// In vi, this message translates to:
-  /// **'Kéo để đổi thứ tự. Nút trừ ẩn danh mục, nút cộng hiện lại.'**
-  String get categoriesEditHint;
-
   /// Manage categories: header over hidden categories
   ///
   /// In vi, this message translates to:
@@ -3092,20 +3068,8 @@ abstract class AppLocalizations {
   /// Payment sources: how to reorder them
   ///
   /// In vi, this message translates to:
-  /// **'Bấm Sửa hoặc giữ một nguồn để đổi thứ tự xuất hiện.'**
+  /// **'Nhấn giữ một nguồn rồi kéo để đổi thứ tự xuất hiện.'**
   String get walletsReorderHint;
-
-  /// Payment sources: hint in edit mode
-  ///
-  /// In vi, this message translates to:
-  /// **'Kéo để đổi thứ tự xuất hiện. Nguồn mặc định được chọn sẵn khi ghi giao dịch, nếu chưa đặt thì là nguồn đầu tiên.'**
-  String get walletsEditHint;
-
-  /// Payment sources: label of a row's drag handle
-  ///
-  /// In vi, this message translates to:
-  /// **'Kéo để đổi thứ tự'**
-  String get walletsDragHandle;
 
   /// Payment sources: header over the credit lines
   ///
@@ -4076,14 +4040,8 @@ abstract class AppLocalizations {
   /// Fixed items list: how to reorder them
   ///
   /// In vi, this message translates to:
-  /// **'Bấm Sửa hoặc giữ một khoản để đổi thứ tự.'**
+  /// **'Nhấn giữ một khoản rồi kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.'**
   String get fixedReorderHint;
-
-  /// Fixed items list in edit mode: how dragging works
-  ///
-  /// In vi, this message translates to:
-  /// **'Kéo để đổi thứ tự. Khoản mới thêm nằm cuối danh sách.'**
-  String get fixedReorderEditHint;
 }
 
 class _AppLocalizationsDelegate

@@ -12,16 +12,16 @@ abstract final class ShareInbox {
     try {
       final List<String> paths = (await _channel.invokeListMethod<String>('take')) ?? const <String>[];
 
-      if (paths.isNotEmpty) AppLogger.info(LogFlow.receipts, 'inbox taken', <String, Object?>{'items': paths.length});
+      if (paths.isNotEmpty) AppLogger.info(LogFlow.receipts, 'shareInbox/take', <String, Object?>{'items': paths.length});
 
       return paths;
     } on MissingPluginException catch (error, stackTrace) {
       // No native side on this platform yet: nothing was shared.
-      AppLogger.warning(LogFlow.receipts, 'inbox unavailable', <String, Object?>{'error': '$error', 'stack': '$stackTrace'});
+      AppLogger.warning(LogFlow.receipts, 'shareInbox/unavailable', <String, Object?>{'error': '$error', 'stack': '$stackTrace'});
 
       return const <String>[];
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.receipts, 'inbox take failed', error, stackTrace);
+      AppLogger.error(LogFlow.receipts, 'shareInbox/take', error, stackTrace);
 
       return const <String>[];
     }

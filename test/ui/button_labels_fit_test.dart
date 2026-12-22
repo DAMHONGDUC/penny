@@ -21,7 +21,6 @@ List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
   (l10n.commonDelete, _pair),
   // Two to a row, with an icon.
   (l10n.categoriesRestore, _pairIcon),
-  (l10n.addNewCategory, _pairIcon),
   (l10n.scanFromPhoto, _pairIcon),
   (l10n.scanReceiptShoot, _pairIcon),
   (l10n.scanFixedExpenses, _pairIcon),
@@ -46,8 +45,6 @@ List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
   (l10n.pendingNotThis, _pair),
   (l10n.walletUpdateOwed, _cardPair),
   // One to a row.
-  (l10n.fixedIncomeAdd, _fullIcon),
-  (l10n.fixedBillAdd, _fullIcon),
   (l10n.fixedBillSaveNew, _full),
   (l10n.fixedBillScan, _fullIcon),
   (l10n.fixedBillRescan, _fullIcon),
@@ -61,8 +58,6 @@ List<(String, double)> _labels(AppLocalizations l10n) => <(String, double)>[
   (l10n.catAdd, _full),
   (l10n.walletAdd, _fullIcon),
   (l10n.walletAddCard, _fullIcon),
-  (l10n.savingsAddAction, _fullIcon),
-  (l10n.investAddAction, _fullIcon),
   (l10n.exportButton, _fullIcon),
   (l10n.syncNow, _fullIcon),
   (l10n.syncRunning, _fullIcon),

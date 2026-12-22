@@ -30,7 +30,7 @@ void main() {
 
   Future<String> addPets(CategoryScope scope) => repository.add(
         monthKey: december,
-        name: 'Cây cảnh',
+        name: 'Bể cá',
         iconKey: 'garden',
         kind: CategoryKind.expense,
         inDailyBudget: true,
@@ -53,8 +53,8 @@ void main() {
     await addPets(CategoryScope.thisMonthAndLater);
     await repository.ensureMonth(january);
 
-    expect(await namesIn(december), contains('Cây cảnh'));
-    expect(await namesIn(january), contains('Cây cảnh'));
+    expect(await namesIn(december), contains('Bể cá'));
+    expect(await namesIn(january), contains('Bể cá'));
   });
 
   test('a category added for this month only is gone next month', () async {
@@ -62,8 +62,8 @@ void main() {
     await addPets(CategoryScope.thisMonthOnly);
     await repository.ensureMonth(january);
 
-    expect(await namesIn(december), contains('Cây cảnh'));
-    expect(await namesIn(january), isNot(contains('Cây cảnh')));
+    expect(await namesIn(december), contains('Bể cá'));
+    expect(await namesIn(january), isNot(contains('Bể cá')));
   });
 
   test('this month and later also reaches months already initialized after it', () async {
@@ -71,7 +71,7 @@ void main() {
     await repository.ensureMonth(february);
     await addPets(CategoryScope.thisMonthAndLater);
 
-    expect(await namesIn(february), contains('Cây cảnh'));
+    expect(await namesIn(february), contains('Bể cá'));
   });
 
   test('a new category goes to the end of its kind and keeps one id across months', () async {

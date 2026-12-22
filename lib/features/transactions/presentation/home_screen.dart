@@ -111,7 +111,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       SizedBox(width: AppSpacing.w12),
                       Expanded(
-                        child: _QuickAction(icon: AppIcons.paymentMethods, label: l10n.homeQuickPayments, onTap: () => context.push(AppRoutes.paymentMethods)),
+                        child: _QuickAction(icon: AppIcons.categories, label: l10n.categoriesTitle, onTap: () => context.push(AppRoutes.categories)),
                       ),
                       SizedBox(width: AppSpacing.w12),
                       Expanded(

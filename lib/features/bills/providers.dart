@@ -15,9 +15,9 @@ final class BillAlbumController extends Notifier<bool> {
     state = on;
     try {
       await ref.read(preferencesProvider).setBool(PreferenceKeys.billAlbum, on);
-      AppLogger.info(LogFlow.bills, 'album choice', <String, Object?>{'on': on});
+      AppLogger.info(LogFlow.bills, 'album/choose', <String, Object?>{'on': on});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'album choice not saved', error, stackTrace, <String, Object?>{'on': on});
+      AppLogger.error(LogFlow.bills, 'album/choose', error, stackTrace, <String, Object?>{'on': on});
     }
   }
 }

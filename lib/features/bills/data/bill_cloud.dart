@@ -40,9 +40,9 @@ final class FirebaseBillCloud implements BillCloud {
   Future<void> upload(String relativePath, File file) async {
     try {
       await _ref(relativePath).putFile(file, SettableMetadata(contentType: contentType));
-      AppLogger.info(LogFlow.bills, 'photo uploaded', <String, Object?>{'path': relativePath});
+      AppLogger.info(LogFlow.bills, 'cloudPhoto/upload', <String, Object?>{'path': relativePath});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'photo upload failed', error, stackTrace, <String, Object?>{'path': relativePath});
+      AppLogger.error(LogFlow.bills, 'cloudPhoto/upload', error, stackTrace, <String, Object?>{'path': relativePath});
       rethrow;
     }
   }
@@ -52,15 +52,15 @@ final class FirebaseBillCloud implements BillCloud {
     try {
       await target.parent.create(recursive: true);
       await _ref(relativePath).writeToFile(target);
-      AppLogger.info(LogFlow.bills, 'photo downloaded', <String, Object?>{'path': relativePath});
+      AppLogger.info(LogFlow.bills, 'cloudPhoto/download', <String, Object?>{'path': relativePath});
 
       return true;
     } on FirebaseException catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'photo download failed', error, stackTrace, <String, Object?>{'path': relativePath, 'code': error.code});
+      AppLogger.error(LogFlow.bills, 'cloudPhoto/download', error, stackTrace, <String, Object?>{'path': relativePath, 'code': error.code});
       if (error.code == 'object-not-found') return false;
       rethrow;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'photo download failed', error, stackTrace, <String, Object?>{'path': relativePath});
+      AppLogger.error(LogFlow.bills, 'cloudPhoto/download', error, stackTrace, <String, Object?>{'path': relativePath});
       rethrow;
     }
   }
@@ -69,12 +69,12 @@ final class FirebaseBillCloud implements BillCloud {
   Future<void> delete(String relativePath) async {
     try {
       await _ref(relativePath).delete();
-      AppLogger.info(LogFlow.bills, 'cloud photo deleted', <String, Object?>{'path': relativePath});
+      AppLogger.info(LogFlow.bills, 'cloudPhoto/delete', <String, Object?>{'path': relativePath});
     } on FirebaseException catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'cloud photo delete failed', error, stackTrace, <String, Object?>{'path': relativePath, 'code': error.code});
+      AppLogger.error(LogFlow.bills, 'cloudPhoto/delete', error, stackTrace, <String, Object?>{'path': relativePath, 'code': error.code});
       if (error.code != 'object-not-found') rethrow;
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.bills, 'cloud photo delete failed', error, stackTrace, <String, Object?>{'path': relativePath});
+      AppLogger.error(LogFlow.bills, 'cloudPhoto/delete', error, stackTrace, <String, Object?>{'path': relativePath});
       rethrow;
     }
   }

@@ -302,6 +302,7 @@
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
+				7C1F5E2B2F0A4D6E00A1B2C3 /* Firebase Config */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				86F0066A031147517D0EA7A8 /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
@@ -430,6 +431,21 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		7C1F5E2B2F0A4D6E00A1B2C3 /* Firebase Config */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Firebase Config";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Optional: without the file the app runs phone-only, so a missing one is not an error.\nplist=\"${SRCROOT}/Runner/GoogleService-Info.plist\"\nbundled=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist\"\nif [ -f \"$plist\" ]; then\n  cp \"$plist\" \"$bundled\"\nelse\n  rm -f \"$bundled\"\n  echo \"note: no GoogleService-Info.plist, this build has no cloud sync\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

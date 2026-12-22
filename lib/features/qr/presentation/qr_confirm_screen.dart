@@ -49,6 +49,7 @@ import '../domain/payment_qr.dart';
 import '../providers.dart';
 import '../../../core/widgets/app_amount_input.dart';
 import '../../../core/widgets/app_card_section.dart';
+import 'bank_handoff_sheet.dart';
 
 /// Confirm payment (04): payee, amount, category, wallet, the fixed bill switch, then save as pending and open the bank app.
 class QrConfirmScreen extends ConsumerStatefulWidget {
@@ -367,7 +368,22 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
       ref.read(pendingPromptProvider.notifier).ask(id);
       await Clipboard.setData(ClipboardData(text: '$amount'));
       final bool inPhotos = await _qrToPhotos(amount);
-      final bool opened = await _openBank(walletId);
+      if (!mounted) return;
+      final BankApp? bank = BankDirectory.byWallet(walletId);
+      final String code = _codeFor(amount);
+      final bool codeInLink = bank?.codeLink != null && code.isNotEmpty;
+
+      // Closing the sheet keeps the pending payment and opens nothing. An app that takes the code in its link needs no steps.
+      if (!codeInLink &&
+          inPhotos &&
+          bank != null &&
+          bank.appLink != null &&
+          !await BankHandoffSheet.show(context, bank: bank.name, carriesAmount: VietQrBuilder.forPayment(_qr, amount) != null)) {
+        AppLogger.info(LogFlow.qr, 'bank hand-off closed', <String, Object?>{'wallet': walletId});
+        if (mounted) context.go(AppRoutes.home);
+        return;
+      }
+      final bool opened = await _openBank(walletId, code);
 
       if (!mounted) return;
       final String message = !opened ? l10n.confirmBankMissing : (inPhotos ? l10n.confirmQrInPhotos : l10n.confirmAmountCopied);
@@ -429,12 +445,15 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     }
   }
 
-  /// No bank app takes a transfer link, but every one reads a VietQR from Photos, so the code with its amount goes there.
-  /// In the bank app Scan QR → Photo fills in the rest. Add-only Photos access is asked here the first time.
-  Future<bool> _qrToPhotos(int amount) async {
-    final String? payload = VietQrBuilder.forPayment(_qr, amount);
+  /// The code to pay with: with its amount when it is a bank transfer, else as it was scanned.
+  String _codeFor(int amount) => VietQrBuilder.forPayment(_qr, amount) ?? _qr.payload;
 
-    if (payload == null || !mounted || !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return false;
+  /// The code goes to Photos for the bank app's Scan QR, with its amount when it is a bank transfer; any other code goes
+  /// as it was scanned. Add-only Photos access is asked here the first time.
+  Future<bool> _qrToPhotos(int amount) async {
+    final String payload = _codeFor(amount);
+
+    if (payload.isEmpty || !mounted || !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return false;
     try {
       final PhotoSaveResult result = await PhotoLibrary.save(await QrPicture.png(payload), album: false);
       final bool saved = result != PhotoSaveResult.denied;
@@ -449,8 +468,8 @@ class _QrConfirmScreenState extends ConsumerState<QrConfirmScreen> {
     }
   }
 
-  Future<bool> _openBank(String walletId) async {
-    final Uri? link = BankDirectory.deeplink(walletId);
+  Future<bool> _openBank(String walletId, String code) async {
+    final Uri? link = BankDirectory.deeplink(walletId, code: code);
 
     if (link == null) return false;
     try {

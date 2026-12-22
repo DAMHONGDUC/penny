@@ -1,6 +1,6 @@
 /// A bank Penny can name and open.
 final class BankApp {
-  const BankApp({required this.bin, required this.name, this.walletId, this.appLink});
+  const BankApp({required this.bin, required this.name, this.walletId, this.appLink, this.codeLink});
 
   final String bin;
   final String name;
@@ -11,6 +11,10 @@ final class BankApp {
   /// The bank app's own URL scheme link, opened straight into the app.
   /// The same scheme on iOS and Android.
   final String? appLink;
+
+  /// The app's own link that takes a whole payment code, as if it had been scanned there: the code goes at the end.
+  /// Read from the app itself, not documented, so an update of that app can drop it.
+  final String? codeLink;
 
   /// The bank's app icon from the App Store, or null when it has no app (the plain bank icon shows then).
   String? get logoAsset => BankDirectory.noApp.contains(bin) ? null : '${BankDirectory.logoFolder}$bin.png';
@@ -30,7 +34,7 @@ final class BankDirectory {
   static const List<BankApp> all = <BankApp>[
     BankApp(bin: '970436', name: 'Vietcombank', walletId: 'vcb', appLink: 'vietcombankmobile://'),
     BankApp(bin: '970415', name: 'VietinBank', walletId: 'vietinbank', appLink: 'vietinbankipay://'),
-    BankApp(bin: '971025', name: 'MoMo', walletId: 'momo', appLink: 'momo://'),
+    BankApp(bin: '971025', name: 'MoMo', walletId: 'momo', appLink: 'momo://', codeLink: 'momo://?action=shareExtension&code='),
     BankApp(bin: '970418', name: 'BIDV', walletId: 'bidv', appLink: 'bidv.smartbanking.partner://payment'),
     BankApp(bin: '970407', name: 'Techcombank', walletId: 'tcb', appLink: 'tcb://applink'),
     BankApp(bin: '970422', name: 'MB Bank', walletId: 'mbbank', appLink: 'mbbank://'),
@@ -81,9 +85,11 @@ final class BankDirectory {
   /// The wallet whose bank app the user pays with, by wallet id.
   static BankApp? byWallet(String walletId) => all.where((BankApp bank) => bank.walletId == walletId).firstOrNull;
 
-  /// The bank app's own link: opens the app itself, never a web page in between.
-  static Uri? deeplink(String walletId) {
-    final String? link = byWallet(walletId)?.appLink;
+  /// The bank app's own link: opens the app itself, never a web page in between. [code] goes along when the app takes one.
+  static Uri? deeplink(String walletId, {String code = ''}) {
+    final BankApp? bank = byWallet(walletId);
+    final String? codeLink = bank?.codeLink;
+    final String? link = codeLink == null || code.isEmpty ? bank?.appLink : '$codeLink${Uri.encodeComponent(code)}';
 
     return link == null ? null : Uri.parse(link);
   }

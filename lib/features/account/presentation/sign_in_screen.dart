@@ -24,10 +24,6 @@ import '../providers.dart';
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
-  /// Both logos fill the same square, so they come out the same height.
-  static const String appleLogo = 'assets/auth/apple.svg';
-  static const String googleLogo = 'assets/auth/google.svg';
-
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
@@ -67,17 +63,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
           AppBottomActions(
             above: <Widget>[
-              AppButton(
+              AppSocialButton(
+                provider: AppSocialProvider.apple,
                 label: _running == AccountProvider.apple ? l10n.signInRunning : l10n.storageSignInApple,
-                logo: SignInScreen.appleLogo,
+                variant: AppButtonVariant.primary,
                 onPressed: _running == null ? () => _signIn(AccountProvider.apple) : null,
               ),
             ],
             actions: <Widget>[
-              AppButton(
+              AppSocialButton(
+                provider: AppSocialProvider.google,
                 label: _running == AccountProvider.google ? l10n.signInRunning : l10n.storageSignInGoogle,
-                logo: SignInScreen.googleLogo,
-                variant: AppButtonVariant.secondary,
                 onPressed: _running == null ? () => _signIn(AccountProvider.google) : null,
               ),
             ],

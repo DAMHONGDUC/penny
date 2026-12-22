@@ -87,11 +87,12 @@ void main() {
     await TestApp.settle(tester);
     expect(find.byType(SignInScreen), findsOneWidget);
 
-    // The two logos are drawn at one size.
+    // The two logos are drawn at one size, one under the other.
     final Finder logos = find.byType(SvgPicture);
 
     expect(logos, findsNWidgets(2));
     expect(tester.getSize(logos.first), tester.getSize(logos.last));
+    expect(tester.getTopLeft(logos.first).dx, tester.getTopLeft(logos.last).dx);
 
     await tester.tap(find.text(_google));
     await tester.pump();

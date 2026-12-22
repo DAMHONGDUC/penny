@@ -141,7 +141,7 @@ Each feature exposes only its public surface (repository interface + providers);
 | Copy off the device | None (no backup file since 2026-12-22); optional OS backup switch | The cloud copy |
 | Delete | Delete all data on this device | Delete account removes the cloud copy; the device data stays |
 
-**How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write outside a sync.
+**How a sync decides.** No per-record clocks: the cloud user document holds `syncRev`, bumped by every upload; the device keeps the revision it last saw (`sync_rev`) and a dirty flag (`sync_dirty`) set by any drift write except the sync's own (`LocalChanges`). A change made while a sync runs keeps the flag set for the next one, and turns a running download into a merge so it is not wiped.
 
 | Cloud changed since last sync? | Device changed? | Action |
 |---|---|---|
@@ -165,7 +165,9 @@ A merge never loses a record, but a record deleted on one device while the other
 |---|---|
 | Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, payment source, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
 
-**Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees. Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores.
+**Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees, and the coordinates the system geocoder (Apple or Google) turns into a place name when the user taps "Dùng vị trí hiện tại". Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores, precise location included.
+
+**Location (schema v27).** A transaction may carry a place ("Vị trí", on Add transaction and the detail screen). Its sheet takes a typed name, or reads the phone's position once when the user taps the button: opening the sheet never does, and nothing is read in the background. The name stays editable; clearing it drops the coordinates. The `penny/location` channel uses CoreLocation on iOS and `LocationManager` on Android, with no SDK added, and the position is never logged. Not in the CSV or PDF export.
 
 ### 2.4 Daily budget and alerts
 
@@ -411,6 +413,7 @@ users/{uid}
     occurredAt  ← NEW, monthKey derived from it
     createdAt, updatedAt, paidAt
     billPhoto   ← NEW: {storagePath, sha256, source: camera|share|library, inAlbum} (§2.6)
+    placeName, latitude, longitude  ← v27: where it was made; coordinates only when read from the phone
     ...other fields as in spec
   receipts/{bankKey_txId}       ← NEW: transactionId, amount, occurredAt, source
   saved_qrs/{id}                ← NEW: kind (v10; missing = expense), name, description (v13), icon, payload, payeeName (older docs: accountName), amountMode, amount, categoryId, walletId, repeat, dueDay, dueDate, remindOffsets, remindAt, remindOverdue, lastPaidMonth, useCount (§2.8)
@@ -604,7 +607,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] Motion pass (§2.7): budget ring colour (#4), Reduce Motion on every screen, haptics on/off, profile-mode frame check on a low-end Android phone and an older iPhone
 - [ ] Confirm the name in App Store Connect (check for duplicates), Bundle ID
 - [ ] Privacy policy, App Privacy labels, `PrivacyInfo.xcprivacy`
-- [ ] Info.plist: `NSCameraUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSFaceIDUsageDescription`, `LSApplicationQueriesSchemes` `NSPhotoLibraryUsageDescription` (needed for the "Penny" album and for picking a bill from the library, §2.6)
+- [ ] Info.plist: `NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryAddUsageDescription`, `NSFaceIDUsageDescription`, `LSApplicationQueriesSchemes` `NSPhotoLibraryUsageDescription` (needed for the "Penny" album and for picking a bill from the library, §2.6)
 - [ ] App Store screenshots, TestFlight, submit for review
 
 ---

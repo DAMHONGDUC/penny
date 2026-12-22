@@ -152,8 +152,9 @@ final class LocalNotificationGateway implements NotificationGateway {
         title: notice.title,
         body: notice.body,
         payload: notice.payload,
+        matchDateTimeComponents: notice.daily ? DateTimeComponents.time : null,
       );
-      AppLogger.info(LogFlow.notifications, 'schedule', <String, Object?>{'id': notice.id, 'at': at.toIso8601String(), 'payload': notice.payload});
+      AppLogger.info(LogFlow.notifications, 'schedule', <String, Object?>{'id': notice.id, 'at': at.toIso8601String(), 'daily': notice.daily, 'payload': notice.payload});
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.notifications, 'schedule failed', error, stackTrace, <String, Object?>{'id': notice.id});
     }

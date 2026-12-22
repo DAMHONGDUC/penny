@@ -6,6 +6,11 @@ final class PreferenceKeys {
   static const String investTarget = 'invest_target';
   static const String savingsRemindOn = 'savings_remind_on';
   static const String savingsRemindMinutes = 'savings_remind_minutes';
+
+  /// The spending log's daily nudges: the master switch, then each part of the day's own switch and time.
+  static const String logRemindOn = 'log_remind_on';
+  static String logSlotOn(String slot) => 'log_remind_${slot}_on';
+  static String logSlotMinutes(String slot) => 'log_remind_${slot}_minutes';
   static const String language = 'language';
   static const String statsChart = 'stats_chart';
   static const String demoData = 'demo_data';

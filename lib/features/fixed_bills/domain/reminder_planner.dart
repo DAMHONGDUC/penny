@@ -24,6 +24,9 @@ final class ReminderPlanner {
   /// Left free for the daily budget alerts (PLAN.md §2.4).
   static const int budgetReserve = 4;
 
+  /// Left free for the daily spending log nudges, one slot each since they repeat.
+  static const int logReserve = 3;
+
   /// Per bill, so ten bills leave room for the budget.
   static const int perBill = 2;
 
@@ -37,7 +40,7 @@ final class ReminderPlanner {
     final List<ReminderAlert> all = <ReminderAlert>[for (final SavedQr bill in bills) ...plan(bill, now)]
       ..sort((ReminderAlert a, ReminderAlert b) => a.at.compareTo(b.at));
 
-    return all.take(platformCap - budgetReserve).toList();
+    return all.take(platformCap - budgetReserve - logReserve).toList();
   }
 
   /// The next [perBill] alerts for [bill] after [now], skipping paid periods.

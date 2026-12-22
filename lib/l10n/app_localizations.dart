@@ -2288,7 +2288,7 @@ abstract class AppLocalizations {
   /// Onboarding page 1 body
   ///
   /// In vi, this message translates to:
-  /// **'Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.'**
+  /// **'Nhập tay, hoặc để Apple Pay gửi số tiền sang Penny.'**
   String get onboardingRecordBody;
 
   /// Onboarding page 2 title
@@ -2576,13 +2576,13 @@ abstract class AppLocalizations {
   /// Permission guide sheet
   ///
   /// In vi, this message translates to:
-  /// **'Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  /// **'Penny cần camera để quét mã QR thanh toán. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
   String get permissionCameraWhy;
 
   /// Permission guide sheet
   ///
   /// In vi, this message translates to:
-  /// **'Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  /// **'Penny cần quyền Ảnh để lưu ảnh mã QR. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
   String get permissionPhotosWhy;
 
   /// Permission guide sheet

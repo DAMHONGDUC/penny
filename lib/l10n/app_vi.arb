@@ -1693,7 +1693,7 @@
   "@onboardingRecordTitle": {
     "description": "Onboarding page 1 title"
   },
-  "onboardingRecordBody": "Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.",
+  "onboardingRecordBody": "Nhập tay, hoặc để Apple Pay gửi số tiền sang Penny.",
   "@onboardingRecordBody": {
     "description": "Onboarding page 1 body"
   },
@@ -1909,11 +1909,11 @@
   "@permissionNotificationsWhy": {
     "description": "Permission guide sheet"
   },
-  "permissionCameraWhy": "Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "permissionCameraWhy": "Penny cần camera để quét mã QR thanh toán. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
   "@permissionCameraWhy": {
     "description": "Permission guide sheet"
   },
-  "permissionPhotosWhy": "Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
+  "permissionPhotosWhy": "Penny cần quyền Ảnh để lưu ảnh mã QR. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.",
   "@permissionPhotosWhy": {
     "description": "Permission guide sheet"
   },

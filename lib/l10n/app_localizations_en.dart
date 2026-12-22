@@ -1224,7 +1224,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingRecordBody =>
-      'Type it in, snap the bill, or let Apple Pay hand Penny the amount.';
+      'Type it in, or let Apple Pay hand Penny the amount.';
 
   @override
   String get onboardingQrTitle => 'Scan a QR, pay fast';
@@ -1392,11 +1392,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionCameraWhy =>
-      'Penny needs the camera to scan payment QR codes and photograph receipts. You turned this off, so only Settings can turn it back on.';
+      'Penny needs the camera to scan payment QR codes. You turned this off, so only Settings can turn it back on.';
 
   @override
   String get permissionPhotosWhy =>
-      'Penny needs Photos to save QR codes and receipt pictures. You turned this off, so only Settings can turn it back on.';
+      'Penny needs Photos to save QR codes. You turned this off, so only Settings can turn it back on.';
 
   @override
   String get permissionStepOpen => 'Tap \"Open Settings\" below';

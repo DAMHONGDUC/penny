@@ -1219,7 +1219,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingRecordBody =>
-      'Nhập tay, chụp hoá đơn, hoặc để Apple Pay gửi số tiền sang Penny.';
+      'Nhập tay, hoặc để Apple Pay gửi số tiền sang Penny.';
 
   @override
   String get onboardingQrTitle => 'Quét QR, trả tiền nhanh';
@@ -1387,11 +1387,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get permissionCameraWhy =>
-      'Penny cần camera để quét mã QR thanh toán và chụp ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
+      'Penny cần camera để quét mã QR thanh toán. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
 
   @override
   String get permissionPhotosWhy =>
-      'Penny cần quyền Ảnh để lưu ảnh mã QR và ảnh hoá đơn. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
+      'Penny cần quyền Ảnh để lưu ảnh mã QR. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
 
   @override
   String get permissionStepOpen => 'Chạm \"Mở Cài đặt\" bên dưới';

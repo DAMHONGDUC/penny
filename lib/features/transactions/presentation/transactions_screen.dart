@@ -288,7 +288,7 @@ class _MonthList extends ConsumerWidget {
       return true;
     } catch (error) {
       // The repository logged it with its stack.
-      AppLogger.warning(LogFlow.transactions, 'transaction/deleteNotDone', <String, Object?>{'id': record.id, 'error': error.toString()});
+      AppLogger.warning(LogFlow.transactions, 'transaction/deleteNotDone', 'transaction not deleted', <String, Object?>{'id': record.id, 'error': error.toString()});
       if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
 
       return false;

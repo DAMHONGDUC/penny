@@ -18,6 +18,7 @@ import 'features/sync/domain/sync_state.dart';
 import 'features/sync/providers.dart';
 import 'features/fixed_bills/presentation/reminder_sync.dart';
 import 'features/home_widget/home_widget_updater.dart';
+import 'features/log_reminder/presentation/log_reminder_sync.dart';
 import 'features/savings/presentation/savings_reminder_sync.dart';
 import 'l10n/app_localizations.dart';
 
@@ -94,7 +95,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: router,
-        builder: (BuildContext _, Widget? child) => ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink())))),
+        builder: (BuildContext _, Widget? child) => ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: LogReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink()))))),
       ),
     );
   }

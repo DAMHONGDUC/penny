@@ -35,6 +35,7 @@ import '../../features/transactions/presentation/home_screen.dart';
 import '../../features/transactions/presentation/search_screen.dart';
 import '../../features/transactions/presentation/transaction_detail_screen.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
+import '../../features/log_reminder/presentation/log_reminder_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/providers.dart';
@@ -122,6 +123,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) => const PendingScreen()),
       GoRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) => const NotificationsScreen()),
+      GoRoute(path: AppRoutes.logReminder, builder: (BuildContext _, GoRouterState _) => const LogReminderScreen()),
       GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) => const BudgetScreen()),
       GoRoute(
         path: AppRoutes.savings,

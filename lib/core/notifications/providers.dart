@@ -30,6 +30,8 @@ final class NoticeRouter {
         router.push(AppRoutes.budget);
       case NoticePayload.savings:
         router.push(AppRoutes.savings);
+      case NoticePayload.log:
+        router.push(AppRoutes.add);
       case NoticePayload.transaction when parts.length >= 2:
         router.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${parts[1]}');
       case NoticePayload.pending:

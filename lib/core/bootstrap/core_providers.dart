@@ -20,7 +20,7 @@ final Provider<SharedPreferences> preferencesProvider = Provider<SharedPreferenc
 final Provider<AppStyle> appStyleProvider = Provider<AppStyle>((Ref ref) {
   final AppStyle style = AppLook.detect(isIos: Platform.isIOS, osVersion: Platform.operatingSystemVersion);
 
-  AppLogger.info(LogFlow.startup, 'app/style', <String, Object?>{'style': style.name, 'os': Platform.operatingSystemVersion});
+  AppLogger.info(LogFlow.startup, 'app/style', 'look chosen for this phone', <String, Object?>{'style': style.name, 'os': Platform.operatingSystemVersion});
 
   return style;
 });
@@ -37,9 +37,9 @@ final class DemoDataController extends Notifier<bool> {
     try {
       await ref.read(preferencesProvider).setBool(PreferenceKeys.demoData, on);
       state = on;
-      AppLogger.info(LogFlow.settings, 'demo/switch', <String, Object?>{'on': on});
+      AppLogger.special(LogFlow.settings, 'demo/switch', 'sample data switched on or off', <String, Object?>{'on': on});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.settings, 'demo/switch', error, stackTrace, <String, Object?>{'on': on});
+      AppLogger.error(LogFlow.settings, 'demo/switch', 'could not switch sample data', error, stackTrace, <String, Object?>{'on': on});
       rethrow;
     }
   }

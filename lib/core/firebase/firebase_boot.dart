@@ -21,14 +21,14 @@ final class FirebaseBoot {
       await FirebaseAppCheck.instance.activate(
         providerApple: kDebugMode ? const AppleDebugProvider() : const AppleAppAttestWithDeviceCheckFallbackProvider(),
       );
-      AppLogger.info(LogFlow.startup, 'firebase/start', <String, Object?>{'apps': Firebase.apps.length, 'appCheckDebug': kDebugMode});
+      AppLogger.info(LogFlow.startup, 'firebase/start', 'Firebase started', <String, Object?>{'apps': Firebase.apps.length, 'appCheckDebug': kDebugMode});
 
       return true;
     } catch (error, stackTrace) {
       if (_isMissingConfig(error)) {
-        AppLogger.info(LogFlow.startup, 'firebase/skip', <String, Object?>{'reason': 'no config file in this build'});
+        AppLogger.special(LogFlow.startup, 'firebase/skip', 'this build has no Firebase config file, cloud features stay off');
       } else {
-        AppLogger.error(LogFlow.startup, 'firebase/start', error, stackTrace);
+        AppLogger.error(LogFlow.startup, 'firebase/start', 'could not start Firebase', error, stackTrace);
       }
 
       return false;

@@ -45,6 +45,8 @@ Logic tests sit next to their feature under `test/features/`; widget tests that 
 
 Offline first: the app always reads and writes an on-device SQLite database (drift). Signing in with Google or Apple is optional and adds a cloud copy that syncs every 6 hours and on **Sync now** (docs/PLAN.md §2.3); it needs the flavor's `GoogleService-Info.plist` in `env_assets/<flavor>/`, which `make env-<flavor>` installs and the iOS build bundles; without it the app runs phone-only. There is no backup file (removed 2026-12-22): the app is local first, and signing in to sync is the way to keep a copy off the phone.
 
+The shared design system is the `packages/flutter-system-design-kit` submodule, one package per generation. It is checked out only: `pubspec.yaml` depends on none of its packages yet.
+
 ## Commands (script-tools)
 
 The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). The root `Makefile` gives them short names; `make` lists them. Settings are in `script-tools.properties`: Penny has two flavors, `dev` and `prod`, which ship the same bundle id.

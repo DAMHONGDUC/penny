@@ -29,10 +29,10 @@ final class LocalMerchantRepository implements MerchantRepository {
               updatedAt: DateTime.now(),
             ),
           );
-      AppLogger.info(LogFlow.qr, 'payee/remember', <String, Object?>{'merchant': merchantKey, 'category': categoryId});
+      AppLogger.info(LogFlow.qr, 'payee/remember', 'category remembered for this payee', <String, Object?>{'merchant': merchantKey, 'category': categoryId});
     } catch (error, stackTrace) {
       // A lost suggestion is not worth failing the payment over.
-      AppLogger.error(LogFlow.qr, 'payee/remember', error, stackTrace, <String, Object?>{'merchant': merchantKey});
+      AppLogger.error(LogFlow.qr, 'payee/remember', 'could not remember the category for this payee', error, stackTrace, <String, Object?>{'merchant': merchantKey});
     }
   }
 }

@@ -4714,6 +4714,60 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bấm nút quay lại để lưu. Lần trả tiền tiếp theo, Penny sẽ tự mở.'**
   String get applePayNewStep5;
+
+  /// Row and sheet title: where a transaction was made
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí'**
+  String get detailPlace;
+
+  /// Location row value when there is none
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get placeNone;
+
+  /// Placeholder of the location field
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên quán, địa chỉ'**
+  String get placeHint;
+
+  /// Button in the location sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng vị trí hiện tại'**
+  String get placeUseCurrent;
+
+  /// The location button while it works
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang lấy vị trí'**
+  String get placeLocating;
+
+  /// Button in the location sheet when the place has coordinates
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ'**
+  String get placeOpenMap;
+
+  /// Notice when the phone gives no location
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lấy được vị trí. Bạn có thể nhập tên địa điểm.'**
+  String get placeFailed;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí'**
+  String get permissionLocation;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionLocationWhy;
 }
 
 class _AppLocalizationsDelegate

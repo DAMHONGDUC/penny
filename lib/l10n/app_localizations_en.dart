@@ -2526,4 +2526,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get applePayNewStep5 =>
       'Tap the back button to save. Next time you pay, Penny opens by itself.';
+
+  @override
+  String get detailPlace => 'Location';
+
+  @override
+  String get placeNone => 'None';
+
+  @override
+  String get placeHint => 'Shop name, address';
+
+  @override
+  String get placeUseCurrent => 'Use current location';
+
+  @override
+  String get placeLocating => 'Getting your location';
+
+  @override
+  String get placeOpenMap => 'Open in Maps';
+
+  @override
+  String get placeFailed =>
+      'Could not get your location. You can type the place instead.';
+
+  @override
+  String get permissionLocation => 'Location';
+
+  @override
+  String get permissionLocationWhy =>
+      'Penny needs your location to record where you spent when you tap Use current location. You turned this off, so only Settings can turn it back on.';
 }

@@ -769,5 +769,14 @@
   "applePayNewStep2": "Choose Automation, scroll down and choose Wallet.",
   "applePayNewStep3": "In the search field at the bottom, search for Penny and choose Ghi vào Penny.",
   "applePayNewStep4": "Tap the Số tiền field, tap Select Variable, choose Transaction, tap Transaction again and choose Amount. Do the same for the Nơi mua field and choose Merchant.",
-  "applePayNewStep5": "Tap the back button to save. Next time you pay, Penny opens by itself."
+  "applePayNewStep5": "Tap the back button to save. Next time you pay, Penny opens by itself.",
+  "detailPlace": "Location",
+  "placeNone": "None",
+  "placeHint": "Shop name, address",
+  "placeUseCurrent": "Use current location",
+  "placeLocating": "Getting your location",
+  "placeOpenMap": "Open in Maps",
+  "placeFailed": "Could not get your location. You can type the place instead.",
+  "permissionLocation": "Location",
+  "permissionLocationWhy": "Penny needs your location to record where you spent when you tap Use current location. You turned this off, so only Settings can turn it back on."
 }

@@ -2517,4 +2517,33 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get applePayNewStep5 =>
       'Bấm nút quay lại để lưu. Lần trả tiền tiếp theo, Penny sẽ tự mở.';
+
+  @override
+  String get detailPlace => 'Vị trí';
+
+  @override
+  String get placeNone => 'Không có';
+
+  @override
+  String get placeHint => 'Tên quán, địa chỉ';
+
+  @override
+  String get placeUseCurrent => 'Dùng vị trí hiện tại';
+
+  @override
+  String get placeLocating => 'Đang lấy vị trí';
+
+  @override
+  String get placeOpenMap => 'Mở bản đồ';
+
+  @override
+  String get placeFailed =>
+      'Chưa lấy được vị trí. Bạn có thể nhập tên địa điểm.';
+
+  @override
+  String get permissionLocation => 'Vị trí';
+
+  @override
+  String get permissionLocationWhy =>
+      'Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
 }

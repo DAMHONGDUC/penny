@@ -43,7 +43,7 @@ final class InboxNotes {
       );
     } catch (error, stackTrace) {
       // The transaction is saved already; a missed line in the list must not undo that.
-      AppLogger.error(LogFlow.notifications, 'inbox note failed', error, stackTrace, <String, Object?>{'transaction': record.id});
+      AppLogger.error(LogFlow.notifications, 'inbox/note', error, stackTrace, <String, Object?>{'transaction': record.id});
     }
   }
 }

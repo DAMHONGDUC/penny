@@ -80,10 +80,10 @@ class _ApplePayScreenState extends State<ApplePayScreen> {
     try {
       final bool opened = await launchUrl(ApplePayScreen.newAutomation, mode: LaunchMode.externalApplication);
 
-      AppLogger.info(LogFlow.settings, 'apple pay new automation', <String, Object?>{'opened': opened});
+      AppLogger.info(LogFlow.settings, 'applePay/newAutomation', <String, Object?>{'opened': opened});
       if (!opened && mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     } catch (error, stack) {
-      AppLogger.error(LogFlow.settings, 'apple pay new automation failed', error, stack);
+      AppLogger.error(LogFlow.settings, 'applePay/newAutomation', error, stack);
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     }
   }

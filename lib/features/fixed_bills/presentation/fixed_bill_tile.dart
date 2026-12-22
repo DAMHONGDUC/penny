@@ -2,11 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/date_formats.dart';
-import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/widgets/app_primitives.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_notify_badge.dart';
 import '../../../core/widgets/app_status_pill.dart';
@@ -18,10 +16,10 @@ import '../../transactions/providers.dart';
 import '../domain/reminder_planner.dart';
 import '../domain/saved_qr.dart';
 
-/// One recurring item: icon and name; its source's mark with the due date beside it; a status pill on its own line, always;
-/// the amount at the end when it is known. While [editing] the row is for moving: no tap, a drag handle at the end.
+/// One recurring item in two lines beside its icon: name and amount (when it is known), then its source's mark with the
+/// due date and a status pill, always.
 class FixedBillTile extends ConsumerWidget {
-  const FixedBillTile({super.key, required this.bill, required this.onTap, this.editing = false});
+  const FixedBillTile({super.key, required this.bill, required this.onTap});
 
   /// "Paid this period", "Due 05/01" or "Overdue since 05/01", in the bill's own words; null when it has no deadline.
   static String? status(AppLocalizations l10n, SavedQr bill, DateTime now) {
@@ -35,7 +33,6 @@ class FixedBillTile extends ConsumerWidget {
 
   final SavedQr bill;
   final VoidCallback onTap;
-  final bool editing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,7 +54,7 @@ class FixedBillTile extends ConsumerWidget {
     final String? dueText = due == null ? null : l10n.fixedBillDueIn(AppDateFormats.dayShort.format(due));
 
     return InkWell(
-      onTap: editing ? null : onTap,
+      onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
         child: Row(
@@ -75,43 +72,38 @@ class FixedBillTile extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(bill.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette)),
-                  if (hasWallet || dueText != null) ...<Widget>[
-                    SizedBox(height: AppSpacing.h4),
-                    // The source by its mark only; its name is on the detail screen.
-                    Row(
-                      children: <Widget>[
-                        if (hasWallet) WalletMark(walletId: bill.walletId, size: AppSpacing.walletMarkSmall),
-                        if (hasWallet && dueText != null) SizedBox(width: AppSpacing.w8),
-                        if (dueText != null)
-                          Flexible(
-                            child: Text(
-                              dueText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular),
-                            ),
-                          ),
+                  Row(
+                    children: <Widget>[
+                      Expanded(child: Text(bill.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(palette))),
+                      if (amount != null) ...<Widget>[
+                        SizedBox(width: AppSpacing.w12),
+                        Text(
+                          '${MoneyUtils.format(amount)}${l10n.currencySuffix}',
+                          style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: bill.isIncome, fixedBill: true)),
+                        ),
                       ],
-                    ),
-                  ],
-                  // The status on a line of its own, always shown.
+                    ],
+                  ),
                   SizedBox(height: AppSpacing.h4),
-                  AppStatusPill(label: statusText, kind: statusKind),
+                  Row(
+                    children: <Widget>[
+                      // The source by its mark only; its name is on the detail screen.
+                      if (hasWallet) ...<Widget>[WalletMark(walletId: bill.walletId, size: AppSpacing.walletMarkSmall), SizedBox(width: AppSpacing.w8)],
+                      Expanded(
+                        child: Text(
+                          dueText ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.w8),
+                      AppStatusPill(label: statusText, kind: statusKind),
+                    ],
+                  ),
                 ],
               ),
             ),
-            if (amount != null) ...<Widget>[
-              SizedBox(width: AppSpacing.w12),
-              Text(
-                '${MoneyUtils.format(amount)}${l10n.currencySuffix}',
-                style: AppTypography.amount(palette).copyWith(color: palette.amountColor(income: bill.isIncome, fixedBill: true)),
-              ),
-            ],
-            if (editing) ...<Widget>[
-              SizedBox(width: AppSpacing.w12),
-              Semantics(label: l10n.walletsDragHandle, child: AppIcon(AppIcons.drag, color: palette.muted)),
-            ],
           ],
         ),
       ),

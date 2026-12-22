@@ -579,7 +579,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
       await AppMotion.success();
       if (mounted) AppNotice(message: bill.isIncome ? l10n.fixedUndoneReceived : l10n.fixedUndonePaid).show(context);
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'payment/undo', error, stackTrace, <String, Object?>{'id': bill.id, 'period': bill.lastPaidPeriod});
+      AppLogger.error(LogFlow.fixedBills, 'payment/undo', 'could not undo the payment', error, stackTrace, <String, Object?>{'id': bill.id, 'period': bill.lastPaidPeriod});
       await AppMotion.failure();
       if (mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     } finally {
@@ -623,7 +623,7 @@ class _FixedBillDetailScreenState extends ConsumerState<FixedBillDetailScreen> {
       AppNotice(message: bill.isIncome ? l10n.fixedMarkedReceived : l10n.fixedMarkedSpent, kind: AppNoticeKind.success).show(context);
       context.pop();
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.fixedBills, 'payment/recordPeriod', error, stackTrace, <String, Object?>{'id': bill.id, 'kind': bill.kind.name});
+      AppLogger.error(LogFlow.fixedBills, 'payment/recordPeriod', 'could not record the payment of the period', error, stackTrace, <String, Object?>{'id': bill.id, 'kind': bill.kind.name});
       if (!mounted) return;
       setState(() => _saving = false);
       AppNotice(message: l10n.addSaveFailed, kind: AppNoticeKind.error).show(context);

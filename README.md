@@ -45,7 +45,7 @@ Logic tests sit next to their feature under `test/features/`; widget tests that 
 
 Offline first: the app always reads and writes an on-device SQLite database (drift). Signing in with Google or Apple is optional and adds a cloud copy that syncs every 6 hours and on **Sync now** (docs/PLAN.md §2.3); it needs the flavor's `GoogleService-Info.plist` in `env_assets/<flavor>/`, which `make env-<flavor>` installs and the iOS build bundles; without it the app runs phone-only. There is no backup file (removed 2026-12-22): the app is local first, and signing in to sync is the way to keep a copy off the phone.
 
-The shared design system is the `packages/flutter-system-design-kit` submodule, one package per generation. It is checked out only: `pubspec.yaml` depends on none of its packages yet.
+The shared design system is the `packages/flutter-system-design-kit` submodule, one package per generation. Penny renders **v6** (`system_design_v6`), made from its own shared widgets, and no other generation. The `App…` names in `lib/core/widgets/` and `lib/core/theme/` are typedefs of the kit's `Sd…V6` classes, or thin wrappers that add the app's strings and router; the colours stay in `AppPalette`, which extends `SdThemeV6`. A change to how a shared widget looks or behaves is made in the kit. What knows money, dates or Riverpod (amount input, day header, calendar, wheel picker, reorder list, refresh) stays in the app.
 
 ## Commands (script-tools)
 

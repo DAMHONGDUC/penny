@@ -96,18 +96,12 @@ void main() {
     await app.open(tester, AppRoutes.categories);
     expect(find.text('ĐÃ ẨN'), findsNothing);
 
-    // Edit mode wiggles without end, so frames are pumped for a while rather than settled.
-    await tester.tap(find.text('Sửa'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.bySemanticsLabel('Ẩn').first);
-    for (int i = 0; i < 5; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('ĐÃ ẨN'), findsOneWidget);
-
-    await tester.tap(find.text('Xong'));
+    // A tile's own actions hide it.
+    await tester.tap(find.bySemanticsLabel('Ăn uống'));
     await TestApp.settle(tester);
+    await tester.tap(find.text('Ẩn').hitTestable());
+    await TestApp.settle(tester);
+    expect(find.text('ĐÃ ẨN'), findsOneWidget);
     await app.close(tester);
   });
 

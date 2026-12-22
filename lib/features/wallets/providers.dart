@@ -27,9 +27,9 @@ final class DefaultWalletController extends Notifier<String?> {
           : await ref.read(preferencesProvider).setString(PreferenceKeys.defaultWallet, id);
 
       state = id;
-      AppLogger.info(LogFlow.wallets, 'default/choose', <String, Object?>{'id': id, 'saved': saved});
+      AppLogger.info(LogFlow.wallets, 'default/choose', 'default wallet chosen', <String, Object?>{'id': id, 'saved': saved});
     } catch (error, stackTrace) {
-      AppLogger.error(LogFlow.wallets, 'default/choose', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.wallets, 'default/choose', 'could not save the default wallet', error, stackTrace, <String, Object?>{'id': id});
       rethrow;
     }
   }
@@ -47,10 +47,10 @@ final class LastWalletController extends Notifier<String?> {
     state = id;
     try {
       final bool saved = await ref.read(preferencesProvider).setString(PreferenceKeys.lastWallet, id);
-      AppLogger.info(LogFlow.wallets, 'last/remember', <String, Object?>{'id': id, 'saved': saved});
+      AppLogger.info(LogFlow.wallets, 'last/remember', 'last used wallet remembered', <String, Object?>{'id': id, 'saved': saved});
     } catch (error, stackTrace) {
       // Kept for this run; the next launch starts on the default again.
-      AppLogger.error(LogFlow.wallets, 'last/remember', error, stackTrace, <String, Object?>{'id': id});
+      AppLogger.error(LogFlow.wallets, 'last/remember', 'could not save the last used wallet', error, stackTrace, <String, Object?>{'id': id});
     }
   }
 }

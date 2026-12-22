@@ -403,6 +403,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Penny needs the camera to scan. Turn it on in the phone\'s Settings.';
 
   @override
+  String get scanCameraFailed =>
+      'The camera did not open. You can pick a QR code from a photo instead.';
+
+  @override
   String get qrOneTime =>
       'This code is for one payment only, so it cannot be a fixed expense';
 

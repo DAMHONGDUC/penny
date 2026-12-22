@@ -404,6 +404,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.';
 
   @override
+  String get scanCameraFailed =>
+      'Không mở được camera. Bạn có thể chọn mã QR từ ảnh.';
+
+  @override
   String get qrOneTime =>
       'Mã này chỉ dùng cho một lần thanh toán nên không lưu làm khoản chi cố định được';
 

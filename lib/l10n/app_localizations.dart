@@ -833,6 +833,12 @@ abstract class AppLocalizations {
   /// **'Penny cần quyền camera để quét mã. Bật trong Cài đặt của máy.'**
   String get scanCameraDenied;
 
+  /// The camera did not start for a reason other than its permission
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được camera. Bạn có thể chọn mã QR từ ảnh.'**
+  String get scanCameraFailed;
+
   /// One-time QR refused for a fixed bill
   ///
   /// In vi, this message translates to:

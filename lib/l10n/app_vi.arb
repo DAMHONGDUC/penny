@@ -532,6 +532,10 @@
   "@scanCameraDenied": {
     "description": "Camera permission denied"
   },
+  "scanCameraFailed": "Không mở được camera. Bạn có thể chọn mã QR từ ảnh.",
+  "@scanCameraFailed": {
+    "description": "The camera did not start for a reason other than its permission"
+  },
   "qrOneTime": "Mã này chỉ dùng cho một lần thanh toán nên không lưu làm khoản chi cố định được",
   "@qrOneTime": {
     "description": "One-time QR refused for a fixed bill"

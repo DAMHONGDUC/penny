@@ -123,6 +123,7 @@
   "scanFromPhoto": "From photo",
   "scanNoCode": "No QR code in that picture",
   "scanCameraDenied": "Penny needs the camera to scan. Turn it on in the phone's Settings.",
+  "scanCameraFailed": "The camera did not open. You can pick a QR code from a photo instead.",
   "qrOneTime": "This code is for one payment only, so it cannot be a fixed expense",
   "fixedBillsTitle": "Recurring",
   "fixedBillsEmpty": "Save rent, power or water to pay fast each period",

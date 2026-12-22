@@ -67,5 +67,14 @@ void main() {
     expect(BankDirectory.deeplink('vcb').toString(), 'vietcombankmobile://');
     expect(BankDirectory.deeplink('momo').toString(), 'momo://');
     expect(BankDirectory.deeplink('cash'), isNull);
+
+    // MoMo takes the whole code in its link and must read back exactly what was scanned; the others just open.
+    const String code = '00020101 5913CA PHE A&B+C#1=x';
+    final Uri momo = BankDirectory.deeplink('momo', code: code)!;
+
+    expect(momo.toString(), startsWith('momo://?action=shareExtension&code='));
+    expect(momo.queryParameters, <String, String>{'action': 'shareExtension', 'code': code});
+    expect(momo.toString(), isNot(contains('+')));
+    expect(BankDirectory.deeplink('vcb', code: code).toString(), 'vietcombankmobile://');
   });
 }

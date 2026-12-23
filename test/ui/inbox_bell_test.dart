@@ -28,12 +28,17 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Thông báo, 2 chưa đọc'));
     await TestApp.settle(tester);
-    expect(find.text('Chờ bạn xác nhận: Cà phê'), findsOneWidget);
+    // The transaction's name leads; what happened to it sits under it with the time.
+    expect(find.text('Cà phê'), findsOneWidget);
+    expect(find.textContaining('Chờ bạn xác nhận · '), findsOneWidget);
+    expect(find.text('Đã nhận: Lương'), findsOneWidget);
+    expect(find.textContaining('Ngân sách ngày · '), findsOneWidget);
+    expect(find.text('2 chưa đọc'), findsOneWidget);
     expect(find.text('−45.000đ'), findsOneWidget);
     expect(find.text('+9.000.000đ'), findsOneWidget);
     expect(find.text('Hôm nay'), findsOneWidget);
 
-    await tester.tap(find.text('Chờ bạn xác nhận: Cà phê'));
+    await tester.tap(find.text('Cà phê'));
     await TestApp.settle(tester);
     expect(find.text('Cần xác nhận'), findsOneWidget);
 

@@ -9,6 +9,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
@@ -19,7 +20,7 @@ import '../../../l10n/app_localizations.dart';
 import '../domain/inbox_entry.dart';
 import '../providers.dart';
 
-/// Every notice the app raised, newest first and grouped by day. An unread one is tinted and dotted; a tap marks it
+/// Every notice the app raised, newest first and grouped by day. An unread one is bold and dotted; a tap marks it
 /// read and opens what it is about.
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -43,7 +44,15 @@ class NotificationsScreen extends ConsumerWidget {
                 children: <Widget>[
                   AppRoundButton(icon: AppIcons.back, label: l10n.commonBack, onTap: () => context.pop()),
                   SizedBox(width: AppSpacing.w8),
-                  Expanded(child: Text(l10n.notifTitle, style: AppTypography.title(palette))),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(l10n.notifTitle, style: AppTypography.title(palette)),
+                        if (unread > 0) Text(l10n.notifUnreadCount(unread), style: AppTypography.caption(palette)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -51,21 +60,30 @@ class NotificationsScreen extends ConsumerWidget {
               child: entries.isEmpty
                   ? AppEmptyState(kind: AppEmptyKind.page, icon: AppIcons.bell, title: l10n.notifEmpty)
                   : ListView.builder(
-                      // No side gutter: the day bands span the width; the entries pad themselves.
+                      // No side gutter: the day bands and the rows' press ink span the width; both pad themselves.
                       padding: EdgeInsets.fromLTRB(0, AppSpacing.h8, 0, AppSpacing.h24),
                       itemCount: rows.length,
                       itemBuilder: (BuildContext _, int index) {
                         final Object row = rows[index];
 
-                        return row is InboxEntry
-                            ? Padding(
-                                padding: EdgeInsets.fromLTRB(AppSpacing.gutter, 0, AppSpacing.gutter, AppSpacing.listItemGap),
-                                child: _EntryTile(entry: row),
-                              )
-                            : Padding(
-                                padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.h12, bottom: AppSpacing.h8),
-                                child: AppDayHeader(day: row as DateTime),
-                              );
+                        if (row is! InboxEntry) {
+                          return Padding(
+                            padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.h12, bottom: AppSpacing.h4),
+                            child: AppDayHeader(day: row as DateTime),
+                          );
+                        }
+
+                        return Column(
+                          children: <Widget>[
+                            // A short hairline under the text, never under the icon, parts the rows of one day.
+                            if (rows[index - 1] is InboxEntry)
+                              Padding(
+                                padding: EdgeInsets.only(right: AppSpacing.gutter),
+                                child: AppDivider(indent: AppSpacing.gutter + _EntryTile.textIndent),
+                              ),
+                            _EntryTile(entry: row),
+                          ],
+                        );
                       },
                     ),
             ),
@@ -105,80 +123,137 @@ class NotificationsScreen extends ConsumerWidget {
   }
 }
 
+/// One notice: its name or message over what happened and when, the amount closing the second line.
 class _EntryTile extends ConsumerWidget {
   const _EntryTile({required this.entry});
 
   final InboxEntry entry;
 
+  /// Where the row's text starts, past its icon: the divider between rows starts here.
+  static double get textIndent => AppSpacing.rowIcon + AppSpacing.w16;
+
+  static const int _maxLines = 2;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = context.palette;
-    final TextStyle text = entry.isRead ? AppTypography.body(palette) : AppTypography.bodyStrong(palette);
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final int? amount = entry.amount;
+    final String note = entry.event ?? _topic(l10n);
 
-    return AppCard(
-      radius: AppSpacing.r20,
-      color: entry.isRead ? palette.surface : palette.accentSoft,
-      onTap: () {
-        ref.read(inboxRepositoryProvider).markRead(entry.id, DateTime.now());
-        NoticeRouter.open(GoRouter.of(context), entry.payload);
-      },
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-        child: Row(
-          children: <Widget>[
-            Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                Container(
-                  width: AppSpacing.rowIcon,
-                  height: AppSpacing.rowIcon,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: palette.chip),
-                  child: Center(child: AppIcon(_icon(entry.kind), size: AppIconSize.small)),
-                ),
-                if (!entry.isRead)
-                  Positioned(
-                    right: -AppSpacing.w2,
-                    top: -AppSpacing.h2,
-                    child: Container(
-                      width: AppSpacing.w8 + AppSpacing.w2,
-                      height: AppSpacing.w8 + AppSpacing.w2,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: palette.danger, border: Border.all(color: palette.accentSoft, width: AppSpacing.h2 / 2)),
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () {
+          ref.read(inboxRepositoryProvider).markRead(entry.id, DateTime.now());
+          NoticeRouter.open(GoRouter.of(context), entry.payload);
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h12),
+          child: Row(
+            children: <Widget>[
+              _KindIcon(entry: entry),
+              SizedBox(width: textIndent - AppSpacing.rowIcon),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            entry.headline,
+                            style: entry.isRead ? AppTypography.body(palette) : AppTypography.bodyStrong(palette),
+                            maxLines: _maxLines,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (!entry.isRead) ...<Widget>[SizedBox(width: AppSpacing.w8), const _UnreadDot()],
+                      ],
                     ),
-                  ),
-              ],
-            ),
-            SizedBox(width: AppSpacing.w12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(entry.body, style: text),
-                  SizedBox(height: AppSpacing.h2),
-                  Text(AppDateFormats.time.format(entry.fireAt), style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular)),
-                ],
-              ),
-            ),
-            if (amount != null) ...<Widget>[
-              SizedBox(width: AppSpacing.w8),
-              Text(
-                '${MoneyUtils.signed(amount, isIncome: entry.flow == NoticeFlow.income)}${AppLocalizations.of(context).currencySuffix}',
-                style: AppTypography.amount(palette).copyWith(color: _amountColor(palette, entry.flow)),
+                    SizedBox(height: AppSpacing.h4),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            '$note · ${AppDateFormats.time.format(entry.fireAt)}',
+                            style: AppTypography.caption(palette).copyWith(fontFeatures: AppTypography.tabular),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (amount != null) ...<Widget>[
+                          SizedBox(width: AppSpacing.w8),
+                          Text(
+                            '${MoneyUtils.signed(amount, isIncome: entry.flow == NoticeFlow.income)}${l10n.currencySuffix}',
+                            style: AppTypography.amount(palette).copyWith(
+                              color: palette.amountColor(income: entry.flow == NoticeFlow.income, fixedBill: entry.flow == NoticeFlow.fixedBill),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  static IconData _icon(String kind) => switch (kind) {
-        NoticePayload.bill => AppIcons.fixedBill,
-        NoticePayload.budget => AppIcons.budget,
-        NoticePayload.savings => AppIcons.cash,
-        NoticePayload.pending => AppIcons.pending,
-        _ => AppIcons.receipt,
+  /// What a notice that names no transaction is about.
+  String _topic(AppLocalizations l10n) => switch (entry.kind) {
+        NoticePayload.bill => l10n.fixedBillsTitle,
+        NoticePayload.budget => l10n.budgetTitle,
+        NoticePayload.savings => l10n.savingsHome,
+        _ => l10n.notifTitle,
       };
+}
 
-  static Color _amountColor(AppPalette palette, NoticeFlow flow) => palette.amountColor(income: flow == NoticeFlow.income, fixedBill: flow == NoticeFlow.fixedBill);
+/// The notice's kind as an icon on a faint wash of its own colour, so kinds tell apart at a glance.
+class _KindIcon extends StatelessWidget {
+  const _KindIcon({required this.entry});
+
+  /// Stronger than a card's wash: the circle is small and sits straight on the page.
+  static const double _washOpacity = 0.14;
+
+  final InboxEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final bool income = entry.flow == NoticeFlow.income;
+    final (IconData icon, Color tone) = switch (entry.kind) {
+      NoticePayload.bill => (AppIcons.fixedBill, income ? palette.income : palette.fixedBill),
+      NoticePayload.budget => (AppIcons.budget, palette.primary),
+      NoticePayload.savings => (AppIcons.forCategory('savings'), palette.categoryColor('savings')),
+      NoticePayload.pending => (AppIcons.pending, palette.categoryColors[CategoryTones.blue]),
+      _ => income ? (AppIcons.down, palette.income) : (AppIcons.up, palette.expense),
+    };
+
+    return Container(
+      width: AppSpacing.rowIcon,
+      height: AppSpacing.rowIcon,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: tone.withValues(alpha: _washOpacity)),
+      child: Center(child: AppIcon(icon, size: AppIconSize.small, color: tone)),
+    );
+  }
+}
+
+class _UnreadDot extends StatelessWidget {
+  const _UnreadDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppLocalizations.of(context).notifUnread,
+      child: Container(
+        width: AppSpacing.w8,
+        height: AppSpacing.w8,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: context.palette.primary),
+      ),
+    );
+  }
 }

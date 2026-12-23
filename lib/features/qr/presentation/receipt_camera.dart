@@ -7,6 +7,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/temp_files.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -62,7 +63,11 @@ class ReceiptCameraState extends State<ReceiptCamera> {
     try {
       final XFile shot = await controller.takePicture();
 
-      return await shot.readAsBytes();
+      final Uint8List photo = await shot.readAsBytes();
+
+      await TempFiles.delete(shot.path);
+
+      return photo;
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.bills, 'receiptCamera/take', 'could not take the receipt photo', error, stackTrace, <String, Object?>{'from': 'camera screen'});
 

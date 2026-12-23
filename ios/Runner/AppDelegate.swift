@@ -228,13 +228,14 @@ enum TextChannel {
     let channel = FlutterMethodChannel(name: "penny/text", binaryMessenger: messenger)
 
     channel.setMethodCallHandler { call, result in
-      guard call.method == "read", let path = call.arguments as? String,
+      guard ["read", "readRows"].contains(call.method), let path = call.arguments as? String,
             let image = UIImage(contentsOfFile: path)?.cgImage else {
         result(FlutterError(code: "text", message: "no image", details: nil))
         return
       }
       let request = VNRecognizeTextRequest { request, error in
-        let lines = (request.results as? [VNRecognizedTextObservation])?.compactMap { $0.topCandidates(1).first?.string } ?? []
+        let found = (request.results as? [VNRecognizedTextObservation]) ?? []
+        let lines = call.method == "readRows" ? rows(of: found) : found.compactMap { $0.topCandidates(1).first?.string }
 
         DispatchQueue.main.async {
           if let error {
@@ -255,6 +256,24 @@ enum TextChannel {
           DispatchQueue.main.async { result(FlutterError(code: "text", message: error.localizedDescription, details: nil)) }
         }
       }
+    }
+  }
+
+  /// One line per printed row, left to right: Vision returns a bill's price column apart from its names.
+  private static func rows(of found: [VNRecognizedTextObservation]) -> [String] {
+    var rows = [[VNRecognizedTextObservation]]()
+
+    for text in found.sorted(by: { $0.boundingBox.midY > $1.boundingBox.midY }) {
+      if let first = rows.last?.first,
+         abs(first.boundingBox.midY - text.boundingBox.midY) < min(first.boundingBox.height, text.boundingBox.height) / 2 {
+        rows[rows.count - 1].append(text)
+      } else {
+        rows.append([text])
+      }
+    }
+
+    return rows.map { row in
+      row.sorted { $0.boundingBox.minX < $1.boundingBox.minX }.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "  ")
     }
   }
 }

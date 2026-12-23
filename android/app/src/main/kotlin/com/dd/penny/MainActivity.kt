@@ -12,6 +12,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         PennyWidgetChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        PennyPhotosChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         PennySoundChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         voice.register(flutterEngine.dartExecutor.binaryMessenger)
         location.register(flutterEngine.dartExecutor.binaryMessenger)

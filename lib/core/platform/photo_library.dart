@@ -14,7 +14,7 @@ enum PhotoSaveResult {
   denied,
 }
 
-/// Saves pictures to the photo library through a small Photos-framework channel (PLAN.md §2.6); iOS only for now.
+/// Saves pictures to the photo library through the small `penny/photos` channel (PLAN.md §2.6); on Android, always the "Penny" folder of the gallery.
 abstract final class PhotoLibrary {
   static const MethodChannel _channel = MethodChannel('penny/photos');
 

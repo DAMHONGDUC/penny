@@ -2,6 +2,8 @@
 final class AppRoutes {
   static const String welcome = '/welcome';
   static const String lock = '/lock';
+  /// Where a tap on the home screen widget itself leads (`penny://app/`); goes on to [home].
+  static const String root = '/';
   static const String home = '/home';
   static const String signIn = '/sign-in';
   static const String account = '/account';

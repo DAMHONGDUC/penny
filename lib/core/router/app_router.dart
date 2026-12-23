@@ -60,7 +60,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     refreshListenable: gateChanged,
     redirect: (BuildContext _, GoRouterState state) => AppRouter.redirect(
       location: state.matchedLocation,
-      target: state.uri.toString(),
+      target: AppRouter.inApp(state.uri),
       next: state.uri.queryParameters[AppRoutes.nextParam],
       onboarded: ref.read(onboardedProvider),
       locked: ref.read(lockProvider).locked,
@@ -69,6 +69,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     routes: <RouteBase>[
       _ScreenRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) {
         return const OnboardingScreen();
+      GoRoute(path: AppRoutes.root, redirect: (BuildContext _, GoRouterState _) => AppRoutes.home),
       }),
       _ScreenRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) {
         return const LockScreen();
@@ -243,6 +244,9 @@ final class AppRouter {
     required bool locked,
     bool onboarded = true,
     String? target,
+  /// The in-app part of a link: `penny://app/scan?mode=x` is `/scan?mode=x`.
+  static String inApp(Uri uri) => uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+
     String? next,
   }) {
     if (!onboarded) return location == AppRoutes.welcome ? null : AppRoutes.welcome;

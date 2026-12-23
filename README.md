@@ -75,6 +75,17 @@ Back the folder up off the machine: without it nobody can update the app they ha
 
 The Android Play upload is still `android/fastlane`: `cd android && bundle exec fastlane internal`, with `PLAY_JSON_KEY` (path to a Play service-account JSON) and the release key above. fastlane is pinned in the root `Gemfile`.
 
+### Firebase on Android
+
+Sign-in, sync, Penny AI and error reports need these; without them the app still builds and keeps everything on the phone.
+
+| Where | What |
+|---|---|
+| Firebase project of the flavor | An Android app `com.dd.penny` with the SHA-1 and SHA-256 of the release key; its `google-services.json` goes in `env_assets/<flavor>/` |
+| Authentication => Apple | A Services ID, team, key id and private key: Android signs in with Apple on a web page |
+| App Check, both projects | The Android app on Play Integrity, with "PLAY_RECOGNIZED" off: the APK does not come from Google Play |
+| Gemini project | An Android app `com.dd.penny`; its key and app id are `AI_ANDROID_API_KEY` and `AI_ANDROID_APP_ID` in every flavor's `env.json` |
+
 ## Sample data
 
 Debug builds only: Settings → Data → **Sample data** switches every screen to a second database, `penny_demo`, filled with three months of spending, two fixed bills, a daily budget and one pending QR payment (`lib/features/demo/data/demo_seeder.dart`). The user's own database is never touched; turning the switch off goes back to it. Home shows a banner while it is on. A release build hides the switch and always opens the real database, even if a debug run left it on.

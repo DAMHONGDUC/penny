@@ -16,7 +16,7 @@ final class CategoryAdvisor {
 
   final TransactionRepository _repository;
 
-  /// Read at each question, as the user may agree or refuse at any time.
+  /// Read at each question, as the user may switch Gemini off at any time.
   final AiGateway? Function() _ai;
 
   /// Gemini's answers by title and names, kept until the app closes, so one title is asked once.

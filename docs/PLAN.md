@@ -431,7 +431,7 @@ title ──▶ CategoryAdvisor: history ▶ known words ▶ Gemini ▶ "Chưa r
 | Reading on the phone | `core/penny_text_thinking/`, one way in: `SpendingText` (`entries`, `mayHoldAmount`, `printedDate`) and `TextFold`. Behind it `AmountReader` (figures), `NumberWords` ("năm mươi nghìn", "5 chục", "triệu rưỡi", slang "củ", "lít", "xị"), `NotMoney` (phones, codes, years, percentages, measures), `DayReader`, `ClockReader`, `DayPart`, `PrintedDate`. No network, no AI, no feature types; the words it knows are in `VietnameseText`. Bill and receipt layouts stay in their features and use it |
 | Open source behind it | No package is added: none reads Vietnamese spending in Dart. The rules are rewritten in Dart after Duckling (BSD), chrono (MIT), NeMo text processing (Apache-2.0) and vietnormalizer (MIT); sample phrases are in `open_source_cases_test.dart`, licences in `assets/licenses/`, registered by `AppBootstrap.licenceAssets` |
 | Left unread on purpose | Foreign money (no rate), "tuần trước" alone (no exact day), a bare "ba mươi" (no unit), sums over the 999.999.999 cap |
-| Switches | `billScanProvider` (iOS) shows Bill mode; `billPhotosProvider` stays off, so no photo storage, no Bills screen, no album |
+| Switches | `billScanProvider` (iOS and Android) shows Bill mode; `billPhotosProvider` stays off, so no photo storage, no Bills screen, no album |
 
 **Gemini.** `firebase_ai`, Gemini Developer API, model `gemini-3.5-flash-lite`, structured JSON checked field by field in `AiAnswers`.
 
@@ -640,7 +640,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 - [ ] "Penny" album: prompt after the first bill, setting, iOS `.readWrite` / Android MediaStore, sha256 dedupe, add-only fallback
 - [x] `firebase_ai` structured output, category names of the month checked on return (§2.11)
 - [ ] Review/edit screen → save + upload image to Storage (local mode: app documents folder)
-- [x] Switch for Gemini in Settings, no consent sheet; on-device fallback on iOS (Apple Vision + `BillParser`, §2.11)
+- [x] Switch for Gemini in Settings, no consent sheet; on-device fallback (Apple Vision on iOS, ML Kit on Android, then `BillParser`, §2.11)
 - [ ] Per-minute rate limit + GCP budget alert
 - [ ] Motion §2.7 #11: still skeleton, status text steps, staggered rows
 

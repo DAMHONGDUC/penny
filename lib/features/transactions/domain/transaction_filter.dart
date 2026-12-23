@@ -1,4 +1,4 @@
-import '../../../core/constants/vietnamese_text.dart';
+import '../../../core/penny_text_thinking/penny_text_thinking.dart';
 import 'entities/transaction_record.dart';
 
 /// What the search screen narrows by; an empty field matches everything.
@@ -15,17 +15,10 @@ final class TransactionFilter {
   bool matches(TransactionRecord record) {
     if (walletId != null && record.walletId != walletId) return false;
     if (categoryId != null && record.categoryId != categoryId) return false;
-    final String needle = fold(query.trim());
+    final String needle = TextFold.fold(query.trim());
 
-    return needle.isEmpty || fold(record.note).contains(needle) || fold(record.title).contains(needle) || fold(record.categoryName).contains(needle);
+    return needle.isEmpty || TextFold.fold(record.note).contains(needle) || TextFold.fold(record.title).contains(needle) || TextFold.fold(record.categoryName).contains(needle);
   }
 
   List<TransactionRecord> apply(List<TransactionRecord> records) => records.where(matches).toList();
-
-  static final Map<String, String> _plain = <String, String>{
-    for (final MapEntry<String, String> entry in VietnameseText.accents.entries)
-      for (final String accented in entry.value.split('')) accented: entry.key,
-  };
-
-  static String fold(String text) => text.toLowerCase().split('').map((String c) => _plain[c] ?? c).join();
 }

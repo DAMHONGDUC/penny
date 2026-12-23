@@ -5,12 +5,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -114,7 +116,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
-      child: Scaffold(
+      // Dark in either theme, so its buttons and switch take the dark colours too.
+      child: Theme(data: AppTheme.dark(ref.watch(appStyleProvider)), child: Scaffold(
         backgroundColor: dark.background,
         body: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
@@ -205,7 +208,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             );
           },
         ),
-      ),
+      )),
     );
   }
 

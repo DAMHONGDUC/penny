@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/router/app_routes.dart';
@@ -45,7 +47,7 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('with bill photos off the camera screen only reads a QR', (WidgetTester tester) async {
+  testWidgets('with bill photos and bill reading off the camera screen only reads a QR', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, preferences: noCamera);
     await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
 
@@ -61,6 +63,22 @@ void main() {
 
     expect(find.byType(AppSegmented<ScanMode>), findsNothing);
     await TestApp.settle(tester);
+    await app.close(tester);
+  });
+
+  testWidgets('in the light theme the camera screen is dark, and the clock is readable again after it', (WidgetTester tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera, overrides: billsOn);
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.light);
+
+    await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.dark);
+    expect(Theme.of(tester.element(find.text('Từ ảnh'))).brightness, Brightness.dark);
+
+    await tester.tap(find.byTooltip('Đóng'));
+    await TestApp.settle(tester);
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.light);
     await app.close(tester);
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -97,8 +98,10 @@ class _PennyAppState extends ConsumerState<PennyApp> {
             GlobalCupertinoLocalizations.delegate,
           ],
           routerConfig: router,
-          builder: (BuildContext _, Widget? child) {
-            return ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: LogReminderSync(child: KeyboardDismiss(child: AppErrorBoundary(child: child ?? const SizedBox.shrink()))))));
+          builder: (BuildContext context, Widget? child) {
+            final Widget app = ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: LogReminderSync(child: KeyboardDismiss(child: AppErrorBoundary(child: child ?? const SizedBox.shrink()))))));
+
+            return AnnotatedRegion<SystemUiOverlayStyle>(value: AppTheme.statusBar(Theme.of(context).brightness), child: app);
           },
         );
       },

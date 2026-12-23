@@ -22,6 +22,7 @@ import '../../../core/widgets/app_option_sheet.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../ai/providers.dart';
 import '../../bills/providers.dart';
 import '../../demo/providers.dart';
 import '../../qr/providers.dart';
@@ -101,6 +102,24 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (ref.watch(aiBackendProvider) != null) ...<Widget>[
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.settingsAi,
+                    onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsAi, message: l10n.settingsAiInfo)).show<void>(context),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppInfoButton(title: l10n.settingsAi, message: l10n.settingsAiInfo),
+                        AppSwitch(
+                          value: ref.watch(aiEnabledProvider),
+                          semanticLabel: l10n.settingsAi,
+                          onChanged: ref.read(aiEnabledProvider.notifier).set,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 if (ref.watch(crashReportSwitchProvider) != null) ...<Widget>[
                   const AppDivider(),
                   AppRow(

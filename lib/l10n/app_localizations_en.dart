@@ -1246,6 +1246,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsCrashReports => 'Send error reports';
+
+  @override
+  String get settingsCrashReportsInfo =>
+      'On: when Penny hits an error, the phone sends a report to Google\'s Firebase Crashlytics to find the cause. It holds what failed and at which step, the steps just before it, the phone model and the app version.\n\nPenny sends no amounts, notes, payees or bill photos.\n\nOff (default): nothing is sent, and reports still waiting on the phone are deleted.';
+
+  @override
+  String get screenErrorTitle => 'This part could not open';
+
+  @override
+  String get screenErrorBody =>
+      'Penny hit an error while showing the screen. Try again.';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
   String get settingsOsBackup => 'Include in iPhone backup';
 
   @override

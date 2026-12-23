@@ -1241,6 +1241,22 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get settingsCrashReports => 'Gửi báo lỗi';
+
+  @override
+  String get settingsCrashReportsInfo =>
+      'Bật: khi Penny gặp lỗi, máy gửi báo lỗi về Firebase Crashlytics của Google để tìm nguyên nhân. Báo lỗi gồm lỗi gì, ở bước nào, các bước ngay trước đó, đời máy và phiên bản ứng dụng.\n\nPenny không gửi số tiền, ghi chú, người nhận hay ảnh hoá đơn.\n\nTắt (mặc định): không gửi gì, và xoá các báo lỗi còn chờ trên máy.';
+
+  @override
+  String get screenErrorTitle => 'Chưa mở được phần này';
+
+  @override
+  String get screenErrorBody => 'Penny gặp lỗi khi hiện màn hình. Hãy thử lại.';
+
+  @override
+  String get commonRetry => 'Thử lại';
+
+  @override
   String get settingsOsBackup => 'Đưa vào bản sao lưu iPhone';
 
   @override

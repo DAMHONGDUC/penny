@@ -2321,6 +2321,36 @@ abstract class AppLocalizations {
   /// **'Trang {page} trên {total}'**
   String onboardingPage(int page, int total);
 
+  /// Settings switch: send error reports to Firebase Crashlytics
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi báo lỗi'**
+  String get settingsCrashReports;
+
+  /// Sheet explaining what the error report switch sends
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật: khi Penny gặp lỗi, máy gửi báo lỗi về Firebase Crashlytics của Google để tìm nguyên nhân. Báo lỗi gồm lỗi gì, ở bước nào, các bước ngay trước đó, đời máy và phiên bản ứng dụng.\n\nPenny không gửi số tiền, ghi chú, người nhận hay ảnh hoá đơn.\n\nTắt (mặc định): không gửi gì, và xoá các báo lỗi còn chờ trên máy.'**
+  String get settingsCrashReportsInfo;
+
+  /// Title shown in place of a screen that failed to build
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa mở được phần này'**
+  String get screenErrorTitle;
+
+  /// Under screenErrorTitle: what happened and what to do
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny gặp lỗi khi hiện màn hình. Hãy thử lại.'**
+  String get screenErrorBody;
+
+  /// Button that tries the failed thing again
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get commonRetry;
+
   /// Settings switch: let iCloud/computer backups carry Penny's data
   ///
   /// In vi, this message translates to:

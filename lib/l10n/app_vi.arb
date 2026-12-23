@@ -1725,6 +1725,24 @@
       }
     }
   },
+  "settingsCrashReports": "Gửi báo lỗi",
+  "@settingsCrashReports": {
+    "description": "Settings switch: send error reports to Firebase Crashlytics"
+  },
+  "settingsCrashReportsInfo": "Bật: khi Penny gặp lỗi, máy gửi báo lỗi về Firebase Crashlytics của Google để tìm nguyên nhân. Báo lỗi gồm lỗi gì, ở bước nào, các bước ngay trước đó, đời máy và phiên bản ứng dụng.\n\nPenny không gửi số tiền, ghi chú, người nhận hay ảnh hoá đơn.\n\nTắt (mặc định): không gửi gì, và xoá các báo lỗi còn chờ trên máy.",
+  "@settingsCrashReportsInfo": {"description": "Sheet explaining what the error report switch sends"},
+  "screenErrorTitle": "Chưa mở được phần này",
+  "@screenErrorTitle": {
+    "description": "Title shown in place of a screen that failed to build"
+  },
+  "screenErrorBody": "Penny gặp lỗi khi hiện màn hình. Hãy thử lại.",
+  "@screenErrorBody": {
+    "description": "Under screenErrorTitle: what happened and what to do"
+  },
+  "commonRetry": "Thử lại",
+  "@commonRetry": {
+    "description": "Button that tries the failed thing again"
+  },
   "settingsOsBackup": "Đưa vào bản sao lưu iPhone",
   "settingsOsBackupInfo": "Bật: mỗi khi iPhone tự sao lưu (iCloud Backup trong Cài đặt iOS, hoặc sao lưu qua máy tính), dữ liệu Penny được chép kèm. Penny không tự tải gì lên.\n\nLấy lại: chỉ khi khôi phục cả iPhone, ví dụ lúc cài máy mới từ bản sao lưu đó.\n\nKhác đồng bộ: đồng bộ cần đăng nhập, chạy mỗi 6 giờ và dùng được trên nhiều máy.\n\nTắt (mặc định): dữ liệu chỉ nằm trên máy này, và trên đám mây nếu bạn đồng bộ.",
   "@settingsOsBackupInfo": {"description": "Sheet explaining what the iPhone backup switch does"},

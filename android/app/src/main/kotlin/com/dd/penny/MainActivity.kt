@@ -7,11 +7,13 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterFragmentActivity() {
     // Made with the activity: a permission launcher must be registered before the activity starts.
     private val location = PennyLocationChannel(this)
+    private val voice = PennyVoiceChannel(this)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         PennyWidgetChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         PennySoundChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        voice.register(flutterEngine.dartExecutor.binaryMessenger)
         location.register(flutterEngine.dartExecutor.binaryMessenger)
     }
 }

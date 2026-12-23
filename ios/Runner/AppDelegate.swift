@@ -48,6 +48,9 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyWidget") {
       WidgetChannel.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyVoice") {
+      VoiceChannel.register(with: registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyLocation") {
       LocationChannel.register(with: registrar.messenger())
     }
@@ -323,6 +326,147 @@ enum SoundChannel {
     sounds[asset] = id
 
     return id
+  }
+}
+
+/// Speech to text for the quick note: "listen" answers with the whole text once the user stops, "partial" goes out on the way.
+enum VoiceChannel {
+  private static var listener: VoiceListener?
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/voice", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "listen":
+        listener?.finish()
+        let next = VoiceListener(
+          onPartial: { channel.invokeMethod("partial", arguments: $0) },
+          onEnd: { text, error in
+            result(error.map { FlutterError(code: "voice", message: $0, details: nil) } ?? text)
+          }
+        )
+        listener = next
+        next.start(locale: Locale(identifier: call.arguments as? String ?? "vi-VN"))
+      case "stop":
+        listener?.stop()
+        result(nil)
+      case "cancel":
+        listener?.finish()
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+}
+
+/// One stretch of listening. It ends by itself after a silence, and the sound is never written to a file.
+final class VoiceListener {
+  /// Time to start talking, then the pause that ends a sentence, then how long the last words may take.
+  private static let firstWords: TimeInterval = 6
+  private static let pause: TimeInterval = 2
+  private static let lastWords: TimeInterval = 1.5
+
+  private let engine = AVAudioEngine()
+  private let request = SFSpeechAudioBufferRecognitionRequest()
+  private let onPartial: (String) -> Void
+  private let onEnd: (String, String?) -> Void
+  private var task: SFSpeechRecognitionTask?
+  private var recognizer: SFSpeechRecognizer?
+  private var timer: Timer?
+  private var background: NSObjectProtocol?
+  private var text = ""
+  private var ended = false
+  private var stopping = false
+
+  init(onPartial: @escaping (String) -> Void, onEnd: @escaping (String, String?) -> Void) {
+    self.onPartial = onPartial
+    self.onEnd = onEnd
+  }
+
+  func start(locale: Locale) {
+    guard let recognizer = SFSpeechRecognizer(locale: locale), recognizer.isAvailable else { return finish("recogniser not available") }
+    self.recognizer = recognizer
+    request.shouldReportPartialResults = true
+    request.taskHint = .dictation
+    // Kept on the phone wherever it can; else Apple's servers do it, as the permission text says.
+    request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
+    do {
+      let session = AVAudioSession.sharedInstance()
+
+      try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+      try session.setActive(true, options: .notifyOthersOnDeactivation)
+      let input = engine.inputNode
+      let format = input.outputFormat(forBus: 0)
+
+      // Tapping an input that is not there raises an exception Swift cannot catch.
+      guard format.sampleRate > 0, format.channelCount > 0 else { return finish("no microphone") }
+      input.installTap(onBus: 0, bufferSize: 1024, format: format) { [request] buffer, _ in request.append(buffer) }
+      engine.prepare()
+      try engine.start()
+    } catch {
+      return finish(error.localizedDescription)
+    }
+    task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+      DispatchQueue.main.async { self?.heard(result, error) }
+    }
+    background = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+      self?.finish()
+    }
+    wait(Self.firstWords) { $0.stop() }
+  }
+
+  /// Closes the microphone and waits a moment for the last words.
+  func stop() {
+    guard !ended, !stopping else { return }
+    stopping = true
+    closeMicrophone()
+    request.endAudio()
+    wait(Self.lastWords) { $0.finish() }
+  }
+
+  /// Ends now with what was heard so far; [problem] counts only when nothing was.
+  func finish(_ problem: String? = nil) {
+    guard !ended else { return }
+    ended = true
+    timer?.invalidate()
+    background.map(NotificationCenter.default.removeObserver)
+    closeMicrophone()
+    task?.cancel()
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    // Back to the default, so the notice sounds play as before.
+    try? AVAudioSession.sharedInstance().setCategory(.soloAmbient, mode: .default)
+    onEnd(text, text.isEmpty ? problem : nil)
+  }
+
+  private func heard(_ result: SFSpeechRecognitionResult?, _ error: Error?) {
+    guard !ended else { return }
+    if let result {
+      let heard = result.bestTranscription.formattedString
+
+      if !heard.isEmpty, heard != text {
+        text = heard
+        onPartial(heard)
+        if !stopping { wait(Self.pause) { $0.stop() } }
+      }
+      if result.isFinal { return finish() }
+    }
+    // Stopping without a word is reported as an error too, and is none.
+    if let error { finish(stopping ? nil : error.localizedDescription) }
+  }
+
+  private func closeMicrophone() {
+    guard engine.isRunning else { return }
+    engine.stop()
+    engine.inputNode.removeTap(onBus: 0)
+  }
+
+  private func wait(_ seconds: TimeInterval, then act: @escaping (VoiceListener) -> Void) {
+    timer?.invalidate()
+    timer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+      if let self { act(self) }
+    }
   }
 }
 

@@ -28,7 +28,9 @@ class PlaceValue extends StatelessWidget {
   final TransactionPlace? place;
 
   @override
-  Widget build(BuildContext context) => RowValue(place?.name ?? AppLocalizations.of(context).placeNone, placeholder: place == null);
+  Widget build(BuildContext context) {
+    return RowValue(place?.name ?? AppLocalizations.of(context).placeNone, placeholder: place == null);
+  }
 }
 
 /// Where a transaction was made: typed, or filled in from the phone's location when the user asks for it.

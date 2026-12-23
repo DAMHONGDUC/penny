@@ -174,11 +174,13 @@ class _Corner extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(shape: BoxShape.circle, color: context.palette.background),
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.h2 / 2),
-          child: AppIcon(icon, size: AppIconSize.small, color: colour, semanticLabel: label),
-        ),
-      );
+  Widget build(BuildContext context) {
+        return DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, color: context.palette.background),
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.h2 / 2),
+            child: AppIcon(icon, size: AppIconSize.small, color: colour, semanticLabel: label),
+          ),
+        );
+      }
 }

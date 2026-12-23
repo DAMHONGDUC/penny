@@ -125,19 +125,21 @@ class _EditableLine extends StatelessWidget {
   final bool showEditIcon;
 
   @override
-  Widget build(BuildContext context) => AppEditHighlight(
-    focusNode: focusNode,
-    controller: controller,
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-      child: Row(
-        children: <Widget>[
-          Expanded(child: child),
-          if (showEditIcon) ...<Widget>[SizedBox(width: AppSpacing.w8), const AppEditIcon()],
-        ],
+  Widget build(BuildContext context) {
+    return AppEditHighlight(
+      focusNode: focusNode,
+      controller: controller,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
+        child: Row(
+          children: <Widget>[
+            Expanded(child: child),
+            if (showEditIcon) ...<Widget>[SizedBox(width: AppSpacing.w8), const AppEditIcon()],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Card 2: the amount in display type, under [title]. Add shows the Chi / Thu switch above it ([onKindChanged]);
@@ -331,12 +333,14 @@ class TransactionInfoCard extends StatelessWidget {
   final List<Widget> rows;
 
   @override
-  Widget build(BuildContext context) => AppCardSection(
-    title: title,
-    child: Column(
-      children: <Widget>[
-        for (final (int index, Widget row) in rows.indexed) ...<Widget>[if (index > 0) const AppDivider(), row],
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    return AppCardSection(
+      title: title,
+      child: Column(
+        children: <Widget>[
+          for (final (int index, Widget row) in rows.indexed) ...<Widget>[if (index > 0) const AppDivider(), row],
+        ],
+      ),
+    );
+  }
 }

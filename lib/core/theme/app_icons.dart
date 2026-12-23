@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:system_design/system_design.dart';
 
+import 'app_style.dart';
+
 /// Every icon the app draws, and the sizes they come in.
 final class AppIcons {
   static const IconData back = Icons.chevron_left_rounded;
+  static const IconData backAndroid = Icons.arrow_back_rounded;
   static const IconData chevron = Icons.chevron_right_rounded;
   static const IconData chevronUp = Icons.expand_less_rounded;
   static const IconData chevronDown = Icons.expand_more_rounded;
   static const IconData close = Icons.close_rounded;
   static const IconData add = Icons.add_rounded;
   static const IconData home = Icons.home_outlined;
+  static const IconData homeOn = Icons.home_rounded;
   static const IconData stats = Icons.bar_chart_rounded;
   static const IconData list = Icons.format_list_bulleted_rounded;
   static const IconData filter = Icons.filter_list_rounded;
@@ -25,6 +29,7 @@ final class AppIcons {
   static const IconData settings = Icons.tune_rounded;
   static const IconData lock = Icons.lock_outline_rounded;
   static const IconData faceId = Icons.face_retouching_natural_outlined;
+  static const IconData fingerprint = Icons.fingerprint_rounded;
   static const IconData phone = Icons.smartphone_rounded;
   static const IconData cloud = Icons.cloud_outlined;
   static const IconData check = Icons.check_rounded;
@@ -50,6 +55,7 @@ final class AppIcons {
   static const IconData bellOff = Icons.notifications_off_rounded;
   static const IconData search = Icons.search_rounded;
   static const IconData export = Icons.ios_share_rounded;
+  static const IconData exportAndroid = Icons.share_outlined;
   static const IconData receipt = Icons.receipt_long_outlined;
 
   /// A payment of a fixed bill, beside its yellow amount.
@@ -210,6 +216,11 @@ final class AppIcons {
     'printer', 'kitchen', 'cleaning', 'gas', 'dentist', 'elder', 'toys', 'temple', 'stationery', 'language', 'theater', 'karaoke', 'swim',
     'yoga', 'football', 'fee', 'fine', 'store', 'overtime', 'commission', 'tip', 'teaching', 'video', 'copyright', 'prize',
   ];
+
+  /// The way back, the share mark and the unlock mark, each as the phone's own system draws it.
+  static IconData backFor(BuildContext context) => context.android ? backAndroid : back;
+  static IconData exportFor(BuildContext context) => context.android ? exportAndroid : export;
+  static IconData unlockFor(BuildContext context) => context.android ? fingerprint : faceId;
 
   static IconData forCategory(String key) => category[key] ?? category['other']!;
 

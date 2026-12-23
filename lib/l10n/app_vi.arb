@@ -3060,7 +3060,7 @@
   "quickNoteOpen": "Xem",
   "@quickNoteOpen": {"description": "Quick note: opens the saved transaction"},
   "quickNoteAiTag": "Penny AI",
-  "@quickNoteAiTag": {"description": "Quick note: small mark on a card Gemini read, and under the title while Gemini is on"},
+  "@quickNoteAiTag": {"description": "Quick note: small mark on a card Gemini read, and in the title's place while Gemini is on"},
   "scanBillReading": "Đang đọc hoá đơn…",
   "@scanBillReading": {"description": "Camera, Bill mode: while the bill is read"},
   "scanBillNothing": "Không đọc được hoá đơn. Bạn nhập tay nhé.",

@@ -16,7 +16,7 @@ import '../../transactions/domain/entities/add_prefill.dart';
 import '../domain/bill_parser.dart';
 import '../domain/bill_reading.dart';
 
-/// Reads a bill photo into a filled-in add form: Gemini when the user agreed, else the phone's own text recognition.
+/// Reads a bill photo into a filled-in add form: Gemini when it is on, else the phone's own text recognition.
 /// The photo is not kept: the one file made for the phone's reader is deleted whatever happens.
 final class BillReader {
   const BillReader({required this.advisor, required this.categories, required this.ai, required this.readText, this.temporary = getTemporaryDirectory});

@@ -6,6 +6,7 @@ import Flutter
 import LocalAuthentication
 import Photos
 import Security
+import Speech
 import UIKit
 import Vision
 import WidgetKit
@@ -106,9 +107,21 @@ enum PermissionsChannel {
       case .authorizedWhenInUse, .authorizedAlways: done("granted")
       default: done("denied")
       }
+    case "voice":
+      done(voiceStatus())
     default:
       done("granted")
     }
+  }
+
+  /// Speech needs two answers, the microphone's and the recogniser's: one refusal is enough to stop it.
+  private static func voiceStatus() -> String {
+    let microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+    let speech = SFSpeechRecognizer.authorizationStatus()
+
+    if [.denied, .restricted].contains(microphone) || [.denied, .restricted].contains(speech) { return "denied" }
+
+    return microphone == .authorized && speech == .authorized ? "granted" : "undetermined"
   }
 
   static func request(_ kind: String, done: @escaping (Bool) -> Void) {
@@ -119,6 +132,11 @@ enum PermissionsChannel {
       PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in done(status == .authorized || status == .limited) }
     case "location":
       LocationRequest.start { request in request.askPermission(done) }
+    case "voice":
+      AVCaptureDevice.requestAccess(for: .audio) { allowed in
+        guard allowed else { return done(false) }
+        SFSpeechRecognizer.requestAuthorization { status in done(status == .authorized) }
+      }
     default:
       done(false)
     }

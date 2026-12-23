@@ -69,6 +69,7 @@ class PermissionGuideSheet extends StatelessWidget {
       AppPermission.camera => (AppIcons.camera, l10n.permissionCamera, l10n.permissionCameraWhy),
       AppPermission.photos => (AppIcons.photo, l10n.permissionPhotos, l10n.permissionPhotosWhy),
       AppPermission.location => (AppIcons.place, l10n.permissionLocation, l10n.permissionLocationWhy),
+      AppPermission.voice => (AppIcons.mic, l10n.permissionVoice, l10n.permissionVoiceWhy),
     };
     final List<String> steps = <String>[l10n.permissionStepOpen, l10n.permissionStepPick(name), l10n.permissionStepTurnOn];
 

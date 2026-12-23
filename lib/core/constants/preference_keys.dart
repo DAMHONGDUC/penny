@@ -16,6 +16,9 @@ final class PreferenceKeys {
   static const String demoData = 'demo_data';
   static const String onboarded = 'onboarded';
   static const String osBackup = 'os_backup';
+
+  /// Whether error reports may go to Crashlytics; unset means no.
+  static const String crashReports = 'crash_reports';
   static const String billAlbum = 'bill_album';
 
   /// The source picked first when recording (Sources → a source → Default); unset means the first shown one.

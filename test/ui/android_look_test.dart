@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show NavigationBar;
 import 'package:penny/core/bootstrap/core_providers.dart';
+import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/theme/app_icons.dart';
 import 'package:penny/core/widgets/app_floating_button.dart';
 
@@ -47,6 +48,14 @@ void main() {
     expect(find.text('Lock with fingerprint or PIN'), findsOneWidget);
     expect(find.textContaining('iPhone'), findsNothing);
     expect(find.textContaining('Face ID'), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('a receipt picture can settle a pending payment', (WidgetTester tester) async {
+    final TestApp app = await pump(tester);
+
+    await app.open(tester, AppRoutes.pending);
+    expect(find.text('Match a receipt'), findsOneWidget);
     await app.close(tester);
   });
 

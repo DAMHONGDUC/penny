@@ -66,8 +66,7 @@ class PendingScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            // Android cannot read a receipt picture yet.
-            if (!context.android) AppBottomActions(
+            AppBottomActions(
               footer: l10n.pendingShareHint,
               actions: <Widget>[
                 AppButton(label: l10n.receiptFromPhoto, variant: AppButtonVariant.secondary, icon: AppIcons.photo, onPressed: () => ReceiptIntake.fromPhoto(context, ref)),

@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 
 import '../logging/app_logger.dart';
 
-/// On-device text recognition (Apple Vision through a channel); iOS only for now.
+/// On-device text recognition through a channel: Apple Vision on iOS, ML Kit on Android.
 abstract final class TextReader {
+  static final bool available = Platform.isIOS || Platform.isAndroid;
+
   static const MethodChannel _channel = MethodChannel('penny/text');
 
   /// The picture's text lines, top to bottom.

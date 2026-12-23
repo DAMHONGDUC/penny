@@ -19,7 +19,9 @@ class AppOptionSheet<T> extends StatelessWidget {
   Future<T?> show(BuildContext context) => AppSheet(child: this).show<T>(context);
 
   @override
-  Widget build(BuildContext context) => SDOptionSheet<T>(title: title, options: options, selected: selected);
+  Widget build(BuildContext context) {
+    return SDOptionSheet<T>(title: title, options: options, selected: selected);
+  }
 }
 
 /// A settings row that shows its current choice and opens its options in a sheet.
@@ -32,11 +34,13 @@ class AppOptionRow<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => SDOptionRow<T>(
-        label: label,
-        options: options,
-        selected: selected,
-        onChanged: onChanged,
-        closeLabel: AppLocalizations.of(context).commonClose,
-      );
+  Widget build(BuildContext context) {
+        return SDOptionRow<T>(
+          label: label,
+          options: options,
+          selected: selected,
+          onChanged: onChanged,
+          closeLabel: AppLocalizations.of(context).commonClose,
+        );
+      }
 }

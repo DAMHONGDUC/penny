@@ -21,15 +21,17 @@ class AppRefresh extends ConsumerWidget {
   final String screen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => RefreshIndicator.adaptive(
-    color: context.palette.primary,
-    onRefresh: () async {
-      providers.forEach(ref.invalidate);
-      AppLogger.info(LogFlow.database, 'screen/refresh', 'screen pulled to refresh', <String, Object?>{'screen': screen, 'providers': providers.length});
-      await AppMotion.selection();
-      // Long enough for the spinner to read as "done" rather than flicker; the streams refill on their own.
-      await Future<void>.delayed(AppMotion.base);
-    },
-    child: child,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    return RefreshIndicator.adaptive(
+      color: context.palette.primary,
+      onRefresh: () async {
+        providers.forEach(ref.invalidate);
+        AppLogger.info(LogFlow.database, 'screen/refresh', 'screen pulled to refresh', <String, Object?>{'screen': screen, 'providers': providers.length});
+        await AppMotion.selection();
+        // Long enough for the spinner to read as "done" rather than flicker; the streams refill on their own.
+        await Future<void>.delayed(AppMotion.base);
+      },
+      child: child,
+    );
+  }
 }

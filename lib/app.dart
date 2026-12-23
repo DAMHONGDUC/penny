@@ -78,25 +78,29 @@ class _PennyAppState extends ConsumerState<PennyApp> {
     return ScreenUtilInit(
       designSize: PennyApp.designSize,
       minTextAdapt: true,
-      builder: (BuildContext _, Widget? _) => MaterialApp.router(
-        onGenerateTitle: (BuildContext context) => AppLocalizations.of(context).appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(style),
-        darkTheme: AppTheme.dark(style),
-        themeMode: themeMode,
-        locale: language?.locale,
-        supportedLocales: AppLocalizations.supportedLocales,
-        // Vietnamese unless the phone asks for a language Penny has.
-        localeListResolutionCallback: (List<Locale>? preferred, Iterable<Locale> supported) => PennyApp.resolveLocale(preferred, supported),
-        localizationsDelegates: <LocalizationsDelegate<Object>>[
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        routerConfig: router,
-        builder: (BuildContext _, Widget? child) => ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: LogReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink()))))),
-      ),
+      builder: (BuildContext _, Widget? _) {
+        return MaterialApp.router(
+          onGenerateTitle: (BuildContext context) => AppLocalizations.of(context).appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(style),
+          darkTheme: AppTheme.dark(style),
+          themeMode: themeMode,
+          locale: language?.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          // Vietnamese unless the phone asks for a language Penny has.
+          localeListResolutionCallback: (List<Locale>? preferred, Iterable<Locale> supported) => PennyApp.resolveLocale(preferred, supported),
+          localizationsDelegates: <LocalizationsDelegate<Object>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: router,
+          builder: (BuildContext _, Widget? child) {
+            return ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: LogReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink())))));
+          },
+        );
+      },
     );
   }
 }

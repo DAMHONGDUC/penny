@@ -21,7 +21,9 @@ class AppSheet extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SDSheet(closeLabel: AppLocalizations.of(context).commonClose, child: child);
+  Widget build(BuildContext context) {
+    return SDSheet(closeLabel: AppLocalizations.of(context).commonClose, child: child);
+  }
 }
 
 extension AppSheetPresenter on AppSheet {

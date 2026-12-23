@@ -2689,6 +2689,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose where to save or send it: Drive, Gmail, Zalo…';
 
   @override
-  String get paymentQrBodyAndroid =>
-      'Scan the QR code in Penny: it notes the payment and opens your bank app. Once paid, come back and tap Paid.';
+  String permissionStepPickAndroid(String name) {
+    return 'Choose Permissions, then $name';
+  }
+
+  @override
+  String get permissionStepTurnOnAndroid =>
+      'Choose Allow, then come back to Penny';
 }

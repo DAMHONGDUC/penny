@@ -2679,6 +2679,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chọn nơi lưu hoặc gửi: Drive, Gmail, Zalo…';
 
   @override
-  String get paymentQrBodyAndroid =>
-      'Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, quay lại Penny và bấm Đã trả.';
+  String permissionStepPickAndroid(String name) {
+    return 'Chọn Quyền, rồi chọn $name';
+  }
+
+  @override
+  String get permissionStepTurnOnAndroid => 'Chọn Cho phép, rồi quay lại Penny';
 }

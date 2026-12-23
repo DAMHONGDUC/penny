@@ -5015,11 +5015,17 @@ abstract class AppLocalizations {
   /// **'Chọn nơi lưu hoặc gửi: Drive, Gmail, Zalo…'**
   String get exportWhereHintAndroid;
 
-  /// Payment QR card on Android, which cannot read receipts yet
+  /// Permission guide, step 2 on Android: Settings keeps them one level down
   ///
   /// In vi, this message translates to:
-  /// **'Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, quay lại Penny và bấm Đã trả.'**
-  String get paymentQrBodyAndroid;
+  /// **'Chọn Quyền, rồi chọn {name}'**
+  String permissionStepPickAndroid(String name);
+
+  /// Permission guide, step 3 on Android
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn Cho phép, rồi quay lại Penny'**
+  String get permissionStepTurnOnAndroid;
 }
 
 class _AppLocalizationsDelegate

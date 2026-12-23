@@ -11,10 +11,12 @@ import '../../savings/domain/savings_goal.dart';
 import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/constants/app_env.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/firebase/firebase_boot.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_info_sheet.dart';
@@ -51,10 +53,13 @@ class SettingsScreen extends ConsumerWidget {
         children: <Widget>[
           Text(l10n.navSettings, style: AppTypography.title(palette)),
           SizedBox(height: AppSpacing.h16),
-          AppSectionHeader(l10n.settingsAccount),
-          SizedBox(height: AppSpacing.h8),
-          const AppCard(child: AccountPanel()),
-          SizedBox(height: AppSpacing.sectionGap),
+          // An Android build without the Firebase file cannot sign in, so it does not offer to.
+          if (!context.android || ref.watch(cloudReadyProvider)) ...<Widget>[
+            AppSectionHeader(l10n.settingsAccount),
+            SizedBox(height: AppSpacing.h8),
+            const AppCard(child: AccountPanel()),
+            SizedBox(height: AppSpacing.sectionGap),
+          ],
           AppSectionHeader(l10n.settingsManage),
           SizedBox(height: AppSpacing.h8),
           AppCard(
@@ -88,20 +93,23 @@ class SettingsScreen extends ConsumerWidget {
                   _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
                   const AppDivider(),
                 ],
-                _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
-                const AppDivider(),
-                // A tap on the row explains what an iPhone backup keeps; only the switch turns it on.
-                AppRow(
-                  label: l10n.settingsOsBackup,
-                  onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsOsBackup, message: l10n.settingsOsBackupInfo)).show<void>(context),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      AppInfoButton(title: l10n.settingsOsBackup, message: l10n.settingsOsBackupInfo),
-                      AppSwitch(value: ref.watch(osBackupProvider), semanticLabel: l10n.settingsOsBackup, onChanged: (bool on) => _setOsBackup(context, ref, on)),
-                    ],
+                _LinkRow(icon: AppIcons.exportFor(context), label: l10n.exportTitle, route: AppRoutes.export),
+                // Android has no such switch: the app's data is left out of its backups for good (AndroidManifest.xml).
+                if (!context.android) ...<Widget>[
+                  const AppDivider(),
+                  // A tap on the row explains what an iPhone backup keeps; only the switch turns it on.
+                  AppRow(
+                    label: l10n.settingsOsBackup,
+                    onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsOsBackup, message: l10n.settingsOsBackupInfo)).show<void>(context),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppInfoButton(title: l10n.settingsOsBackup, message: l10n.settingsOsBackupInfo),
+                        AppSwitch(value: ref.watch(osBackupProvider), semanticLabel: l10n.settingsOsBackup, onChanged: (bool on) => _setOsBackup(context, ref, on)),
+                      ],
+                    ),
                   ),
-                ),
+                ],
                 if (ref.watch(aiBackendProvider) != null) ...<Widget>[
                   const AppDivider(),
                   AppRow(
@@ -168,9 +176,9 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 AppRow(
-                  label: l10n.settingsBiometric,
+                  label: context.android ? l10n.settingsBiometricAndroid : l10n.settingsBiometric,
                   emphasized: true,
-                  trailing: AppSwitch(value: lockEnabled, semanticLabel: l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
+                  trailing: AppSwitch(value: lockEnabled, semanticLabel: context.android ? l10n.settingsBiometricAndroid : l10n.settingsBiometric, onChanged: (bool value) => _setLock(context, ref, value)),
                 ),
                 const AppDivider(),
                 AppOptionRow<ThemeMode>(

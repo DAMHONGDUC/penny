@@ -6,6 +6,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -66,7 +67,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
             AppBottomActions(
               above: <Widget>[
-                AppSocialButton(
+                // Android signs in with Google alone.
+                if (!context.android) AppSocialButton(
                   provider: AppSocialProvider.apple,
                   label: l10n.storageSignInApple,
                   variant: AppButtonVariant.primary,

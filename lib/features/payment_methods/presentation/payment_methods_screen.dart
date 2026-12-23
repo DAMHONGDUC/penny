@@ -9,6 +9,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_header.dart';
@@ -39,19 +40,21 @@ class PaymentMethodsScreen extends ConsumerWidget {
           children: <Widget>[
             Text(l10n.paymentMethodsIntro, style: AppTypography.body(palette).copyWith(color: palette.muted)),
             SizedBox(height: AppSpacing.h16),
-            _MethodCard(
-              icon: AppIcons.applePay,
-              mark: WalletMark(walletId: WalletMark.applePay, size: AppSpacing.rowIcon),
-              title: l10n.paymentApplePayTitle,
-              body: applePayReady ? l10n.paymentApplePayReady : l10n.paymentApplePayBody,
-              ready: applePayReady,
-              action: applePayReady ? null : _Action(l10n.paymentSetUp, () => unawaited(context.push(AppRoutes.applePay))),
-            ),
-            SizedBox(height: AppSpacing.h12),
+            if (!context.android) ...<Widget>[
+              _MethodCard(
+                icon: AppIcons.applePay,
+                mark: WalletMark(walletId: WalletMark.applePay, size: AppSpacing.rowIcon),
+                title: l10n.paymentApplePayTitle,
+                body: applePayReady ? l10n.paymentApplePayReady : l10n.paymentApplePayBody,
+                ready: applePayReady,
+                action: applePayReady ? null : _Action(l10n.paymentSetUp, () => unawaited(context.push(AppRoutes.applePay))),
+              ),
+              SizedBox(height: AppSpacing.h12),
+            ],
             _MethodCard(
               icon: AppIcons.qr,
               title: l10n.paymentQrTitle,
-              body: l10n.paymentQrBody,
+              body: context.android ? l10n.paymentQrBodyAndroid : l10n.paymentQrBody,
               action: _Action(l10n.scanTitle, () => unawaited(context.push(AppRoutes.scan))),
             ),
             SizedBox(height: AppSpacing.h12),

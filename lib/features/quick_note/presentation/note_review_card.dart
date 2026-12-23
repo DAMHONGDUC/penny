@@ -1,0 +1,110 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/date_formats.dart';
+import '../../../core/utils/money_utils.dart';
+import '../../../core/widgets/app_amount_input.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_status_pill.dart';
+import '../../../core/widgets/app_tag_pill.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../categories/domain/enums/category_enums.dart';
+import '../../transactions/domain/entities/transaction_record.dart';
+import '../domain/note_card.dart';
+
+/// A card on screen: what was read, and the transaction once saved.
+class NoteDraft {
+  NoteDraft(this.card, this.amount);
+
+  final NoteCard card;
+  final int amount;
+  bool saving = false;
+  TransactionRecord? saved;
+}
+
+/// One transaction to check: its title and amount, where it goes, then Edit and Save; saved, it says so and opens the detail.
+class NoteReviewCard extends StatelessWidget {
+  const NoteReviewCard({super.key, required this.draft, required this.walletName, required this.onSave, required this.onEdit, required this.onOpen});
+
+  final NoteDraft draft;
+
+  /// The source it will be saved on.
+  final String? walletName;
+  final VoidCallback onSave;
+  final VoidCallback onEdit;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TransactionRecord? saved = draft.saved;
+    final NoteCard card = draft.card;
+    final bool income = saved?.isIncome ?? card.entry.kind == CategoryKind.income;
+    final String category = saved?.categoryName ?? card.category?.name ?? '';
+    final String icon = saved?.categoryIcon ?? card.category?.iconKey ?? '';
+    final int? tone = saved == null ? card.category?.tone : saved.categoryTone;
+    final String title = saved?.title ?? card.entry.title;
+    final DateTime at = saved?.occurredAt ?? card.entry.at;
+    final int amount = saved?.amount ?? draft.amount;
+    final AmountKind kind = AmountKind.of(income: income);
+    final String day = DateUtils.isSameDay(at, DateTime.now()) ? '${l10n.addToday} · ${AppDateFormats.time.format(at)}' : AppDateFormats.dayTime.format(at);
+
+    return AppCard(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.w16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(child: Text(title.isEmpty ? category : title, style: AppTypography.bodyStrong(palette))),
+                SizedBox(width: AppSpacing.w12),
+                Text(
+                  '${MoneyUtils.signed(amount, isIncome: income)} ${l10n.currencySuffix}',
+                  style: AppTypography.bodyStrong(palette).copyWith(color: kind.color(palette), fontFeatures: AppTypography.tabular),
+                ),
+              ],
+            ),
+            SizedBox(height: AppSpacing.h8),
+            Row(
+              children: <Widget>[
+                AppIcon(AppIcons.forCategory(icon), size: AppIconSize.small, color: palette.categoryColor(icon, tone: tone)),
+                SizedBox(width: AppSpacing.w8),
+                Expanded(child: Text(category, style: AppTypography.body(palette))),
+                if (card.byGemini) AppTagPill(label: l10n.quickNoteAiTag, icon: AppIcons.quickNote),
+              ],
+            ),
+            SizedBox(height: AppSpacing.h4),
+            Text(<String>[day, if (saved == null) ?walletName].join(' · '), style: AppTypography.caption(palette)),
+            SizedBox(height: AppSpacing.h16),
+            if (saved == null)
+              Row(
+                children: <Widget>[
+                  Expanded(child: AppButton(label: l10n.commonEdit, variant: AppButtonVariant.secondary, onPressed: onEdit)),
+                  SizedBox(width: AppSpacing.actionGap),
+                  Expanded(child: AppButton(label: l10n.commonSave, onPressed: draft.saving ? null : onSave)),
+                ],
+              )
+            else
+              Row(
+                children: <Widget>[
+                  AppStatusPill(label: l10n.quickNoteSaved, kind: AppStatusKind.success),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: onOpen,
+                    child: Text(l10n.quickNoteOpen, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

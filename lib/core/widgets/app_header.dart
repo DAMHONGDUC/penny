@@ -6,9 +6,12 @@ import '../../l10n/app_localizations.dart';
 
 /// Top of a pushed screen: the kit's bar, with the app's words for its button and the router to leave by.
 class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
-  const AppHeaderBar({super.key, required this.title, this.large = false, this.close = false, this.actions = const <Widget>[]});
+  const AppHeaderBar({super.key, required this.title, this.tag, this.large = false, this.close = false, this.actions = const <Widget>[]});
 
   final String title;
+
+  /// Stands in the title's place, such as a pill; [title] is then only read out.
+  final Widget? tag;
 
   /// A 20-size title next to the button; otherwise a small title is centred.
   final bool large;
@@ -24,13 +27,33 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return SDHeaderBar(
-      title: title,
+    final Widget bar = SDHeaderBar(
+      title: tag == null ? title : '',
       large: large,
       close: close,
       actions: actions,
       leadingLabel: close ? l10n.commonClose : l10n.commonBack,
       onLeading: () => context.pop(),
     );
+
+    return switch (tag) {
+      final Widget pill => Stack(
+        children: <Widget>[
+          bar,
+          Positioned.fill(
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.only(top: SDSpacingConstant.h12),
+                child: Center(
+                  child: Semantics(label: title, header: true, excludeSemantics: true, child: pill),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      null => bar,
+    };
   }
 }

@@ -34,6 +34,11 @@ final class AppIcons {
   static const IconData themeAuto = Icons.smartphone_outlined;
   static const IconData themeLight = Icons.light_mode_outlined;
   static const IconData themeDark = Icons.dark_mode_outlined;
+  /// The quick note, and what Gemini read: Google's own mark may not stand on a third-party button without its approval.
+  static const IconData quickNote = Icons.auto_awesome;
+  static const IconData send = Icons.arrow_upward_rounded;
+  static const IconData mic = Icons.mic_none_rounded;
+  static const IconData stop = Icons.stop_circle_outlined;
   static const IconData qr = Icons.qr_code_scanner_rounded;
   static const IconData photo = Icons.photo_library_outlined;
   static const IconData download = Icons.download_rounded;

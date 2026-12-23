@@ -1758,6 +1758,9 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get notifUnread => 'Chưa đọc';
+
+  @override
   String notifSpent(String name) {
     return 'Đã chi: $name';
   }

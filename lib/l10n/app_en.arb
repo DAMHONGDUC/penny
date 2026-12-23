@@ -525,6 +525,7 @@
   "notifEmpty": "No notifications yet",
   "notifMarkAll": "Mark all read",
   "notifUnreadCount": "{count} unread",
+  "notifUnread": "Unread",
   "notifSpent": "Spent: {name}",
   "notifReceived": "Received: {name}",
   "notifPendingNew": "Waiting for you to confirm: {name}",

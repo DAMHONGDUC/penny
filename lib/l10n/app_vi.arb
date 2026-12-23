@@ -2408,6 +2408,10 @@
       }
     }
   },
+  "notifUnread": "Chưa đọc",
+  "@notifUnread": {
+    "description": "Spoken label of the dot on an unread notification"
+  },
   "notifSpent": "Đã chi: {name}",
   "@notifSpent": {
     "description": "Notification when an expense is recorded",

@@ -3245,6 +3245,12 @@ abstract class AppLocalizations {
   /// **'{count} chưa đọc'**
   String notifUnreadCount(int count);
 
+  /// Spoken label of the dot on an unread notification
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc'**
+  String get notifUnread;
+
   /// Notification when an expense is recorded
   ///
   /// In vi, this message translates to:

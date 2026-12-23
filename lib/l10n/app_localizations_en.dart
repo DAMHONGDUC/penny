@@ -1766,6 +1766,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifUnread => 'Unread';
+
+  @override
   String notifSpent(String name) {
     return 'Spent: $name';
   }

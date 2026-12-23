@@ -102,7 +102,9 @@ class _FixedBillsScreenState extends ConsumerState<FixedBillsScreen> {
                       sliver: AppReorderList<SavedQr>(
                         items: items,
                         idOf: (SavedQr bill) => bill.id,
-                        itemBuilder: (SavedQr bill) => FixedBillTile(bill: bill, onTap: () => context.push('${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=${bill.id}')),
+                        itemBuilder: (SavedQr bill) {
+                          return FixedBillTile(bill: bill, onTap: () => context.push('${AppRoutes.fixedBillDetail}?${AppRoutes.idParam}=${bill.id}'));
+                        },
                         onReorder: (List<SavedQr> moved) => ref.read(savedQrRepositoryProvider).reorder(moved.map((SavedQr bill) => bill.id).toList()),
                       ),
                     ),

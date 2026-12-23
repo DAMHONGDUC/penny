@@ -84,5 +84,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    return widget.child;
+  }
 }

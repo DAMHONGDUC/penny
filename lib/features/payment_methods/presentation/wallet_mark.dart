@@ -108,16 +108,18 @@ class _Tile extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    // The name is always written beside its mark, so the tile itself is decoration.
-    child: Container(
-      width: side,
-      height: side,
-      clipBehavior: Clip.antiAlias,
-      foregroundDecoration: border == null ? null : BoxDecoration(borderRadius: radius, border: Border.all(color: border!, width: 0.5)),
-      decoration: BoxDecoration(color: color, borderRadius: radius),
-      alignment: Alignment.center,
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      // The name is always written beside its mark, so the tile itself is decoration.
+      child: Container(
+        width: side,
+        height: side,
+        clipBehavior: Clip.antiAlias,
+        foregroundDecoration: border == null ? null : BoxDecoration(borderRadius: radius, border: Border.all(color: border!, width: 0.5)),
+        decoration: BoxDecoration(color: color, borderRadius: radius),
+        alignment: Alignment.center,
+        child: child,
+      ),
+    );
+  }
 }

@@ -240,4 +240,21 @@ abstract final class VietnameseText {
 
   /// Quick note: words left hanging at the start of a title.
   static const List<String> noteLeading = <String>['và', 'rồi', 'với', 'va', 'roi', 'hết', 'het'];
+
+  /// Shop bill, folded: labels before the total to pay, the most certain first.
+  static const List<String> billTotals = <String>[
+    'tong thanh toan', 'khach phai tra', 'khach can tra', 'can thanh toan', 'phai thanh toan', 'tong tien thanh toan', 'thanh toan', 'grand total', 'total due', 'amount due',
+    'tong cong', 'tong tien', 'tong so tien', 'thanh tien', 'total', 'cong tien hang', 'tong',
+  ];
+
+  /// Shop bill, folded: lines with a figure that is not the total.
+  static const List<String> billNotTotals = <String>[
+    'khach dua', 'tien thua', 'tra lai', 'giam gia', 'chiet khau', 'khuyen mai', 'tien mat', 'subtotal', 'sub total', 'tong so luong', 'tong sl', 'tong mon', 'tien thue', 'thue vat', 'thue gtgt', 'tien vat', 'discount', 'change', 'diem',
+    'phuong thuc', 'hinh thuc',
+  ];
+
+  /// Shop bill, folded: heading lines that are not the shop's name.
+  static const List<String> billHeadings = <String>[
+    'hoa don', 'phieu', 'bill', 'receipt', 'invoice', 'dia chi', 'd/c', 'dc:', 'sdt', 'dien thoai', 'hotline', 'tel', 'mst', 'ma so thue', 'website', 'www', 'ngay', 'so hd', 'thu ngan', 'ban:', 'xin chao', 'welcome',
+  ];
 }

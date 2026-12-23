@@ -4967,7 +4967,7 @@ abstract class AppLocalizations {
   /// **'Xem'**
   String get quickNoteOpen;
 
-  /// Quick note: small mark on a card Gemini read, and under the title while Gemini is on
+  /// Quick note: small mark on a card Gemini read, and in the title's place while Gemini is on
   ///
   /// In vi, this message translates to:
   /// **'Penny AI'**

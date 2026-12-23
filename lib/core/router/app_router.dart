@@ -40,6 +40,7 @@ import '../../features/transactions/presentation/transaction_detail_screen.dart'
 import '../../features/transactions/presentation/transactions_screen.dart';
 import '../../features/log_reminder/presentation/log_reminder_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/transactions/domain/entities/add_prefill.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/providers.dart';
 import 'app_routes.dart';
@@ -67,9 +68,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     ),
     // No route is a full-screen dialog: iOS takes the back swipe away from those, and every screen keeps it.
     routes: <RouteBase>[
+      GoRoute(path: AppRoutes.root, redirect: (BuildContext _, GoRouterState _) => AppRoutes.home),
       _ScreenRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) {
         return const OnboardingScreen();
-      GoRoute(path: AppRoutes.root, redirect: (BuildContext _, GoRouterState _) => AppRoutes.home),
       }),
       _ScreenRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) {
         return const LockScreen();
@@ -100,6 +101,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       GoRoute(
         path: AppRoutes.add,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, child: AppErrorBoundary(child: AddTransactionScreen(
+            prefill: state.extra is AddPrefill ? state.extra! as AddPrefill : null,
             photo: state.extra is Uint8List ? state.extra! as Uint8List : null,
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
             title: state.uri.queryParameters[AppRoutes.noteParam],
@@ -238,15 +240,15 @@ final class _ScreenRoute extends GoRoute {
 }
 
 final class AppRouter {
+  /// The in-app part of a link: `penny://app/scan?mode=x` is `/scan?mode=x`.
+  static String inApp(Uri uri) => uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+
   /// First launch → welcome pages; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.
   static String? redirect({
     required String location,
     required bool locked,
     bool onboarded = true,
     String? target,
-  /// The in-app part of a link: `penny://app/scan?mode=x` is `/scan?mode=x`.
-  static String inApp(Uri uri) => uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
-
     String? next,
   }) {
     if (!onboarded) return location == AppRoutes.welcome ? null : AppRoutes.welcome;

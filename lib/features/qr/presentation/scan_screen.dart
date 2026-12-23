@@ -14,16 +14,18 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/temp_files.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../bills/providers.dart';
+import '../../bill_scan/providers.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../../fixed_bills/presentation/fixed_bill_tile.dart';
 import '../../fixed_bills/providers.dart';
+import '../../transactions/domain/entities/add_prefill.dart';
 import '../domain/payment_qr.dart';
 import '../providers.dart';
 import 'scan_frame.dart';
@@ -32,17 +34,17 @@ import 'scan_overlay.dart';
 import '../../../core/permissions/permission_gateway.dart';
 import '../../../core/permissions/permission_guard.dart';
 
-/// What the camera screen is doing: reading a payment QR, or photographing a bill.
+/// What the camera screen is doing: reading a payment QR, or a shop bill.
 enum ScanMode { qr, receipt }
 
-/// The camera screen (the bar's centre button): a switch picks QR (a payment code) or Bill (a photo for the add form).
+/// The camera screen (Home's top row): a switch picks QR (a payment code) or Bill (read into the add form).
 /// In pick mode it only reads a QR and returns it to the caller.
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({super.key, this.pick = false, this.receipt = false});
 
   final bool pick;
 
-  /// Opens on Bill ("Snap a bill" on Home) instead of QR.
+  /// Opens on Bill ("Snap a bill", the quick note's camera) instead of QR.
   final bool receipt;
 
   @override
@@ -60,12 +62,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   /// One code at a time: the camera keeps reporting the same code while it is in view.
   bool _handling = false;
 
-  /// The Bill mode is offered: not while picking a code, nor while bill photos are off.
-  late final bool _offersReceipt = !widget.pick && ref.read(billPhotosProvider);
+  /// The Bill mode is offered: not while picking a code, nor in a build that cannot read bills.
+  late final bool _offersReceipt = !widget.pick && ref.read(billModeProvider);
 
   late ScanMode _mode = widget.receipt && _offersReceipt ? ScanMode.receipt : ScanMode.qr;
   final GlobalKey<ReceiptCameraState> _receiptCamera = GlobalKey<ReceiptCameraState>();
   bool _shooting = false;
+
+  /// A bill is being read: the screen says so and takes no second one.
+  bool _reading = false;
 
   @override
   void initState() {
@@ -154,6 +159,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   top: receipt ? bounds.bottom : frame.bottom + AppSpacing.h16,
                   child: Center(child: _HintPill(text: receipt ? l10n.scanReceiptHint : l10n.scanHint)),
                 ),
+                if (_reading) Positioned.fill(child: _ReadingBill(dark: dark)),
                 Positioned(
                   left: 0,
                   right: 0,
@@ -168,7 +174,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           icon: AppIcon(AppIcons.close, size: AppIconSize.large, color: dark.ink),
                         ),
                         Expanded(
-                          child: !_offersReceipt
+                          child: _reading
+                              ? const SizedBox.shrink()
+                              : !_offersReceipt
                               ? Text(l10n.scanTitle, textAlign: TextAlign.center, style: AppTypography.bodyStrong(dark))
                               : Center(
                                   child: AppSegmented<ScanMode>(
@@ -187,7 +195,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     ),
                   ),
                 ),
-                Positioned(
+                if (!_reading)
+                  Positioned(
                   left: 0,
                   right: 0,
                   bottom: 0,
@@ -234,7 +243,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     context.pushReplacement('${AppRoutes.qrConfirm}?${AppRoutes.idParam}=$id');
   }
 
-  /// Bill: the shot opens the add form with the photo attached; the user then picks the amount and category.
+  /// Bill: the shot is read into the add form, or attached to it where only bill photos are on.
   Future<void> _shoot() async {
     setState(() => _shooting = true);
     final Uint8List? photo = await _receiptCamera.currentState?.capture();
@@ -255,8 +264,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     try {
       final XFile? image = await ImagePicker().pickImage(source: ImageSource.gallery);
 
-      if (image == null || !mounted) return;
-      await _openAdd(await image.readAsBytes());
+      if (image == null) return;
+      final Uint8List photo = await image.readAsBytes();
+
+      // The picker hands over a copy of its own; the photo in the library stays.
+      await TempFiles.delete(image.path);
+      if (mounted) await _openAdd(photo);
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.bills, 'photo/pick', 'could not pick a bill photo', error, stackTrace);
       if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
@@ -265,8 +278,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Future<void> _openAdd(Uint8List photo) async {
     AppLogger.info(LogFlow.bills, 'photo/take', 'bill photo taken', <String, Object?>{'bytes': photo.length});
+    if (ref.read(billScanProvider)) return _readBill(photo);
     await AppMotion.success();
     if (mounted) context.pushReplacement(AppRoutes.add, extra: photo);
+  }
+
+  /// Reads the bill, then opens the add form filled in; the photo itself goes no further.
+  Future<void> _readBill(Uint8List photo) async {
+    setState(() => _reading = true);
+    try {
+      final AddPrefill bill = await ref.read(billReaderProvider).read(photo, DateTime.now());
+
+      if (!mounted) return;
+      if (bill.isEmpty) {
+        AppNotice(message: AppLocalizations.of(context).scanBillNothing).show(context);
+      } else {
+        await AppMotion.success();
+      }
+      if (mounted) context.pushReplacement(AppRoutes.add, extra: bill);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.bills, 'scan/open', 'could not open the add form from a bill', error, stackTrace);
+      if (!mounted) return;
+      setState(() => _reading = false);
+      AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+    }
   }
 
   void _onDetect(BarcodeCapture capture) {
@@ -325,6 +360,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     } finally {
       _handling = false;
     }
+  }
+}
+
+/// Over the camera while a bill is read; the close button above it stays free.
+class _ReadingBill extends StatelessWidget {
+  const _ReadingBill({required this.dark});
+
+  final AppPalette dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final String text = AppLocalizations.of(context).scanBillReading;
+
+    return ColoredBox(
+      color: dark.background,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          AppLoading(page: true, color: dark.primary, semanticLabel: text),
+          SizedBox(height: AppSpacing.h16),
+          Text(text, textAlign: TextAlign.center, style: AppTypography.body(dark)),
+        ],
+      ),
+    );
   }
 }
 

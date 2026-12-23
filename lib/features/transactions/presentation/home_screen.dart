@@ -67,6 +67,8 @@ class HomeScreen extends ConsumerWidget {
                             ref.read(selectedMonthProvider.notifier).select(range == null ? MonthUtils.currentKey() : MonthUtils.keyOf(range.$1)),
                       ),
                       const Spacer(),
+                      AppRoundButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.push(AppRoutes.scan)),
+                      SizedBox(width: AppSpacing.w8),
                       // The bell opens the Notifications screen and counts the unread ones.
                       const InboxBell(),
                     ],
@@ -154,7 +156,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// One of the three tiles: Fixed bills, Payments, Manual entry. Scanning lives in the bottom bar, the bill photo in the app bar, the budget in its row.
+/// One of the three tiles: Fixed bills, Payments, Manual entry. The QR scan is in the top row, the quick note in the bottom bar, the budget in its row.
 class _QuickAction extends StatelessWidget {
   const _QuickAction({required this.icon, required this.label, required this.onTap});
 

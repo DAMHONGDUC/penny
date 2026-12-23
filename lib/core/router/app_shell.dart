@@ -14,7 +14,7 @@ import '../widgets/app_primitives.dart';
 import 'app_routes.dart';
 import 'glass_tab_bar.dart';
 
-/// Floating bar (02): Overview, Transactions, add in the middle (thumb zone), Statistics, Settings.
+/// Floating bar (02): Overview, Transactions, the quick note in the middle (thumb zone), Statistics, Settings.
 /// Screens scroll under it and end with [AppSpacing.navClearance] so the last row stays reachable.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
@@ -36,7 +36,7 @@ class AppShell extends StatelessWidget {
         children: <Widget>[
           _Tab(icon: AppIcons.home, label: l10n.navHome, selected: shell.currentIndex == home, onTap: () => _go(home)),
           _Tab(icon: AppIcons.list, label: l10n.navTransactions, selected: shell.currentIndex == transactions, onTap: () => _go(transactions)),
-          Expanded(child: Center(child: _ScanButton(label: l10n.scanTitle))),
+          Expanded(child: Center(child: _NoteButton(label: l10n.quickNoteTitle))),
           _Tab(icon: AppIcons.stats, label: l10n.navStats, selected: shell.currentIndex == stats, onTap: () => _go(stats)),
           _Tab(icon: AppIcons.settings, label: l10n.navSettings, selected: shell.currentIndex == settings, onTap: () => _go(settings)),
         ],
@@ -51,7 +51,7 @@ class AppShell extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.navInset),
-          // Liquid Glass: the iOS 26 tab bar, the scan button in its middle.
+          // Liquid Glass: the iOS 26 tab bar, the quick note in its middle.
           child: context.look.glass
               ? GlassTabBar(
                   tabs: <GlassTab>[
@@ -62,7 +62,7 @@ class AppShell extends StatelessWidget {
                   ],
                   selected: shell.currentIndex,
                   onSelect: _go,
-                  center: GlassActionButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.push(AppRoutes.scan)),
+                  center: GlassActionButton(icon: AppIcons.quickNote, label: l10n.quickNoteTitle, onTap: () => context.push(AppRoutes.quickNote)),
                 )
               : DecoratedBox(
                   decoration: BoxDecoration(
@@ -122,9 +122,9 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// The centre of the bar: scan any payment QR, the quickest way to log a payment.
-class _ScanButton extends StatelessWidget {
-  const _ScanButton({required this.label});
+/// The centre of the bar: the quick note, one sentence to log a payment.
+class _NoteButton extends StatelessWidget {
+  const _NoteButton({required this.label});
 
   final String label;
 
@@ -137,12 +137,12 @@ class _ScanButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: () => context.push(AppRoutes.scan),
+        onTap: () => context.push(AppRoutes.quickNote),
         child: Container(
           width: AppSpacing.navAddButton,
           height: AppSpacing.navAddButton,
           decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
-          child: Center(child: AppIcon(AppIcons.qr, color: palette.onPrimary)),
+          child: Center(child: AppIcon(AppIcons.quickNote, color: palette.onPrimary)),
         ),
       ),
     );

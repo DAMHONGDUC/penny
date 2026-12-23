@@ -32,6 +32,7 @@ final class AppRoutes {
   static const String wallet = '/wallet';
   static const String addWallet = '/add-wallet';
   static const String notifications = '/notifications';
+  static const String quickNote = '/quick-note';
 
   /// Query parameter carrying an id ([fixedBill], [transaction]).
   static const String idParam = 'id';

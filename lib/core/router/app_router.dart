@@ -40,6 +40,7 @@ import '../../features/transactions/presentation/transaction_detail_screen.dart'
 import '../../features/transactions/presentation/transactions_screen.dart';
 import '../../features/log_reminder/presentation/log_reminder_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/quick_note/presentation/quick_note_screen.dart';
 import '../../features/transactions/domain/entities/add_prefill.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/providers.dart';
@@ -151,6 +152,9 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       }),
       _ScreenRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) {
         return const NotificationsScreen();
+      }),
+      _ScreenRoute(path: AppRoutes.quickNote, builder: (BuildContext _, GoRouterState _) {
+        return const QuickNoteScreen();
       }),
       _ScreenRoute(path: AppRoutes.logReminder, builder: (BuildContext _, GoRouterState _) {
         return const LogReminderScreen();

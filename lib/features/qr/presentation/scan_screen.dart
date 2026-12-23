@@ -77,8 +77,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     super.initState();
     if (_mocking && _mode == ScanMode.qr) {
       WidgetsBinding.instance.addPostFrameCallback((Duration _) => _mock());
-    } else {
-      // The scanner asks for the camera itself; once it was refused, show how to turn it back on.
+    } else if (_mode == ScanMode.qr) {
+      // The scanner asks for the camera itself; once it was refused, show how to turn it back on. The Bill mode asks on its own.
       WidgetsBinding.instance.addPostFrameCallback((Duration _) => PermissionGuard.guideIfDenied(context, ref, AppPermission.camera));
     }
   }

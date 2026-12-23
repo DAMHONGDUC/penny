@@ -1,8 +1,11 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/logging/app_logger.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -13,14 +16,14 @@ import '../../../l10n/app_localizations.dart';
 
 /// The live back camera for the camera screen's bill mode; [ReceiptCameraState.capture] takes the bill photo.
 /// Started when the mode opens and released when it closes, so it never holds the camera the QR scanner needs.
-class ReceiptCamera extends StatefulWidget {
+class ReceiptCamera extends ConsumerStatefulWidget {
   const ReceiptCamera({super.key});
 
   @override
-  State<ReceiptCamera> createState() => ReceiptCameraState();
+  ConsumerState<ReceiptCamera> createState() => ReceiptCameraState();
 }
 
-class ReceiptCameraState extends State<ReceiptCamera> {
+class ReceiptCameraState extends ConsumerState<ReceiptCamera> {
   CameraController? _controller;
 
   /// No camera on this device (the simulator) or it was refused: the screen still offers "From photo".
@@ -29,16 +32,19 @@ class ReceiptCameraState extends State<ReceiptCamera> {
   @override
   void initState() {
     super.initState();
-    _start();
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) => _start());
   }
 
   Future<void> _start() async {
+    if (!mounted) return;
     try {
+      // Asked here, not by the camera plugin: on Android it never answers once the camera was refused.
+      if (!await PermissionGuard.ensure(context, ref, AppPermission.camera)) throw CameraException('denied', 'the camera is not allowed');
+      if (!mounted) return;
       final List<CameraDescription> cameras = await availableCameras();
       final CameraDescription? back = cameras.where((CameraDescription camera) => camera.lensDirection == CameraLensDirection.back).firstOrNull ?? cameras.firstOrNull;
 
       if (back == null) throw CameraException('none', 'no camera on this device');
-      // The OS asks for the camera here, the first time the user opens this mode.
       final CameraController controller = CameraController(back, ResolutionPreset.high, enableAudio: false);
 
       await controller.initialize();

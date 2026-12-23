@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/constants/preference_keys.dart';
+import 'package:penny/core/permissions/permission_gateway.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/widgets/app_controls.dart';
 import 'package:penny/features/bills/providers.dart';
@@ -34,6 +35,21 @@ void main() {
     await tester.tap(find.text('Hoá đơn'));
     await TestApp.settle(tester);
     expect(find.text('Chụp'), findsOneWidget);
+    await app.close(tester);
+  });
+
+  testWidgets('the Bill mode with the camera refused shows the guide, then says why there is no picture', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera, overrides: billsOn);
+
+    app.permissions.states[AppPermission.camera] = PermissionState.denied;
+    await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
+    await TestApp.settle(tester);
+    expect(find.text('Bật quyền Camera cho Penny'), findsOneWidget);
+
+    await tester.tap(find.text('Để sau'));
+    await TestApp.settle(tester);
+    expect(find.text('Bật quyền Camera cho Penny'), findsNothing);
+    expect(find.text('Không mở được camera. Bật quyền camera trong Cài đặt của máy, hoặc chọn Từ ảnh.'), findsOneWidget);
     await app.close(tester);
   });
 

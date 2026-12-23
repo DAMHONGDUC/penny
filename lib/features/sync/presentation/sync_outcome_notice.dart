@@ -16,6 +16,7 @@ abstract final class SyncOutcomeNotice {
       SyncOutcome.cancelled => null,
       SyncOutcome.offline => l10n.syncOffline,
       SyncOutcome.needsSignIn => l10n.syncSignInAgain,
+      SyncOutcome.needsBiometrics => l10n.syncNeedsBiometrics,
       SyncOutcome.failed => l10n.commonFailed,
     };
 

@@ -12,6 +12,7 @@ import '../../core/constants/preference_keys.dart';
 import '../../core/firebase/firebase_boot.dart';
 import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/platform/secure_enclave.dart';
 import '../account/domain/account_gateway.dart';
 import '../account/providers.dart';
 import '../bills/data/bill_cloud.dart';
@@ -99,7 +100,7 @@ class SyncController extends Notifier<SyncState> {
       AppLogger.error(LogFlow.sync, 'session/signIn', 'could not sign in to sync', error, stackTrace, <String, Object?>{'provider': provider.name});
       await _leave();
 
-      return SyncOutcome.failed;
+      return error is SecureEnclaveException && error.failure == SecureEnclaveFailure.notEnrolled ? SyncOutcome.needsBiometrics : SyncOutcome.failed;
     }
 
     return _run(reason: reason);

@@ -42,7 +42,7 @@ final class CloudUnlockGate {
   String? get deviceId => _preferences.getString(PreferenceKeys.cloudDeviceId);
 
   /// Right after Apple / Google sign-in: a new device key, its public half in `devices/{deviceId}`.
-  /// On the simulator there is no key; that device unlocks through `devUnlock` on penny-dev.
+  /// On the simulator there is no key; that device unlocks through `devUnlock`, for the accounts listed in `config/simulator`.
   Future<void> register() async {
     final String? uid = _auth.currentUser?.uid;
     final String id = deviceId ?? IdUtils.newId();

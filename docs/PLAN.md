@@ -93,7 +93,7 @@ App                      Cloud Functions                 Firestore
 | Device key gone (Face ID re-enrolled, reinstall) | The device signs out; the next sign-in registers a new key |
 | Offline | Nothing to do: the app reads and writes the device database; the sync waits for the network |
 | Sign out another device | Delete `devices/{deviceId}` → that device cannot get new challenges; its old token dies within 30 days (or `revokeRefreshTokens(uid)` to cut every device now) |
-| Development on the simulator | No Secure Enclave → `devUnlock` function **deployed to `penny-dev` only**, returns a token without a signature |
+| Development on the simulator | No Secure Enclave => `devUnlock` returns a token without a signature, **only for the uids listed in Firestore `config/simulator`, field `uids` (array)**. Written by hand in the Firebase console; no document means nobody. The simulator's App Check debug token has to be registered too. A phone with a key always signs |
 
 §2.1 only guards the cloud copy. The app lock is always `local_auth` (§2.3), signed in or not, and nothing is written to Firestore outside a sync, so no write can be refused later.
 
@@ -122,7 +122,7 @@ penny/
   ios/
     Runner/SecureEnclavePlugin.swift
     PennyShare/     Share Extension (images + text)
-  functions/        TypeScript: issueChallenge, verifySignature, deleteUserData, devUnlock (dev only)
+  functions/        TypeScript: issueChallenge, verifySignature, deleteUserData, devUnlock (simulator, listed accounts)
   firebase/         firestore.rules, storage.rules, firestore.indexes.json
   docs/
 ```
@@ -526,7 +526,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 #### Week 3 – Face ID + server challenge (§2.1)
 
 - [x] `SecureEnclavePlugin` (Swift, MethodChannel): `createKey` / `sign` / `deleteKey` / `verifyLocal` — real-device test still to do
-- [x] Cloud Functions `issueChallenge`, `verifySignature` (App Check enforced), `devUnlock` on `penny-dev` only — Token Creator IAM role and deploy still to do
+- [x] Cloud Functions `issueChallenge`, `verifySignature` (App Check enforced), `devUnlock` for listed accounts only — Token Creator IAM role and deploy still to do
 - [ ] Rules require `deviceId` + `unlockedAt` claims; emulator tests: missing claim / claim older than 30 days / reused challenge / expired challenge are all denied
 - [ ] Lock screen: online → server; offline → local verify, read-only
 - [ ] Local mode: `local_auth` gate only, key not bound to biometrics (§2.3)
@@ -638,7 +638,7 @@ As in the spec, plus:
 | Risk | Mitigation |
 |---|---|
 | Deeplinks / receipt formats differ from expectations | Week 1 spikes before writing phase 2 code |
-| Secure Enclave unavailable on the simulator | `devUnlock` on `penny-dev` only; real-device testing in week 3 |
+| Secure Enclave unavailable on the simulator | `devUnlock` for the accounts listed in `config/simulator`; real-device testing in week 3 |
 | Offline writes rejected by rules at sync → data loss | Read-only offline; 30-day claim (§2.1) |
 | Cloud Functions down / slow cold start → app cannot open | 5s timeout → local-verify unlock, read-only; `minInstances: 0` for cost, raise to 1 if cold starts hurt |
 | Gemini cost | App Check + rate limit + budget alert; daily quota in v1.1 |

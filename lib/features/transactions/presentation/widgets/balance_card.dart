@@ -43,11 +43,13 @@ class BalanceCard extends StatelessWidget {
               tween: Tween<double>(end: summary.remaining.toDouble()),
               duration: AppMotion.of(context, AppMotion.slow),
               curve: AppMotion.enter,
-              builder: (BuildContext _, double value, Widget? _) => AmountText(
-                amount: value.round(),
-                negative: negative,
-                style: AppTypography.display(palette).copyWith(color: negative ? palette.danger : palette.ink),
-              ),
+              builder: (BuildContext _, double value, Widget? _) {
+                return AmountText(
+                  amount: value.round(),
+                  negative: negative,
+                  style: AppTypography.display(palette).copyWith(color: negative ? palette.danger : palette.ink),
+                );
+              },
             ),
             SizedBox(height: AppSpacing.h20),
             ClipRRect(

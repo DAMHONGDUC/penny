@@ -166,14 +166,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               PinnedHeaderSliver(
                 child: ValueListenableBuilder<bool>(
                   valueListenable: _stuck,
-                  builder: (BuildContext _, bool stuck, Widget? row) => DecoratedBox(
-                    key: _pinnedKey,
-                    decoration: BoxDecoration(
-                      color: palette.background,
-                      border: Border(bottom: BorderSide(color: stuck ? palette.line : palette.background, width: AppSpacing.hairline)),
-                    ),
-                    child: row,
-                  ),
+                  builder: (BuildContext _, bool stuck, Widget? row) {
+                    return DecoratedBox(
+                      key: _pinnedKey,
+                      decoration: BoxDecoration(
+                        color: palette.background,
+                        border: Border(bottom: BorderSide(color: stuck ? palette.line : palette.background, width: AppSpacing.hairline)),
+                      ),
+                      child: row,
+                    );
+                  },
                   child: Padding(padding: EdgeInsets.only(top: AppSpacing.h8, bottom: AppSpacing.h4), child: const _FilterRow()),
                 ),
               ),
@@ -259,25 +261,27 @@ class _MonthList extends ConsumerWidget {
     return KeyedSubtree(key: revealKey, child: _RevealFlash(play: flash, onDone: onRevealed, child: row));
   }
 
-  Widget _dismissible(BuildContext context, WidgetRef ref, AppPalette palette, EdgeInsets gutter, TransactionRecord record) => Dismissible(
-        key: ValueKey<String>(record.id),
-        direction: DismissDirection.endToStart,
-        background: ColoredBox(
-          color: palette.danger,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
+  Widget _dismissible(BuildContext context, WidgetRef ref, AppPalette palette, EdgeInsets gutter, TransactionRecord record) {
+        return Dismissible(
+          key: ValueKey<String>(record.id),
+          direction: DismissDirection.endToStart,
+          background: ColoredBox(
+            color: palette.danger,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Padding(padding: EdgeInsets.only(right: AppSpacing.w20), child: AppIcon(AppIcons.delete, color: palette.onPrimary)),
+            ),
           ),
-        ),
-        // The row goes only once the delete landed; on failure it stays where it was.
-        confirmDismiss: (DismissDirection _) => _delete(context, ref, record),
-        // The gutter sits inside the tile, so its press and hover ink span the width.
-        child: TransactionTile(
-          record: record,
-          padding: gutter,
-          onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
-        ),
-      );
+          // The row goes only once the delete landed; on failure it stays where it was.
+          confirmDismiss: (DismissDirection _) => _delete(context, ref, record),
+          // The gutter sits inside the tile, so its press and hover ink span the width.
+          child: TransactionTile(
+            record: record,
+            padding: gutter,
+            onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${record.id}'),
+          ),
+        );
+      }
 
   Future<bool> _delete(BuildContext context, WidgetRef ref, TransactionRecord record) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -399,7 +403,9 @@ class _RevealFlashState extends State<_RevealFlash> with SingleTickerProviderSta
 
     return AnimatedBuilder(
       animation: _tint,
-      builder: (BuildContext _, Widget? child) => ColoredBox(color: tint.withValues(alpha: tint.a * _tint.value), child: child),
+      builder: (BuildContext _, Widget? child) {
+        return ColoredBox(color: tint.withValues(alpha: tint.a * _tint.value), child: child);
+      },
       child: widget.child,
     );
   }

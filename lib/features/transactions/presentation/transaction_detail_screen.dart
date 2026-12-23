@@ -374,10 +374,12 @@ class _Value extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
-    child: Text(text, textAlign: TextAlign.end, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(context.palette)),
-  );
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: AppSpacing.valueMaxWidth),
+      child: Text(text, textAlign: TextAlign.end, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.bodyStrong(context.palette)),
+    );
+  }
 }
 
 class _SourceSheet extends StatelessWidget {

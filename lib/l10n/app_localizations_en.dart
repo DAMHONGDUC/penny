@@ -2597,4 +2597,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInOptional => 'Penny works the same without signing in.';
+
+  @override
+  String get quickNoteTitle => 'Quick note';
+
+  @override
+  String get quickNoteInfo =>
+      'Write a sentence such as “coffee 45k” or “grab 60k yesterday, lunch 50k”. Penny reads the amount, day and category for you to check.\n\nA transaction is recorded only when you tap Save. What you write is not kept once this screen closes.\n\nTap the microphone to speak instead of typing. The phone recognises speech itself when it can; if not, the sound goes to Apple or Google. Penny keeps no sound.\n\nA sentence the phone cannot read alone may go to Google\'s Gemini; turn that off in Settings → Data.';
+
+  @override
+  String get quickNoteHint => 'Coffee 45k';
+
+  @override
+  String get quickNoteEmptyTitle => 'Write a sentence, Penny fills it in';
+
+  @override
+  String get quickNoteEmptyBody => 'You check it before it is saved.';
+
+  @override
+  String get quickNoteExampleOne => 'Pho 45k';
+
+  @override
+  String get quickNoteExampleTwo => 'Grab 60k yesterday';
+
+  @override
+  String get quickNoteExampleThree => 'Salary 20tr';
+
+  @override
+  String get quickNoteSend => 'Send';
+
+  @override
+  String get quickNoteSpeak => 'Speak';
+
+  @override
+  String get quickNoteStopSpeaking => 'Stop listening';
+
+  @override
+  String get quickNoteListening => 'Listening…';
+
+  @override
+  String get quickNoteHeardNothing => 'Penny did not hear anything';
+
+  @override
+  String get quickNoteVoiceFailed => 'Could not listen. Try again or type it.';
+
+  @override
+  String get permissionVoice => 'Microphone and Speech Recognition';
+
+  @override
+  String get permissionVoiceWhy =>
+      'Penny needs both to turn what you say into text in Quick note. You turned one off, so only Settings can turn it back on.';
+
+  @override
+  String get quickNoteUnclear =>
+      'Not clear. Write the amount too, such as “coffee 45k”.';
+
+  @override
+  String get quickNoteReading => 'Reading…';
+
+  @override
+  String get quickNoteSaved => 'Saved';
+
+  @override
+  String get quickNoteOpen => 'View';
+
+  @override
+  String get quickNoteAiTag => 'Penny AI';
+
+  @override
+  String get scanBillReading => 'Reading the bill…';
+
+  @override
+  String get scanBillNothing => 'Could not read the bill. Please fill it in.';
+
+  @override
+  String get settingsAi => 'Let Gemini help read';
+
+  @override
+  String get settingsAiInfo =>
+      'When the phone cannot read something alone, Penny can ask Google\'s Gemini.\n\nSent: the sentence you wrote or the transaction\'s title, today\'s date and your category names. When scanning a bill, the bill photo too.\n\nNot sent: saved transactions, balances and accounts.\n\nPenny uses the free tier, so Google may use this content to improve its products, and people may read it. Do not send private information. Google requires users to be 18 or older.\n\nTurned off, Penny still reads on the phone.';
 }

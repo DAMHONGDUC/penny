@@ -4846,6 +4846,156 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không đăng nhập vẫn dùng Penny bình thường.'**
   String get signInOptional;
+
+  /// Quick note: screen title and the bar's centre button
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhanh'**
+  String get quickNoteTitle;
+
+  /// Quick note: explanation behind the info button
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục để bạn xem lại.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.'**
+  String get quickNoteInfo;
+
+  /// Quick note: placeholder of the input
+  ///
+  /// In vi, this message translates to:
+  /// **'Cà phê 45k'**
+  String get quickNoteHint;
+
+  /// Quick note: title before the first sentence
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết một câu, Penny điền giúp'**
+  String get quickNoteEmptyTitle;
+
+  /// Quick note: text before the first sentence
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn xem lại rồi mới lưu.'**
+  String get quickNoteEmptyBody;
+
+  /// Quick note: first example, sent as written on tap
+  ///
+  /// In vi, this message translates to:
+  /// **'Phở 45k'**
+  String get quickNoteExampleOne;
+
+  /// Quick note: second example
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua grab 60k'**
+  String get quickNoteExampleTwo;
+
+  /// Quick note: third example
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương 20tr'**
+  String get quickNoteExampleThree;
+
+  /// Quick note: send button
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get quickNoteSend;
+
+  /// Quick note: microphone button in the input
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói'**
+  String get quickNoteSpeak;
+
+  /// Quick note: button that ends listening
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng nghe'**
+  String get quickNoteStopSpeaking;
+
+  /// Quick note: placeholder while listening
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nghe…'**
+  String get quickNoteListening;
+
+  /// Quick note: notice when nothing was said
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny chưa nghe thấy gì'**
+  String get quickNoteHeardNothing;
+
+  /// Quick note: notice when the phone could not listen
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nghe được. Thử lại hoặc gõ tay nhé.'**
+  String get quickNoteVoiceFailed;
+
+  /// Permission guide sheet; the names used in iOS Settings
+  ///
+  /// In vi, this message translates to:
+  /// **'Micrô và Nhận dạng lời nói'**
+  String get permissionVoice;
+
+  /// Permission guide sheet
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần hai quyền này để đổi câu bạn đọc thành chữ ở Ghi nhanh. Bạn đã tắt quyền, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionVoiceWhy;
+
+  /// Quick note: the reply to a sentence with no amount in it
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ. Bạn viết kèm số tiền nhé, ví dụ “cà phê 45k”.'**
+  String get quickNoteUnclear;
+
+  /// Quick note: while a sentence is read
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc…'**
+  String get quickNoteReading;
+
+  /// Quick note: a card that was saved
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu'**
+  String get quickNoteSaved;
+
+  /// Quick note: opens the saved transaction
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get quickNoteOpen;
+
+  /// Quick note: small mark on a card Gemini read, and under the title while Gemini is on
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny AI'**
+  String get quickNoteAiTag;
+
+  /// Camera, Bill mode: while the bill is read
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc hoá đơn…'**
+  String get scanBillReading;
+
+  /// Add screen: notice when a bill had nothing readable
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được hoá đơn. Bạn nhập tay nhé.'**
+  String get scanBillNothing;
+
+  /// Settings, Data: switch for sending sentences and bills to Gemini
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhờ Gemini đọc giúp'**
+  String get settingsAi;
+
+  /// Settings explanation: what goes to Google
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi máy không tự đọc được, Penny có thể hỏi Gemini của Google.\n\nGửi đi: câu bạn viết hoặc tên giao dịch, ngày hôm nay và tên các danh mục. Khi quét hoá đơn thì gửi cả ảnh hoá đơn.\n\nKhông gửi: các giao dịch đã lưu, số dư và tài khoản.\n\nPenny dùng gói miễn phí, nên Google có thể dùng nội dung này để cải thiện sản phẩm và có thể có người đọc. Đừng gửi thông tin riêng tư. Google yêu cầu người dùng từ 18 tuổi.\n\nTắt đi thì Penny vẫn đọc ngay trên máy.'**
+  String get settingsAiInfo;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ final class AppRoutes {
   static const String lock = '/lock';
   static const String home = '/home';
   static const String signIn = '/sign-in';
+  static const String account = '/account';
   static const String transactions = '/transactions';
   static const String stats = '/stats';
   static const String pending = '/pending';

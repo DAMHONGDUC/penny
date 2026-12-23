@@ -4,7 +4,7 @@ import '../logging/app_logger.dart';
 
 /// Why a Secure Enclave call did not return a value.
 enum SecureEnclaveFailure {
-  /// No Secure Enclave (the simulator): cloud mode uses `devUnlock` on penny-dev.
+  /// No Secure Enclave (the simulator): the sync uses `devUnlock`, for listed accounts.
   unavailable,
 
   /// The key is gone (reinstall, or Face ID enrolment changed): sign in again to register a new one.

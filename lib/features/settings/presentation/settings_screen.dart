@@ -23,12 +23,9 @@ import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../bills/providers.dart';
-import '../../account/domain/account_gateway.dart';
 import '../../demo/providers.dart';
 import '../../qr/providers.dart';
 import '../../lock/providers.dart';
-import '../../account/providers.dart';
-import '../../sync/providers.dart';
 import '../providers.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../../core/permissions/permission_gateway.dart';
@@ -45,7 +42,6 @@ class SettingsScreen extends ConsumerWidget {
     final bool lockEnabled = ref.watch(lockProvider).enabled;
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final AppLanguage language = ref.watch(languageProvider) ?? AppLanguage.values.asNameMap()[Localizations.localeOf(context).languageCode] ?? AppLanguage.vi;
-    final bool signedIn = ref.watch(accountUidProvider).value != null;
 
     return SafeArea(
       bottom: false,
@@ -56,19 +52,7 @@ class SettingsScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.h16),
           AppSectionHeader(l10n.settingsAccount),
           SizedBox(height: AppSpacing.h8),
-          // The account and its sync, then deleting the account.
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                const AccountPanel(),
-                if (signedIn) ...<Widget>[
-                  const AppDivider(),
-                  AppRow(label: l10n.settingsDeleteAccount, onTap: () => _deleteAccount(context, ref)),
-                ],
-              ],
-            ),
-          ),
+          const AppCard(child: AccountPanel()),
           SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(l10n.settingsManage),
           SizedBox(height: AppSpacing.h8),
@@ -252,29 +236,6 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(osBackupProvider.notifier).set(included);
     } catch (error) {
       // Logged with its stack by OsBackup; the switch stays as it was.
-      if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
-    }
-  }
-
-  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool confirmed = await AppConfirmDialog(
-      title: l10n.deleteAccountTitle,
-      body: l10n.deleteAccountBody,
-      confirmLabel: l10n.deleteAccountConfirm,
-      cancelLabel: l10n.commonCancel,
-    ).show(context);
-
-    if (!confirmed || !context.mounted) return;
-    try {
-      final bool deleted = await ref.read(syncProvider.notifier).deleteAccount();
-
-      if (deleted && context.mounted) AppNotice(message: l10n.deleteAccountDone).show(context);
-    } on AccountMismatch {
-      // Logged by the gateway.
-      if (context.mounted) AppNotice(message: l10n.deleteAccountWrong, kind: AppNoticeKind.error).show(context);
-    } catch (error) {
-      // Logged with its stack by the gateway.
       if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     }
   }

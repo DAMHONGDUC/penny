@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/router/app_routes.dart';
+import 'package:penny/core/theme/app_icons.dart';
 import 'package:penny/core/widgets/app_presenters.dart';
 import 'package:penny/features/account/domain/account_gateway.dart';
 import 'package:penny/features/account/presentation/sign_in_screen.dart';
@@ -37,6 +38,9 @@ final class _Account implements AccountGateway {
 
   @override
   AccountProvider? get provider => null;
+
+  @override
+  String? get email => null;
 
   @override
   Future<String?> signIn(AccountProvider provider) async => uid;
@@ -105,12 +109,13 @@ void main() {
     final TestApp app = await pump(tester);
 
     await app.open(tester, AppRoutes.signIn);
+    expect(find.byIcon(AppIcons.back).hitTestable(), findsOneWidget);
     await tester.tap(find.text(_google));
     await tester.pump();
     expect(find.text(_running), findsOneWidget);
     // Neither button nor the header can be reached: no second sign-in, no leaving half way.
     expect(find.text(_apple).hitTestable(), findsNothing);
-    expect(find.byTooltip('Quay lại').hitTestable(), findsNothing);
+    expect(find.byIcon(AppIcons.back).hitTestable(), findsNothing);
     await tester.tapAt(tester.getCenter(find.text(_apple)));
     expect(sync.asked, <AccountProvider>[AccountProvider.google]);
 

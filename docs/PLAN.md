@@ -93,7 +93,7 @@ App                      Cloud Functions                 Firestore
 | Device key gone (Face ID re-enrolled, reinstall) | The device signs out; the next sign-in registers a new key |
 | Offline | Nothing to do: the app reads and writes the device database; the sync waits for the network |
 | Sign out another device | Delete `devices/{deviceId}` → that device cannot get new challenges; its old token dies within 30 days (or `revokeRefreshTokens(uid)` to cut every device now) |
-| Development on the simulator | No Secure Enclave → `devUnlock` function **deployed to `penny-dev` only**, returns a token without a signature |
+| Development on the simulator | No Secure Enclave => `devUnlock` returns a token without a signature, **only for the uids listed in Firestore `config/simulator`, field `uids` (array)**. Written by hand in the Firebase console; no document means nobody. The simulator's App Check debug token has to be registered too. A phone with a key always signs |
 
 §2.1 only guards the cloud copy. The app lock is always `local_auth` (§2.3), signed in or not, and nothing is written to Firestore outside a sync, so no write can be refused later.
 
@@ -122,7 +122,7 @@ penny/
   ios/
     Runner/SecureEnclavePlugin.swift
     PennyShare/     Share Extension (images + text)
-  functions/        TypeScript: issueChallenge, verifySignature, deleteUserData, devUnlock (dev only)
+  functions/        TypeScript: issueChallenge, verifySignature, deleteUserData, devUnlock (simulator, listed accounts)
   firebase/         firestore.rules, storage.rules, firestore.indexes.json
   docs/
 ```
@@ -488,7 +488,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 | Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan |
 | Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
 | Sync §2.3 | Offline first: every repository is drift. Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Google / Apple sign-in through `signInWithProvider` from `SignInScreen`; `SyncController` syncs on launch, every 15 minutes while open and on resume once 6 hours have passed, and on **Đồng bộ ngay**; `SyncPlan` picks upload / download / merge from `syncRev` and the dirty flag; `DataCopier` copies, merges and prunes (batches of 400) | Sync is on only in a flavor whose `GoogleService-Info.plist` is in `env_assets/`: `make env-<flavor>` installs it and the Xcode phase "Firebase Config" bundles it. Android has no Firebase wiring yet |
-| Account §2.3 | `SignInScreen` (`/sign-in`, opened from Settings => Tài khoản): Apple, Google, then the first sync; Settings => Tài khoản: sync status, sync now, sign out (key and sync state forgotten, data stays on the device and in the cloud); Settings => Tài khoản: delete account (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user; the device data stays) | — |
+| Account §2.3 | `SignInScreen` (`/sign-in`, opened from Settings => Tài khoản): Apple, Google, then the first sync; signed in, Settings => Tài khoản is one row opening `AccountScreen` (`/account`): sync status, sync now, sign out (key and sync state forgotten, data stays on the device and in the cloud), delete account from the bin (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user; the device data stays) | — |
 | Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`); `CloudUnlockGate` (in `sync/`): device registered at sign-in, server unlock → custom token only when the claims are missing or older than 29 days, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); a lost key signs the device out | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
 | Payment methods | Settings => Hình thức thanh toán (Danh mục took its place in Home's quick access): Apple Pay, payment QR / transfer, card / paper receipt, cash, each with how to record it, a tag (ready to use / needs setup) and its button; Apple Pay needs a Shortcuts automation the user makes once (iOS lets no app create one): the guide opens a new one and lists the steps for iOS 17–26 or iOS 27 and later; the action it adds is Penny's own, "Ghi vào Penny" (`LogToPennyIntent`), which opens `penny://app/add?amount=&note=`, and turns ready the first time that link opens Penny (the guide's test run does not count) | Apple Pay automation checked on a real iPhone |
 | Look | Two looks picked from the OS (`AppLook`): Liquid Glass on iOS 26 and later (`AppGlass`: blur with a colour boost, tint, a rim lit top-left; the iOS 26 tab bar `GlassTabBar` with icon-only tabs, a sliding lens, drag to switch and the scan button in its middle; round and pill buttons, filled buttons, segmented controls, notices and sheets), the classic look on older iOS and Android; content cards stay solid | Android device check |
@@ -526,7 +526,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 #### Week 3 – Face ID + server challenge (§2.1)
 
 - [x] `SecureEnclavePlugin` (Swift, MethodChannel): `createKey` / `sign` / `deleteKey` / `verifyLocal` — real-device test still to do
-- [x] Cloud Functions `issueChallenge`, `verifySignature` (App Check enforced), `devUnlock` on `penny-dev` only — Token Creator IAM role and deploy still to do
+- [x] Cloud Functions `issueChallenge`, `verifySignature` (App Check enforced), `devUnlock` for listed accounts only — Token Creator IAM role and deploy still to do
 - [ ] Rules require `deviceId` + `unlockedAt` claims; emulator tests: missing claim / claim older than 30 days / reused challenge / expired challenge are all denied
 - [ ] Lock screen: online → server; offline → local verify, read-only
 - [ ] Local mode: `local_auth` gate only, key not bound to biometrics (§2.3)
@@ -638,7 +638,7 @@ As in the spec, plus:
 | Risk | Mitigation |
 |---|---|
 | Deeplinks / receipt formats differ from expectations | Week 1 spikes before writing phase 2 code |
-| Secure Enclave unavailable on the simulator | `devUnlock` on `penny-dev` only; real-device testing in week 3 |
+| Secure Enclave unavailable on the simulator | `devUnlock` for the accounts listed in `config/simulator`; real-device testing in week 3 |
 | Offline writes rejected by rules at sync → data loss | Read-only offline; 30-day claim (§2.1) |
 | Cloud Functions down / slow cold start → app cannot open | 5s timeout → local-verify unlock, read-only; `minInstances: 0` for cost, raise to 1 if cold starts hurt |
 | Gemini cost | App Check + rate limit + budget alert; daily quota in v1.1 |

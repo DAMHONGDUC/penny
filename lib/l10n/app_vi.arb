@@ -429,7 +429,7 @@
   },
   "accountSignedIn": "Đã đăng nhập",
   "@accountSignedIn": {
-    "description": "Settings account card title when signed in."
+    "description": "Settings row and account screen title when signed in."
   },
   "accountSignOut": "Đăng xuất",
   "@accountSignOut": {

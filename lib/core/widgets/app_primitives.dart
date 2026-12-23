@@ -13,6 +13,7 @@ typedef AppEditIcon = SDEditIcon;
 typedef AppDivider = SDDivider;
 typedef AppErrorLine = SDErrorLine;
 typedef AppRoundButton = SDRoundButton;
+typedef AppLoading = SDLoading;
 
 /// A big amount with a smaller, muted currency sign after it (02, 04, 06, 07): the figure is what the eye lands on.
 class AmountText extends StatelessWidget {

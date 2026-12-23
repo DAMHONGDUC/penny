@@ -683,7 +683,7 @@ abstract class AppLocalizations {
   /// **'Đăng nhập'**
   String get accountSignIn;
 
-  /// Settings account card title when signed in.
+  /// Settings row and account screen title when signed in.
   ///
   /// In vi, this message translates to:
   /// **'Đã đăng nhập'**

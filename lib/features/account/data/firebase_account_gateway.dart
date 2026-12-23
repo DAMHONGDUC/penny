@@ -40,6 +40,9 @@ final class FirebaseAccountGateway implements AccountGateway {
     return null;
   }
 
+  @override
+  String? get email => _auth.currentUser?.email;
+
   static AuthProvider _authProvider(AccountProvider provider) => switch (provider) {
         AccountProvider.apple => AppleAuthProvider()..addScope('email'),
         AccountProvider.google => GoogleAuthProvider()..addScope('email'),

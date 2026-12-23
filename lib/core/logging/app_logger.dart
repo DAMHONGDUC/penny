@@ -13,6 +13,12 @@ final class AppLogger {
   static const String _red = '\x1B[22;31m';
   static const String _reset = '\x1B[0m';
 
+  /// How long after a failure an error notice is still taken to be about it.
+  static const Duration noticeWindow = Duration(seconds: 30);
+
+  /// The last failure no error notice has told the user about yet.
+  static ({String reason, Object error, StackTrace stackTrace, DateTime at})? _unseen;
+
   static void info(LogFlow flow, String step, String message, [Map<String, Object?> data = const <String, Object?>{}]) => _line(_green, 800, flow, step, message, data);
 
   /// A normal step that changes where the user is or what the app works on: a new screen, sign-in, sample data.
@@ -29,8 +35,25 @@ final class AppLogger {
     StackTrace stackTrace, [
     Map<String, Object?> data = const <String, Object?>{},
   ]) {
+    final String reason = _reported(flow, step, message);
+
     _print(_red, 1000, flow, step, message, data, error, stackTrace);
-    SDCrashReporter.instance.recordError(_reported(flow, step, message), error: error, stackTrace: stackTrace);
+    _unseen = (reason: reason, error: error, stackTrace: stackTrace, at: DateTime.now());
+    SDCrashReporter.instance.recordError(reason, error: error, stackTrace: stackTrace);
+  }
+
+  /// Called before an error notice shows. The failure behind it goes out as fatal, the only kind Crashlytics sends at once;
+  /// a notice with no failure behind it (a code not found) is a plain report, sent when the app next opens.
+  static void errorNotice() {
+    final ({String reason, Object error, StackTrace stackTrace, DateTime at})? failure = _unseen;
+
+    _unseen = null;
+    if (failure != null && DateTime.now().difference(failure.at) < noticeWindow) {
+      SDCrashReporter.instance.recordFatal(failure.reason, error: failure.error, stackTrace: failure.stackTrace);
+
+      return;
+    }
+    SDCrashReporter.instance.recordError('notice/error: an error notice with no failure logged', stackTrace: StackTrace.current);
   }
 
   /// A failure nobody caught, which counts as a crash; only the startup hooks call it.

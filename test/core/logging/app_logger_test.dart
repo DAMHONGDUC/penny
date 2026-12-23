@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:penny/core/logging/app_logger.dart';
+import 'package:penny/core/theme/app_theme.dart';
+import 'package:penny/core/widgets/app_presenters.dart';
 import 'package:system_design_core/common.dart';
 
 final class _Reports implements SDCrashReporter {
@@ -43,5 +46,36 @@ void main() {
       'error bills/photo/save: could not save the photo',
       'fatal startup/app/uncaughtError: error nobody caught',
     ]);
+  });
+
+  testWidgets('an error notice reports the failure behind it before it shows, once; a good one reports nothing', (WidgetTester tester) async {
+    final _Reports reports = _Reports();
+    late BuildContext context;
+
+    SDCrashReporter.attach(reports);
+    addTearDown(SDCrashReporter.detach);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (BuildContext inner) {
+            context = inner;
+
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    AppLogger.error(LogFlow.sync, 'session/signIn', 'could not sign in to sync', StateError('refused'), StackTrace.current);
+    reports.lines.clear();
+
+    const AppNotice(message: 'ok', kind: AppNoticeKind.success).show(context);
+    expect(reports.lines, isEmpty);
+    const AppNotice(message: 'failed', kind: AppNoticeKind.error).show(context);
+    expect(reports.lines, <String>['fatal sync/session/signIn: could not sign in to sync']);
+    const AppNotice(message: 'failed', kind: AppNoticeKind.error).show(context);
+    expect(reports.lines.last, startsWith('error notice/error'));
+    AppNotice.dismiss();
+    await tester.pumpAndSettle();
   });
 }

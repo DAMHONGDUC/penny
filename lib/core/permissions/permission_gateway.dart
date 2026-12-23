@@ -36,8 +36,8 @@ abstract interface class PermissionGateway {
   Future<void> openSettings();
 }
 
-/// A small `penny/permissions` channel (iOS only for now). Elsewhere, and on any channel failure, nothing is blocked:
-/// the camera and photo plugins, the location channel and the voice dialog ask for themselves, and notifications are asked through [NotificationGateway].
+/// A small `penny/permissions` channel on iOS and Android. Without it nothing is blocked: the plugins ask for themselves.
+/// Notifications are asked through [NotificationGateway].
 final class ChannelPermissionGateway implements PermissionGateway {
   ChannelPermissionGateway(this._notifications);
 

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 import '../logging/app_logger.dart';
 
-/// Receipts shared to Penny from a bank app, waiting in the App Group inbox; each is handed over once.
+/// Receipts shared to Penny from a bank app, waiting in the inbox (App Group on iOS, the cache on Android); each is handed over once.
 abstract final class ShareInbox {
   static const MethodChannel _channel = MethodChannel('penny/inbox');
   static const String textExtension = '.txt';

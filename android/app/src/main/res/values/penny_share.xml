@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="penny_share_failed">Penny could not read this.</string>
+</resources>

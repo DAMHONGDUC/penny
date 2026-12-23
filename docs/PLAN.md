@@ -256,7 +256,7 @@ Motion explains where things go and confirms that money was recorded; it never d
 1. **Short and calm**: 150–400 ms, ease-out on enter, ease-in on exit. Nothing flashes, pulses, shimmers or loops — a loading state is a still skeleton plus text, not a shimmer.
 2. **One owner**: durations and curves live in `app/theme/motion.dart` (`Motion.fast` 150 ms, `Motion.base` 250 ms, `Motion.slow` 400 ms; `Easing.emphasizedDecelerate` / `emphasizedAccelerate` from Material 3). No literal `Duration(...)` in feature code.
 3. **Reduce Motion respected**: when `MediaQuery.disableAnimationsOf(context)` is true (iOS Reduce Motion, Android "Remove animations"), every transition becomes a 150 ms cross-fade or nothing, and numbers appear at their final value.
-4. **Platform navigation stays native**: go_router uses the platform's page transition — Cupertino slide with the edge swipe back on iOS, predictive back (`PredictiveBackPageTransitionsBuilder`) on Android 14+.
+4. **Platform navigation stays native**: go_router uses the platform's page transition — Cupertino slide on iOS with the swipe back from anywhere on a pushed page (`SwipeBackPageTransitionsBuilder`; a switch, slider or chip row under the finger keeps its own drag), predictive back (`PredictiveBackPageTransitionsBuilder`) on Android 14+.
 5. **Haptics carry the important moments**, matched to the platform: selection tick on picks, a light impact on save, an error pattern on a failed unlock. Off when the system turns haptics off.
 
 | # | Moment | Animation | Time | Flutter |

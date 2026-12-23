@@ -49,7 +49,7 @@ The shared design system is the `packages/mobile-system-design-kit` submodule: `
 
 ## Commands (script-tools)
 
-The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). `make help` lists every command; settings are in `script-tools.properties`. Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
+The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). `make help` lists every command; settings are in the `Makefile`. Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
 
 The layout of `env_assets/` (none of it is committed) is in the Flutter part of [script-tools' README](packages/script-tools/README.md). `make setup-env` creates it, `make check-env` checks it and prints key names, never a value.
 

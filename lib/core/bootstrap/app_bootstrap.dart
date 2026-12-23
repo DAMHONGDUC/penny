@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -48,7 +49,7 @@ final class AppBootstrap {
     final bool cloudReady = await FirebaseBoot.start(crashReports: preferences.getBool(PreferenceKeys.crashReports) ?? CrashlyticsReporter.onByDefault);
 
     // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
-    await _guardAsync('osBackup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
+    if (Platform.isIOS) await _guardAsync('osBackup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
 
     AppLogger.info(LogFlow.startup, 'app/ready', 'app is ready', <String, Object?>{'cloudReady': cloudReady});
     runApp(

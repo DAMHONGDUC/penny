@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/bootstrap/core_providers.dart';
@@ -10,11 +8,10 @@ import 'data/gemini_gateway.dart';
 import 'domain/ai_gateway.dart';
 
 /// Gemini as this build could use it, whatever Settings says; null keeps everything on the phone.
-/// iOS only: App Check on a directly installed APK is not proven yet.
 final Provider<AiGateway?> aiBackendProvider = Provider<AiGateway?>((Ref ref) {
-  final bool usable = Platform.isIOS && AiEnv.isSet;
+  final bool usable = AiEnv.isSet;
 
-  AppLogger.info(LogFlow.ai, 'backend/choose', usable ? 'Gemini can help read' : 'reading stays on the phone', <String, Object?>{'ios': Platform.isIOS, 'keys': AiEnv.isSet});
+  AppLogger.info(LogFlow.ai, 'backend/choose', usable ? 'Gemini can help read' : 'reading stays on the phone', <String, Object?>{'keys': usable});
 
   return usable ? GeminiGateway() : null;
 });

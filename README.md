@@ -55,7 +55,7 @@ The layout of `env_assets/` (none of it is committed) is in the Flutter part of 
 
 The iOS lanes are imported from script-tools (`ios/fastlane/Fastfile` only declares the team, the app and its share extension): `beta`, `upload`, `preflight`, `certificates`. Signing is fastlane match (`ios/fastlane/Matchfile`). Never archive from Xcode.
 
-`make setup-android-keystore` sets both Android keys up from scratch and asks for the release password (Enter makes a random one; it is never printed). Everything is in `env_assets/keystore/`, and Gradle reads it from there:
+`make setup-android-keystore` sets both Android keys up from scratch and asks for the release password (Enter makes a random one; it is never printed). Everything is in `env_assets/keystore/`, and Gradle reads it from there. `make show-android-sha` prints the SHA-1 and SHA-256 Firebase asks for:
 
 | File | What it is |
 |---|---|

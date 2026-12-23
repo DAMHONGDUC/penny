@@ -17,6 +17,7 @@ class MainActivity : FlutterFragmentActivity() {
         PennyInbox.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         PennyTextChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         PennySoundChannel.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        PennyDeviceKeyChannel(this).register(flutterEngine.dartExecutor.binaryMessenger)
         permissions.register(flutterEngine.dartExecutor.binaryMessenger)
         voice.register(flutterEngine.dartExecutor.binaryMessenger)
         location.register(flutterEngine.dartExecutor.binaryMessenger)

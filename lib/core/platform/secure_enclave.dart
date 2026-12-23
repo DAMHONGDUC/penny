@@ -7,6 +7,9 @@ enum SecureEnclaveFailure {
   /// No Secure Enclave (the simulator): the sync uses `devUnlock`, for listed accounts.
   unavailable,
 
+  /// Android with no fingerprint or strong face set up: a key cannot be made until there is one.
+  notEnrolled,
+
   /// The key is gone (reinstall, or Face ID enrolment changed): sign in again to register a new one.
   missing,
 
@@ -25,7 +28,8 @@ final class SecureEnclaveException implements Exception {
   String toString() => 'SecureEnclaveException(${failure.name}: $message)';
 }
 
-/// The cloud-mode device key (PLAN.md §2.1) through the `penny/secure_enclave` Swift channel.
+/// The cloud-mode device key (PLAN.md §2.1) through the `penny/secure_enclave` channel:
+/// the Secure Enclave on iOS, the Android Keystore on Android.
 abstract final class SecureEnclave {
   static const MethodChannel _channel = MethodChannel('penny/secure_enclave');
 

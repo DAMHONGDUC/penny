@@ -141,7 +141,7 @@ final class CloudUnlockGate {
   static CloudUnlockOutcome outcomeForKey(SecureEnclaveFailure failure) => switch (failure) {
         SecureEnclaveFailure.missing => CloudUnlockOutcome.needsSignIn,
         SecureEnclaveFailure.cancelled => CloudUnlockOutcome.cancelled,
-        SecureEnclaveFailure.unavailable || SecureEnclaveFailure.failed => CloudUnlockOutcome.failed,
+        SecureEnclaveFailure.unavailable || SecureEnclaveFailure.notEnrolled || SecureEnclaveFailure.failed => CloudUnlockOutcome.failed,
       };
 
   /// The functions' refusals (`firebase/functions/src/index.ts`): an unknown device or a signature

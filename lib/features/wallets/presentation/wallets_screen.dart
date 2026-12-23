@@ -112,7 +112,9 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen> {
                                   AppReorderList<Wallet>(
                                     items: group,
                                     idOf: (Wallet wallet) => wallet.id,
-                                    itemBuilder: (Wallet wallet) => _WalletRow(wallet: wallet, owed: owed[wallet.id], isDefault: defaultId == wallet.id),
+                                    itemBuilder: (Wallet wallet) {
+                                      return _WalletRow(wallet: wallet, owed: owed[wallet.id], isDefault: defaultId == wallet.id);
+                                    },
                                     onReorder: _reorder,
                                     roundTop: part == 0,
                                     roundBottom: part == shown.length - 1,

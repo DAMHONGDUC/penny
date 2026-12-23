@@ -1,13 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/logging/app_logger.dart';
-import 'package:penny/core/logging/crash_reporter.dart';
+import 'package:system_design_core/common.dart';
 
-final class _Reports implements CrashReporter {
+final class _Reports implements SDCrashReporter {
   final List<String> lines = <String>[];
 
   @override
-  void report({required String flow, required String message, required Object error, required StackTrace stackTrace, required Map<String, Object?> data}) =>
-      lines.add('$flow: $message $data');
+  void recordError(String reason, {Object? error, StackTrace? stackTrace}) => lines.add('error $reason');
+
+  @override
+  void recordFatal(String reason, {Object? error, StackTrace? stackTrace}) => lines.add('fatal $reason');
+
+  @override
+  void log(String message) => lines.add('log $message');
+
+  @override
+  void setUserId(String? uid) {}
 }
 
 void main() {
@@ -21,13 +29,19 @@ void main() {
     expect(line(LogFlow.account, 'session/signOut', 'signed out', const <String, Object?>{}), '[account/session/signOut] - signed out');
   });
 
-  test('an error is reported under the step that failed', () {
+  test('every line reaches the crash reporter by its kind, never with its data', () {
     final _Reports reports = _Reports();
 
-    AppLogger.attach(reports);
-    addTearDown(() => AppLogger.attach(const NoopCrashReporter()));
+    SDCrashReporter.attach(reports);
+    addTearDown(SDCrashReporter.detach);
+    AppLogger.info(LogFlow.transactions, 'transaction/add', 'transaction added', <String, Object?>{'amount': 888});
     AppLogger.error(LogFlow.bills, 'photo/save', 'could not save the photo', StateError('full'), StackTrace.current, <String, Object?>{'id': 't1'});
+    AppLogger.fatal(LogFlow.startup, 'app/uncaughtError', 'error nobody caught', StateError('lost'), StackTrace.current);
 
-    expect(reports.lines, <String>['bills: photo/save: could not save the photo {id: t1}']);
+    expect(reports.lines, <String>[
+      'log transactions/transaction/add: transaction added',
+      'error bills/photo/save: could not save the photo',
+      'fatal startup/app/uncaughtError: error nobody caught',
+    ]);
   });
 }

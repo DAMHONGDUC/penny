@@ -7,12 +7,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:system_design/system_design.dart' show SDErrorBoundary;
 
 import '../../app.dart';
 import '../constants/preference_keys.dart';
 import '../firebase/firebase_boot.dart';
 import '../logging/app_logger.dart';
-import '../logging/crash_reporter.dart';
 import '../platform/os_backup.dart';
 import 'core_providers.dart';
 
@@ -22,8 +22,8 @@ final class AppBootstrap {
 
   static Future<void> run() async {
     WidgetsFlutterBinding.ensureInitialized();
-    _guard('crashReporter', () => AppLogger.attach(const NoopCrashReporter()));
     _guard('errorHooks', _hookErrors);
+    _guard('errorBoundary', SDErrorBoundary.install);
     _guard('fontLicence', _registerFontLicence);
     await _guardAsync('dateSymbols', () => initializeDateFormatting('vi'));
 
@@ -36,10 +36,11 @@ final class AppBootstrap {
       AppLogger.error(LogFlow.startup, 'boot/preferences', 'could not load saved settings', error, stackTrace);
       rethrow;
     }
+    // Crash reports go through Firebase, so it starts as soon as the user's choice about them can be read.
+    final bool cloudReady = await FirebaseBoot.start(crashReports: preferences.getBool(PreferenceKeys.crashReports) ?? false);
+
     // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
     await _guardAsync('osBackup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
-
-    final bool cloudReady = await FirebaseBoot.start();
 
     AppLogger.info(LogFlow.startup, 'app/ready', 'app is ready', <String, Object?>{'cloudReady': cloudReady});
     runApp(
@@ -61,12 +62,12 @@ final class AppBootstrap {
 
   static void _hookErrors() {
     FlutterError.onError = (FlutterErrorDetails details) {
-      AppLogger.error(LogFlow.startup, 'app/flutterError', 'Flutter reported an error', details.exception, details.stack ?? StackTrace.current, <String, Object?>{
+      AppLogger.fatal(LogFlow.startup, 'app/flutterError', 'Flutter reported an error', details.exception, details.stack ?? StackTrace.current, <String, Object?>{
         'library': details.library,
       });
     };
     PlatformDispatcher.instance.onError = (Object error, StackTrace stackTrace) {
-      AppLogger.error(LogFlow.startup, 'app/uncaughtError', 'error nobody caught', error, stackTrace);
+      AppLogger.fatal(LogFlow.startup, 'app/uncaughtError', 'error nobody caught', error, stackTrace);
 
       return true;
     };

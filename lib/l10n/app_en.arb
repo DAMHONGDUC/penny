@@ -821,5 +821,7 @@
   "settingsBiometricAndroid": "Lock with fingerprint or PIN",
   "exportWhereHintAndroid": "Choose where to save or send it: Drive, Gmail, Zalo…",
   "permissionStepPickAndroid": "Choose Permissions, then {name}",
-  "permissionStepTurnOnAndroid": "Choose Allow, then come back to Penny"
+  "permissionStepTurnOnAndroid": "Choose Allow, then come back to Penny",
+  "syncNeedsBiometrics": "This phone has no fingerprint or face set up. Add one in its Settings, then sign in again.",
+  "syncNeedsUnlockAndroid": "Confirm with your fingerprint to keep syncing"
 }

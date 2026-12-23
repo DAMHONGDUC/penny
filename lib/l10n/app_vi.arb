@@ -3078,5 +3078,9 @@
   "permissionStepPickAndroid": "Chọn Quyền, rồi chọn {name}",
   "@permissionStepPickAndroid": {"description": "Permission guide, step 2 on Android: Settings keeps them one level down", "placeholders": {"name": {"type": "String"}}},
   "permissionStepTurnOnAndroid": "Chọn Cho phép, rồi quay lại Penny",
-  "@permissionStepTurnOnAndroid": {"description": "Permission guide, step 3 on Android"}
+  "@permissionStepTurnOnAndroid": {"description": "Permission guide, step 3 on Android"},
+  "syncNeedsBiometrics": "Máy chưa có vân tay hoặc khuôn mặt. Thêm trong Cài đặt của máy, rồi đăng nhập lại.",
+  "@syncNeedsBiometrics": {"description": "Sign-in notice on Android: the sync key needs a fingerprint or face"},
+  "syncNeedsUnlockAndroid": "Cần xác nhận vân tay để đồng bộ tiếp",
+  "@syncNeedsUnlockAndroid": {"description": "Account card on Android: the unlock ran out"}
 }

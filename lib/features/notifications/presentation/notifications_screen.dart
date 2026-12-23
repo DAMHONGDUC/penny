@@ -8,6 +8,7 @@ import '../../../core/notifications/providers.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/category_tone.dart';
 import '../../../core/utils/money_utils.dart';
@@ -39,10 +40,10 @@ class NotificationsScreen extends ConsumerWidget {
         child: Column(
           children: <Widget>[
             Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.w16, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
+              padding: EdgeInsets.fromLTRB(context.android ? AppSpacing.w4 : AppSpacing.w16, AppSpacing.h12, AppSpacing.gutter, AppSpacing.h8),
               child: Row(
                 children: <Widget>[
-                  AppRoundButton(icon: AppIcons.back, label: l10n.commonBack, onTap: () => context.pop()),
+                  AppRoundButton(icon: AppIcons.backFor(context), label: l10n.commonBack, onTap: () => context.pop()),
                   SizedBox(width: AppSpacing.w8),
                   Expanded(
                     child: Column(

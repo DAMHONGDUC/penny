@@ -18,7 +18,9 @@ abstract final class AppFormErrors {
   static const ScrollCacheExtent formCache = ScrollCacheExtent.pixels(4000);
 
   /// A zero-size mark placed just above a checked field; the scroll brings it, and the field under it, into view.
-  static Widget anchor(GlobalKey key) => SizedBox.shrink(key: key);
+  static Widget anchor(GlobalKey key) {
+    return SizedBox.shrink(key: key);
+  }
 
   /// True when every check is met; otherwise scrolls to the first unmet field after this frame and buzzes.
   static bool passes(LogFlow flow, List<AppFormCheck> checks) {

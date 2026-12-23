@@ -189,7 +189,9 @@ class _ManageGrid extends StatelessWidget {
               key: ValueKey<bool>(secondary),
               items: shown,
               idOf: (Category category) => category.id,
-              itemBuilder: (Category category) => _ManageTile(category: category, onTap: () => onTap(category)),
+              itemBuilder: (Category category) {
+                return _ManageTile(category: category, onTap: () => onTap(category));
+              },
               onReorder: (List<Category> moved) => onReorder(orderOf(categories, moved, secondary: secondary)),
               columns: CategoryGrid.columns,
               tileExtent: CategoryGrid.tileExtent(context),
@@ -271,19 +273,21 @@ class _ActionSheet extends StatelessWidget {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    Widget item(_Action action, IconData icon, String label) => InkWell(
-          onTap: () => context.pop(action),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: AppSpacing.rowHeight),
-            child: Row(
-              children: <Widget>[
-                AppIcon(icon, color: palette.muted),
-                SizedBox(width: AppSpacing.w16),
-                Expanded(child: Text(label, style: AppTypography.body(palette))),
-              ],
+    Widget item(_Action action, IconData icon, String label) {
+          return InkWell(
+            onTap: () => context.pop(action),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: AppSpacing.rowHeight),
+              child: Row(
+                children: <Widget>[
+                  AppIcon(icon, color: palette.muted),
+                  SizedBox(width: AppSpacing.w16),
+                  Expanded(child: Text(label, style: AppTypography.body(palette))),
+                ],
+              ),
             ),
-          ),
-        );
+          );
+        }
 
     return Padding(
       padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h16),

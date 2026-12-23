@@ -297,14 +297,16 @@ class _CellGrid extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    spacing: AppSpacing.h8,
-    children: <Widget>[
-      for (int row = 0; row < children.length; row += columns)
-        Row(
-          spacing: AppSpacing.w8,
-          children: <Widget>[for (int i = row; i < row + columns; i++) Expanded(child: i < children.length ? children[i] : const SizedBox.shrink())],
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: AppSpacing.h8,
+      children: <Widget>[
+        for (int row = 0; row < children.length; row += columns)
+          Row(
+            spacing: AppSpacing.w8,
+            children: <Widget>[for (int i = row; i < row + columns; i++) Expanded(child: i < children.length ? children[i] : const SizedBox.shrink())],
+          ),
+      ],
+    );
+  }
 }

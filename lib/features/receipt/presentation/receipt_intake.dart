@@ -25,7 +25,8 @@ import '../domain/receipt_matcher.dart';
 import '../domain/receipt_parser.dart';
 import '../providers.dart';
 
-/// A receipt screenshot closes a pending payment: read on the device, matched by amount and time, kept as the bill photo.
+/// A receipt screenshot closes a pending payment: read on the device, matched by amount and time; kept as the bill photo
+/// while those are on.
 abstract final class ReceiptIntake {
   static Future<void> fromPhoto(BuildContext context, WidgetRef ref) async {
     final XFile? picked = await ImagePicker().pickImage(source: ImageSource.gallery);
@@ -80,7 +81,7 @@ abstract final class ReceiptIntake {
 
       if (chosen == null) return;
       await ref.read(transactionActionsProvider).confirmPending(chosen, l10n: l10n);
-      if (!isText) await ref.read(transactionActionsProvider).attachPhoto(chosen, await File(path).readAsBytes(), toAlbum: ref.read(billAlbumProvider));
+      if (!isText && ref.read(billPhotosProvider)) await ref.read(transactionActionsProvider).attachPhoto(chosen, await File(path).readAsBytes(), toAlbum: ref.read(billAlbumProvider));
       if (key != null) await ref.read(receiptRepositoryProvider).record(receipt, key: key, transactionId: chosen.id);
       if (context.mounted) await _tell(context, l10n.receiptMatched(shown));
     } catch (error, stackTrace) {

@@ -14,6 +14,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/platform/secure_enclave.dart';
 import '../../../core/utils/id_utils.dart';
 import '../domain/cloud_unlock_outcome.dart';
+import 'data_copier.dart';
 
 /// The server unlock the sync needs: Face ID signs a server nonce, the server returns a token opening the rules for 30 days.
 /// Asked for only when those claims are missing or about to run out.
@@ -54,7 +55,7 @@ final class CloudUnlockGate {
         'publicKey': publicKey,
         'name': Platform.operatingSystem,
         'createdAt': CloudTime.write(DateTime.now()),
-      });
+      }).timeout(DataCopier.commitTimeout);
       await _preferences.setString(PreferenceKeys.cloudDeviceId, id);
       AppLogger.info(LogFlow.sync, 'device/register', 'device registered for sync', <String, Object?>{'uid': uid, 'device': id, 'key': publicKey != null});
     } catch (error, stackTrace) {

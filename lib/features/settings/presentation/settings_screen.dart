@@ -99,8 +99,10 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
-                const AppDivider(),
+                if (ref.watch(billPhotosProvider)) ...<Widget>[
+                  _LinkRow(icon: AppIcons.receipt, label: l10n.billsTitle, route: AppRoutes.bills),
+                  const AppDivider(),
+                ],
                 _LinkRow(icon: AppIcons.export, label: l10n.exportTitle, route: AppRoutes.export),
                 const AppDivider(),
                 // A tap on the row explains what an iPhone backup keeps; only the switch turns it on.
@@ -115,27 +117,29 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const AppDivider(),
-                // As above: the row explains the album in a sheet, the switch turns it on.
-                AppRow(
-                  label: l10n.settingsBillAlbum,
-                  onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsBillAlbum, message: l10n.settingsBillAlbumInfo)).show<void>(context),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      AppInfoButton(title: l10n.settingsBillAlbum, message: l10n.settingsBillAlbumInfo),
-                      AppSwitch(
-                        value: ref.watch(billAlbumProvider),
-                        semanticLabel: l10n.settingsBillAlbum,
-                        onChanged: (bool on) async {
-                          // The album needs Photos; refused before, the guide shows and the switch stays off.
-                          if (on && !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return;
-                          await ref.read(billAlbumProvider.notifier).set(on);
-                        },
-                      ),
-                    ],
+                if (ref.watch(billPhotosProvider)) ...<Widget>[
+                  const AppDivider(),
+                  // As above: the row explains the album in a sheet, the switch turns it on.
+                  AppRow(
+                    label: l10n.settingsBillAlbum,
+                    onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsBillAlbum, message: l10n.settingsBillAlbumInfo)).show<void>(context),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppInfoButton(title: l10n.settingsBillAlbum, message: l10n.settingsBillAlbumInfo),
+                        AppSwitch(
+                          value: ref.watch(billAlbumProvider),
+                          semanticLabel: l10n.settingsBillAlbum,
+                          onChanged: (bool on) async {
+                            // The album needs Photos; refused before, the guide shows and the switch stays off.
+                            if (on && !await PermissionGuard.ensure(context, ref, AppPermission.photos)) return;
+                            await ref.read(billAlbumProvider.notifier).set(on);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

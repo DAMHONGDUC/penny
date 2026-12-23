@@ -24,17 +24,13 @@ import '../providers.dart';
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
-  /// Both logos fill the same square, so they come out the same height.
-  static const String appleLogo = 'assets/auth/apple.svg';
-  static const String googleLogo = 'assets/auth/google.svg';
-
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  /// The button at work; both wait until it is done.
-  AccountProvider? _running;
+  /// Signing in, then the first sync: the whole screen waits.
+  bool _running = false;
 
   @override
   Widget build(BuildContext context) {
@@ -44,51 +40,57 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     // Kept alive here: the sync has to follow the new account while this screen waits for it.
     ref.watch(syncProvider);
 
-    return Scaffold(
-      backgroundColor: palette.background,
-      appBar: AppHeaderBar(title: l10n.accountSignIn),
-      body: Column(
-        children: <Widget>[
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h24),
-              children: <Widget>[
-                const Center(child: AppRoundIcon(AppIcons.cloud, size: AppIconSize.hero)),
-                SizedBox(height: AppSpacing.h24),
-                Text(l10n.storageSignInTitle, textAlign: TextAlign.center, style: AppTypography.display(palette)),
-                SizedBox(height: AppSpacing.h32),
-                _Point(icon: AppIcons.cloud, title: l10n.signInCloudTitle, body: l10n.signInCloudBody),
-                SizedBox(height: AppSpacing.h20),
-                _Point(icon: AppIcons.phone, title: l10n.signInDevicesTitle, body: l10n.signInDevicesBody),
-                SizedBox(height: AppSpacing.h20),
-                _Point(icon: AppIcons.lock, title: l10n.signInLocalTitle, body: l10n.signInLocalBody),
-              ],
+    return AppLoadingOverlay(
+      loading: _running,
+      message: l10n.signInRunning,
+      child: Scaffold(
+        backgroundColor: palette.background,
+        appBar: AppHeaderBar(title: l10n.accountSignIn),
+        body: Column(
+          children: <Widget>[
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h24),
+                children: <Widget>[
+                  const Center(child: AppRoundIcon(AppIcons.cloud, size: AppIconSize.hero)),
+                  SizedBox(height: AppSpacing.h24),
+                  Text(l10n.storageSignInTitle, textAlign: TextAlign.center, style: AppTypography.display(palette)),
+                  SizedBox(height: AppSpacing.h32),
+                  _Point(icon: AppIcons.cloud, title: l10n.signInCloudTitle, body: l10n.signInCloudBody),
+                  SizedBox(height: AppSpacing.h20),
+                  _Point(icon: AppIcons.phone, title: l10n.signInDevicesTitle, body: l10n.signInDevicesBody),
+                  SizedBox(height: AppSpacing.h20),
+                  _Point(icon: AppIcons.lock, title: l10n.signInLocalTitle, body: l10n.signInLocalBody),
+                ],
+              ),
             ),
-          ),
-          AppBottomActions(
-            above: <Widget>[
-              AppButton(
-                label: _running == AccountProvider.apple ? l10n.signInRunning : l10n.storageSignInApple,
-                logo: SignInScreen.appleLogo,
-                onPressed: _running == null ? () => _signIn(AccountProvider.apple) : null,
-              ),
-            ],
-            actions: <Widget>[
-              AppButton(
-                label: _running == AccountProvider.google ? l10n.signInRunning : l10n.storageSignInGoogle,
-                logo: SignInScreen.googleLogo,
-                variant: AppButtonVariant.secondary,
-                onPressed: _running == null ? () => _signIn(AccountProvider.google) : null,
-              ),
-            ],
-            footer: l10n.signInOptional,
-          ),
-        ],
+            AppBottomActions(
+              above: <Widget>[
+                AppSocialButton(
+                  provider: AppSocialProvider.apple,
+                  label: l10n.storageSignInApple,
+                  variant: AppButtonVariant.primary,
+                  onPressed: () => _signIn(AccountProvider.apple),
+                ),
+              ],
+              actions: <Widget>[
+                AppSocialButton(
+                  provider: AppSocialProvider.google,
+                  label: l10n.storageSignInGoogle,
+                  onPressed: () => _signIn(AccountProvider.google),
+                ),
+              ],
+              footer: l10n.signInOptional,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Future<void> _signIn(AccountProvider provider) async {
+    // A second tap can land before the overlay is drawn.
+    if (_running) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     if (ref.read(accountGatewayProvider) == null) {
@@ -97,7 +99,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
       return;
     }
-    setState(() => _running = provider);
+    setState(() => _running = true);
     SyncOutcome outcome;
 
     try {
@@ -108,7 +110,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
 
     if (!mounted) return;
-    setState(() => _running = null);
+    setState(() => _running = false);
     SyncOutcomeNotice.show(context, outcome);
     // Signed in even when the first sync did not finish: the account card shows where it stands and tries again.
     if (ref.read(accountGatewayProvider)?.uid != null) context.pop();

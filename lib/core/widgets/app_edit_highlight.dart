@@ -1,4 +1,4 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // Tints the whole area of the field being typed in.
-typedef AppEditHighlight = SdEditHighlightV6;
+typedef AppEditHighlight = SDEditHighlight;

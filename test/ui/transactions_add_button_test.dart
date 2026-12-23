@@ -16,8 +16,8 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Thêm'));
       await TestApp.settle(tester);
       expect(find.byType(AddTransactionScreen), findsOneWidget);
-      // The camera and QR sit on the add screen's top bar.
-      expect(find.bySemanticsLabel('Chụp hoá đơn'), findsOneWidget);
+      // QR sits on the add screen's top bar; the camera is hidden while bill photos are off.
+      expect(find.bySemanticsLabel('Chụp hoá đơn'), findsNothing);
       expect(find.bySemanticsLabel('Quét QR'), findsOneWidget);
       await app.close(tester);
     });

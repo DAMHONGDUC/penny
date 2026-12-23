@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
 import '../utils/money_utils.dart';
 
-// The smallest shared pieces, drawn by the design kit's v6.
-typedef AppIcon = SdIconV6;
-typedef AppCard = SdCardV6;
-typedef AppEditIcon = SdEditIconV6;
-typedef AppDivider = SdDividerV6;
-typedef AppErrorLine = SdErrorLineV6;
-typedef AppRoundButton = SdRoundButtonV6;
+// The smallest shared pieces, drawn by the design kit.
+typedef AppIcon = SDIcon;
+typedef AppCard = SDCard;
+typedef AppEditIcon = SDEditIcon;
+typedef AppDivider = SDDivider;
+typedef AppErrorLine = SDErrorLine;
+typedef AppRoundButton = SDRoundButton;
 
 /// A big amount with a smaller, muted currency sign after it (02, 04, 06, 07): the figure is what the eye lands on.
 class AmountText extends StatelessWidget {

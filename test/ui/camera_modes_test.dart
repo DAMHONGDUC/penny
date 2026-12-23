@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/widgets/app_controls.dart';
+import 'package:penny/features/bills/providers.dart';
 import 'package:penny/features/qr/presentation/scan_screen.dart';
 
 import '../helpers/test_app.dart';
@@ -12,8 +14,10 @@ void main() {
   // Mock scan keeps the QR scanner (a platform camera) off in tests; it only auto-scans when the screen opens on QR.
   const Map<String, Object> noCamera = <String, Object>{PreferenceKeys.mockScan: true};
 
+  final List<Override> billsOn = <Override>[billPhotosProvider.overrideWithValue(true)];
+
   testWidgets('the camera screen switches between Hoá đơn and QR, each with its own buttons', (WidgetTester tester) async {
-    final TestApp app = await TestApp.pump(tester, preferences: noCamera);
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera, overrides: billsOn);
     await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
 
     expect(mode(tester), ScanMode.receipt);
@@ -32,12 +36,22 @@ void main() {
   });
 
   testWidgets('"Chụp hoá đơn" on the add screen opens the camera screen on Hoá đơn', (WidgetTester tester) async {
-    final TestApp app = await TestApp.pump(tester, preferences: noCamera);
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera, overrides: billsOn);
     await app.open(tester, AppRoutes.add);
     await tester.tap(find.bySemanticsLabel('Chụp hoá đơn'));
     await TestApp.settle(tester);
 
     expect(mode(tester), ScanMode.receipt);
+    await app.close(tester);
+  });
+
+  testWidgets('with bill photos off the camera screen only reads a QR', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera);
+    await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
+
+    expect(find.byType(AppSegmented<ScanMode>), findsNothing);
+    expect(find.text('Chụp'), findsNothing);
+    await TestApp.settle(tester);
     await app.close(tester);
   });
 

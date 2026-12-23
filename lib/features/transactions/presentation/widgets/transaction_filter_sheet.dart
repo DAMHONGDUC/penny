@@ -192,11 +192,15 @@ class _TransactionFilterSheetState extends ConsumerState<TransactionFilterSheet>
                       values: wallets.map((Wallet w) => w.id).toList(),
                       selected: _draft.walletIds,
                       label: (String id) => wallets.where((Wallet w) => w.id == id).firstOrNull?.name ?? id,
-                      leading: (String id) => WalletMark(walletId: id, size: AppSpacing.walletMarkSmall),
+                      leading: (String id) {
+                        return WalletMark(walletId: id, size: AppSpacing.walletMarkSmall);
+                      },
                       onTap: (String id) => _update(walletIds: _toggle(_draft.walletIds, id)),
                     ),
                   ),
-              ].where((_Section section) => only == null || section.group == only).map((_Section section) => only == null ? section : section.bare()).toList(),
+              ].where((_Section section) => only == null || section.group == only).map((_Section section) {
+                return only == null ? section : section.bare();
+              }).toList(),
             ),
           ),
           AppBottomActions(
@@ -309,19 +313,23 @@ class _Section extends StatelessWidget {
   /// Off in a one-section sheet, whose own title already names it.
   final bool showTitle;
 
-  _Section bare() => _Section(group: group, title: title, showTitle: false, child: child);
+  _Section bare() {
+    return _Section(group: group, title: title, showTitle: false, child: child);
+  }
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(top: showTitle ? AppSpacing.h16 : AppSpacing.h8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (showTitle) ...<Widget>[Text(title, style: AppTypography.overline(context.palette)), SizedBox(height: AppSpacing.h8)],
-            child,
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+        return Padding(
+          padding: EdgeInsets.only(top: showTitle ? AppSpacing.h16 : AppSpacing.h8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (showTitle) ...<Widget>[Text(title, style: AppTypography.overline(context.palette)), SizedBox(height: AppSpacing.h8)],
+              child,
+            ],
+          ),
+        );
+      }
 }
 
 class _Chips<T> extends StatelessWidget {
@@ -336,13 +344,15 @@ class _Chips<T> extends StatelessWidget {
   final Widget Function(T value)? leading;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-        spacing: AppSpacing.w8,
-        runSpacing: AppSpacing.h8,
-        children: <Widget>[
-          for (final T value in values) AppChoiceChip(label: label(value), selected: selected.contains(value), onTap: () => onTap(value), leading: leading?.call(value)),
-        ],
-      );
+  Widget build(BuildContext context) {
+        return Wrap(
+          spacing: AppSpacing.w8,
+          runSpacing: AppSpacing.h8,
+          children: <Widget>[
+            for (final T value in values) AppChoiceChip(label: label(value), selected: selected.contains(value), onTap: () => onTap(value), leading: leading?.call(value)),
+          ],
+        );
+      }
 }
 
 class _AmountField extends StatelessWidget {
@@ -353,13 +363,15 @@ class _AmountField extends StatelessWidget {
   final VoidCallback onChanged;
 
   @override
-  Widget build(BuildContext context) => AppAmountField(
-        controller: controller,
-        // A bound of a range, not money in or out: no sign.
-        kind: AmountKind.plain,
-        size: AmountFieldSize.box,
-        textAlign: TextAlign.start,
-        hint: hint,
-        onChanged: (String _) => onChanged(),
-      );
+  Widget build(BuildContext context) {
+        return AppAmountField(
+          controller: controller,
+          // A bound of a range, not money in or out: no sign.
+          kind: AmountKind.plain,
+          size: AmountFieldSize.box,
+          textAlign: TextAlign.start,
+          hint: hint,
+          onChanged: (String _) => onChanged(),
+        );
+      }
 }

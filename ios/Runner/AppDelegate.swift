@@ -412,6 +412,15 @@ enum SecureEnclaveChannel {
   static let tag = Data("app.dd.penny.device".utf8)
   static let algorithm = SecKeyAlgorithm.ecdsaSignatureMessageX962SHA256
 
+  /// CryptoKit says yes on a simulator too, but a key behind Face ID cannot be made there.
+  static var isAvailable: Bool {
+    #if targetEnvironment(simulator)
+      return false
+    #else
+      return SecureEnclave.isAvailable
+    #endif
+  }
+
   static func register(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "penny/secure_enclave", binaryMessenger: messenger)
 
@@ -420,7 +429,7 @@ enum SecureEnclaveChannel {
 
       switch call.method {
       case "isAvailable":
-        result(SecureEnclave.isAvailable)
+        result(isAvailable)
       case "createKey":
         result(createKey())
       case "deleteKey":
@@ -450,7 +459,7 @@ enum SecureEnclaveChannel {
 
   /// Replaces any old key; returns the public key, or an error when there is no Secure Enclave.
   static func createKey() -> Any {
-    guard SecureEnclave.isAvailable else { return FlutterError(code: "unavailable", message: "no Secure Enclave", details: nil) }
+    guard isAvailable else { return FlutterError(code: "unavailable", message: "no Secure Enclave", details: nil) }
     deleteKey()
     var error: Unmanaged<CFError>?
 

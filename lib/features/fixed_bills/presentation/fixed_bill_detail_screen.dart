@@ -747,14 +747,16 @@ class _EditButton extends StatelessWidget {
   final FocusNode focusNode;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: '${AppLocalizations.of(context).commonEdit} $label',
-    onPressed: () {
-      focusNode.requestFocus();
-      controller.selection = TextSelection.collapsed(offset: controller.text.length);
-    },
-    icon: AppIcon(AppIcons.edit, size: AppIconSize.small, color: context.palette.muted),
-  );
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: '${AppLocalizations.of(context).commonEdit} $label',
+      onPressed: () {
+        focusNode.requestFocus();
+        controller.selection = TextSelection.collapsed(offset: controller.text.length);
+      },
+      icon: AppIcon(AppIcons.edit, size: AppIconSize.small, color: context.palette.muted),
+    );
+  }
 }
 
 /// Card 1, first on the screen: this period's amount, titled above the card and typed in place behind a pencil inside it; a tap anywhere on the card puts the cursor in it.
@@ -849,10 +851,12 @@ class _Inset extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.all(AppSpacing.w12),
-    child: SizedBox(width: double.infinity, child: child),
-  );
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.w12),
+      child: SizedBox(width: double.infinity, child: child),
+    );
+  }
 }
 
 /// A value at the end of its row; long text wraps instead of pushing the label out.

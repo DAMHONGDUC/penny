@@ -1,4 +1,4 @@
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 // An icon in a soft primary circle.
-typedef AppRoundIcon = SdRoundIconV6;
+typedef AppRoundIcon = SDRoundIcon;

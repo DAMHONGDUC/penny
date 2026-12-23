@@ -56,8 +56,12 @@ class PendingScreen extends ConsumerWidget {
                   physics: AppRefresh.physics,
                   padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.h8, AppSpacing.gutter, AppSpacing.h24),
                   itemCount: items.length,
-                  separatorBuilder: (BuildContext _, int _) => SizedBox(height: AppSpacing.h12),
-                  itemBuilder: (BuildContext _, int index) => PendingCard(record: items[index]),
+                  separatorBuilder: (BuildContext _, int _) {
+                    return SizedBox(height: AppSpacing.h12);
+                  },
+                  itemBuilder: (BuildContext _, int index) {
+                    return PendingCard(record: items[index]);
+                  },
                 ),
               ),
             ),

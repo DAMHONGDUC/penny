@@ -65,18 +65,32 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     ),
     // No route is a full-screen dialog: iOS takes the back swipe away from those, and every screen keeps it.
     routes: <RouteBase>[
-      GoRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) => const OnboardingScreen()),
-      GoRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) => const LockScreen()),
+      GoRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) {
+        return const OnboardingScreen();
+      }),
+      GoRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) {
+        return const LockScreen();
+      }),
       StatefulShellRoute.indexedStack(
-        builder: (BuildContext _, GoRouterState _, StatefulNavigationShell shell) => AppShell(shell: shell),
+        builder: (BuildContext _, GoRouterState _, StatefulNavigationShell shell) {
+          return AppShell(shell: shell);
+        },
         branches: <StatefulShellBranch>[
-          StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.home, builder: (BuildContext _, GoRouterState _) => const HomeScreen())]),
+          StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.home, builder: (BuildContext _, GoRouterState _) {
+            return const HomeScreen();
+          })]),
           StatefulShellBranch(
-            routes: <RouteBase>[GoRoute(path: AppRoutes.transactions, builder: (BuildContext _, GoRouterState _) => const TransactionsScreen())],
+            routes: <RouteBase>[GoRoute(path: AppRoutes.transactions, builder: (BuildContext _, GoRouterState _) {
+              return const TransactionsScreen();
+            })],
           ),
-          StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.stats, builder: (BuildContext _, GoRouterState _) => const StatsScreen())]),
+          StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.stats, builder: (BuildContext _, GoRouterState _) {
+            return const StatsScreen();
+          })]),
           StatefulShellBranch(
-            routes: <RouteBase>[GoRoute(path: AppRoutes.settings, builder: (BuildContext _, GoRouterState _) => const SettingsScreen())],
+            routes: <RouteBase>[GoRoute(path: AppRoutes.settings, builder: (BuildContext _, GoRouterState _) {
+              return const SettingsScreen();
+            })],
           ),
         ],
       ),
@@ -118,34 +132,68 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      GoRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) => const FixedBillsScreen()),
+      GoRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) {
+        return const FixedBillsScreen();
+      }),
       GoRoute(
         path: AppRoutes.fixedBillDetail,
-        builder: (BuildContext _, GoRouterState state) => FixedBillDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? ''),
+        builder: (BuildContext _, GoRouterState state) {
+          return FixedBillDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '');
+        },
       ),
-      GoRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) => const PendingScreen()),
-      GoRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) => const NotificationsScreen()),
-      GoRoute(path: AppRoutes.logReminder, builder: (BuildContext _, GoRouterState _) => const LogReminderScreen()),
-      GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) => const BudgetScreen()),
+      GoRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) {
+        return const PendingScreen();
+      }),
+      GoRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) {
+        return const NotificationsScreen();
+      }),
+      GoRoute(path: AppRoutes.logReminder, builder: (BuildContext _, GoRouterState _) {
+        return const LogReminderScreen();
+      }),
+      GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) {
+        return const BudgetScreen();
+      }),
       GoRoute(
         path: AppRoutes.savings,
-        builder: (BuildContext _, GoRouterState state) => SavingsGoalScreen(
-          pot: SavingsPot.values.asNameMap()[state.uri.queryParameters[AppRoutes.potParam]] ?? SavingsPot.savings,
-        ),
+        builder: (BuildContext _, GoRouterState state) {
+          return SavingsGoalScreen(
+            pot: SavingsPot.values.asNameMap()[state.uri.queryParameters[AppRoutes.potParam]] ?? SavingsPot.savings,
+          );
+        },
       ),
-      GoRoute(path: AppRoutes.search, builder: (BuildContext _, GoRouterState _) => const SearchScreen()),
+      GoRoute(path: AppRoutes.search, builder: (BuildContext _, GoRouterState _) {
+        return const SearchScreen();
+      }),
       GoRoute(
         path: AppRoutes.transaction,
-        builder: (BuildContext _, GoRouterState state) => TransactionDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? ''),
+        builder: (BuildContext _, GoRouterState state) {
+          return TransactionDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '');
+        },
       ),
-      GoRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) => const BillsScreen()),
-      GoRoute(path: AppRoutes.signIn, builder: (BuildContext _, GoRouterState _) => const SignInScreen()),
-      GoRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) => const ExportScreen()),
-      GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) => const ApplePayScreen()),
-      GoRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) => const PaymentMethodsScreen()),
-      GoRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) => const ManageCategoriesScreen()),
-      GoRoute(path: AppRoutes.wallets, builder: (BuildContext _, GoRouterState _) => const WalletsScreen()),
-      GoRoute(path: AppRoutes.wallet, builder: (BuildContext _, GoRouterState state) => WalletScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '')),
+      GoRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) {
+        return const BillsScreen();
+      }),
+      GoRoute(path: AppRoutes.signIn, builder: (BuildContext _, GoRouterState _) {
+        return const SignInScreen();
+      }),
+      GoRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) {
+        return const ExportScreen();
+      }),
+      GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) {
+        return const ApplePayScreen();
+      }),
+      GoRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) {
+        return const PaymentMethodsScreen();
+      }),
+      GoRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) {
+        return const ManageCategoriesScreen();
+      }),
+      GoRoute(path: AppRoutes.wallets, builder: (BuildContext _, GoRouterState _) {
+        return const WalletsScreen();
+      }),
+      GoRoute(path: AppRoutes.wallet, builder: (BuildContext _, GoRouterState state) {
+        return WalletScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '');
+      }),
       GoRoute(
         path: AppRoutes.addWallet,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
@@ -155,9 +203,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.addCategory,
-        builder: (BuildContext _, GoRouterState state) => AddCategoryScreen(
-          kind: CategoryKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? CategoryKind.expense,
-        ),
+        builder: (BuildContext _, GoRouterState state) {
+          return AddCategoryScreen(
+            kind: CategoryKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? CategoryKind.expense,
+          );
+        },
       ),
     ],
   );

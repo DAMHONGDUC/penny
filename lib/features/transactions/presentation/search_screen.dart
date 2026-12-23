@@ -100,10 +100,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   : ListView.builder(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
                       itemCount: results.length,
-                      itemBuilder: (BuildContext context, int index) => TransactionTile(
-                        record: results[index],
-                        onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${results[index].id}'),
-                      ),
+                      itemBuilder: (BuildContext context, int index) {
+                        return TransactionTile(
+                          record: results[index],
+                          onTap: () => context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=${results[index].id}'),
+                        );
+                      },
                     ),
             ),
           ],

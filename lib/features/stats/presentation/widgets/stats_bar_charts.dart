@@ -17,12 +17,16 @@ class GrowIn extends StatelessWidget {
   final Widget Function(double grow) builder;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: 1),
-        duration: AppMotion.of(context, AppMotion.slow),
-        curve: AppMotion.enter,
-        builder: (BuildContext _, double grow, Widget? _) => builder(grow),
-      );
+  Widget build(BuildContext context) {
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: AppMotion.of(context, AppMotion.slow),
+          curve: AppMotion.enter,
+          builder: (BuildContext _, double grow, Widget? _) {
+            return builder(grow);
+          },
+        );
+      }
 }
 
 /// Spending per day; the busiest day is named in the screen reader label.
@@ -131,10 +135,12 @@ class _Bars extends StatelessWidget {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: AppSpacing.h24,
-                getTitlesWidget: (double value, TitleMeta _) => Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.h4),
-                  child: Text(label(value.toInt()), style: AppTypography.caption(palette)),
-                ),
+                getTitlesWidget: (double value, TitleMeta _) {
+                  return Padding(
+                    padding: EdgeInsets.only(top: AppSpacing.h4),
+                    child: Text(label(value.toInt()), style: AppTypography.caption(palette)),
+                  );
+                },
               ),
             ),
           ),

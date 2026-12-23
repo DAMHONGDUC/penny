@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 import 'category_tone.dart';
 
 /// Every colour the app paints, one instance per brightness; values mirror the tokens in docs/design/README.md.
-/// The kit's v6 paints from [SdThemeV6]'s colours; the ones declared here are Penny's own.
-final class AppPalette extends SdThemeV6 {
+/// The kit paints from [SDTheme]'s colours; the ones declared here are Penny's own.
+final class AppPalette extends SDTheme {
   const AppPalette({
     required super.background,
     required super.surface,
@@ -35,7 +35,7 @@ final class AppPalette extends SdThemeV6 {
   static const String typeface = 'BeVietnamPro';
 
   /// Faded rows: hidden categories and the like; their label still says why.
-  static const double disabledOpacity = SdThemeV6.disabledOpacity;
+  static const double disabledOpacity = SDTheme.disabledOpacity;
 
   /// A small dark badge laid over a photo, such as the zoom mark on a bill thumbnail.
   static const double badgeOpacity = 0.6;
@@ -169,7 +169,7 @@ final class AppPalette extends SdThemeV6 {
   AppPalette copyWith() => this;
 
   @override
-  AppPalette lerp(covariant SdThemeV6? other, double t) {
+  AppPalette lerp(covariant SDTheme? other, double t) {
     if (other is! AppPalette) return this;
 
     return AppPalette(
@@ -203,5 +203,5 @@ final class AppPalette extends SdThemeV6 {
 
 extension AppPaletteContext on BuildContext {
   /// Registered under the kit's type, so its widgets and the app's read one instance.
-  AppPalette get palette => sdTheme6 as AppPalette;
+  AppPalette get palette => sdTheme as AppPalette;
 }

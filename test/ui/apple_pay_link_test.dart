@@ -28,7 +28,9 @@ void main() {
       final TestApp app = await TestApp.pump(tester);
 
       await app.open(tester, AppRoutes.settings);
-      unawaited(Navigator.of(tester.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (BuildContext _) => ApplePayScreen(osVersion: version))));
+      unawaited(Navigator.of(tester.element(find.byType(Scaffold).last)).push(MaterialPageRoute<void>(builder: (BuildContext _) {
+        return ApplePayScreen(osVersion: version);
+      })));
       await TestApp.settle(tester);
       expect(find.text(own), findsOneWidget);
       expect(find.text(other), findsNothing);

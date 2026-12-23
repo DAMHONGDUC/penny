@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:system_design_v6/v6.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../l10n/app_localizations.dart';
 
@@ -16,6 +16,6 @@ class AppNotifyBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
-    return SdNotifyBadgeV6(on: on, label: on ? l10n.notifyOn : l10n.notifyOff, child: child);
+    return SDNotifyBadge(on: on, label: on ? l10n.notifyOn : l10n.notifyOff, child: child);
   }
 }

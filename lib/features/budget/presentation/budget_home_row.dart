@@ -117,21 +117,25 @@ class _Ring extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween<double>(end: fraction),
-        duration: AppMotion.of(context, AppMotion.slow),
-        curve: AppMotion.enter,
-        builder: (BuildContext _, double value, Widget? _) => SizedBox.square(
-          dimension: AppSpacing.budgetRing,
-          child: CircularProgressIndicator(
-            value: value,
-            strokeWidth: AppSpacing.w4,
-            strokeCap: StrokeCap.round,
-            color: color,
-            backgroundColor: color.withValues(alpha: _trackAlpha),
-          ),
-        ),
-      );
+  Widget build(BuildContext context) {
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: fraction),
+          duration: AppMotion.of(context, AppMotion.slow),
+          curve: AppMotion.enter,
+          builder: (BuildContext _, double value, Widget? _) {
+            return SizedBox.square(
+              dimension: AppSpacing.budgetRing,
+              child: CircularProgressIndicator(
+                value: value,
+                strokeWidth: AppSpacing.w4,
+                strokeCap: StrokeCap.round,
+                color: color,
+                backgroundColor: color.withValues(alpha: _trackAlpha),
+              ),
+            );
+          },
+        );
+      }
 
   static const double _trackAlpha = 0.18;
 }

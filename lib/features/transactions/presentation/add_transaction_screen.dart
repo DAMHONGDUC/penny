@@ -174,12 +174,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 children: <Widget>[
                   AppRoundButton(icon: AppIcons.close, label: l10n.commonClose, onTap: () => context.pop()),
                   const Spacer(),
-                  AppRoundButton(
-                    icon: AppIcons.camera,
-                    label: l10n.homeQuickBill,
-                    onTap: () => context.pushReplacement('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'),
-                  ),
-                  SizedBox(width: AppSpacing.w8),
+                  if (ref.watch(billPhotosProvider)) ...<Widget>[
+                    AppRoundButton(
+                      icon: AppIcons.camera,
+                      label: l10n.homeQuickBill,
+                      onTap: () => context.pushReplacement('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}'),
+                    ),
+                    SizedBox(width: AppSpacing.w8),
+                  ],
                   AppRoundButton(icon: AppIcons.qr, label: l10n.scanTitle, onTap: () => context.pushReplacement(AppRoutes.scan)),
                 ],
               ),

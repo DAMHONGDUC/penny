@@ -1,5 +1,6 @@
 rules_version = '2';
 
+// Not deployed while bill photos are off (PLAN.md §2.6): firebase.json has no "storage" section.
 // PLAN.md §2.1 and §2.6. Bill photos live at users/{uid}/bills/{file}; like Firestore, every access
 // needs the custom-token claims that verifySignature issues after a Face ID unlock.
 service firebase.storage {

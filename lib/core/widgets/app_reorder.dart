@@ -111,39 +111,43 @@ class _AppReorderListState<T> extends State<AppReorderList<T>> with _DroppedOrde
         if (from != to) _commit(List<T>.of(items)..removeAt(from)..insert(to, items[from]));
       },
       // The lifted row stays flat (an edge, no shadow) and leaves its divider behind.
-      proxyDecorator: (Widget _, int index, Animation<double> lift) => ScaleTransition(
-        scale: Tween<double>(begin: 1, end: AppReorderList.liftedScale).animate(lift),
-        child: Material(
-          color: palette.surface,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(corner),
-            side: BorderSide(color: palette.line, width: AppSpacing.hairline),
+      proxyDecorator: (Widget _, int index, Animation<double> lift) {
+        return ScaleTransition(
+          scale: Tween<double>(begin: 1, end: AppReorderList.liftedScale).animate(lift),
+          child: Material(
+            color: palette.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(corner),
+              side: BorderSide(color: palette.line, width: AppSpacing.hairline),
+            ),
+            child: widget.itemBuilder(_lifted ?? items[index]),
           ),
-          child: widget.itemBuilder(_lifted ?? items[index]),
-        ),
-      ),
-      itemBuilder: (BuildContext context, int index) => ReorderableDelayedDragStartListener(
-        key: ValueKey<String>(idOf(items[index])),
-        index: index,
-        // One row has nowhere to go.
-        enabled: items.length > 1,
-        child: Material(
-          type: MaterialType.transparency,
-          borderRadius: BorderRadius.vertical(
-            top: widget.roundTop && index == 0 ? corner : Radius.zero,
-            bottom: widget.roundBottom && index == items.length - 1 ? corner : Radius.zero,
+        );
+      },
+      itemBuilder: (BuildContext context, int index) {
+        return ReorderableDelayedDragStartListener(
+          key: ValueKey<String>(idOf(items[index])),
+          index: index,
+          // One row has nowhere to go.
+          enabled: items.length > 1,
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: BorderRadius.vertical(
+              top: widget.roundTop && index == 0 ? corner : Radius.zero,
+              bottom: widget.roundBottom && index == items.length - 1 ? corner : Radius.zero,
+            ),
+            clipBehavior: Clip.antiAlias,
+            // The divider takes no height, so a row measures the same lifted or not.
+            child: Stack(
+              children: <Widget>[
+                widget.itemBuilder(items[index]),
+                if (index > 0) const Positioned(top: 0, left: 0, right: 0, child: AppDivider()),
+              ],
+            ),
           ),
-          clipBehavior: Clip.antiAlias,
-          // The divider takes no height, so a row measures the same lifted or not.
-          child: Stack(
-            children: <Widget>[
-              widget.itemBuilder(items[index]),
-              if (index > 0) const Positioned(top: 0, left: 0, right: 0, child: AppDivider()),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -279,12 +283,14 @@ class _AppReorderGridState<T> extends State<AppReorderGrid<T>> with _DroppedOrde
     return SizedBox(
       height: rows == 0 ? 0 : rows * _rowStep - widget.mainGap,
       child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints box) => Stack(
-          clipBehavior: Clip.none,
-          children: <Widget>[
-            for (final (int index, T item) in tiles) _tile(context, item, _slot(index, box.maxWidth), _columnStep(box.maxWidth) - widget.crossGap),
-          ],
-        ),
+        builder: (BuildContext context, BoxConstraints box) {
+          return Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              for (final (int index, T item) in tiles) _tile(context, item, _slot(index, box.maxWidth), _columnStep(box.maxWidth) - widget.crossGap),
+            ],
+          );
+        },
       ),
     );
   }

@@ -17,6 +17,9 @@ const region = 'asia-southeast1';
 /** devUnlock answers only here: simulators have no Secure Enclave. */
 const devProject = 'penny-dev';
 
+/** Bill photos are off (`billPhotosProvider` in the app), so the project has no Storage bucket and asking for it throws. */
+const billPhotosInCloud: boolean = false;
+
 const callable = { region, enforceAppCheck: true };
 
 function uidOf(request: CallableRequest): string {
@@ -119,7 +122,7 @@ export const devUnlock = onCall(callable, async (request: CallableRequest<{ devi
 
 /**
  * Account deletion (App Store 5.1.1(v)): every document under `users/{uid}`, the user's bill photos
- * in Storage, the user's challenges, then the Auth user. The app signs in again first, so the token's `auth_time` is recent.
+ * in Storage while those are on, the user's challenges, then the Auth user. The app signs in again first, so the token's `auth_time` is recent.
  */
 export const deleteUserData = onCall(callable, async (request: CallableRequest) => {
   const uid = uidOf(request);
@@ -132,7 +135,7 @@ export const deleteUserData = onCall(callable, async (request: CallableRequest) 
   const challenges = await db.collection('challenges').where('uid', '==', uid).get();
 
   await db.recursiveDelete(db.collection('users').doc(uid));
-  await getStorage().bucket().deleteFiles({ prefix: userStoragePrefix(uid) });
+  if (billPhotosInCloud) await getStorage().bucket().deleteFiles({ prefix: userStoragePrefix(uid) });
   await Promise.all(challenges.docs.map((doc) => doc.ref.delete()));
   await getAuth().deleteUser(uid);
   logger.info('deleteUserData', { uid, challenges: challenges.size });

@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import CoreLocation
 import CryptoKit
 import Flutter
@@ -30,6 +31,9 @@ import WidgetKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyText") {
       TextChannel.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennySound") {
+      SoundChannel.register(with: registrar)
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyInbox") {
       InboxChannel.register(with: registrar.messenger())
@@ -252,6 +256,36 @@ enum TextChannel {
         }
       }
     }
+  }
+}
+
+/// A short sound from the app's assets. System sounds follow the silent switch and do not stop the user's music.
+enum SoundChannel {
+  private static var sounds = [String: SystemSoundID]()
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(name: "penny/sound", binaryMessenger: registrar.messenger())
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "play", let asset = call.arguments as? String,
+            let sound = sound(asset, key: registrar.lookupKey(forAsset: asset)) else {
+        result(FlutterError(code: "sound", message: "no sound", details: nil))
+        return
+      }
+      AudioServicesPlaySystemSound(sound)
+      result(nil)
+    }
+  }
+
+  private static func sound(_ asset: String, key: String) -> SystemSoundID? {
+    if let known = sounds[asset] { return known }
+    guard let url = Bundle.main.url(forResource: key, withExtension: nil) else { return nil }
+    var id: SystemSoundID = 0
+
+    guard AudioServicesCreateSystemSoundID(url as CFURL, &id) == kAudioServicesNoError else { return nil }
+    sounds[asset] = id
+
+    return id
   }
 }
 

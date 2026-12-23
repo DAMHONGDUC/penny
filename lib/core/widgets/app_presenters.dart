@@ -3,6 +3,7 @@ import 'package:system_design/system_design.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../logging/app_logger.dart';
+import '../platform/app_sound.dart';
 
 export 'package:system_design/system_design.dart' show SDConfirmDialogPresenter;
 
@@ -14,10 +15,19 @@ typedef AppLoadingOverlay = SDLoadingOverlay;
 typedef KeyboardDismiss = SDKeyboardDismiss;
 
 extension AppNoticePresenter on AppNotice {
-  /// The one way to show a notice: an error is reported before the user sees it.
+  /// The one way to show a notice: with its sound, and an error is reported before the user sees it.
   void show(BuildContext context) {
     if (kind == AppNoticeKind.error) AppLogger.errorNotice();
+    sound.play();
     SDNoticePresenter(this).show(context);
+  }
+
+  AppSound get sound {
+    return switch (kind) {
+      AppNoticeKind.success => AppSound.success,
+      AppNoticeKind.error => AppSound.error,
+      AppNoticeKind.info => AppSound.info,
+    };
   }
 }
 

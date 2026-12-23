@@ -71,7 +71,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       ),
       bottomNavigationBar: AppBottomActions(
         actions: <Widget>[
-          AppButton(label: l10n.lockUnlock, icon: AppIcons.faceId, onPressed: _asking ? null : _unlock),
+          AppButton(label: l10n.lockUnlock, icon: AppIcons.unlockFor(context), onPressed: _asking ? null : _unlock),
         ],
       ),
     );

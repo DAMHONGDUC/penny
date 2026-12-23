@@ -1,10 +1,12 @@
 import AVFoundation
+import AudioToolbox
 import CoreLocation
 import CryptoKit
 import Flutter
 import LocalAuthentication
 import Photos
 import Security
+import Speech
 import UIKit
 import Vision
 import WidgetKit
@@ -31,6 +33,9 @@ import WidgetKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyText") {
       TextChannel.register(with: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennySound") {
+      SoundChannel.register(with: registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyInbox") {
       InboxChannel.register(with: registrar.messenger())
     }
@@ -42,6 +47,9 @@ import WidgetKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyWidget") {
       WidgetChannel.register(with: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyVoice") {
+      VoiceChannel.register(with: registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PennyLocation") {
       LocationChannel.register(with: registrar.messenger())
@@ -102,9 +110,21 @@ enum PermissionsChannel {
       case .authorizedWhenInUse, .authorizedAlways: done("granted")
       default: done("denied")
       }
+    case "voice":
+      done(voiceStatus())
     default:
       done("granted")
     }
+  }
+
+  /// Speech needs two answers, the microphone's and the recogniser's: one refusal is enough to stop it.
+  private static func voiceStatus() -> String {
+    let microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+    let speech = SFSpeechRecognizer.authorizationStatus()
+
+    if [.denied, .restricted].contains(microphone) || [.denied, .restricted].contains(speech) { return "denied" }
+
+    return microphone == .authorized && speech == .authorized ? "granted" : "undetermined"
   }
 
   static func request(_ kind: String, done: @escaping (Bool) -> Void) {
@@ -115,6 +135,11 @@ enum PermissionsChannel {
       PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in done(status == .authorized || status == .limited) }
     case "location":
       LocationRequest.start { request in request.askPermission(done) }
+    case "voice":
+      AVCaptureDevice.requestAccess(for: .audio) { allowed in
+        guard allowed else { return done(false) }
+        SFSpeechRecognizer.requestAuthorization { status in done(status == .authorized) }
+      }
     default:
       done(false)
     }
@@ -224,13 +249,14 @@ enum TextChannel {
     let channel = FlutterMethodChannel(name: "penny/text", binaryMessenger: messenger)
 
     channel.setMethodCallHandler { call, result in
-      guard call.method == "read", let path = call.arguments as? String,
+      guard ["read", "readRows"].contains(call.method), let path = call.arguments as? String,
             let image = UIImage(contentsOfFile: path)?.cgImage else {
         result(FlutterError(code: "text", message: "no image", details: nil))
         return
       }
       let request = VNRecognizeTextRequest { request, error in
-        let lines = (request.results as? [VNRecognizedTextObservation])?.compactMap { $0.topCandidates(1).first?.string } ?? []
+        let found = (request.results as? [VNRecognizedTextObservation]) ?? []
+        let lines = call.method == "readRows" ? rows(of: found) : found.compactMap { $0.topCandidates(1).first?.string }
 
         DispatchQueue.main.async {
           if let error {
@@ -251,6 +277,195 @@ enum TextChannel {
           DispatchQueue.main.async { result(FlutterError(code: "text", message: error.localizedDescription, details: nil)) }
         }
       }
+    }
+  }
+
+  /// One line per printed row, left to right: Vision returns a bill's price column apart from its names.
+  private static func rows(of found: [VNRecognizedTextObservation]) -> [String] {
+    var rows = [[VNRecognizedTextObservation]]()
+
+    for text in found.sorted(by: { $0.boundingBox.midY > $1.boundingBox.midY }) {
+      if let first = rows.last?.first,
+         abs(first.boundingBox.midY - text.boundingBox.midY) < min(first.boundingBox.height, text.boundingBox.height) / 2 {
+        rows[rows.count - 1].append(text)
+      } else {
+        rows.append([text])
+      }
+    }
+
+    return rows.map { row in
+      row.sorted { $0.boundingBox.minX < $1.boundingBox.minX }.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "  ")
+    }
+  }
+}
+
+/// A short sound from the app's assets. System sounds follow the silent switch and do not stop the user's music.
+enum SoundChannel {
+  private static var sounds = [String: SystemSoundID]()
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(name: "penny/sound", binaryMessenger: registrar.messenger())
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "play", let asset = call.arguments as? String,
+            let sound = sound(asset, key: registrar.lookupKey(forAsset: asset)) else {
+        result(FlutterError(code: "sound", message: "no sound", details: nil))
+        return
+      }
+      AudioServicesPlaySystemSound(sound)
+      result(nil)
+    }
+  }
+
+  private static func sound(_ asset: String, key: String) -> SystemSoundID? {
+    if let known = sounds[asset] { return known }
+    guard let url = Bundle.main.url(forResource: key, withExtension: nil) else { return nil }
+    var id: SystemSoundID = 0
+
+    guard AudioServicesCreateSystemSoundID(url as CFURL, &id) == kAudioServicesNoError else { return nil }
+    sounds[asset] = id
+
+    return id
+  }
+}
+
+/// Speech to text for the quick note: "listen" answers with the whole text once the user stops, "partial" goes out on the way.
+enum VoiceChannel {
+  private static var listener: VoiceListener?
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "penny/voice", binaryMessenger: messenger)
+
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "listen":
+        listener?.finish()
+        let next = VoiceListener(
+          onPartial: { channel.invokeMethod("partial", arguments: $0) },
+          onEnd: { text, error in
+            result(error.map { FlutterError(code: "voice", message: $0, details: nil) } ?? text)
+          }
+        )
+        listener = next
+        next.start(locale: Locale(identifier: call.arguments as? String ?? "vi-VN"))
+      case "stop":
+        listener?.stop()
+        result(nil)
+      case "cancel":
+        listener?.finish()
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+}
+
+/// One stretch of listening. It ends by itself after a silence, and the sound is never written to a file.
+final class VoiceListener {
+  /// Time to start talking, then the pause that ends a sentence, then how long the last words may take.
+  private static let firstWords: TimeInterval = 6
+  private static let pause: TimeInterval = 2
+  private static let lastWords: TimeInterval = 1.5
+
+  private let engine = AVAudioEngine()
+  private let request = SFSpeechAudioBufferRecognitionRequest()
+  private let onPartial: (String) -> Void
+  private let onEnd: (String, String?) -> Void
+  private var task: SFSpeechRecognitionTask?
+  private var recognizer: SFSpeechRecognizer?
+  private var timer: Timer?
+  private var background: NSObjectProtocol?
+  private var text = ""
+  private var ended = false
+  private var stopping = false
+
+  init(onPartial: @escaping (String) -> Void, onEnd: @escaping (String, String?) -> Void) {
+    self.onPartial = onPartial
+    self.onEnd = onEnd
+  }
+
+  func start(locale: Locale) {
+    guard let recognizer = SFSpeechRecognizer(locale: locale), recognizer.isAvailable else { return finish("recogniser not available") }
+    self.recognizer = recognizer
+    request.shouldReportPartialResults = true
+    request.taskHint = .dictation
+    // Kept on the phone wherever it can; else Apple's servers do it, as the permission text says.
+    request.requiresOnDeviceRecognition = recognizer.supportsOnDeviceRecognition
+    do {
+      let session = AVAudioSession.sharedInstance()
+
+      try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+      try session.setActive(true, options: .notifyOthersOnDeactivation)
+      let input = engine.inputNode
+      let format = input.outputFormat(forBus: 0)
+
+      // Tapping an input that is not there raises an exception Swift cannot catch.
+      guard format.sampleRate > 0, format.channelCount > 0 else { return finish("no microphone") }
+      input.installTap(onBus: 0, bufferSize: 1024, format: format) { [request] buffer, _ in request.append(buffer) }
+      engine.prepare()
+      try engine.start()
+    } catch {
+      return finish(error.localizedDescription)
+    }
+    task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+      DispatchQueue.main.async { self?.heard(result, error) }
+    }
+    background = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+      self?.finish()
+    }
+    wait(Self.firstWords) { $0.stop() }
+  }
+
+  /// Closes the microphone and waits a moment for the last words.
+  func stop() {
+    guard !ended, !stopping else { return }
+    stopping = true
+    closeMicrophone()
+    request.endAudio()
+    wait(Self.lastWords) { $0.finish() }
+  }
+
+  /// Ends now with what was heard so far; [problem] counts only when nothing was.
+  func finish(_ problem: String? = nil) {
+    guard !ended else { return }
+    ended = true
+    timer?.invalidate()
+    background.map(NotificationCenter.default.removeObserver)
+    closeMicrophone()
+    task?.cancel()
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    // Back to the default, so the notice sounds play as before.
+    try? AVAudioSession.sharedInstance().setCategory(.soloAmbient, mode: .default)
+    onEnd(text, text.isEmpty ? problem : nil)
+  }
+
+  private func heard(_ result: SFSpeechRecognitionResult?, _ error: Error?) {
+    guard !ended else { return }
+    if let result {
+      let heard = result.bestTranscription.formattedString
+
+      if !heard.isEmpty, heard != text {
+        text = heard
+        onPartial(heard)
+        if !stopping { wait(Self.pause) { $0.stop() } }
+      }
+      if result.isFinal { return finish() }
+    }
+    // Stopping without a word is reported as an error too, and is none.
+    if let error { finish(stopping ? nil : error.localizedDescription) }
+  }
+
+  private func closeMicrophone() {
+    guard engine.isRunning else { return }
+    engine.stop()
+    engine.inputNode.removeTap(onBus: 0)
+  }
+
+  private func wait(_ seconds: TimeInterval, then act: @escaping (VoiceListener) -> Void) {
+    timer?.invalidate()
+    timer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+      if let self { act(self) }
     }
   }
 }

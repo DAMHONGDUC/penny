@@ -57,6 +57,8 @@
 	<string>Penny dùng Face ID để mở khoá sổ chi tiêu của bạn.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
     <string>Penny dùng vị trí để ghi nơi bạn chi tiêu khi bạn chọn Dùng vị trí hiện tại.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Penny dùng micrô để nghe câu bạn đọc khi bạn bấm nút nói ở Ghi nhanh.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Penny lưu ảnh mã QR vào Ảnh khi bạn chọn Lưu ảnh QR.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -101,5 +103,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Penny đổi câu bạn đọc thành chữ. Nếu máy không tự nhận được, âm thanh được gửi cho Apple để nhận giúp.</string>
 </dict>
 </plist>

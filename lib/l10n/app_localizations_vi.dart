@@ -1241,6 +1241,22 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get settingsCrashReports => 'Gửi báo lỗi';
+
+  @override
+  String get settingsCrashReportsInfo =>
+      'Bật (mặc định): khi Penny gặp lỗi, máy gửi báo lỗi về Firebase Crashlytics của Google để tìm nguyên nhân. Báo lỗi gồm lỗi gì, ở bước nào, các bước ngay trước đó, đời máy và phiên bản ứng dụng.\n\nPenny không gửi số tiền, ghi chú, người nhận hay ảnh hoá đơn.\n\nTắt: không gửi gì, và xoá các báo lỗi còn chờ trên máy.';
+
+  @override
+  String get screenErrorTitle => 'Chưa mở được phần này';
+
+  @override
+  String get screenErrorBody => 'Penny gặp lỗi khi hiện màn hình. Hãy thử lại.';
+
+  @override
+  String get commonRetry => 'Thử lại';
+
+  @override
   String get settingsOsBackup => 'Đưa vào bản sao lưu iPhone';
 
   @override
@@ -1740,6 +1756,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String notifUnreadCount(int count) {
     return '$count chưa đọc';
   }
+
+  @override
+  String get notifUnread => 'Chưa đọc';
 
   @override
   String notifSpent(String name) {
@@ -2568,4 +2587,109 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get signInOptional => 'Không đăng nhập vẫn dùng Penny bình thường.';
+
+  @override
+  String get quickNoteTitle => 'Ghi nhanh';
+
+  @override
+  String get quickNoteInfo =>
+      'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục để bạn xem lại.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.';
+
+  @override
+  String get quickNoteHint => 'Cà phê 45k';
+
+  @override
+  String get quickNoteEmptyTitle => 'Viết một câu, Penny điền giúp';
+
+  @override
+  String get quickNoteEmptyBody => 'Bạn xem lại rồi mới lưu.';
+
+  @override
+  String get quickNoteExampleOne => 'Phở 45k';
+
+  @override
+  String get quickNoteExampleTwo => 'Hôm qua grab 60k';
+
+  @override
+  String get quickNoteExampleThree => 'Lương 20tr';
+
+  @override
+  String get quickNoteSend => 'Gửi';
+
+  @override
+  String get quickNoteSpeak => 'Nói';
+
+  @override
+  String get quickNoteStopSpeaking => 'Dừng nghe';
+
+  @override
+  String get quickNoteListening => 'Đang nghe…';
+
+  @override
+  String get quickNoteHeardNothing => 'Penny chưa nghe thấy gì';
+
+  @override
+  String get quickNoteVoiceFailed => 'Chưa nghe được. Thử lại hoặc gõ tay nhé.';
+
+  @override
+  String get permissionVoice => 'Micrô và Nhận dạng lời nói';
+
+  @override
+  String get permissionVoiceWhy =>
+      'Penny cần hai quyền này để đổi câu bạn đọc thành chữ ở Ghi nhanh. Bạn đã tắt quyền, nên chỉ bật lại được trong Cài đặt.';
+
+  @override
+  String get quickNoteUnclear =>
+      'Chưa rõ. Bạn viết kèm số tiền nhé, ví dụ “cà phê 45k”.';
+
+  @override
+  String get quickNoteReading => 'Đang đọc…';
+
+  @override
+  String get quickNoteSaved => 'Đã lưu';
+
+  @override
+  String get quickNoteOpen => 'Xem';
+
+  @override
+  String get quickNoteAiTag => 'Penny AI';
+
+  @override
+  String get scanBillReading => 'Đang đọc hoá đơn…';
+
+  @override
+  String get scanBillNothing => 'Không đọc được hoá đơn. Bạn nhập tay nhé.';
+
+  @override
+  String get settingsAi => 'Nhờ Gemini đọc giúp';
+
+  @override
+  String get settingsAiInfo =>
+      'Khi máy không tự đọc được, Penny có thể hỏi Gemini của Google.\n\nGửi đi: câu bạn viết hoặc tên giao dịch, ngày hôm nay và tên các danh mục. Khi quét hoá đơn thì gửi cả ảnh hoá đơn.\n\nKhông gửi: các giao dịch đã lưu, số dư và tài khoản.\n\nPenny dùng gói miễn phí, nên Google có thể dùng nội dung này để cải thiện sản phẩm và có thể có người đọc. Đừng gửi thông tin riêng tư. Google yêu cầu người dùng từ 18 tuổi.\n\nTắt đi thì Penny vẫn đọc ngay trên máy.';
+
+  @override
+  String get onboardingRecordBodyAndroid =>
+      'Nhập tay, hoặc viết một câu như “cà phê 45k” để Penny tự điền.';
+
+  @override
+  String get settingsBiometricAndroid => 'Khoá bằng vân tay hoặc mã PIN';
+
+  @override
+  String get exportWhereHintAndroid =>
+      'Chọn nơi lưu hoặc gửi: Drive, Gmail, Zalo…';
+
+  @override
+  String permissionStepPickAndroid(String name) {
+    return 'Chọn Quyền, rồi chọn $name';
+  }
+
+  @override
+  String get permissionStepTurnOnAndroid => 'Chọn Cho phép, rồi quay lại Penny';
+
+  @override
+  String get syncNeedsBiometrics =>
+      'Máy chưa có vân tay hoặc khuôn mặt. Thêm trong Cài đặt của máy, rồi đăng nhập lại.';
+
+  @override
+  String get syncNeedsUnlockAndroid => 'Cần xác nhận vân tay để đồng bộ tiếp';
 }

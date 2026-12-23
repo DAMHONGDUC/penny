@@ -4,7 +4,15 @@ import '../logging/app_logger.dart';
 import '../notifications/notification_gateway.dart';
 
 /// What the app asks the OS for.
-enum AppPermission { notifications, camera, photos, location }
+enum AppPermission {
+  notifications,
+  camera,
+  photos,
+  location,
+
+  /// The microphone and speech recognition together.
+  voice,
+}
 
 /// Where a permission stands.
 enum PermissionState {
@@ -28,8 +36,8 @@ abstract interface class PermissionGateway {
   Future<void> openSettings();
 }
 
-/// A small `penny/permissions` channel (iOS only for now). Elsewhere, and on any channel failure, nothing is blocked:
-/// the camera and photo plugins and the location channel ask for themselves, and notifications are asked through [NotificationGateway].
+/// A small `penny/permissions` channel on iOS and Android. Without it nothing is blocked: the plugins ask for themselves.
+/// Notifications are asked through [NotificationGateway].
 final class ChannelPermissionGateway implements PermissionGateway {
   ChannelPermissionGateway(this._notifications);
 

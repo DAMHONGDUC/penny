@@ -9,6 +9,7 @@ void main() {
       expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.missing), CloudUnlockOutcome.needsSignIn);
       expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.cancelled), CloudUnlockOutcome.cancelled);
       expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.failed), CloudUnlockOutcome.failed);
+      expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.notEnrolled), CloudUnlockOutcome.failed);
     });
 
     test('an unknown device or a mismatched signature needs a sign-in; a spent challenge is a retry', () {

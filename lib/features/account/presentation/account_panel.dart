@@ -6,6 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -33,7 +34,7 @@ class AccountPanel extends ConsumerWidget {
       return AppRow(
         leading: const AppRoundIcon(AppIcons.account),
         label: l10n.accountSignedIn,
-        subtitle: SyncStatusText.of(sync, l10n),
+        subtitle: SyncStatusText.of(sync, l10n, android: context.android),
         emphasized: true,
         trailing: sync.status == SyncStatus.running ? const AppLoading() : AppIcon(AppIcons.chevron, color: palette.muted),
         onTap: () => context.push(AppRoutes.account),

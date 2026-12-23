@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -66,7 +67,7 @@ class AccountScreen extends ConsumerWidget {
                 AppCard(
                   child: AppRow(
                     leading: AppIcon(AppIcons.cloud, color: sync.status == SyncStatus.failed ? palette.danger : palette.primary),
-                    label: SyncStatusText.of(sync, l10n),
+                    label: SyncStatusText.of(sync, l10n, android: context.android),
                     subtitle: l10n.syncAuto,
                     emphasized: true,
                     trailing: running ? const AppLoading() : null,

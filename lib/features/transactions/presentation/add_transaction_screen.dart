@@ -9,7 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/date_formats.dart';
 import 'widgets/category_picker_card.dart';
-import '../domain/category_suggest.dart';
+import '../data/category_advisor.dart';
+import '../domain/entities/add_prefill.dart';
 import '../../wallets/domain/wallet_group.dart';
 import '../../wallets/providers.dart';
 import '../../../core/logging/app_logger.dart';
@@ -31,6 +32,7 @@ import '../../categories/domain/enums/category_enums.dart';
 import '../../categories/providers.dart';
 import '../domain/entities/transaction_place.dart';
 import '../domain/entities/transaction_record.dart';
+import '../../bill_scan/providers.dart';
 import '../../bills/providers.dart';
 import '../../payment_methods/providers.dart';
 import '../providers.dart';
@@ -47,7 +49,7 @@ import '../../../core/widgets/app_amount_input.dart';
 /// Add transaction (03) in three cards: title and description, the amount with its Chi / Thu switch,
 /// then the category, source, date and photo rows.
 class AddTransactionScreen extends ConsumerStatefulWidget {
-  const AddTransactionScreen({super.key, this.photo, this.amount, this.title, this.fromShortcut = false});
+  const AddTransactionScreen({super.key, this.photo, this.amount, this.title, this.fromShortcut = false, this.prefill});
 
   /// The bill photo taken on the camera screen's bill mode; saved with the transaction.
   final Uint8List? photo;
@@ -61,6 +63,12 @@ class AddTransactionScreen extends ConsumerStatefulWidget {
   /// Opened by the Apple Pay shortcut itself (not its test run): proof that it is set up.
   final bool fromShortcut;
 
+  /// Read by the app from a sentence or a bill; each field it filled is tagged until the user changes it.
+  final AddPrefill? prefill;
+
+  /// How long the title rests before Gemini is asked about it.
+  static const Duration askDelay = Duration(seconds: 1);
+
   @override
   ConsumerState<AddTransactionScreen> createState() => _AddTransactionScreenState();
 }
@@ -69,7 +77,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   int _amount = 0;
   String _title = '';
   String _note = '';
-  CategoryKind _kind = CategoryKind.expense;
+  late CategoryKind _kind = widget.prefill?.kind ?? CategoryKind.expense;
   Category? _category;
   String? _walletId;
 
@@ -78,14 +86,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   /// Where it was spent; null for none.
   TransactionPlace? _place;
-  DateTime _date = DateTime.now();
+  late DateTime _date = widget.prefill?.at ?? DateTime.now();
   bool _showErrors = false;
   final GlobalKey _amountAnchor = GlobalKey();
   final GlobalKey _categoryAnchor = GlobalKey();
   bool _saving = false;
   late Uint8List? _photo = widget.photo;
 
-  /// Recent transactions, read once: they rank the category chips and suggest one for the title.
+  /// Recent transactions, read once: they suggest a category for the title.
   List<TransactionRecord> _history = const <TransactionRecord>[];
 
   /// The category came from a past transaction with the same title, not from the user; the row says so.
@@ -93,6 +101,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
   /// The category is the kind's "Unknown" catch-all, put there until the user or a title hint picks one.
   bool _defaulted = false;
+
+  /// What the app filled in and the user has not touched yet.
+  late bool _amountFilled = widget.prefill?.amount != null;
+  late bool _textFilled = <String?>[widget.prefill?.title, widget.prefill?.note].any((String? text) => text != null && text.isNotEmpty);
+  late bool _dateFilled = widget.prefill?.at != null;
+
+  /// Runs once the title has been still for [askDelay]; every keystroke starts it over.
+  Timer? _ask;
 
   /// The user chose the category themselves, so nothing replaces it.
   bool get _picked => _category != null && !_suggested && !_defaulted;
@@ -105,6 +121,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
     if (amount != null && amount > 0) _amount = amount;
     if (title.isNotEmpty) _title = title;
+    if (widget.prefill case final AddPrefill prefill) {
+      _amount = prefill.amount ?? 0;
+      _title = prefill.title;
+      _note = prefill.note;
+    }
     if (amount != null || title.isNotEmpty) {
       AppLogger.special(LogFlow.transactions, 'transaction/openAddFromLink', 'add screen opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
     }
@@ -113,32 +134,60 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     unawaited(_loadHistory());
   }
 
-  Future<void> _loadHistory() async {
-    final DateTime now = DateTime.now();
-
-    try {
-      final List<TransactionRecord> history = await ref.read(transactionRepositoryProvider).listBetween(now.subtract(CategorySuggest.lookBack), now);
-
-      if (!mounted) return;
-      setState(() => _history = history);
-      await _suggest();
-    } catch (error, stackTrace) {
-      // Only the hints are lost; the screen still works without them.
-      AppLogger.error(LogFlow.transactions, 'category/loadHints', 'could not load the category suggestions', error, stackTrace);
-    }
+  @override
+  void dispose() {
+    _ask?.cancel();
+    super.dispose();
   }
 
-  /// Picks the category last used for this title, else "Unknown", unless the user picked one.
+  Future<void> _loadHistory() async {
+    final List<TransactionRecord> history = await ref.read(categoryAdvisorProvider).history();
+
+    if (!mounted) return;
+    setState(() => _history = history);
+    await _suggest();
+  }
+
+  /// Picks the category the title most likely belongs to, else "Unknown", unless the user picked one.
   Future<void> _suggest() async {
+    _ask?.cancel();
     if (_picked) return;
     final (String title, String month, CategoryKind kind) = (_title, MonthUtils.keyOf(_date), _kind);
     final List<Category> categories = await ref.read(monthCategoriesProvider((month, kind)).future);
-    final Category? hint = CategorySuggest.forTitle(_history, title, categories);
-    final String unknownId = DefaultCategories.catchAllOf(kind);
-    final Category? unknown = categories.where((Category c) => c.id == unknownId).firstOrNull;
 
-    // The user may have picked or typed on while the list loaded.
-    if (!mounted || (title, month, kind) != (_title, MonthUtils.keyOf(_date), _kind) || _picked) return;
+    if (!_stillAbout(title, month, kind)) return;
+    final CategoryAdvisor advisor = ref.read(categoryAdvisorProvider);
+    final Category? hint = advisor.onPhone(title, history: _history, categories: categories, at: _date, amount: _amount) ?? _given(categories);
+
+    _show(hint, categories);
+    if (hint != null || !advisor.canAsk(title)) return;
+    // Known answers come at once; a new title is asked about only once the typing stops.
+    if (advisor.knows(title, categories)) {
+      await _askGemini(title, month, kind, categories);
+    } else {
+      _ask = Timer(AddTransactionScreen.askDelay, () => unawaited(_askGemini(title, month, kind, categories)));
+    }
+  }
+
+  Future<void> _askGemini(String title, String month, CategoryKind kind, List<Category> categories) async {
+    final Category? picked = await ref.read(categoryAdvisorProvider).ask(title, categories);
+
+    if (picked != null && _stillAbout(title, month, kind)) _show(picked, categories);
+  }
+
+  /// False once the user has picked a category or typed on while an answer was on its way.
+  bool _stillAbout(String title, String month, CategoryKind kind) => mounted && !_picked && (title, month, kind) == (_title, MonthUtils.keyOf(_date), _kind);
+
+  /// The category that came with the title, while the title is still the one it came with.
+  Category? _given(List<Category> categories) {
+    final AddPrefill? prefill = widget.prefill;
+
+    return prefill == null || prefill.title != _title ? null : categories.where((Category c) => c.id == prefill.category?.id && !DefaultCategories.catchAllIds.contains(c.id)).firstOrNull;
+  }
+
+  void _show(Category? hint, List<Category> categories) {
+    final Category? unknown = categories.where((Category c) => c.id == DefaultCategories.catchAllOf(_kind)).firstOrNull;
+
     setState(() {
       _category = hint ?? unknown;
       _suggested = hint != null;
@@ -174,7 +223,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 children: <Widget>[
                   AppRoundButton(icon: AppIcons.close, label: l10n.commonClose, onTap: () => context.pop()),
                   const Spacer(),
-                  if (ref.watch(billPhotosProvider)) ...<Widget>[
+                  if (ref.watch(billModeProvider)) ...<Widget>[
                     AppRoundButton(
                       icon: AppIcons.camera,
                       label: l10n.homeQuickBill,
@@ -199,8 +248,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     amount: _amount,
                     kind: _kind,
                     amountKind: AmountKind.of(income: _kind == CategoryKind.income),
-                    autofocus: widget.photo == null,
-                    onChanged: (int amount) => setState(() => _amount = amount),
+                    suggested: _amountFilled,
+                    // A bill or sentence with no amount puts the cursor there; one already read keeps the form in view.
+                    autofocus: widget.photo == null && widget.prefill?.amount == null,
+                    onChanged: (int amount) => setState(() {
+                      _amount = amount;
+                      _amountFilled = false;
+                    }),
                     onKindChanged: (CategoryKind kind) {
                       setState(() {
                         _kind = kind;
@@ -217,10 +271,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     showEditIcon: false,
                     title: _title,
                     note: _note,
+                    suggested: _textFilled,
                     onChanged: (String title, String note) {
                       setState(() {
                         _title = title;
                         _note = note;
+                        _textFilled = false;
                       });
                       unawaited(_suggest());
                     },
@@ -257,6 +313,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   // The date and the time in a card of their own, each opening its own sheet, as on the detail screen.
                   TransactionInfoCard(
                     title: l10n.detailWhen,
+                    suggested: _dateFilled,
                     rows: <Widget>[
                       AppRow(
                         label: l10n.addDate,
@@ -329,6 +386,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     // Another month has its own category list, so the earlier pick may not exist there.
     setState(() {
       _date = picked;
+      _dateFilled = false;
       if (otherMonth) {
         _category = null;
         _suggested = false;
@@ -377,6 +435,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       await AppMotion.success();
       // Wherever the add began, the Transactions tab takes over and brings the new row to its top.
       if (!mounted) return;
+      if (widget.prefill?.returns ?? false) {
+        context.pop(id);
+
+        return;
+      }
       ref.read(revealTransactionProvider.notifier).reveal(id, _date);
       context.go(AppRoutes.transactions);
     } catch (error) {

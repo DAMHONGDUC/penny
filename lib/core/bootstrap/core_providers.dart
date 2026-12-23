@@ -25,6 +25,9 @@ final Provider<AppStyle> appStyleProvider = Provider<AppStyle>((Ref ref) {
   return style;
 });
 
+/// Android's own shapes on Android; tests turn it on by hand.
+final Provider<bool> androidLookProvider = Provider<bool>((Ref _) => Platform.isAndroid);
+
 /// The sample-data switch in Settings; on, every screen reads the demo database instead.
 final NotifierProvider<DemoDataController, bool> demoDataProvider = NotifierProvider<DemoDataController, bool>(DemoDataController.new);
 

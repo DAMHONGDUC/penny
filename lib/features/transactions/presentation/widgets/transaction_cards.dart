@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_card_section.dart';
 import '../../../../core/widgets/app_controls.dart';
 import '../../../../core/widgets/app_edit_highlight.dart';
 import '../../../../core/widgets/app_primitives.dart';
+import '../../../../core/widgets/app_tag_pill.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../categories/domain/enums/category_enums.dart';
@@ -16,7 +17,7 @@ import '../../../categories/domain/enums/category_enums.dart';
 /// Card 1 of a transaction: its title and the description under it, both typed right on the card.
 /// [onChanged] follows every keystroke; [onCommit] runs when focus leaves a field, where the detail screen saves.
 class TransactionTextCard extends StatefulWidget {
-  const TransactionTextCard({super.key, required this.title, required this.note, required this.onChanged, this.onCommit, this.showEditIcon = true});
+  const TransactionTextCard({super.key, required this.title, required this.note, required this.onChanged, this.onCommit, this.showEditIcon = true, this.suggested = false});
 
   final String title;
   final String note;
@@ -25,6 +26,9 @@ class TransactionTextCard extends StatefulWidget {
 
   /// The pencils on a saved transaction; a new one being created has nothing to edit yet, so it leaves them out.
   final bool showEditIcon;
+
+  /// The app filled it in and the user has not changed it: the title says so.
+  final bool suggested;
 
   @override
   State<TransactionTextCard> createState() => _TransactionTextCardState();
@@ -72,6 +76,7 @@ class _TransactionTextCardState extends State<TransactionTextCard> {
 
     return AppCardSection(
       title: l10n.transactionTextHeader,
+      info: widget.suggested ? const _SuggestedTag() : null,
       child: Column(
         children: <Widget>[
           _EditableLine(
@@ -156,6 +161,7 @@ class TransactionAmountCard extends StatefulWidget {
     required this.amountKind,
     this.autofocus = false,
     this.showEditIcon = true,
+    this.suggested = false,
     this.suggestions = const <int>[],
     this.onSuggestion,
   });
@@ -176,6 +182,9 @@ class TransactionAmountCard extends StatefulWidget {
 
   /// The corner pencil on a saved amount; left out while creating.
   final bool showEditIcon;
+
+  /// As on [TransactionTextCard].
+  final bool suggested;
 
   /// Ready amounts as short chips under the figure ("300k", "1 tr"), such as the daily budget's; the one equal to
   /// [amount] is marked. A tap fills the figure and calls [onSuggestion].
@@ -247,6 +256,7 @@ class _TransactionAmountCardState extends State<TransactionAmountCard> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final Widget section = AppCardSection(
       title: widget.title,
+      info: widget.suggested ? const _SuggestedTag() : null,
       // The amount input stands out: a stroke and a faint wash in its amount's colour; a plain figure takes the brand's.
       tone: widget.amountKind.color(context.palette) ?? context.palette.primary,
       // The whole card starts the edit and tints while the amount is typed.
@@ -327,20 +337,37 @@ class _TransactionAmountCardState extends State<TransactionAmountCard> {
 
 /// Card 3: the rows that say where it belongs (category, source, time...), each opening its own sheet.
 class TransactionInfoCard extends StatelessWidget {
-  const TransactionInfoCard({super.key, required this.title, required this.rows});
+  const TransactionInfoCard({super.key, required this.title, required this.rows, this.suggested = false});
 
   final String title;
   final List<Widget> rows;
+
+  /// As on [TransactionTextCard].
+  final bool suggested;
 
   @override
   Widget build(BuildContext context) {
     return AppCardSection(
       title: title,
+      info: suggested ? const _SuggestedTag() : null,
       child: Column(
         children: <Widget>[
           for (final (int index, Widget row) in rows.indexed) ...<Widget>[if (index > 0) const AppDivider(), row],
         ],
       ),
+    );
+  }
+}
+
+/// "Suggested", set off from the card title it follows.
+class _SuggestedTag extends StatelessWidget {
+  const _SuggestedTag();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: AppSpacing.w8),
+      child: AppTagPill(label: AppLocalizations.of(context).confirmSuggested),
     );
   }
 }

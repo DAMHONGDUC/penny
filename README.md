@@ -49,13 +49,42 @@ The shared design system is the `packages/mobile-system-design-kit` submodule: `
 
 ## Commands (script-tools)
 
-The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). `make help` lists every command; settings are in `script-tools.properties`. Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
+The shared scripts live in the `packages/script-tools` submodule (clone with `git clone --recursive`, or run `git submodule update --init`). `make help` lists every command; settings are in the `Makefile`. Penny has two flavors, `dev` and `prod`, which ship the same bundle id.
 
 The layout of `env_assets/` (none of it is committed) is in the Flutter part of [script-tools' README](packages/script-tools/README.md). `make setup-env` creates it, `make check-env` checks it and prints key names, never a value.
 
 The iOS lanes are imported from script-tools (`ios/fastlane/Fastfile` only declares the team, the app and its share extension): `beta`, `upload`, `preflight`, `certificates`. Signing is fastlane match (`ios/fastlane/Matchfile`). Never archive from Xcode.
 
-The Android Play upload is still `android/fastlane`: `cd android && bundle exec fastlane internal`, with `PLAY_JSON_KEY` (path to a Play service-account JSON) and `android/key.properties`. fastlane is pinned in the root `Gemfile`.
+`make setup-android-keystore` sets both Android keys up from scratch and asks for the release password (Enter makes a random one; it is never printed). Everything is in `env_assets/keystore/`, and Gradle reads it from there. `make show-android-sha` prints the SHA-1 and SHA-256 Firebase asks for:
+
+| File | What it is |
+|---|---|
+| `release.keystore` | The release key, one for both flavors since they share the app id |
+| `key.properties` | Its path, alias and passwords |
+| `debug.keystore` | Penny's own debug key; without it Gradle uses this machine's `~/.android/debug.keystore` |
+| `old/` | Keys the command replaced, moved here after a yes |
+
+Back the folder up off the machine: without it nobody can update the app they have. A new key means every phone must uninstall the app signed with the old one, and loses its data. Without a release key, a release build is signed with the debug key.
+
+| Command | Builds | Sends |
+|---|---|---|
+| `make release-ios-prod` | IPA | |
+| `make release-ios-prod testflight` | IPA | TestFlight |
+| `make release-android-prod` | APK and AAB, into `Release/` | |
+| `make release-android-prod firebase` | APK and AAB, into `Release/` | The APK, to the group `testers` in Firebase App Distribution |
+
+The Android Play upload is still `android/fastlane`: `cd android && bundle exec fastlane internal`, with `PLAY_JSON_KEY` (path to a Play service-account JSON) and the release key above. fastlane is pinned in the root `Gemfile`.
+
+### Firebase on Android
+
+Sign-in, sync, Penny AI and error reports need these; without them the app still builds and keeps everything on the phone.
+
+| Where | What |
+|---|---|
+| Firebase project of the flavor | An Android app `com.dd.penny` with the SHA-1 and SHA-256 of the release key; its `google-services.json` goes in `env_assets/<flavor>/` |
+| Authentication => Apple | A Services ID, team, key id and private key: Android signs in with Apple on a web page |
+| App Check, both projects | The Android app on Play Integrity, with "PLAY_RECOGNIZED" off: the APK does not come from Google Play |
+| Gemini project | An Android app `com.dd.penny`; its key and app id are `AI_ANDROID_API_KEY` and `AI_ANDROID_APP_ID` in every flavor's `env.json` |
 
 ## Sample data
 

@@ -6,6 +6,7 @@ import '../logging/app_logger.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_style.dart';
 import '../theme/app_typography.dart';
 import '../widgets/app_bottom_actions.dart';
 import '../widgets/app_button.dart';
@@ -69,8 +70,15 @@ class PermissionGuideSheet extends StatelessWidget {
       AppPermission.camera => (AppIcons.camera, l10n.permissionCamera, l10n.permissionCameraWhy),
       AppPermission.photos => (AppIcons.photo, l10n.permissionPhotos, l10n.permissionPhotosWhy),
       AppPermission.location => (AppIcons.place, l10n.permissionLocation, l10n.permissionLocationWhy),
+      AppPermission.voice => (AppIcons.mic, l10n.permissionVoice, l10n.permissionVoiceWhy),
     };
-    final List<String> steps = <String>[l10n.permissionStepOpen, l10n.permissionStepPick(name), l10n.permissionStepTurnOn];
+    // Android's page lists notifications by themselves, and everything else under Permissions.
+    final bool nested = context.android && permission != AppPermission.notifications;
+    final List<String> steps = <String>[
+      l10n.permissionStepOpen,
+      nested ? l10n.permissionStepPickAndroid(name) : l10n.permissionStepPick(name),
+      nested ? l10n.permissionStepTurnOnAndroid : l10n.permissionStepTurnOn,
+    ];
 
     return Column(
       mainAxisSize: MainAxisSize.min,

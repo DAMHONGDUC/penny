@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -7,24 +8,32 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:system_design/system_design.dart' show SDErrorBoundary;
 
 import '../../app.dart';
 import '../constants/preference_keys.dart';
+import '../firebase/crashlytics_reporter.dart';
 import '../firebase/firebase_boot.dart';
 import '../logging/app_logger.dart';
-import '../logging/crash_reporter.dart';
 import '../platform/os_backup.dart';
 import 'core_providers.dart';
 
 /// Startup as separately guarded steps; crash reporting first, and only preferences may stop it.
 final class AppBootstrap {
-  static const String fontLicenceAsset = 'assets/fonts/OFL.txt';
+  /// Licences that ask to travel with the app: the font, and the projects the text core's rules and tables follow.
+  static const Map<String, String> licenceAssets = <String, String>{
+    'Be Vietnam Pro': 'assets/fonts/OFL.txt',
+    'Duckling': 'assets/licenses/duckling.txt',
+    'chrono': 'assets/licenses/chrono.txt',
+    'NeMo text processing': 'assets/licenses/nemo_text_processing.txt',
+    'vietnormalizer': 'assets/licenses/vietnormalizer.txt',
+  };
 
   static Future<void> run() async {
     WidgetsFlutterBinding.ensureInitialized();
-    _guard('crashReporter', () => AppLogger.attach(const NoopCrashReporter()));
     _guard('errorHooks', _hookErrors);
-    _guard('fontLicence', _registerFontLicence);
+    _guard('errorBoundary', SDErrorBoundary.install);
+    _guard('licences', _registerLicences);
     await _guardAsync('dateSymbols', () => initializeDateFormatting('vi'));
 
     final SharedPreferences preferences;
@@ -36,10 +45,11 @@ final class AppBootstrap {
       AppLogger.error(LogFlow.startup, 'boot/preferences', 'could not load saved settings', error, stackTrace);
       rethrow;
     }
-    // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
-    await _guardAsync('osBackup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
+    // Crash reports go through Firebase, so it starts as soon as the user's choice about them can be read.
+    final bool cloudReady = await FirebaseBoot.start(crashReports: preferences.getBool(PreferenceKeys.crashReports) ?? CrashlyticsReporter.onByDefault);
 
-    final bool cloudReady = await FirebaseBoot.start();
+    // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
+    if (Platform.isIOS) await _guardAsync('osBackup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));
 
     AppLogger.info(LogFlow.startup, 'app/ready', 'app is ready', <String, Object?>{'cloudReady': cloudReady});
     runApp(
@@ -50,23 +60,22 @@ final class AppBootstrap {
     );
   }
 
-  /// Be Vietnam Pro ships under the SIL OFL, which asks for its licence to travel with the font.
-  static void _registerFontLicence() {
+  static void _registerLicences() {
     LicenseRegistry.addLicense(() async* {
-      final String text = await rootBundle.loadString(fontLicenceAsset);
-
-      yield LicenseEntryWithLineBreaks(<String>['Be Vietnam Pro'], text);
+      for (final MapEntry<String, String> licence in licenceAssets.entries) {
+        yield LicenseEntryWithLineBreaks(<String>[licence.key], await rootBundle.loadString(licence.value));
+      }
     });
   }
 
   static void _hookErrors() {
     FlutterError.onError = (FlutterErrorDetails details) {
-      AppLogger.error(LogFlow.startup, 'app/flutterError', 'Flutter reported an error', details.exception, details.stack ?? StackTrace.current, <String, Object?>{
+      AppLogger.fatal(LogFlow.startup, 'app/flutterError', 'Flutter reported an error', details.exception, details.stack ?? StackTrace.current, <String, Object?>{
         'library': details.library,
       });
     };
     PlatformDispatcher.instance.onError = (Object error, StackTrace stackTrace) {
-      AppLogger.error(LogFlow.startup, 'app/uncaughtError', 'error nobody caught', error, stackTrace);
+      AppLogger.fatal(LogFlow.startup, 'app/uncaughtError', 'error nobody caught', error, stackTrace);
 
       return true;
     };

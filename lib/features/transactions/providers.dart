@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/misc.dart';
 import '../../core/bootstrap/core_providers.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/utils/month_utils.dart';
+import '../ai/providers.dart';
 import '../bills/data/bill_album.dart';
 import '../bills/data/bill_photo_store.dart';
 import '../bills/data/bill_upload_queue.dart';
 import '../budget/providers.dart';
 import '../fixed_bills/providers.dart';
 import '../notifications/providers.dart';
+import 'data/category_advisor.dart';
 import 'data/repositories/local_transaction_repository.dart';
 import 'data/transaction_actions.dart';
 import 'domain/entities/month_summary.dart';
@@ -97,6 +99,11 @@ final Provider<AsyncValue<List<TransactionRecord>>> listedTransactionsProvider =
 
 final ProviderFamily<AsyncValue<MonthSummary>, String> monthSummaryProvider = Provider.family<AsyncValue<MonthSummary>, String>(
   (Ref ref, String monthKey) => ref.watch(monthTransactionsProvider(monthKey)).whenData(MonthSummary.of),
+);
+
+/// Suggests a category for a title; one instance, so Gemini's answers are remembered across screens.
+final Provider<CategoryAdvisor> categoryAdvisorProvider = Provider<CategoryAdvisor>(
+  (Ref ref) => CategoryAdvisor(ref.watch(transactionRepositoryProvider), () => ref.read(aiGatewayProvider)),
 );
 
 final StreamProvider<List<Wallet>> walletsProvider = StreamProvider<List<Wallet>>((Ref ref) => ref.watch(transactionRepositoryProvider).watchWallets());

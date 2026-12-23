@@ -31,4 +31,9 @@ void main() {
     expect(AppRouter.redirect(location: AppRoutes.lock, next: '//evil.example', locked: false), AppRoutes.home);
     expect(AppRouter.redirect(location: AppRoutes.lock, next: 'https://evil.example', locked: false), AppRoutes.home);
   });
+
+  test('a widget link is kept through the lock as its in-app path', () {
+    expect(AppRouter.inApp(Uri.parse('penny://app/scan')), '/scan');
+    expect(AppRouter.inApp(Uri.parse('penny://app/transaction?id=t0')), '/transaction?id=t0');
+  });
 }

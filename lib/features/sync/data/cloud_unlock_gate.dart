@@ -110,8 +110,15 @@ final class CloudUnlockGate {
       AppLogger.info(LogFlow.sync, 'cloudUnlock/unlock', 'cloud data unlocked', <String, Object?>{'uid': uid, 'device': id});
 
       return CloudUnlockOutcome.unlocked;
-    } on SecureEnclaveException catch (error) {
-      AppLogger.warning(LogFlow.sync, 'cloudUnlock/keyRefused', 'cloud not unlocked, the device key was refused', <String, Object?>{'failure': error.failure.name, 'message': error.message});
+    } on SecureEnclaveException catch (error, stackTrace) {
+      final Map<String, Object?> data = <String, Object?>{'failure': error.failure.name, 'message': error.message};
+
+      // Closing the Face ID prompt is a choice, not a failure.
+      if (error.failure == SecureEnclaveFailure.cancelled) {
+        AppLogger.special(LogFlow.sync, 'cloudUnlock/cancelled', 'cloud not unlocked, Face ID was closed', data);
+      } else {
+        AppLogger.error(LogFlow.sync, 'cloudUnlock/keyRefused', 'cloud not unlocked, the device key was refused', error, stackTrace, data);
+      }
 
       return outcomeForKey(error.failure);
     } on FirebaseFunctionsException catch (error, stackTrace) {
@@ -134,7 +141,7 @@ final class CloudUnlockGate {
   static CloudUnlockOutcome outcomeForKey(SecureEnclaveFailure failure) => switch (failure) {
         SecureEnclaveFailure.missing => CloudUnlockOutcome.needsSignIn,
         SecureEnclaveFailure.cancelled => CloudUnlockOutcome.cancelled,
-        SecureEnclaveFailure.unavailable || SecureEnclaveFailure.failed => CloudUnlockOutcome.failed,
+        SecureEnclaveFailure.unavailable || SecureEnclaveFailure.notEnrolled || SecureEnclaveFailure.failed => CloudUnlockOutcome.failed,
       };
 
   /// The functions' refusals (`firebase/functions/src/index.ts`): an unknown device or a signature

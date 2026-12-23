@@ -1,6 +1,7 @@
 package com.dd.penny
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Address
@@ -10,8 +11,6 @@ import android.location.LocationManager
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
-import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import io.flutter.plugin.common.BinaryMessenger
@@ -20,29 +19,18 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 // The phone's position, once per call, with the name of the place there; the coordinates come back alone when it has none.
-// Asks for the permission itself: there is no penny/permissions channel on Android.
-class PennyLocationChannel(private val activity: ComponentActivity) {
+// The permission is asked before, through penny/permissions.
+class PennyLocationChannel(private val activity: Activity) {
     private val main = Handler(Looper.getMainLooper())
-    private var onPermission: ((Boolean) -> Unit)? = null
-    private val permission = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        onPermission?.invoke(granted.values.any { it })
-        onPermission = null
-    }
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, "penny/location").setMethodCallHandler { call, result ->
             when {
                 call.method != "current" -> result.notImplemented()
-                onPermission != null -> result.error("location", "already asking", null)
-                else -> current(Locale.forLanguageTag(call.arguments as? String ?: "vi"), result)
+                PERMISSIONS.none(::granted) -> result.error("denied", "location refused", null)
+                else -> locate(Locale.forLanguageTag(call.arguments as? String ?: "vi"), result)
             }
         }
-    }
-
-    private fun current(locale: Locale, result: MethodChannel.Result) {
-        if (PERMISSIONS.any(::granted)) return locate(locale, result)
-        onPermission = { allowed -> if (allowed) locate(locale, result) else result.error("denied", "location refused", null) }
-        permission.launch(PERMISSIONS)
     }
 
     private fun granted(name: String) = ContextCompat.checkSelfPermission(activity, name) == PackageManager.PERMISSION_GRANTED

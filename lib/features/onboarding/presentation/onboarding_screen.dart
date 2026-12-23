@@ -6,6 +6,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -37,7 +38,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<_Page> pages = <_Page>[
-      _Page(icon: AppIcons.manual, title: l10n.onboardingRecordTitle, body: l10n.onboardingRecordBody),
+      _Page(icon: AppIcons.manual, title: l10n.onboardingRecordTitle, body: context.android ? l10n.onboardingRecordBodyAndroid : l10n.onboardingRecordBody),
       _Page(icon: AppIcons.qr, title: l10n.onboardingQrTitle, body: l10n.onboardingQrBody),
       _Page(icon: AppIcons.stats, title: l10n.onboardingInsightTitle, body: l10n.onboardingInsightBody),
     ];

@@ -52,7 +52,7 @@ class _ManageCategoriesScreenState extends ConsumerState<ManageCategoriesScreen>
         large: true,
         actions: <Widget>[
           // The grid has no section title: how it works sits behind the info icon beside the screen's title.
-          AppInfoButton(title: l10n.categoriesTitle, message: l10n.categoriesHint),
+          AppInfoRoundButton(title: l10n.categoriesTitle, message: l10n.categoriesHint),
           // Restoring asks first; the add button floats, so nothing is left to pin at the bottom.
           AppRoundButton(icon: AppIcons.restore, label: l10n.categoriesRestore, onTap: _restore),
         ],

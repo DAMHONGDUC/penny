@@ -1,0 +1,489 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/logging/app_logger.dart';
+import '../../../core/permissions/permission_gateway.dart';
+import '../../../core/permissions/permission_guard.dart';
+import '../../../core/platform/voice_input.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/widgets/app_header.dart';
+import '../../../core/widgets/app_info_sheet.dart';
+import '../../../core/widgets/app_presenters.dart';
+import '../../../core/widgets/app_primitives.dart';
+import '../../../core/widgets/app_tag_pill.dart';
+import '../../../core/widgets/app_text_field.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../ai/providers.dart';
+import '../../bill_scan/providers.dart';
+import '../../categories/domain/entities/category.dart';
+import '../../transactions/domain/entities/add_prefill.dart';
+import '../../transactions/domain/entities/transaction_record.dart';
+import '../../transactions/providers.dart';
+import '../../wallets/domain/wallet_group.dart';
+import '../../wallets/providers.dart';
+import '../data/quick_note_reader.dart';
+import '../domain/note_card.dart';
+import '../providers.dart';
+import 'note_review_card.dart';
+
+/// Quick note: a sentence becomes cards to check, and each is saved only by its own Save. Nothing here is stored.
+class QuickNoteScreen extends ConsumerStatefulWidget {
+  const QuickNoteScreen({super.key});
+
+  /// Longer than any sentence about spending; keeps a pasted page out.
+  static const int maxLength = 300;
+
+  @override
+  ConsumerState<QuickNoteScreen> createState() => _QuickNoteScreenState();
+}
+
+/// One sentence and the cards it gave; [cards] is null while it is read, and empty when it was not clear.
+class _Exchange {
+  _Exchange(this.text);
+
+  final String text;
+  List<NoteDraft>? cards;
+}
+
+class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
+  final TextEditingController _input = TextEditingController();
+  final FocusNode _focus = FocusNode();
+  final List<_Exchange> _exchanges = <_Exchange>[];
+  late final VoiceInput? _voice = ref.read(voiceInputProvider);
+  bool _listening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_typeInstead);
+  }
+
+  @override
+  void dispose() {
+    if (_listening) unawaited(_voice?.cancel());
+    _focus.dispose();
+    _input.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
+    final String walletId = WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider));
+
+    return Scaffold(
+      backgroundColor: palette.background,
+      appBar: AppHeaderBar(
+        title: l10n.quickNoteTitle,
+        // In the title's place, only while Gemini may really be asked: this build has it, and Settings leaves it on.
+        tag: ref.watch(aiGatewayProvider) == null ? null : AppTagPill(label: l10n.quickNoteAiTag, icon: AppIcons.quickNote),
+        actions: <Widget>[AppInfoRoundButton(title: l10n.quickNoteTitle, message: l10n.quickNoteInfo)],
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: _exchanges.isEmpty
+                  ? _Welcome(onExample: _send)
+                  // Reversed, so the newest sentence stays right above the input.
+                  : ListView.separated(
+                      reverse: true,
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h12),
+                      itemCount: _exchanges.length,
+                      separatorBuilder: (BuildContext _, int _) {
+                        return SizedBox(height: AppSpacing.sectionGap);
+                      },
+                      itemBuilder: (BuildContext _, int index) {
+                        final _Exchange exchange = _exchanges[_exchanges.length - 1 - index];
+
+                        return _ExchangeView(
+                          key: ObjectKey(exchange),
+                          exchange: exchange,
+                          walletName: wallets.where((Wallet w) => w.id == walletId).firstOrNull?.name,
+                          onSave: (NoteDraft draft) => _save(draft, walletId),
+                          onEdit: _edit,
+                          onOpen: _open,
+                        );
+                      },
+                    ),
+            ),
+            _InputBar(
+              controller: _input,
+              focusNode: _focus,
+              onSend: () => _send(_input.text),
+              onSpeak: _voice == null ? null : _speak,
+              listening: _listening,
+              onCamera: ref.watch(billModeProvider) ? () => context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}') : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Speech goes into the box after what is there, to be read over and sent like a typed sentence. A second tap stops it.
+  Future<void> _speak() async {
+    final VoiceInput? voice = _voice;
+
+    if (voice == null) return;
+    if (_listening) return voice.stop();
+    final String locale = Localizations.localeOf(context).languageCode == 'en' ? 'en-US' : 'vi-VN';
+
+    _focus.unfocus();
+    if (!await PermissionGuard.ensure(context, ref, AppPermission.voice) || !mounted || _listening) return;
+    final String before = _input.text.trim();
+
+    setState(() => _listening = true);
+    try {
+      final String heard = await voice.listen(locale: locale, onPartial: (String text) => _hear(before, text));
+
+      if (!mounted || !_listening) return;
+      _hear(before, heard);
+      if (heard.trim().isEmpty) AppNotice(message: AppLocalizations.of(context).quickNoteHeardNothing, kind: AppNoticeKind.info).show(context);
+    } catch (_) {
+      // The voice channel logged it with its stack.
+      if (mounted && _listening) AppNotice(message: AppLocalizations.of(context).quickNoteVoiceFailed, kind: AppNoticeKind.error).show(context);
+    } finally {
+      if (mounted) setState(() => _listening = false);
+    }
+  }
+
+  void _hear(String before, String heard) {
+    if (!mounted || !_listening || heard.trim().isEmpty) return;
+    final String text = <String>[if (before.isNotEmpty) before, heard.trim()].join(' ').characters.take(QuickNoteScreen.maxLength).toString();
+
+    _input.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+
+  /// A tap into the box, or a sentence sent another way, ends listening; the words so far stay.
+  void _typeInstead() {
+    if (_focus.hasFocus) _endVoice();
+  }
+
+  void _endVoice() {
+    if (!_listening) return;
+    setState(() => _listening = false);
+    unawaited(_voice?.cancel());
+  }
+
+  Future<void> _send(String raw) async {
+    final String text = raw.trim();
+
+    _endVoice();
+
+    // The keyboard's own Send drops the focus; the next sentence is typed right after.
+    _focus.requestFocus();
+    if (text.isEmpty) return;
+    final _Exchange exchange = _Exchange(text);
+    final DateTime now = DateTime.now();
+
+    _input.clear();
+    setState(() => _exchanges.add(exchange));
+    try {
+      final QuickNoteReader reader = ref.read(quickNoteReaderProvider);
+      List<NoteCard> cards = await reader.onPhone(text, now);
+
+      if (!mounted) return;
+      cards = await reader.refine(text, now, cards);
+      if (mounted) {
+        setState(() {
+          // A reading with no amount is no transaction: with none left, the reply says it is not clear.
+          exchange.cards = <NoteDraft>[
+            for (final NoteCard card in cards)
+              if (card.entry.amount case final int amount) NoteDraft(card, amount),
+          ];
+        });
+      }
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.quickNote, 'note/read', 'could not read the sentence', error, stackTrace, <String, Object?>{'length': text.length});
+      if (!mounted) return;
+      // The words go back to the input, so nothing has to be typed again.
+      setState(() => _exchanges.remove(exchange));
+      if (_input.text.isEmpty) _input.text = text;
+      AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  Future<void> _save(NoteDraft draft, String walletId) async {
+    final Category? category = draft.card.category;
+
+    if (draft.saving || draft.saved != null) return;
+    // A month with no category at all: the add screen says what is missing.
+    if (category == null) return _edit(draft);
+    setState(() => draft.saving = true);
+    try {
+      final String id = await ref
+          .read(transactionRepositoryProvider)
+          .add(
+            TransactionDraft(
+              kind: draft.card.entry.kind,
+              amount: draft.amount,
+              categoryId: category.id,
+              categoryName: category.name,
+              categoryIcon: category.iconKey,
+              categoryRole: category.role,
+              categoryTone: category.tone,
+              walletId: walletId,
+              note: '',
+              title: draft.card.entry.title,
+              occurredAt: draft.card.entry.at,
+            ),
+          );
+
+      unawaited(AppMotion.success());
+      await _refresh(draft, id);
+    } catch (error) {
+      // The repository logged it with its stack.
+      if (mounted) AppNotice(message: AppLocalizations.of(context).addSaveFailed, kind: AppNoticeKind.error).show(context);
+    } finally {
+      if (mounted) setState(() => draft.saving = false);
+    }
+  }
+
+  /// The add screen, filled in; saving there comes back here, so the other cards are not lost.
+  Future<void> _edit(NoteDraft draft) async {
+    final NoteCard card = draft.card;
+
+    _focus.unfocus();
+    final String? id = await context.push<String>(
+      AppRoutes.add,
+      extra: AddPrefill(amount: draft.amount, title: card.entry.title, kind: card.entry.kind, category: card.category, at: card.entry.at, returns: true),
+    );
+
+    if (id != null) await _refresh(draft, id);
+  }
+
+  Future<void> _open(NoteDraft draft) async {
+    final String? id = draft.saved?.id;
+
+    if (id == null) return;
+    _focus.unfocus();
+    await context.push('${AppRoutes.transaction}?${AppRoutes.idParam}=$id');
+    await _refresh(draft, id);
+  }
+
+  /// Shows what is stored; a transaction deleted on its detail screen makes the card savable again.
+  Future<void> _refresh(NoteDraft draft, String id) async {
+    try {
+      final TransactionRecord? record = await ref.read(transactionRepositoryProvider).get(id);
+
+      if (mounted) setState(() => draft.saved = record);
+    } catch (error, stackTrace) {
+      AppLogger.error(LogFlow.quickNote, 'note/refresh', 'could not read the saved transaction', error, stackTrace, <String, Object?>{'id': id});
+    }
+  }
+}
+
+/// Before the first sentence: what to write, with examples to tap.
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.onExample});
+
+  final ValueChanged<String> onExample;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AppEmptyState(icon: AppIcons.quickNote, title: l10n.quickNoteEmptyTitle, body: l10n.quickNoteEmptyBody),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.w8,
+                runSpacing: AppSpacing.h8,
+                children: <Widget>[
+                  for (final String example in <String>[l10n.quickNoteExampleOne, l10n.quickNoteExampleTwo, l10n.quickNoteExampleThree])
+                    AppChoiceChip(label: example, selected: false, onTap: () => onExample(example)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExchangeView extends StatelessWidget {
+  const _ExchangeView({super.key, required this.exchange, required this.walletName, required this.onSave, required this.onEdit, required this.onOpen});
+
+  final _Exchange exchange;
+  final String? walletName;
+  final ValueChanged<NoteDraft> onSave;
+  final ValueChanged<NoteDraft> onEdit;
+  final ValueChanged<NoteDraft> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final List<NoteDraft>? cards = exchange.cards;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // What the user wrote, on their side of the chat.
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Container(
+            margin: EdgeInsetsDirectional.only(start: AppSpacing.h48),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
+            decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(AppSpacing.r20)),
+            child: Text(exchange.text, style: AppTypography.body(palette)),
+          ),
+        ),
+        SizedBox(height: AppSpacing.h12),
+        if (cards == null)
+          Row(
+            children: <Widget>[
+              const AppLoading(),
+              SizedBox(width: AppSpacing.w8),
+              Text(AppLocalizations.of(context).quickNoteReading, style: AppTypography.caption(palette)),
+            ],
+          )
+        else if (cards.isEmpty)
+          Text(AppLocalizations.of(context).quickNoteUnclear, style: AppTypography.body(palette).copyWith(color: palette.muted))
+        else
+          for (final (int index, NoteDraft draft) in cards.indexed) ...<Widget>[
+            if (index > 0) SizedBox(height: AppSpacing.h12),
+            NoteReviewCard(
+              key: ObjectKey(draft),
+              draft: draft,
+              walletName: walletName,
+              onSave: () => onSave(draft),
+              onEdit: () => onEdit(draft),
+              onOpen: () => onOpen(draft),
+            ),
+          ],
+      ],
+    );
+  }
+}
+
+/// One box right above the keyboard: the camera, the sentence and Send share its fill and its focus ring.
+class _InputBar extends StatelessWidget {
+  const _InputBar({required this.controller, required this.focusNode, required this.onSend, required this.onSpeak, required this.listening, required this.onCamera});
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final VoidCallback onSend;
+
+  /// Starts listening, or stops it; null where the phone cannot listen.
+  final VoidCallback? onSpeak;
+  final bool listening;
+
+  /// Null where bills cannot be read.
+  final VoidCallback? onCamera;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = context.palette;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
+      child: ListenableBuilder(
+        listenable: focusNode,
+        builder: (BuildContext _, Widget? row) {
+          return Container(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
+            decoration: BoxDecoration(
+              color: palette.chip,
+              borderRadius: BorderRadius.circular(AppSpacing.r24),
+              border: Border.all(color: focusNode.hasFocus || listening ? palette.primary : palette.chip),
+            ),
+            child: row,
+          );
+        },
+        child: Row(
+          // The buttons stay on the last line while the sentence grows.
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            if (onCamera case final VoidCallback open) _BarButton(icon: AppIcons.camera, label: l10n.homeQuickBill, color: palette.muted, onTap: open) else SizedBox(width: AppSpacing.w12),
+            Expanded(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
+                child: Align(
+                  heightFactor: 1,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4, vertical: AppSpacing.h8),
+                    child: AppTextField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      plain: true,
+                      autofocus: true,
+                      hint: listening ? l10n.quickNoteListening : l10n.quickNoteHint,
+                      minLines: 1,
+                      maxLines: 4,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.send,
+                      inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(QuickNoteScreen.maxLength)],
+                      onSubmitted: (String _) => onSend(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // One place at the end: the microphone while the box is empty, Send once there is something to send.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (BuildContext _, TextEditingValue value, Widget? _) {
+                return switch (onSpeak) {
+                  final VoidCallback stop when listening => _BarButton(icon: AppIcons.stop, label: l10n.quickNoteStopSpeaking, color: palette.primary, onTap: stop),
+                  final VoidCallback speak when value.text.trim().isEmpty => _BarButton(icon: AppIcons.mic, label: l10n.quickNoteSpeak, color: palette.primary, onTap: speak),
+                  _ => _BarButton(icon: AppIcons.send, label: l10n.quickNoteSend, color: palette.primary, onTap: onSend),
+                };
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A bare icon inside the input box: no circle of its own, so the box reads as one.
+class _BarButton extends StatelessWidget {
+  const _BarButton({required this.icon, required this.label, required this.color, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkResponse(
+        onTap: onTap,
+        radius: AppSpacing.touchTarget / 2,
+        child: SizedBox.square(
+          dimension: AppSpacing.touchTarget,
+          child: Center(child: AppIcon(icon, color: color)),
+        ),
+      ),
+    );
+  }
+}

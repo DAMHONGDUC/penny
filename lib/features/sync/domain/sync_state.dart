@@ -11,7 +11,16 @@ enum SyncStatus {
 }
 
 /// How one sync, started by the user, ended.
-enum SyncOutcome { synced, cancelled, offline, needsSignIn, failed }
+enum SyncOutcome {
+  synced,
+  cancelled,
+  offline,
+  needsSignIn,
+
+  /// The phone has no fingerprint or strong face to lock the device key with.
+  needsBiometrics,
+  failed,
+}
 
 final class SyncState {
   const SyncState({required this.status, this.lastAt});

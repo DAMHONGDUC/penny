@@ -1,6 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:penny/core/constants/preference_keys.dart';
+import 'package:penny/core/permissions/permission_gateway.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/widgets/app_controls.dart';
 import 'package:penny/features/bills/providers.dart';
@@ -35,6 +38,21 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('the Bill mode with the camera refused shows the guide, then says why there is no picture', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera, overrides: billsOn);
+
+    app.permissions.states[AppPermission.camera] = PermissionState.denied;
+    await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
+    await TestApp.settle(tester);
+    expect(find.text('Bật quyền Camera cho Penny'), findsOneWidget);
+
+    await tester.tap(find.text('Để sau'));
+    await TestApp.settle(tester);
+    expect(find.text('Bật quyền Camera cho Penny'), findsNothing);
+    expect(find.text('Không mở được camera. Bật quyền camera trong Cài đặt của máy, hoặc chọn Từ ảnh.'), findsOneWidget);
+    await app.close(tester);
+  });
+
   testWidgets('"Chụp hoá đơn" on the add screen opens the camera screen on Hoá đơn', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, preferences: noCamera, overrides: billsOn);
     await app.open(tester, AppRoutes.add);
@@ -45,7 +63,7 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('with bill photos off the camera screen only reads a QR', (WidgetTester tester) async {
+  testWidgets('with bill photos and bill reading off the camera screen only reads a QR', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester, preferences: noCamera);
     await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
 
@@ -61,6 +79,22 @@ void main() {
 
     expect(find.byType(AppSegmented<ScanMode>), findsNothing);
     await TestApp.settle(tester);
+    await app.close(tester);
+  });
+
+  testWidgets('in the light theme the camera screen is dark, and the clock is readable again after it', (WidgetTester tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final TestApp app = await TestApp.pump(tester, preferences: noCamera, overrides: billsOn);
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.light);
+
+    await app.open(tester, '${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}');
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.dark);
+    expect(Theme.of(tester.element(find.text('Từ ảnh'))).brightness, Brightness.dark);
+
+    await tester.tap(find.byTooltip('Đóng'));
+    await TestApp.settle(tester);
+    expect(SystemChrome.latestStyle?.statusBarBrightness, Brightness.light);
     await app.close(tester);
   });
 }

@@ -26,3 +26,12 @@ final StreamProviderFamily<List<Category>, (String, CategoryKind)> manageCategor
   await ref.watch(monthReadyProvider(key.$1).future);
   yield* ref.watch(categoryRepositoryProvider).watchMonth(key.$1, key.$2, includeHidden: true);
 });
+
+/// One look at a month's categories on offer, for code with no screen watching them: a stream nobody listens to is paused,
+/// so awaiting [monthCategoriesProvider] there may never end.
+final Provider<Future<List<Category>> Function(String month, CategoryKind kind)> readCategoriesProvider =
+    Provider<Future<List<Category>> Function(String month, CategoryKind kind)>((Ref ref) => (String month, CategoryKind kind) async {
+  await ref.read(monthReadyProvider(month).future);
+
+  return ref.read(categoryRepositoryProvider).watchMonth(month, kind).first;
+});

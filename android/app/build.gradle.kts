@@ -6,9 +6,16 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Upload key for Play, kept out of git (see android/key.properties.example); without it a release is debug-signed.
+// A flavor without a Firebase project has no such file, and keeps everything on the phone.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
+// Both signing keys live here, out of git (make setup-android-keystore); without a release key a release is debug-signed.
+val keystoreFolder = rootProject.file("../env_assets/keystore")
 val keyProperties = Properties().apply {
-    val file = rootProject.file("key.properties")
+    val file = keystoreFolder.resolve("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
@@ -40,6 +47,16 @@ android {
     }
 
     signingConfigs {
+        // Penny's own debug key when there is one (make setup-android-keystore), with the passwords every debug key has.
+        val debugKey = keystoreFolder.resolve("debug.keystore")
+        if (debugKey.exists()) {
+            getByName("debug") {
+                storeFile = debugKey
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         if (!keyProperties.isEmpty) {
             create("upload") {
                 storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
@@ -69,4 +86,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // Reads bills and receipts on the phone; the Latin model covers Vietnamese and ships inside the app.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }

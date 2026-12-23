@@ -1,5 +1,5 @@
 # Penny Android lanes. Run from android/: bundle exec fastlane <lane>
-# Signing reads android/key.properties; uploads read a Play service-account JSON path from PLAY_JSON_KEY. Both stay out of git.
+# Signing reads env_assets/keystore/key.properties; uploads read a Play service-account JSON path from PLAY_JSON_KEY. Both stay out of git.
 default_platform(:android)
 
 FLUTTER = ENV.fetch("FLUTTER", "fvm flutter")
@@ -14,7 +14,7 @@ platform :android do
 
   desc "Build a release .aab (options: build_number:42)"
   lane :build do |options|
-    UI.important("android/key.properties missing: the bundle is debug-signed and Play will refuse it") unless File.exist?(File.join(ROOT, "android/key.properties"))
+    UI.important("env_assets/keystore/key.properties missing: run make setup-android-keystore, or Play refuses the bundle") unless File.exist?(File.join(ROOT, "env_assets/keystore/key.properties"))
     number = options[:build_number] ? "--build-number=#{options[:build_number]}" : ""
     sh("cd #{ROOT} && #{FLUTTER} build appbundle --release #{number}")
   end

@@ -54,7 +54,7 @@ Repository interfaces (features/*/domain)
    ├── cloud: Firestore (offline) / Storage
    └── local: drift (SQLite) / app documents folder
    │
-   ├──▶ firebase_ai (bill scan; in local mode only after consent, §2.3)
+   ├──▶ firebase_ai (quick note, category, bill scan; off in Settings, §2.11)
    ├──▶ MethodChannel ──▶ Swift: SecureEnclavePlugin (cloud mode)
    └──▶ App Group ◀── PennyShare (Share Extension)
 
@@ -103,7 +103,8 @@ App                      Cloud Functions                 Firestore
 penny/
   lib/
     app/            router (go_router), theme (tokens, motion.dart), bootstrap, flavor config
-    core/           logger, errors, constants, firebase init, month_key, db/ (drift schema + migrations)
+    core/           logger, errors, constants, firebase init, month_key, db/ (drift schema + migrations),
+                    penny_text_thinking/ (money, days, words and the filter before AI, §2.11)
     features/
       sync/         offline-first sync with the account's cloud copy, server unlock (§2.1)
       auth/         Google + Apple, linking, account deletion
@@ -113,7 +114,9 @@ penny/
       transactions/ CRUD, list, "Needs confirmation"
       qr_pay/       scanner, payment QR reader (any code), confirm screen, bank app links
       receipt/      Share Extension intake, OCR, transaction matching
-      bill_scan/    capture/compress, Gemini, review screen
+      ai/           Gemini gateway, answer checks, on/off switch (§2.11)
+      quick_note/   chat with review cards (§2.11)
+      bill_scan/    bill photo → filled-in add screen (§2.11)
       bills/        bill photo storage, thumbnails, in-app viewer, "Penny" album (§2.6)
       stats/        overview, charts (donut / bars / by day / 6 months), comparison, filters
       saved_qr/     saved QR list, due-day reminders (§2.8)
@@ -157,7 +160,7 @@ A merge never loses a record, but a record deleted on one device while the other
 
 **Biometric lock.** `local_auth` (Face ID / BiometricPrompt) gates the UI on launch and on resume after 5 minutes, when the user turns it on. The database key is **not** bound to biometrics: re-enrolling Face ID or a fingerprint invalidates such a key, and that would destroy the user's data. The database file relies on the OS encryption (iOS Data Protection, Android file-based encryption), as in §1.2 #7.
 
-**Bill scan.** Sending a photo to Gemini sends data off the device, so it needs consent: a sheet explains it, with "Send this time", "Always send" and "Use on-device reading" (ML Kit OCR + the receipt parser, no line-item categories). The choice is saved and can be changed in Settings.
+**Bill scan.** A photo goes to Gemini unless the user switched it off in Settings; then the phone reads the bill alone. Built as in §2.11.
 
 **Export.** The encrypted `.penny` backup and its restore were removed on 2026-12-22: Penny is local first, and a user who wants a copy off the phone signs in and syncs.
 
@@ -165,7 +168,7 @@ A merge never loses a record, but a record deleted on one device while the other
 |---|---|
 | Data export | For reading elsewhere, not for restoring. **CSV** (one row per transaction: date, type, amount, category, payment source, merchant, note; UTF-8 with BOM so Excel shows Vietnamese) or **PDF** (one page per month: totals, category chart, transaction list). Range: this month / 3 months / a year / all. Not encrypted — the screen says so before the share sheet opens |
 
-**Privacy.** Signed out, nothing leaves the device except a bill photo sent to AI after the user agrees, and the coordinates the system geocoder (Apple or Google) turns into a place name when the user taps "Dùng vị trí hiện tại". Turn off Analytics collection; keep Crashlytics only if it is opt-in. App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores, precise location included.
+**Privacy.** Signed out, nothing leaves the device except a sentence, title or bill photo sent to Gemini unless switched off in Settings (§2.11), the sound of a spoken quick note when the phone cannot recognise it by itself (Apple or Google), and the coordinates the system geocoder (Apple or Google) turns into a place name when the user taps "Dùng vị trí hiện tại". Turn off Analytics collection; Crashlytics is on by default and switched off in Settings => Dữ liệu => "Gửi báo lỗi". A report holds the error, its step and the steps before it, never the log data, amounts, notes or payees (`AppLogger`, `SDCrashText`). App Privacy labels and the Play Data safety form describe the whole app, so they list what the sync stores, precise location included.
 
 **Location (schema v27).** A transaction may carry a place ("Vị trí", on Add transaction and the detail screen). Its sheet takes a typed name, or reads the phone's position once when the user taps the button: opening the sheet never does, and nothing is read in the background. The name stays editable; clearing it drops the coordinates. The `penny/location` channel uses CoreLocation on iOS and `LocationManager` on Android, with no SDK added, and the position is never logged. Not in the CSV or PDF export.
 
@@ -256,7 +259,7 @@ Motion explains where things go and confirms that money was recorded; it never d
 1. **Short and calm**: 150–400 ms, ease-out on enter, ease-in on exit. Nothing flashes, pulses, shimmers or loops — a loading state is a still skeleton plus text, not a shimmer.
 2. **One owner**: durations and curves live in `app/theme/motion.dart` (`Motion.fast` 150 ms, `Motion.base` 250 ms, `Motion.slow` 400 ms; `Easing.emphasizedDecelerate` / `emphasizedAccelerate` from Material 3). No literal `Duration(...)` in feature code.
 3. **Reduce Motion respected**: when `MediaQuery.disableAnimationsOf(context)` is true (iOS Reduce Motion, Android "Remove animations"), every transition becomes a 150 ms cross-fade or nothing, and numbers appear at their final value.
-4. **Platform navigation stays native**: go_router uses the platform's page transition — Cupertino slide with the edge swipe back on iOS, predictive back (`PredictiveBackPageTransitionsBuilder`) on Android 14+.
+4. **Platform navigation stays native**: go_router uses the platform's page transition — Cupertino slide on iOS with the swipe back from anywhere on a pushed page (`SwipeBackPageTransitionsBuilder`; a switch, slider or chip row under the finger keeps its own drag), predictive back (`PredictiveBackPageTransitionsBuilder`) on Android 14+.
 5. **Haptics carry the important moments**, matched to the platform: selection tick on picks, a light impact on save, an error pattern on a failed unlock. Off when the system turns haptics off.
 
 | # | Moment | Animation | Time | Flutter |
@@ -408,6 +411,39 @@ Three local notifications a day remind the user to write down what they spent, a
 | Tap | Opens manual entry (payload `log`) |
 | Inbox | Not listed and not counted by the bell: three lines a day would bury the rest |
 
+### 2.11 Quick note, category prediction and bill reading
+
+```text
+quick note ──sentence──▶ SpendingText (phone) ──hard?──▶ Gemini ──▶ review cards ──Save──▶ transaction
+bill photo ──▶ Gemini, else TextReader + BillParser (phone) ──▶ add screen, filled in ──Save──▶ transaction
+title ──▶ CategoryAdvisor: history ▶ known words ▶ Gemini ▶ "Chưa rõ"
+```
+
+| Item | Decision |
+|---|---|
+| Entry | The bar's centre button opens `/quick-note`; the QR scan sits in Home's top row. The icon is a plain sparkle: Google wants its approval before a third party shows a product icon, and never one on its own |
+| Quick note | One card per transaction read; nothing is saved without its Save. A sentence with no amount, even after Gemini, is answered "Chưa rõ" in words, with no card, button or sheet. Edit opens the add screen and comes back. The chat is not stored |
+| Voice | The microphone in the input box turns speech into text there (`VoiceInput`, `penny/voice`): Apple Speech on iOS, on the phone when the language allows it, and the system voice dialog on Android. It stops after 2 seconds of silence. The user reads the text over and sends it; no sound is kept |
+| Hard sentence | Several amounts, no category found, or no amount read while the sentence holds a digit or a number word (`mayHoldAmount`); "aaaa" is answered "Chưa rõ" on the phone. When only the category is missing, only the title is sent |
+| Category order | The user's own titles of the last year (accents ignored, one title inside the other counts, half weight every 90 days, amount and hour settle a tie), then `VietnameseText.categoryWords`, then Gemini. A category the user picked is never replaced |
+| Add screen | Gemini is asked 1 second after typing stops, once per title until the app closes |
+| Bill | One bill is one transaction: total to pay, shop, main goods as the note, printed day and hour. What is not read stays empty; what the app filled is tagged "Gợi ý". The photo is never attached, and every temporary file is deleted |
+| Reading on the phone | `core/penny_text_thinking/`, one way in: `SpendingText` (`entries`, `mayHoldAmount`, `printedDate`) and `TextFold`. Behind it `AmountReader` (figures), `NumberWords` ("năm mươi nghìn", "5 chục", "triệu rưỡi", slang "củ", "lít", "xị"), `NotMoney` (phones, codes, years, percentages, measures), `DayReader`, `ClockReader`, `DayPart`, `PrintedDate`. No network, no AI, no feature types; the words it knows are in `VietnameseText`. Bill and receipt layouts stay in their features and use it |
+| Open source behind it | No package is added: none reads Vietnamese spending in Dart. The rules are rewritten in Dart after Duckling (BSD), chrono (MIT), NeMo text processing (Apache-2.0) and vietnormalizer (MIT); sample phrases are in `open_source_cases_test.dart`, licences in `assets/licenses/`, registered by `AppBootstrap.licenceAssets` |
+| Left unread on purpose | Foreign money (no rate), "tuần trước" alone (no exact day), a bare "ba mươi" (no unit), sums over the 999.999.999 cap |
+| Switches | `billScanProvider` (iOS) shows Bill mode; `billPhotosProvider` stays off, so no photo storage, no Bills screen, no album |
+
+**Gemini.** `firebase_ai`, Gemini Developer API, model `gemini-3.5-flash-lite`, structured JSON checked field by field in `AiAnswers`.
+
+1. It runs on a second Firebase project with no billing, as its own `FirebaseApp` (`AiFirebase`, started on the first question). App Check (`AppCheck`): App Attest with DeviceCheck fallback on iOS, Play Integrity on Android, the debug provider in debug builds.
+2. Its options come from the dart-defines `AI_SENDER_ID`, `AI_PROJECT_ID`, then `AI_API_KEY` and `AI_APP_ID` on iOS, `AI_ANDROID_API_KEY` and `AI_ANDROID_APP_ID` on Android. With one missing, everything is read on the phone and the setting is hidden.
+3. Android asks Gemini as iOS does. Not proven yet: Play Integrity on an APK installed outside Google Play; a refusal falls back to the phone's own reading.
+4. It gives up after 8 seconds (20 for a photo). One phone may ask 10 times a minute and 60 an hour (`AiBudget`, in memory). Going over that, a timeout, 429, refusal or bad answer falls back to the phone's own reading. The tag "Penny AI" takes the place of the chat's title while Gemini may be asked (keys set and not switched off), and marks each card Gemini helped with; it does not prove the last call went through.
+
+**Privacy.** The app decides by itself when to ask Gemini: no consent sheet (owner's decision, 2026-12-23). It is on by default; Settings => Dữ liệu switches it off (`aiEnabledProvider`), and the info buttons there and in the chat say what is sent. Sent: the sentence or title, today's date, category names, and the bill photo at 1024 px with its location data removed. Never sent: saved transactions, balances, accounts. Neither the sentence nor the answer is logged. The free tier lets Google use this content and lets people read it, and the info in Settings says so.
+
+**Limits of the free tier** (Gemini API Additional Terms, read 2026-12-23): it may not serve users in the EEA, the UK or Switzerland, nor an app likely to be used by people under 18. Requests per minute and per day are shared by all users.
+
 ## 3. Firestore – changes from the spec
 
 ```text
@@ -481,17 +517,23 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 |---|---|---|
 | Phase 2 · QR | Payment QR reader that refuses nothing (EMVCo fields from any network; bank and account from a NAPAS bank transfer code), confirm screen (payee card: the payee, or "unknown payee"; a bank transfer code adds bank, full account number, holder or "not in the code"; an amount from the code says so; the picked category keeps its icon and colour; the wallet sheet applies on tap and is never remembered), a Mock QR scan switch in Settings for debug builds (no camera, a sample code lands on the confirm screen), merchant category memory, a paid mark (verified icon) on paid expense rows, pending → Paid / Not this one, one-time codes refused, QR image saved to Photos (add-only, Swift channel) | Bank deeplink prefill checked on real bank apps |
 | Phase 2 · Fixed bills | Add/edit, amount modes, monthly/quarterly/yearly, due-day clamp, reminders (60-alert cap), mark paid, notification actions Trả ngay / Đã trả (both open the app; `ask` bills open the QR confirm) | Action labels on iOS follow a language change only after the next launch |
-| Phase 2 · Receipts | On-device OCR (Apple Vision channel, not ML Kit), parser for Vietcombank / Techcombank / MB text, matching (±15 min printed, else 24 h), `receipts` table dedupe (schema v3), "Khớp bằng biên lai" on Needs confirmation; Share Extension `PennyShare` (image or text → App Group `group.app.dd.penny` inbox, matched when Penny opens or resumes) | App Group enabled on the App ID for device builds, parsers checked on real receipts, Android |
+| Phase 2 · Receipts | On-device OCR (Apple Vision on iOS, ML Kit on Android), parser for Vietcombank / Techcombank / MB text, matching (±15 min printed, else 24 h), `receipts` table dedupe (schema v3), "Khớp bằng biên lai" on Needs confirmation; Share Extension `PennyShare` (image or text → App Group `group.app.dd.penny` inbox, matched when Penny opens or resumes); Android share target `PennyShareActivity` with the same types, kept in the app cache | App Group enabled on the App ID for device builds, parsers checked on real receipts |
 | Phase 2 · Budget | Daily amount, excluded categories, Home row, once-a-day alerts | — |
 | Phase 3 · Stats | Donut, bars, by day, 6-month trend, kept per device; date filter (day / range / month / year) with comparison; chart motion §2.7 #12–15 (fade, span slide, donut sweep, legend lift) | — |
 | Phase 3 · Search, categories | Accent-free search, detail screen, reorder, hide, restore, icon change; a colour picked apart from the icon (schema v4: `tone` on categories, `categoryTone` snapshot on transactions, cloud field `tone`; null follows the icon, restore defaults clears it) | — |
-| Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | AI bill scan |
-| Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | Android side of the native channels (OS backup, Photos, OCR) |
-| Sync §2.3 | Offline first: every repository is drift. Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Google / Apple sign-in through `signInWithProvider` from `SignInScreen`; `SyncController` syncs on launch, every 15 minutes while open and on resume once 6 hours have passed, and on **Đồng bộ ngay**; `SyncPlan` picks upload / download / merge from `syncRev` and the dirty flag; `DataCopier` copies, merges and prunes (batches of 400) | Sync is on only in a flavor whose `GoogleService-Info.plist` is in `env_assets/`: `make env-<flavor>` installs it and the Xcode phase "Firebase Config" bundles it. Android has no Firebase wiring yet |
+| Phase 3 · Bills, export | Photo on a transaction (1600 px + 320 px thumb), Bills grid, viewer, album copies once per picture (sha256 kept on the device); CSV (BOM, CRLF) and PDF with range and warning; "Penny" album switch (off by default, read-write, add-only fallback) | — |
+| Extras | en/vi switch, sample-data switch (separate `penny_demo` database), launcher icon, 3 onboarding pages, OS backup switch (Documents excluded by default) | — |
+| Sync §2.3 | Offline first: every repository is drift. Firebase starts only when `GoogleService-Info.plist` is bundled (`cloudReadyProvider`); Apple sign-in through `signInWithProvider`, Google through `google_sign_in` (a sheet instead of a Safari page; needs the `REVERSED_CLIENT_ID` URL scheme in Info.plist), from `SignInScreen`; `SyncController` syncs on launch, every 15 minutes while open and on resume once 6 hours have passed, and on **Đồng bộ ngay**; `SyncPlan` picks upload / download / merge from `syncRev` and the dirty flag; `DataCopier` copies, merges and prunes (batches of 400) | Sync is on only in a flavor whose `GoogleService-Info.plist` is in `env_assets/`: `make env-<flavor>` installs it and the Xcode phase "Firebase Config" bundles it. Android: `google-services.json` in the same folder; without it the two Google Gradle plugins are not applied and the build stays on the phone. A real sign-in on an Android phone |
 | Account §2.3 | `SignInScreen` (`/sign-in`, opened from Settings => Tài khoản): Apple, Google, then the first sync; signed in, Settings => Tài khoản is one row opening `AccountScreen` (`/account`): sync status, sync now, sign out (key and sync state forgotten, data stays on the device and in the cloud), delete account from the bin (sign in again, Apple token revoked, `deleteUserData` removes `users/{uid}`, challenges and the Auth user; the device data stays) | — |
-| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); Secure Enclave Swift channel (`createKey`, `sign`, `deleteKey`); `CloudUnlockGate` (in `sync/`): device registered at sign-in, server unlock → custom token only when the claims are missing or older than 29 days, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback in release); a lost key signs the device out | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
+| Face ID §2.1 | Functions `issueChallenge` / `verifySignature` / `devUnlock` (TypeScript, `asia-southeast1`, App Check enforced, tested with `node:test`); device key channel (`createKey`, `sign`, `deleteKey`): Secure Enclave on iOS, Android Keystore behind a fingerprint or strong face (`PennyDeviceKeyChannel.kt`), the same key and signature formats, so the server is the same; `CloudUnlockGate` (in `sync/`): device registered at sign-in, server unlock → custom token only when the claims are missing or older than 29 days, simulator → `devUnlock`; App Check (debug provider in debug builds, App Attest with DeviceCheck fallback, or Play Integrity, in release); a lost key signs the device out | Deploy to `penny-dev` / `penny-prod`, Token Creator IAM role, App Check debug token, real-device test of the key (re-enrolled Face ID → "missing") |
 | Payment methods | Settings => Hình thức thanh toán (Danh mục took its place in Home's quick access): Apple Pay, payment QR / transfer, card / paper receipt, cash, each with how to record it, a tag (ready to use / needs setup) and its button; Apple Pay needs a Shortcuts automation the user makes once (iOS lets no app create one): the guide opens a new one and lists the steps for iOS 17–26 or iOS 27 and later; the action it adds is Penny's own, "Ghi vào Penny" (`LogToPennyIntent`), which opens `penny://app/add?amount=&note=`, and turns ready the first time that link opens Penny (the guide's test run does not count) | Apple Pay automation checked on a real iPhone |
-| Look | Two looks picked from the OS (`AppLook`): Liquid Glass on iOS 26 and later (`AppGlass`: blur with a colour boost, tint, a rim lit top-left; the iOS 26 tab bar `GlassTabBar` with icon-only tabs, a sliding lens, drag to switch and the scan button in its middle; round and pill buttons, filled buttons, segmented controls, notices and sheets), the classic look on older iOS and Android; content cards stay solid | Android device check |
+| Errors | `AppLogger.error` and the startup hooks report through the kit's `SDCrashReporter`; `CrashlyticsReporter` sends them unless the user switched it off. An error notice reports before it shows (`AppNoticePresenter`): the failure behind it goes as fatal, the only kind Crashlytics sends at once, so the console's crash-free rate counts it. Every screen, and the whole app, sits in an `AppErrorBoundary` (kit `SDErrorBoundary`): a screen that fails to build shows "Thử lại" and a way back, the rest of the app goes on | Crashlytics enabled in the Firebase console, a test report from a real iPhone |
+| Notice sounds | Every top notice plays a short sound of its own for success, error or info (`AppSound`, called by `AppNoticePresenter`; WAV files in `assets/sounds/`). `penny/sound` uses `AudioServices` on iOS and `SoundPool` on Android, no package added; silent mode keeps it quiet, and playing music goes on | Heard on a real iPhone and an Android phone |
+| Look | Two looks picked from the OS (`AppLook`): Liquid Glass on iOS 26 and later (`AppGlass`: blur with a colour boost, tint, a rim lit top-left; the iOS 26 tab bar `GlassTabBar` with icon-only tabs, a sliding lens, drag to switch and the quick note button in its middle; round and pill buttons, filled buttons, segmented controls, notices and sheets), the classic look on older iOS and Android; content cards stay solid | Android device check |
+| Android look | Android wears Material's own shapes (`AppSystemLook`, `context.android`; the app layer only, the design kit is unchanged): a full-width navigation bar with labels and a pill on the picked tab, a plain back arrow with the title beside it, icon buttons with no circle, a rounded-square add button, a ripple, and Back returning to Overview before it leaves the app. Still no shadows. Left out there because they do not work on Android: Apple Pay, the iPhone backup switch |
+| Permission texts | iOS shows them in English or Vietnamese (`ios/Runner/<language>.lproj/InfoPlist.strings`, Vietnamese for any other language, as in the app). They follow the iPhone's language, not the one picked in Penny: setting the app's own `AppleLanguages` was tried and changed nothing. `Info.plist` must still hold every key | Seen on a real iPhone |
+| Android channels | `penny/permissions` tells whether a permission was refused, so the guide to Settings shows on Android too; Android never says "refused for good", so a refusal is remembered. `penny/inbox` hands over receipts shared from another app (`PennyInbox.kt`, at most 10 pictures of 20 MB). `penny/text` reads bills and receipts on the phone with ML Kit (`PennyTextChannel.kt`, the Latin model inside the app, about 11 MB per processor type), with the same answers as Apple Vision on iOS. `penny/photos` saves the payment QR to `Pictures/Penny` through MediaStore (Android 10 and later; older phones answer "denied"). The ledger is kept out of Android backups and phone-to-phone copies (`allowBackup`, `data_extraction_rules.xml`) |
+| Quick note, bills §2.11 | Quick note chat, voice input, category prediction, bill reading, second Firebase app for Gemini, on by default with a switch | Live Gemini calls, App Check on a real iPhone, real shop bills, speech on real phones |
 | Release | — | Firebase projects, App Store Connect, privacy policy, TestFlight |
 
 ### Phase 1 – Core ledger (weeks 1–5)
@@ -573,7 +615,7 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 
 #### Week 8 – Receipt confirmation
 
-- [ ] Share Extension `PennyShare` + App Group, accepting images and text; Android share intent
+- [x] Share Extension `PennyShare` + App Group, accepting images and text; Android share intent
 - [ ] Shared receipt images kept as bill photos (§2.6)
 - [ ] OCR (`google_mlkit_text_recognition`) → parse amount, time, transaction code per bank
 - [ ] Matching (§1.1 #4) + dedupe via `receipts/{bankKey_txId}`
@@ -593,12 +635,12 @@ Built on `feat/phase-1`, phone-only mode. Everything that needs Firebase, a real
 
 #### Week 10 – Bill scanning + bill photos
 
-- [ ] Capture/pick image, compress to ~1024px for AI; keep 1600px + 320px thumbnail as the bill photo (§2.6)
+- [ ] Capture/pick image, compress to ~1024px for AI (built, §2.11); keep 1600px + 320px thumbnail as the bill photo (§2.6)
 - [ ] Bill viewer: Transactions → Bills grid, transaction detail with full-screen zoom, share, replace, delete
 - [ ] "Penny" album: prompt after the first bill, setting, iOS `.readWrite` / Android MediaStore, sha256 dedupe, add-only fallback
-- [ ] `firebase_ai` structured output, `categoryId` as an enum of the current month's categories
+- [x] `firebase_ai` structured output, category names of the month checked on return (§2.11)
 - [ ] Review/edit screen → save + upload image to Storage (local mode: app documents folder)
-- [ ] Local mode: consent sheet before the first upload to AI; on-device fallback (ML Kit OCR + receipt parser)
+- [x] Switch for Gemini in Settings, no consent sheet; on-device fallback on iOS (Apple Vision + `BillParser`, §2.11)
 - [ ] Per-minute rate limit + GCP budget alert
 - [ ] Motion §2.7 #11: still skeleton, status text steps, staggered rows
 
@@ -641,12 +683,12 @@ As in the spec, plus:
 | Secure Enclave unavailable on the simulator | `devUnlock` for the accounts listed in `config/simulator`; real-device testing in week 3 |
 | Offline writes rejected by rules at sync → data loss | Read-only offline; 30-day claim (§2.1) |
 | Cloud Functions down / slow cold start → app cannot open | 5s timeout → local-verify unlock, read-only; `minInstances: 0` for cost, raise to 1 if cold starts hurt |
-| Gemini cost | App Check + rate limit + budget alert; daily quota in v1.1 |
+| Gemini cost | None: a separate project with no billing (§2.11); past its quota the phone reads alone |
 | App Review | In-app account deletion, Sign in with Apple, clear permission descriptions; full Photos access asked only when the user turns the "Penny" album on |
 | Bill photos fill the phone | 1600px JPEG ≈ 300 KB; Settings shows the space used and offers "remove photos older than 1 year" (v1.1) |
 | Local mode: album photos reach iCloud / Google Photos | Album off by default in local mode; prompt and setting say so (§2.6) |
 | Local mode: phone lost or app deleted → all data gone | Sign in and sync, or the optional OS backup; the mode screen says so plainly |
-| Local mode: a bill photo leaves the device | Consent sheet first, on-device fallback, choice editable in Settings (§2.3) |
+| Local mode: a bill photo leaves the device | Said in Settings and the chat's info, switch in Settings, on-device fallback (§2.11) |
 | Two storage implementations drift apart | One repository test suite run against both `Cloud…` and `Local…` |
 | Budget alert spam or a missed alert | Once per threshold per day, checked only after a save; the Home row shows the state even if notifications are denied |
 | A CSV or PDF export leaks spending data | Warning before sharing; the files are not encrypted |

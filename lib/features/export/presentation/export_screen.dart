@@ -5,6 +5,7 @@ import '../../../core/utils/date_formats.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -83,11 +84,11 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               ),
             ),
             AppBottomActions(
-              footer: l10n.exportWhereHint,
+              footer: context.android ? l10n.exportWhereHintAndroid : l10n.exportWhereHint,
               actions: <Widget>[
                 AppButton(
                   label: l10n.exportButton,
-                  icon: AppIcons.export,
+                  icon: AppIcons.exportFor(context),
                   onPressed: _busy ? null : _export,
                 ),
               ],

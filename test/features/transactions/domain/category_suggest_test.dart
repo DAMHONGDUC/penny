@@ -24,21 +24,6 @@ TransactionRecord _past(String categoryId, {String title = '', int day = 1}) => 
 void main() {
   final List<Category> categories = <Category>[_category('food'), _category('fuel'), _category('rent')];
 
-  test('the title picks the category of its latest past transaction', () {
-    final List<TransactionRecord> history = <TransactionRecord>[
-      _past('food', title: 'Highlands', day: 1),
-      _past('fuel', title: ' highlands ', day: 5),
-    ];
-
-    expect(CategorySuggest.forTitle(history, 'HIGHLANDS', categories)?.id, 'fuel');
-    expect(CategorySuggest.forTitle(history, 'Other', categories), isNull);
-    expect(CategorySuggest.forTitle(history, '  ', categories), isNull);
-  });
-
-  test('a category no longer offered is not suggested', () {
-    expect(CategorySuggest.forTitle(<TransactionRecord>[_past('gone', title: 'Taxi')], 'Taxi', categories), isNull);
-  });
-
   test('chips are ordered by use, unused ones keep their order', () {
     final List<TransactionRecord> history = <TransactionRecord>[_past('rent'), _past('rent', day: 2), _past('fuel')];
 

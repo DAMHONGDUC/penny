@@ -3,13 +3,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/logging/app_logger.dart';
 import '../domain/account_gateway.dart';
+import 'google_account_sheet.dart';
 
-/// Apple and Google through Firebase Auth's own provider flow, so no separate sign-in SDK is needed.
+/// Apple through Firebase Auth's provider flow, which shows the iOS sheet, or a page on Android; Google through [GoogleAccountPicker].
 final class FirebaseAccountGateway implements AccountGateway {
-  FirebaseAccountGateway(this._auth, this._functions);
+  FirebaseAccountGateway(this._auth, this._functions, this._google);
 
-  static const String _cancelled = 'web-context-cancelled';
-  static const String _appleCancelled = 'canceled';
+  /// Apple's sheet or page was closed: iOS has two codes for it, Android one of its own.
+  static const Set<String> _cancelled = <String>{'web-context-cancelled', 'web-context-canceled', 'canceled'};
+
+  /// Signing in again to delete, with another account than the one signed in.
+  static const String userMismatch = 'user-mismatch';
 
   /// The function in `firebase/functions/src/index.ts`.
   static const String deleteUserData = 'deleteUserData';
@@ -22,6 +26,7 @@ final class FirebaseAccountGateway implements AccountGateway {
 
   final FirebaseAuth _auth;
   final FirebaseFunctions _functions;
+  final GoogleAccountPicker _google;
 
   @override
   String? get uid => _auth.currentUser?.uid;
@@ -43,22 +48,44 @@ final class FirebaseAccountGateway implements AccountGateway {
   @override
   String? get email => _auth.currentUser?.email;
 
-  static AuthProvider _authProvider(AccountProvider provider) => switch (provider) {
-        AccountProvider.apple => AppleAuthProvider()..addScope('email'),
-        AccountProvider.google => GoogleAuthProvider()..addScope('email'),
-      };
+  static AppleAuthProvider _apple() => AppleAuthProvider()..addScope('email');
+
+  /// Null when the user closed the Google sheet.
+  Future<AuthCredential?> _googleCredential() async {
+    final String? idToken = await _google.pickIdToken();
+
+    return idToken == null ? null : GoogleAuthProvider.credential(idToken: idToken);
+  }
+
+  /// Null when the user closed the sheet; Apple's throws instead, with one of the cancelled codes.
+  Future<UserCredential?> _ask(
+    AccountProvider provider, {
+    required Future<UserCredential> Function(AuthCredential google) withGoogle,
+    required Future<UserCredential> Function(AuthProvider apple) withApple,
+  }) async {
+    if (provider == AccountProvider.apple) return withApple(_apple());
+    final AuthCredential? google = await _googleCredential();
+
+    return google == null ? null : withGoogle(google);
+  }
 
   @override
   Future<String?> signIn(AccountProvider provider) async {
     try {
-      final UserCredential credential = await _auth.signInWithProvider(_authProvider(provider));
+      final UserCredential? credential = await _ask(provider, withGoogle: _auth.signInWithCredential, withApple: _auth.signInWithProvider);
+
+      if (credential == null) {
+        AppLogger.special(LogFlow.account, 'session/signInCancelled', 'user cancelled the sign-in', <String, Object?>{'provider': provider.name});
+
+        return null;
+      }
       final String? signedIn = credential.user?.uid;
 
       AppLogger.special(LogFlow.account, 'session/signIn', 'signed in', <String, Object?>{'provider': provider.name, 'uid': signedIn});
 
       return signedIn;
     } on FirebaseAuthException catch (error, stackTrace) {
-      if (error.code == _cancelled || error.code == _appleCancelled) {
+      if (_cancelled.contains(error.code)) {
         AppLogger.special(LogFlow.account, 'session/signInCancelled', 'user cancelled the sign-in', <String, Object?>{'provider': provider.name, 'code': error.code});
 
         return null;
@@ -78,7 +105,13 @@ final class FirebaseAccountGateway implements AccountGateway {
 
     if (user == null || used == null) throw StateError('delete needs a signed-in Apple or Google account');
     try {
-      final UserCredential credential = await user.reauthenticateWithProvider(_authProvider(used));
+      final UserCredential? credential = await _ask(used, withGoogle: user.reauthenticateWithCredential, withApple: user.reauthenticateWithProvider);
+
+      if (credential == null) {
+        AppLogger.special(LogFlow.account, 'account/deleteCancelled', 'user cancelled deleting the account', <String, Object?>{'provider': used.name});
+
+        return false;
+      }
       final String? code = credential.additionalUserInfo?.authorizationCode;
 
       if (credential.user?.uid != user.uid) throw const AccountMismatch();
@@ -88,12 +121,13 @@ final class FirebaseAccountGateway implements AccountGateway {
 
       return true;
     } on FirebaseAuthException catch (error, stackTrace) {
-      if (error.code == _cancelled || error.code == _appleCancelled) {
+      if (_cancelled.contains(error.code)) {
         AppLogger.special(LogFlow.account, 'account/deleteCancelled', 'user cancelled deleting the account', <String, Object?>{'provider': used.name, 'code': error.code});
 
         return false;
       }
       AppLogger.error(LogFlow.account, 'account/delete', 'could not delete the account', error, stackTrace, <String, Object?>{'provider': used.name, 'code': error.code});
+      if (error.code == userMismatch) throw const AccountMismatch();
       rethrow;
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.account, 'account/delete', 'could not delete the account', error, stackTrace, <String, Object?>{'uid': user.uid, 'provider': used.name});
@@ -111,6 +145,12 @@ final class FirebaseAccountGateway implements AccountGateway {
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.account, 'session/signOut', 'could not sign out', error, stackTrace, <String, Object?>{'uid': before});
       rethrow;
+    }
+    try {
+      await _google.forget();
+    } catch (error, stackTrace) {
+      // Already signed out of Penny; Google only keeps offering the same account.
+      AppLogger.error(LogFlow.account, 'google/forget', 'could not forget the Google account', error, stackTrace);
     }
   }
 }

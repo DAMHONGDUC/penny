@@ -2,6 +2,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart' show BuildContext;
 import 'package:system_design/system_design.dart';
 
+import 'app_style.dart';
+
 /// Every dimension in the app, scaled from the 390 × 844 design frame: the kit's steps and measures, then Penny's own.
 /// `w*` horizontal, `h*` vertical, `r*` radius, `sp*` font.
 final class AppSpacing {
@@ -108,7 +110,13 @@ final class AppSpacing {
 
   /// Space a scroll view leaves at its end so the last row sits [h24] above the floating bar.
   /// The home indicator inset is read from the view: the shell's Scaffold zeroes it for its body.
-  static double navClearance(BuildContext context) => SDDimension.navClearance(context);
+  static double navClearance(BuildContext context) => SDDimension.navClearance(context) + (context.android ? androidNavHeight - navHeight : 0);
+
+  /// Material's navigation bar with labels, its icon buttons, and its add button with that button's corner.
+  static const double androidNavHeight = 72;
+  static const double androidIconButton = 48;
+  static const double androidAddButton = 56;
+  static const double androidAddCorner = 16;
 
   /// The round add button inside the bar.
   static double get navAddButton => SDDimension.navAddButton;

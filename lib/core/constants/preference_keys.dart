@@ -19,6 +19,9 @@ final class PreferenceKeys {
 
   /// Whether error reports may go to Crashlytics; unset means yes.
   static const String crashReports = 'crash_reports';
+
+  /// Whether sentences and bill photos may go to Gemini; unset means yes.
+  static const String aiEnabled = 'ai_enabled';
   static const String billAlbum = 'bill_album';
 
   /// The source picked first when recording (Sources → a source → Default); unset means the first shown one.

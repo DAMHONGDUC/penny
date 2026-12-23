@@ -8,6 +8,17 @@ abstract final class AppEnv {
   static const String env = String.fromEnvironment('ENV');
 }
 
+/// The separate, free Firebase project Gemini runs on (Firebase console → Project settings → its iOS app).
+/// All four blank, as in a build without the env file, means reading stays on the phone.
+abstract final class AiEnv {
+  static const String apiKey = String.fromEnvironment('AI_API_KEY');
+  static const String appId = String.fromEnvironment('AI_APP_ID');
+  static const String senderId = String.fromEnvironment('AI_SENDER_ID');
+  static const String projectId = String.fromEnvironment('AI_PROJECT_ID');
+
+  static const bool isSet = apiKey != '' && appId != '' && senderId != '' && projectId != '';
+}
+
 /// The installed app's version and build number, read once from the bundle.
 final FutureProvider<PackageInfo> packageInfoProvider = FutureProvider<PackageInfo>((Ref ref) => PackageInfo.fromPlatform());
 

@@ -3,7 +3,7 @@ import 'dart:developer' as developer;
 import 'package:system_design_core/common.dart';
 
 /// Flow tags: the feature a log line belongs to, its first part.
-enum LogFlow { startup, sync, lock, transactions, categories, stats, settings, database, notifications, qr, fixedBills, budget, bills, export, receipts, account, permissions, wallets, navigation }
+enum LogFlow { startup, sync, lock, transactions, categories, stats, settings, database, notifications, qr, fixedBills, budget, bills, export, receipts, account, permissions, wallets, navigation, ai, quickNote }
 
 /// The one logger. Every line reads `[feature/flow/action] - what happened {data}`; `step` is `flow/action` in camelCase.
 /// Green `info`: a normal step. Yellow `special`, `warning`: worth noticing. Red `error`: failed, and reported.

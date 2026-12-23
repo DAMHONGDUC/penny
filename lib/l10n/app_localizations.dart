@@ -2330,7 +2330,7 @@ abstract class AppLocalizations {
   /// Sheet explaining what the error report switch sends
   ///
   /// In vi, this message translates to:
-  /// **'Bật: khi Penny gặp lỗi, máy gửi báo lỗi về Firebase Crashlytics của Google để tìm nguyên nhân. Báo lỗi gồm lỗi gì, ở bước nào, các bước ngay trước đó, đời máy và phiên bản ứng dụng.\n\nPenny không gửi số tiền, ghi chú, người nhận hay ảnh hoá đơn.\n\nTắt (mặc định): không gửi gì, và xoá các báo lỗi còn chờ trên máy.'**
+  /// **'Bật (mặc định): khi Penny gặp lỗi, máy gửi báo lỗi về Firebase Crashlytics của Google để tìm nguyên nhân. Báo lỗi gồm lỗi gì, ở bước nào, các bước ngay trước đó, đời máy và phiên bản ứng dụng.\n\nPenny không gửi số tiền, ghi chú, người nhận hay ảnh hoá đơn.\n\nTắt: không gửi gì, và xoá các báo lỗi còn chờ trên máy.'**
   String get settingsCrashReportsInfo;
 
   /// Title shown in place of a screen that failed to build

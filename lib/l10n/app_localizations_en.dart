@@ -1250,7 +1250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCrashReportsInfo =>
-      'On: when Penny hits an error, the phone sends a report to Google\'s Firebase Crashlytics to find the cause. It holds what failed and at which step, the steps just before it, the phone model and the app version.\n\nPenny sends no amounts, notes, payees or bill photos.\n\nOff (default): nothing is sent, and reports still waiting on the phone are deleted.';
+      'On (default): when Penny hits an error, the phone sends a report to Google\'s Firebase Crashlytics to find the cause. It holds what failed and at which step, the steps just before it, the phone model and the app version.\n\nPenny sends no amounts, notes, payees or bill photos.\n\nOff: nothing is sent, and reports still waiting on the phone are deleted.';
 
   @override
   String get screenErrorTitle => 'This part could not open';

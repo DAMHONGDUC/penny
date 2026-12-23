@@ -11,6 +11,7 @@ import 'core/bootstrap/core_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_style.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_error_boundary.dart';
 import 'core/widgets/app_presenters.dart';
 import 'features/lock/providers.dart';
 import 'features/settings/providers.dart';
@@ -97,7 +98,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
           ],
           routerConfig: router,
           builder: (BuildContext _, Widget? child) {
-            return ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: LogReminderSync(child: KeyboardDismiss(child: child ?? const SizedBox.shrink())))));
+            return ReminderSync(child: HomeWidgetUpdater(child: SavingsReminderSync(child: LogReminderSync(child: KeyboardDismiss(child: AppErrorBoundary(child: child ?? const SizedBox.shrink()))))));
           },
         );
       },

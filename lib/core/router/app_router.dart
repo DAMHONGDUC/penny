@@ -15,6 +15,7 @@ import '../../features/savings/domain/savings_goal.dart';
 import '../../features/savings/presentation/savings_goal_screen.dart';
 import '../../features/categories/domain/enums/category_enums.dart';
 import '../utils/money_utils.dart';
+import '../widgets/app_error_boundary.dart';
 import '../../features/bills/presentation/bills_screen.dart';
 import '../../features/budget/presentation/budget_screen.dart';
 import '../../features/categories/presentation/add_category_screen.dart';
@@ -66,10 +67,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     ),
     // No route is a full-screen dialog: iOS takes the back swipe away from those, and every screen keeps it.
     routes: <RouteBase>[
-      GoRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.welcome, builder: (BuildContext _, GoRouterState _) {
         return const OnboardingScreen();
       }),
-      GoRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.lock, builder: (BuildContext _, GoRouterState _) {
         return const LockScreen();
       }),
       StatefulShellRoute.indexedStack(
@@ -77,19 +78,19 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           return AppShell(shell: shell);
         },
         branches: <StatefulShellBranch>[
-          StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.home, builder: (BuildContext _, GoRouterState _) {
+          StatefulShellBranch(routes: <RouteBase>[_ScreenRoute(path: AppRoutes.home, builder: (BuildContext _, GoRouterState _) {
             return const HomeScreen();
           })]),
           StatefulShellBranch(
-            routes: <RouteBase>[GoRoute(path: AppRoutes.transactions, builder: (BuildContext _, GoRouterState _) {
+            routes: <RouteBase>[_ScreenRoute(path: AppRoutes.transactions, builder: (BuildContext _, GoRouterState _) {
               return const TransactionsScreen();
             })],
           ),
-          StatefulShellBranch(routes: <RouteBase>[GoRoute(path: AppRoutes.stats, builder: (BuildContext _, GoRouterState _) {
+          StatefulShellBranch(routes: <RouteBase>[_ScreenRoute(path: AppRoutes.stats, builder: (BuildContext _, GoRouterState _) {
             return const StatsScreen();
           })]),
           StatefulShellBranch(
-            routes: <RouteBase>[GoRoute(path: AppRoutes.settings, builder: (BuildContext _, GoRouterState _) {
+            routes: <RouteBase>[_ScreenRoute(path: AppRoutes.settings, builder: (BuildContext _, GoRouterState _) {
               return const SettingsScreen();
             })],
           ),
@@ -97,29 +98,29 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.add,
-        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, child: AddTransactionScreen(
+        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, child: AppErrorBoundary(child: AddTransactionScreen(
             photo: state.extra is Uint8List ? state.extra! as Uint8List : null,
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
             title: state.uri.queryParameters[AppRoutes.noteParam],
             fromShortcut: state.uri.queryParameters.containsKey(AppRoutes.amountParam) && !state.uri.queryParameters.containsKey(AppRoutes.sampleParam),
-          ),
+          )),
         ),
       ),
       GoRoute(
         path: AppRoutes.scan,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
-          child: ScanScreen(
+          child: AppErrorBoundary(child: ScanScreen(
             pick: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.pickMode,
             receipt: state.uri.queryParameters[AppRoutes.modeParam] == AppRoutes.receiptMode,
-          ),
+          )),
         ),
       ),
       GoRoute(
         path: AppRoutes.qrConfirm,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
-          child: QrConfirmRoute(qr: state.extra is PaymentQr ? state.extra! as PaymentQr : null, savedQrId: state.uri.queryParameters[AppRoutes.idParam]),
+          child: AppErrorBoundary(child: QrConfirmRoute(qr: state.extra is PaymentQr ? state.extra! as PaymentQr : null, savedQrId: state.uri.queryParameters[AppRoutes.idParam])),
         ),
       ),
       GoRoute(
@@ -127,34 +128,34 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         pageBuilder: (BuildContext _, GoRouterState state) =>
             MaterialPage<void>(
           key: state.pageKey,
-          child: FixedBillDetailScreen(
+          child: AppErrorBoundary(child: FixedBillDetailScreen(
             id: state.uri.queryParameters[AppRoutes.idParam],
             kind: CategoryKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? CategoryKind.expense,
-          ),
+          )),
         ),
       ),
-      GoRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.fixedBills, builder: (BuildContext _, GoRouterState _) {
         return const FixedBillsScreen();
       }),
-      GoRoute(
+      _ScreenRoute(
         path: AppRoutes.fixedBillDetail,
         builder: (BuildContext _, GoRouterState state) {
           return FixedBillDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '');
         },
       ),
-      GoRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.pending, builder: (BuildContext _, GoRouterState _) {
         return const PendingScreen();
       }),
-      GoRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.notifications, builder: (BuildContext _, GoRouterState _) {
         return const NotificationsScreen();
       }),
-      GoRoute(path: AppRoutes.logReminder, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.logReminder, builder: (BuildContext _, GoRouterState _) {
         return const LogReminderScreen();
       }),
-      GoRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.budget, builder: (BuildContext _, GoRouterState _) {
         return const BudgetScreen();
       }),
-      GoRoute(
+      _ScreenRoute(
         path: AppRoutes.savings,
         builder: (BuildContext _, GoRouterState state) {
           return SavingsGoalScreen(
@@ -162,50 +163,50 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           );
         },
       ),
-      GoRoute(path: AppRoutes.search, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.search, builder: (BuildContext _, GoRouterState _) {
         return const SearchScreen();
       }),
-      GoRoute(
+      _ScreenRoute(
         path: AppRoutes.transaction,
         builder: (BuildContext _, GoRouterState state) {
           return TransactionDetailScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '');
         },
       ),
-      GoRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.bills, builder: (BuildContext _, GoRouterState _) {
         return const BillsScreen();
       }),
-      GoRoute(path: AppRoutes.signIn, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.signIn, builder: (BuildContext _, GoRouterState _) {
         return const SignInScreen();
       }),
-      GoRoute(path: AppRoutes.account, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.account, builder: (BuildContext _, GoRouterState _) {
         return const AccountScreen();
       }),
-      GoRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.export, builder: (BuildContext _, GoRouterState _) {
         return const ExportScreen();
       }),
-      GoRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.applePay, builder: (BuildContext _, GoRouterState _) {
         return const ApplePayScreen();
       }),
-      GoRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.paymentMethods, builder: (BuildContext _, GoRouterState _) {
         return const PaymentMethodsScreen();
       }),
-      GoRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.categories, builder: (BuildContext _, GoRouterState _) {
         return const ManageCategoriesScreen();
       }),
-      GoRoute(path: AppRoutes.wallets, builder: (BuildContext _, GoRouterState _) {
+      _ScreenRoute(path: AppRoutes.wallets, builder: (BuildContext _, GoRouterState _) {
         return const WalletsScreen();
       }),
-      GoRoute(path: AppRoutes.wallet, builder: (BuildContext _, GoRouterState state) {
+      _ScreenRoute(path: AppRoutes.wallet, builder: (BuildContext _, GoRouterState state) {
         return WalletScreen(id: state.uri.queryParameters[AppRoutes.idParam] ?? '');
       }),
       GoRoute(
         path: AppRoutes.addWallet,
         pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(
           key: state.pageKey,
-          child: AddWalletScreen(kind: WalletKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? WalletKind.standard),
+          child: AppErrorBoundary(child: AddWalletScreen(kind: WalletKind.values.asNameMap()[state.uri.queryParameters[AppRoutes.kindParam]] ?? WalletKind.standard)),
         ),
       ),
-      GoRoute(
+      _ScreenRoute(
         path: AppRoutes.addCategory,
         builder: (BuildContext _, GoRouterState state) {
           return AddCategoryScreen(
@@ -224,6 +225,16 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
 
   return router;
 });
+
+/// A screen behind its own error boundary: when it fails, the tabs and the screens under it stay.
+final class _ScreenRoute extends GoRoute {
+  _ScreenRoute({required super.path, required GoRouterWidgetBuilder builder})
+    : super(
+        builder: (BuildContext context, GoRouterState state) {
+          return AppErrorBoundary(child: builder(context, state));
+        },
+      );
+}
 
 final class AppRouter {
   /// First launch → welcome pages; locked → lock screen, keeping a link's [target] as [AppRoutes.nextParam]; past a gate → that [next], else home.

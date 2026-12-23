@@ -61,3 +61,4 @@ Release/
 
 # Third-party APKs kept for analysis, too big for GitHub
 /apk_analyst/
+functions/.env

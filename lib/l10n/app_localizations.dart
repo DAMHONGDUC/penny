@@ -4996,6 +4996,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khi máy không tự đọc được, Penny có thể hỏi Gemini của Google.\n\nGửi đi: câu bạn viết hoặc tên giao dịch, ngày hôm nay và tên các danh mục. Khi quét hoá đơn thì gửi cả ảnh hoá đơn.\n\nKhông gửi: các giao dịch đã lưu, số dư và tài khoản.\n\nPenny dùng gói miễn phí, nên Google có thể dùng nội dung này để cải thiện sản phẩm và có thể có người đọc. Đừng gửi thông tin riêng tư. Google yêu cầu người dùng từ 18 tuổi.\n\nTắt đi thì Penny vẫn đọc ngay trên máy.'**
   String get settingsAiInfo;
+
+  /// Onboarding page 1 on Android, which has no Apple Pay hand-over
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tay, hoặc viết một câu như “cà phê 45k” để Penny tự điền.'**
+  String get onboardingRecordBodyAndroid;
+
+  /// Settings switch for the app lock, on Android
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá bằng vân tay hoặc mã PIN'**
+  String get settingsBiometricAndroid;
+
+  /// Under the export button on Android
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nơi lưu hoặc gửi: Drive, Gmail, Zalo…'**
+  String get exportWhereHintAndroid;
+
+  /// Payment QR card on Android, which cannot read receipts yet
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, quay lại Penny và bấm Đã trả.'**
+  String get paymentQrBodyAndroid;
 }
 
 class _AppLocalizationsDelegate

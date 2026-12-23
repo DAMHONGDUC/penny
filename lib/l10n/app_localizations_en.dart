@@ -2676,4 +2676,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAiInfo =>
       'When the phone cannot read something alone, Penny can ask Google\'s Gemini.\n\nSent: the sentence you wrote or the transaction\'s title, today\'s date and your category names. When scanning a bill, the bill photo too.\n\nNot sent: saved transactions, balances and accounts.\n\nPenny uses the free tier, so Google may use this content to improve its products, and people may read it. Do not send private information. Google requires users to be 18 or older.\n\nTurned off, Penny still reads on the phone.';
+
+  @override
+  String get onboardingRecordBodyAndroid =>
+      'Type it in, or write a sentence like “coffee 45k” and Penny fills it in.';
+
+  @override
+  String get settingsBiometricAndroid => 'Lock with fingerprint or PIN';
+
+  @override
+  String get exportWhereHintAndroid =>
+      'Choose where to save or send it: Drive, Gmail, Zalo…';
+
+  @override
+  String get paymentQrBodyAndroid =>
+      'Scan the QR code in Penny: it notes the payment and opens your bank app. Once paid, come back and tap Paid.';
 }

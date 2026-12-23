@@ -6,6 +6,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// A flavor without a Firebase project has no such file, and keeps everything on the phone.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 // Both signing keys live here, out of git (make setup-android-keystore); without a release key a release is debug-signed.
 val keystoreFolder = rootProject.file("../env_assets/keystore")
 val keyProperties = Properties().apply {

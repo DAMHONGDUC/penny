@@ -1,6 +1,6 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../router/swipe_back_transitions_builder.dart';
 import 'app_palette.dart';
 import 'app_style.dart';
 
@@ -34,7 +34,7 @@ final class AppTheme {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(),
         },
       ),
       extensions: <ThemeExtension<dynamic>>[palette, AppLook(style)],

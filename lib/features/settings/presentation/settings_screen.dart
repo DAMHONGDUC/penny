@@ -78,7 +78,7 @@ class SettingsScreen extends ConsumerWidget {
           SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(l10n.settingsData),
           SizedBox(height: AppSpacing.h8),
-          // One card for the data: the bills and export, then the two switches.
+          // One card for the data: the bills and export, then the switches.
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,6 +101,20 @@ class SettingsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (ref.watch(crashReportSwitchProvider) != null) ...<Widget>[
+                  const AppDivider(),
+                  AppRow(
+                    label: l10n.settingsCrashReports,
+                    onTap: () => AppSheet(child: AppExplainSheet(title: l10n.settingsCrashReports, message: l10n.settingsCrashReportsInfo)).show<void>(context),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AppInfoButton(title: l10n.settingsCrashReports, message: l10n.settingsCrashReportsInfo),
+                        AppSwitch(value: ref.watch(crashReportsProvider), semanticLabel: l10n.settingsCrashReports, onChanged: (bool on) => _setCrashReports(context, ref, on)),
+                      ],
+                    ),
+                  ),
+                ],
                 if (ref.watch(billPhotosProvider)) ...<Widget>[
                   const AppDivider(),
                   // As above: the row explains the album in a sheet, the switch turns it on.
@@ -236,6 +250,17 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(osBackupProvider.notifier).set(included);
     } catch (error) {
       // Logged with its stack by OsBackup; the switch stays as it was.
+      if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
+  static Future<void> _setCrashReports(BuildContext context, WidgetRef ref, bool enabled) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    try {
+      await ref.read(crashReportsProvider.notifier).set(enabled);
+    } catch (error) {
+      // Logged with its stack by the controller; the switch stays as it was.
       if (context.mounted) AppNotice(message: l10n.commonFailed, kind: AppNoticeKind.error).show(context);
     }
   }

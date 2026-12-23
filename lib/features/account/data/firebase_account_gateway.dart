@@ -5,12 +5,12 @@ import '../../../core/logging/app_logger.dart';
 import '../domain/account_gateway.dart';
 import 'google_account_sheet.dart';
 
-/// Apple through Firebase Auth's provider flow, which shows the iOS sheet; Google through [GoogleAccountPicker].
+/// Apple through Firebase Auth's provider flow, which shows the iOS sheet, or a page on Android; Google through [GoogleAccountPicker].
 final class FirebaseAccountGateway implements AccountGateway {
   FirebaseAccountGateway(this._auth, this._functions, this._google);
 
-  static const String _cancelled = 'web-context-cancelled';
-  static const String _appleCancelled = 'canceled';
+  /// Apple's sheet or page was closed: iOS has two codes for it, Android one of its own.
+  static const Set<String> _cancelled = <String>{'web-context-cancelled', 'web-context-canceled', 'canceled'};
 
   /// Signing in again to delete, with another account than the one signed in.
   static const String userMismatch = 'user-mismatch';
@@ -85,7 +85,7 @@ final class FirebaseAccountGateway implements AccountGateway {
 
       return signedIn;
     } on FirebaseAuthException catch (error, stackTrace) {
-      if (error.code == _cancelled || error.code == _appleCancelled) {
+      if (_cancelled.contains(error.code)) {
         AppLogger.special(LogFlow.account, 'session/signInCancelled', 'user cancelled the sign-in', <String, Object?>{'provider': provider.name, 'code': error.code});
 
         return null;
@@ -121,7 +121,7 @@ final class FirebaseAccountGateway implements AccountGateway {
 
       return true;
     } on FirebaseAuthException catch (error, stackTrace) {
-      if (error.code == _cancelled || error.code == _appleCancelled) {
+      if (_cancelled.contains(error.code)) {
         AppLogger.special(LogFlow.account, 'account/deleteCancelled', 'user cancelled deleting the account', <String, Object?>{'provider': used.name, 'code': error.code});
 
         return false;

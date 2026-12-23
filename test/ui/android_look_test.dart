@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' show NavigationBar;
 import 'package:penny/core/bootstrap/core_providers.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/theme/app_icons.dart';
+import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/core/widgets/app_floating_button.dart';
 
 import '../helpers/test_app.dart';
@@ -42,12 +43,20 @@ void main() {
 
     await tester.tap(find.text('Settings'));
     await TestApp.settle(tester);
-    expect(find.text('Sign in'), findsNothing);
+    expect(find.text('Sign in'), findsOneWidget);
     await tester.drag(find.text('Payment methods'), const Offset(0, -500));
     await TestApp.settle(tester);
     expect(find.text('Lock with fingerprint or PIN'), findsOneWidget);
     expect(find.textContaining('iPhone'), findsNothing);
     expect(find.textContaining('Face ID'), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('sign-in offers Apple and Google, as on the iPhone', (WidgetTester tester) async {
+    final TestApp app = await pump(tester);
+
+    await app.open(tester, AppRoutes.signIn);
+    expect(find.byType(AppSocialButton), findsNWidgets(2));
     await app.close(tester);
   });
 

@@ -11,7 +11,6 @@ import '../../savings/domain/savings_goal.dart';
 import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/constants/app_env.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/firebase/firebase_boot.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -53,13 +52,10 @@ class SettingsScreen extends ConsumerWidget {
         children: <Widget>[
           Text(l10n.navSettings, style: AppTypography.title(palette)),
           SizedBox(height: AppSpacing.h16),
-          // An Android build without the Firebase file cannot sign in, so it does not offer to.
-          if (!context.android || ref.watch(cloudReadyProvider)) ...<Widget>[
-            AppSectionHeader(l10n.settingsAccount),
-            SizedBox(height: AppSpacing.h8),
-            const AppCard(child: AccountPanel()),
-            SizedBox(height: AppSpacing.sectionGap),
-          ],
+          AppSectionHeader(l10n.settingsAccount),
+          SizedBox(height: AppSpacing.h8),
+          const AppCard(child: AccountPanel()),
+          SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(l10n.settingsManage),
           SizedBox(height: AppSpacing.h8),
           AppCard(

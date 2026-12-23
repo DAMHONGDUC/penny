@@ -16,6 +16,7 @@ final class GoogleAccountSheet implements GoogleAccountPicker {
   GoogleAccountSheet({required this._clientId});
 
   /// The iOS client from the Firebase config file; its reversed form is a URL scheme in Info.plist.
+  /// Null on Android, which reads its own from google-services.json.
   final String? _clientId;
 
   Future<void>? _ready;

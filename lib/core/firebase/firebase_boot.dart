@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:system_design_core/common.dart';
 
 import '../logging/app_logger.dart';
+import 'app_check.dart';
 import 'crashlytics_reporter.dart';
 
 /// True once Firebase started; set by `AppBootstrap`. False in a build without the Firebase config files.
@@ -23,9 +24,7 @@ final class FirebaseBoot {
       await Firebase.initializeApp();
       await _startCrashReports(crashReports);
       // The unlock functions enforce App Check; a debug build prints a token to add in the console.
-      await FirebaseAppCheck.instance.activate(
-        providerApple: kDebugMode ? const AppleDebugProvider() : const AppleAppAttestWithDeviceCheckFallbackProvider(),
-      );
+      await AppCheck.activate(FirebaseAppCheck.instance);
       AppLogger.info(LogFlow.startup, 'firebase/start', 'Firebase started', <String, Object?>{'apps': Firebase.apps.length, 'appCheckDebug': kDebugMode});
 
       return true;

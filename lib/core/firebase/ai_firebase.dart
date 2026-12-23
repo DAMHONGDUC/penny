@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../constants/app_env.dart';
 import '../logging/app_logger.dart';
+import 'app_check.dart';
 
 /// The second Firebase app: a project with no billing, for Gemini alone, so nothing it does can cost money or touch the
 /// user's cloud data. Started on the first question, never at launch.
@@ -23,13 +24,11 @@ final class AiFirebase {
     try {
       final FirebaseApp app = await Firebase.initializeApp(
         name: appName,
-        options: const FirebaseOptions(apiKey: AiEnv.apiKey, appId: AiEnv.appId, messagingSenderId: AiEnv.senderId, projectId: AiEnv.projectId),
+        options: FirebaseOptions(apiKey: AiEnv.apiKey, appId: AiEnv.appId, messagingSenderId: AiEnv.senderId, projectId: AiEnv.projectId),
       );
 
       // Google refuses a call with no App Check token; a debug build prints one to add in the console.
-      await FirebaseAppCheck.instanceFor(app: app).activate(
-        providerApple: kDebugMode ? const AppleDebugProvider() : const AppleAppAttestWithDeviceCheckFallbackProvider(),
-      );
+      await AppCheck.activate(FirebaseAppCheck.instanceFor(app: app));
       AppLogger.info(LogFlow.ai, 'firebase/start', 'the Gemini project started', <String, Object?>{'appCheckDebug': kDebugMode});
 
       return FirebaseAI.googleAI(app: app);

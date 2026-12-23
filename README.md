@@ -66,6 +66,13 @@ The iOS lanes are imported from script-tools (`ios/fastlane/Fastfile` only decla
 
 Back the folder up off the machine: without it nobody can update the app they have. A new key means every phone must uninstall the app signed with the old one, and loses its data. Without a release key, a release build is signed with the debug key.
 
+| Command | Builds | Sends |
+|---|---|---|
+| `make release-ios-prod` | IPA | |
+| `make release-ios-prod testflight` | IPA | TestFlight |
+| `make release-android-prod` | APK and AAB, into `Release/` | |
+| `make release-android-prod firebase` | APK and AAB, into `Release/` | The APK, to the group `testers` in Firebase App Distribution |
+
 The Android Play upload is still `android/fastlane`: `cd android && bundle exec fastlane internal`, with `PLAY_JSON_KEY` (path to a Play service-account JSON) and the release key above. fastlane is pinned in the root `Gemfile`.
 
 ## Sample data

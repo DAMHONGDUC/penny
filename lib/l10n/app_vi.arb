@@ -3075,6 +3075,8 @@
   "@settingsBiometricAndroid": {"description": "Settings switch for the app lock, on Android"},
   "exportWhereHintAndroid": "Chọn nơi lưu hoặc gửi: Drive, Gmail, Zalo…",
   "@exportWhereHintAndroid": {"description": "Under the export button on Android"},
-  "paymentQrBodyAndroid": "Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, quay lại Penny và bấm Đã trả.",
-  "@paymentQrBodyAndroid": {"description": "Payment QR card on Android, which cannot read receipts yet"}
+  "permissionStepPickAndroid": "Chọn Quyền, rồi chọn {name}",
+  "@permissionStepPickAndroid": {"description": "Permission guide, step 2 on Android: Settings keeps them one level down", "placeholders": {"name": {"type": "String"}}},
+  "permissionStepTurnOnAndroid": "Chọn Cho phép, rồi quay lại Penny",
+  "@permissionStepTurnOnAndroid": {"description": "Permission guide, step 3 on Android"}
 }

@@ -54,7 +54,7 @@ class PaymentMethodsScreen extends ConsumerWidget {
             _MethodCard(
               icon: AppIcons.qr,
               title: l10n.paymentQrTitle,
-              body: context.android ? l10n.paymentQrBodyAndroid : l10n.paymentQrBody,
+              body: l10n.paymentQrBody,
               action: _Action(l10n.scanTitle, () => unawaited(context.push(AppRoutes.scan))),
             ),
             SizedBox(height: AppSpacing.h12),

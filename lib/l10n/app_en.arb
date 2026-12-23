@@ -820,5 +820,6 @@
   "onboardingRecordBodyAndroid": "Type it in, or write a sentence like “coffee 45k” and Penny fills it in.",
   "settingsBiometricAndroid": "Lock with fingerprint or PIN",
   "exportWhereHintAndroid": "Choose where to save or send it: Drive, Gmail, Zalo…",
-  "paymentQrBodyAndroid": "Scan the QR code in Penny: it notes the payment and opens your bank app. Once paid, come back and tap Paid."
+  "permissionStepPickAndroid": "Choose Permissions, then {name}",
+  "permissionStepTurnOnAndroid": "Choose Allow, then come back to Penny"
 }

@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show NavigationBar;
+import 'package:penny/core/bootstrap/core_providers.dart';
 import 'package:penny/core/permissions/permission_gateway.dart';
 import 'package:penny/core/permissions/permission_guard.dart';
 
@@ -36,6 +40,20 @@ void main() {
     expect(app.permissions.requested, <AppPermission>[AppPermission.notifications]);
     expect(find.text('Bật quyền Thông báo cho Penny'), findsNothing);
     await app.close(tester);
+  });
+
+  testWidgets('Android: the guide goes through Permissions, but straight to Notifications', (WidgetTester tester) async {
+    for (final (AppPermission permission, String step) in <(AppPermission, String)>[
+      (AppPermission.camera, 'Choose Permissions, then Camera'),
+      (AppPermission.notifications, 'Choose Notifications'),
+    ]) {
+      final TestApp app = await TestApp.pump(tester, language: 'en', overrides: [androidLookProvider.overrideWithValue(true)]);
+
+      unawaited(PermissionGuideSheet(permission: permission, onOpenSettings: app.permissions.openSettings).show(tester.element(find.byType(NavigationBar))));
+      await TestApp.settle(tester);
+      expect(find.text(step), findsOneWidget);
+      await app.close(tester);
+    }
   });
 
   test('after the welcome pages only notifications are asked, never the camera or photos', () async {

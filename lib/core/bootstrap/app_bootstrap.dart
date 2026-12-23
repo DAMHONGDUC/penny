@@ -19,13 +19,20 @@ import 'core_providers.dart';
 
 /// Startup as separately guarded steps; crash reporting first, and only preferences may stop it.
 final class AppBootstrap {
-  static const String fontLicenceAsset = 'assets/fonts/OFL.txt';
+  /// Licences that ask to travel with the app: the font, and the projects the text core's rules and tables follow.
+  static const Map<String, String> licenceAssets = <String, String>{
+    'Be Vietnam Pro': 'assets/fonts/OFL.txt',
+    'Duckling': 'assets/licenses/duckling.txt',
+    'chrono': 'assets/licenses/chrono.txt',
+    'NeMo text processing': 'assets/licenses/nemo_text_processing.txt',
+    'vietnormalizer': 'assets/licenses/vietnormalizer.txt',
+  };
 
   static Future<void> run() async {
     WidgetsFlutterBinding.ensureInitialized();
     _guard('errorHooks', _hookErrors);
     _guard('errorBoundary', SDErrorBoundary.install);
-    _guard('fontLicence', _registerFontLicence);
+    _guard('licences', _registerLicences);
     await _guardAsync('dateSymbols', () => initializeDateFormatting('vi'));
 
     final SharedPreferences preferences;
@@ -52,12 +59,11 @@ final class AppBootstrap {
     );
   }
 
-  /// Be Vietnam Pro ships under the SIL OFL, which asks for its licence to travel with the font.
-  static void _registerFontLicence() {
+  static void _registerLicences() {
     LicenseRegistry.addLicense(() async* {
-      final String text = await rootBundle.loadString(fontLicenceAsset);
-
-      yield LicenseEntryWithLineBreaks(<String>['Be Vietnam Pro'], text);
+      for (final MapEntry<String, String> licence in licenceAssets.entries) {
+        yield LicenseEntryWithLineBreaks(<String>[licence.key], await rootBundle.loadString(licence.value));
+      }
     });
   }
 

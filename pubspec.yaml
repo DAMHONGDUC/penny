@@ -71,6 +71,7 @@ flutter:
     - assets/fonts/OFL.txt
     - assets/banks/
     - assets/platforms/
+    - assets/licenses/
     - assets/wallets/
   fonts:
     - assets/sounds/

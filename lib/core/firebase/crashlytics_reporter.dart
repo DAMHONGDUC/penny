@@ -8,6 +8,9 @@ import 'package:system_design_core/common.dart';
 final class CrashlyticsReporter implements SDCrashReporter {
   const CrashlyticsReporter(this._crashlytics);
 
+  /// Until the user switches it off in Settings.
+  static const bool onByDefault = true;
+
   final FirebaseCrashlytics _crashlytics;
 
   /// Off also drops the reports still waiting on the phone.

@@ -83,12 +83,12 @@ final Provider<Future<void> Function(bool enabled)?> crashReportSwitchProvider =
   (Ref ref) => ref.watch(cloudReadyProvider) ? CrashlyticsReporter(FirebaseCrashlytics.instance).setEnabled : null,
 );
 
-/// Whether errors are sent to Crashlytics; off unless the user turns it on.
+/// Whether errors are sent to Crashlytics; on until the user turns it off.
 final NotifierProvider<CrashReportsController, bool> crashReportsProvider = NotifierProvider<CrashReportsController, bool>(CrashReportsController.new);
 
 final class CrashReportsController extends Notifier<bool> {
   @override
-  bool build() => ref.read(preferencesProvider).getBool(PreferenceKeys.crashReports) ?? false;
+  bool build() => ref.read(preferencesProvider).getBool(PreferenceKeys.crashReports) ?? CrashlyticsReporter.onByDefault;
 
   /// Crashlytics first, so the switch never says off while reports still go out.
   Future<void> set(bool enabled) async {

@@ -11,6 +11,7 @@ import 'package:system_design/system_design.dart' show SDErrorBoundary;
 
 import '../../app.dart';
 import '../constants/preference_keys.dart';
+import '../firebase/crashlytics_reporter.dart';
 import '../firebase/firebase_boot.dart';
 import '../logging/app_logger.dart';
 import '../platform/os_backup.dart';
@@ -37,7 +38,7 @@ final class AppBootstrap {
       rethrow;
     }
     // Crash reports go through Firebase, so it starts as soon as the user's choice about them can be read.
-    final bool cloudReady = await FirebaseBoot.start(crashReports: preferences.getBool(PreferenceKeys.crashReports) ?? false);
+    final bool cloudReady = await FirebaseBoot.start(crashReports: preferences.getBool(PreferenceKeys.crashReports) ?? CrashlyticsReporter.onByDefault);
 
     // Re-applied each launch: the folder flag can be lost when iOS restores or moves the container.
     await _guardAsync('osBackup', () => OsBackup.setIncluded(preferences.getBool(PreferenceKeys.osBackup) ?? false));

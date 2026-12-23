@@ -17,7 +17,7 @@ final class PreferenceKeys {
   static const String onboarded = 'onboarded';
   static const String osBackup = 'os_backup';
 
-  /// Whether error reports may go to Crashlytics; unset means no.
+  /// Whether error reports may go to Crashlytics; unset means yes.
   static const String crashReports = 'crash_reports';
   static const String billAlbum = 'bill_album';
 

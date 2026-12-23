@@ -17,7 +17,7 @@ final class FirebaseBoot {
   /// Where the Cloud Functions run (`firebase/functions/src/index.ts`).
   static const String functionsRegion = 'asia-southeast1';
 
-  /// [crashReports] is the user's choice in Settings; until it is on, nothing is sent.
+  /// [crashReports] is the user's choice in Settings; while it is off, nothing is sent.
   static Future<bool> start({required bool crashReports}) async {
     try {
       await Firebase.initializeApp();

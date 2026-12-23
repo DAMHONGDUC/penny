@@ -3068,5 +3068,13 @@
   "settingsAi": "Nhờ Gemini đọc giúp",
   "@settingsAi": {"description": "Settings, Data: switch for sending sentences and bills to Gemini"},
   "settingsAiInfo": "Khi máy không tự đọc được, Penny có thể hỏi Gemini của Google.\n\nGửi đi: câu bạn viết hoặc tên giao dịch, ngày hôm nay và tên các danh mục. Khi quét hoá đơn thì gửi cả ảnh hoá đơn.\n\nKhông gửi: các giao dịch đã lưu, số dư và tài khoản.\n\nPenny dùng gói miễn phí, nên Google có thể dùng nội dung này để cải thiện sản phẩm và có thể có người đọc. Đừng gửi thông tin riêng tư. Google yêu cầu người dùng từ 18 tuổi.\n\nTắt đi thì Penny vẫn đọc ngay trên máy.",
-  "@settingsAiInfo": {"description": "Settings explanation: what goes to Google"}
+  "@settingsAiInfo": {"description": "Settings explanation: what goes to Google"},
+  "onboardingRecordBodyAndroid": "Nhập tay, hoặc viết một câu như “cà phê 45k” để Penny tự điền.",
+  "@onboardingRecordBodyAndroid": {"description": "Onboarding page 1 on Android, which has no Apple Pay hand-over"},
+  "settingsBiometricAndroid": "Khoá bằng vân tay hoặc mã PIN",
+  "@settingsBiometricAndroid": {"description": "Settings switch for the app lock, on Android"},
+  "exportWhereHintAndroid": "Chọn nơi lưu hoặc gửi: Drive, Gmail, Zalo…",
+  "@exportWhereHintAndroid": {"description": "Under the export button on Android"},
+  "paymentQrBodyAndroid": "Quét mã QR trong Penny: Penny ghi sẵn khoản chi rồi mở app ngân hàng. Trả xong, quay lại Penny và bấm Đã trả.",
+  "@paymentQrBodyAndroid": {"description": "Payment QR card on Android, which cannot read receipts yet"}
 }

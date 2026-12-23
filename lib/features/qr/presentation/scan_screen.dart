@@ -122,7 +122,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       // Dark in either theme, so its buttons and switch take the dark colours too.
-      child: Theme(data: AppTheme.dark(ref.watch(appStyleProvider)), child: Scaffold(
+      child: Theme(data: AppTheme.dark(ref.watch(appStyleProvider), ref.watch(androidLookProvider)), child: Scaffold(
         backgroundColor: dark.background,
         body: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {

@@ -73,6 +73,7 @@ class _PennyAppState extends ConsumerState<PennyApp> {
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final AppLanguage? language = ref.watch(languageProvider);
     final AppStyle style = ref.watch(appStyleProvider);
+    final bool android = ref.watch(androidLookProvider);
 
     // Kept alive for the app's lifetime, so the 6-hour sync runs without the account card on screen.
     ref.listen<SyncState>(syncProvider, (SyncState? _, SyncState _) {});
@@ -84,8 +85,8 @@ class _PennyAppState extends ConsumerState<PennyApp> {
         return MaterialApp.router(
           onGenerateTitle: (BuildContext context) => AppLocalizations.of(context).appName,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(style),
-          darkTheme: AppTheme.dark(style),
+          theme: AppTheme.light(style, android),
+          darkTheme: AppTheme.dark(style, android),
           themeMode: themeMode,
           locale: language?.locale,
           supportedLocales: AppLocalizations.supportedLocales,

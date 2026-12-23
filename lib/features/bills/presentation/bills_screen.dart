@@ -85,7 +85,9 @@ class BillsGrid extends ConsumerWidget {
             childAspectRatio: cardAspect,
           ),
           itemCount: items.length,
-          itemBuilder: (BuildContext context, int index) => _BillCard(record: items[index]),
+          itemBuilder: (BuildContext context, int index) {
+            return _BillCard(record: items[index]);
+          },
         ),
       ],
     );

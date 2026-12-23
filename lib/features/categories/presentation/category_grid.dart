@@ -125,25 +125,27 @@ class CategoryGrid extends StatelessWidget {
     // The sheet returns the pick, or true for "+ Add"; the screen acts once it has closed.
     final Object? picked = await AppSheet(
       child: Builder(
-        builder: (BuildContext sheet) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l10n.categoryAllTitle, style: AppTypography.title(palette)),
-            SizedBox(height: AppSpacing.h16),
-            Flexible(
-              child: SingleChildScrollView(
-                child: CategoryGrid(
-                  categories: categories,
-                  selectedId: selectedId,
-                  addLabel: addLabel,
-                  onSelected: (Category category) => Navigator.of(sheet).pop(category),
-                  onAdd: () => Navigator.of(sheet).pop(true),
+        builder: (BuildContext sheet) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(l10n.categoryAllTitle, style: AppTypography.title(palette)),
+              SizedBox(height: AppSpacing.h16),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: CategoryGrid(
+                    categories: categories,
+                    selectedId: selectedId,
+                    addLabel: addLabel,
+                    onSelected: (Category category) => Navigator.of(sheet).pop(category),
+                    onAdd: () => Navigator.of(sheet).pop(true),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     ).show<Object>(context);
 
@@ -159,17 +161,19 @@ class _TileGrid extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => GridView(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: CategoryGrid.columns,
-          mainAxisSpacing: AppSpacing.h12,
-          crossAxisSpacing: AppSpacing.w4,
-          mainAxisExtent: CategoryGrid.tileExtent(context),
-        ),
-        children: children,
-      );
+  Widget build(BuildContext context) {
+        return GridView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: CategoryGrid.columns,
+            mainAxisSpacing: AppSpacing.h12,
+            crossAxisSpacing: AppSpacing.w4,
+            mainAxisExtent: CategoryGrid.tileExtent(context),
+          ),
+          children: children,
+        );
+      }
 }
 
 class _CategoryTile extends StatelessWidget {
@@ -180,15 +184,17 @@ class _CategoryTile extends StatelessWidget {
   final ValueChanged<Category> onSelected;
 
   @override
-  Widget build(BuildContext context) => _Tile(
-        label: category.name,
-        selected: category.id == selectedId,
-        onTap: () {
-          AppMotion.selection();
-          onSelected(category);
-        },
-        badge: CategoryBadge(iconKey: category.iconKey, tone: category.tone, selected: category.id == selectedId),
-      );
+  Widget build(BuildContext context) {
+        return _Tile(
+          label: category.name,
+          selected: category.id == selectedId,
+          onTap: () {
+            AppMotion.selection();
+            onSelected(category);
+          },
+          badge: CategoryBadge(iconKey: category.iconKey, tone: category.tone, selected: category.id == selectedId),
+        );
+      }
 }
 
 class _Tile extends StatelessWidget {

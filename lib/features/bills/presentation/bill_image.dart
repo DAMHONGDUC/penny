@@ -31,7 +31,9 @@ class BillImage extends ConsumerWidget {
 
     if (file == null) return missing;
 
-    return Image.file(file, fit: fit, errorBuilder: (BuildContext _, Object _, StackTrace? _) => missing);
+    return Image.file(file, fit: fit, errorBuilder: (BuildContext _, Object _, StackTrace? _) {
+      return missing;
+    });
   }
 }
 
@@ -44,7 +46,9 @@ class BillViewer extends StatelessWidget {
   final String path;
 
   static Future<void> show(BuildContext context, String path) =>
-      showDialog<void>(context: context, useSafeArea: false, barrierColor: AppPalette.dark.background, builder: (BuildContext _) => BillViewer(path: path));
+      showDialog<void>(context: context, useSafeArea: false, barrierColor: AppPalette.dark.background, builder: (BuildContext _) {
+        return BillViewer(path: path);
+      });
 
   @override
   Widget build(BuildContext context) {

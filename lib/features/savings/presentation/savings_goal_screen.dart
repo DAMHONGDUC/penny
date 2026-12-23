@@ -256,10 +256,12 @@ class _TitledCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => AppCardSection(
-    title: title,
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-  );
+  Widget build(BuildContext context) {
+    return AppCardSection(
+      title: title,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+  }
 }
 
 /// Put aside this month against the target: the figure, a bar, and what is left or how far past it.

@@ -90,16 +90,22 @@ class StatsScreen extends ConsumerWidget {
                           key: ValueKey<(StatsChart, (DateTime, DateTime))>((chart, span)),
                           child: switch (chart) {
                             StatsChart.donut => _DonutCard(breakdown: breakdown),
-                            StatsChart.bars => GrowIn(builder: (double grow) => _Legend(breakdown: breakdown, barGrow: grow)),
+                            StatsChart.bars => GrowIn(builder: (double grow) {
+                              return _Legend(breakdown: breakdown, barGrow: grow);
+                            }),
                             StatsChart.daily => _WithLegend(
                                 breakdown: breakdown,
                                 chart: GrowIn(
-                                  builder: (double grow) => byMonth
-                                      ? TrendChart(months: StatsMath.perMonth(span.$1, span.$2, records), grow: grow)
-                                      : DailyChart(days: StatsMath.perDay(span.$1, span.$2, records), first: span.$1, grow: grow),
+                                  builder: (double grow) {
+                                        return byMonth
+                                        ? TrendChart(months: StatsMath.perMonth(span.$1, span.$2, records), grow: grow)
+                                        : DailyChart(days: StatsMath.perDay(span.$1, span.$2, records), first: span.$1, grow: grow);
+                                      },
                                 ),
                               ),
-                            StatsChart.trend => _WithLegend(breakdown: breakdown, chart: GrowIn(builder: (double grow) => TrendChart(months: trend, grow: grow))),
+                            StatsChart.trend => _WithLegend(breakdown: breakdown, chart: GrowIn(builder: (double grow) {
+                              return TrendChart(months: trend, grow: grow);
+                            })),
                           },
                         ),
                       ),
@@ -155,16 +161,20 @@ class _ChartSwitcherState extends State<_ChartSwitcher> {
       duration: AppMotion.of(context, AppMotion.base),
       switchInCurve: AppMotion.enter,
       switchOutCurve: AppMotion.exit,
-      layoutBuilder: (Widget? current, List<Widget> previous) => Stack(alignment: Alignment.topCenter, children: <Widget>[...previous, ?current]),
-      transitionBuilder: (Widget child, Animation<double> animation) => FadeTransition(
-        opacity: animation,
-        child: direction == 0
-            ? child
-            : SlideTransition(
-                position: Tween<Offset>(begin: Offset(_ChartSwitcher.slide * direction, 0), end: Offset.zero).animate(animation),
-                child: child,
-              ),
-      ),
+      layoutBuilder: (Widget? current, List<Widget> previous) {
+        return Stack(alignment: Alignment.topCenter, children: <Widget>[...previous, ?current]);
+      },
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: direction == 0
+              ? child
+              : SlideTransition(
+                  position: Tween<Offset>(begin: Offset(_ChartSwitcher.slide * direction, 0), end: Offset.zero).animate(animation),
+                  child: child,
+                ),
+        );
+      },
       child: widget.child,
     );
   }
@@ -178,13 +188,15 @@ class _WithLegend extends StatelessWidget {
   final Widget chart;
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: <Widget>[
-          chart,
-          if (breakdown.slices.isNotEmpty) SizedBox(height: AppSpacing.h16),
-          _Legend(breakdown: breakdown),
-        ],
-      );
+  Widget build(BuildContext context) {
+        return Column(
+          children: <Widget>[
+            chart,
+            if (breakdown.slices.isNotEmpty) SizedBox(height: AppSpacing.h16),
+            _Legend(breakdown: breakdown),
+          ],
+        );
+      }
 }
 
 /// One row per category; [barGrow] draws each share as a growing bar (the bars chart), [selected] and [onTap] tie rows to the donut.
@@ -235,7 +247,9 @@ class _DonutCardState extends State<_DonutCard> {
 
     return Column(
       children: <Widget>[
-        GrowIn(builder: (double grow) => _Donut(breakdown: widget.breakdown, grow: grow, selected: selected)),
+        GrowIn(builder: (double grow) {
+          return _Donut(breakdown: widget.breakdown, grow: grow, selected: selected);
+        }),
         SizedBox(height: AppSpacing.h16),
         _Legend(
           breakdown: widget.breakdown,

@@ -139,7 +139,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           controller: _camera,
                           onDetect: _onDetect,
                           scanWindow: frame,
-                          errorBuilder: (BuildContext _, MobileScannerException error) => _CameraProblem(error: error, frame: frame),
+                          errorBuilder: (BuildContext _, MobileScannerException error) {
+                            return _CameraProblem(error: error, frame: frame);
+                          },
                         ),
                 ),
                 if (!receipt) Positioned.fill(child: ScanOverlay(frame: frame)),
@@ -217,7 +219,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           SizedBox(height: AppSpacing.h8),
           for (final (int index, SavedQr bill) in bills.indexed) ...<Widget>[
             if (index > 0) const AppDivider(),
-            Builder(builder: (BuildContext sheet) => FixedBillTile(bill: bill, onTap: () => Navigator.of(sheet).pop(bill.id))),
+            Builder(builder: (BuildContext sheet) {
+              return FixedBillTile(bill: bill, onTap: () => Navigator.of(sheet).pop(bill.id));
+            }),
           ],
         ],
       ),

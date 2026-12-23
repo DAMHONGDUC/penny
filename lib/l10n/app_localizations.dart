@@ -5026,6 +5026,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chọn Cho phép, rồi quay lại Penny'**
   String get permissionStepTurnOnAndroid;
+
+  /// Sign-in notice on Android: the sync key needs a fingerprint or face
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có vân tay hoặc khuôn mặt. Thêm trong Cài đặt của máy, rồi đăng nhập lại.'**
+  String get syncNeedsBiometrics;
+
+  /// Account card on Android: the unlock ran out
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác nhận vân tay để đồng bộ tiếp'**
+  String get syncNeedsUnlockAndroid;
 }
 
 class _AppLocalizationsDelegate

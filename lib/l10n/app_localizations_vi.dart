@@ -2685,4 +2685,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get permissionStepTurnOnAndroid => 'Chọn Cho phép, rồi quay lại Penny';
+
+  @override
+  String get syncNeedsBiometrics =>
+      'Máy chưa có vân tay hoặc khuôn mặt. Thêm trong Cài đặt của máy, rồi đăng nhập lại.';
+
+  @override
+  String get syncNeedsUnlockAndroid => 'Cần xác nhận vân tay để đồng bộ tiếp';
 }

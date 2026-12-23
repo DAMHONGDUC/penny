@@ -2696,4 +2696,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get permissionStepTurnOnAndroid =>
       'Choose Allow, then come back to Penny';
+
+  @override
+  String get syncNeedsBiometrics =>
+      'This phone has no fingerprint or face set up. Add one in its Settings, then sign in again.';
+
+  @override
+  String get syncNeedsUnlockAndroid =>
+      'Confirm with your fingerprint to keep syncing';
 }

@@ -43,7 +43,7 @@ void main() {
     return app;
   }
 
-  testWidgets('error reports are off until switched on, and a switch that fails stays off', (WidgetTester tester) async {
+  testWidgets('error reports are on until switched off, and a switch that fails stays on', (WidgetTester tester) async {
     final List<bool> sent = <bool>[];
     bool fails = true;
     final TestApp app = await openSettings(tester, (bool enabled) async {
@@ -53,18 +53,18 @@ void main() {
     final Finder toggle = find.byWidgetPredicate((Widget w) => w is SDSwitch && w.semanticLabel == _switch);
 
     await TestApp.scrollTo(tester, toggle);
-    expect(tester.widget<SDSwitch>(toggle).value, isFalse);
+    expect(tester.widget<SDSwitch>(toggle).value, isTrue);
     await tester.tap(toggle);
     await TestApp.settle(tester);
-    expect(tester.widget<SDSwitch>(toggle).value, isFalse);
+    expect(tester.widget<SDSwitch>(toggle).value, isTrue);
     expect(app.preferences.getBool(PreferenceKeys.crashReports), isNull);
 
     fails = false;
     await tester.tap(toggle);
     await TestApp.settle(tester);
-    expect(sent, <bool>[true]);
-    expect(tester.widget<SDSwitch>(toggle).value, isTrue);
-    expect(app.preferences.getBool(PreferenceKeys.crashReports), isTrue);
+    expect(sent, <bool>[false]);
+    expect(tester.widget<SDSwitch>(toggle).value, isFalse);
+    expect(app.preferences.getBool(PreferenceKeys.crashReports), isFalse);
     await app.close(tester);
   });
 

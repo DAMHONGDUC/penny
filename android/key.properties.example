@@ -1,5 +1,6 @@
-# Copy to android/key.properties (ignored by git) and fill in. storeFile is relative to android/.
-storeFile=upload-keystore.jks
+# What env_assets/keystore/key.properties holds (ignored by git). make setup-android-keystore writes it.
+# storeFile is relative to android/.
+storeFile=../env_assets/keystore/release.keystore
 storePassword=
 keyAlias=upload
 keyPassword=

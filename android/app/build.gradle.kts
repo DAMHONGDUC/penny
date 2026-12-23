@@ -6,9 +6,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Upload key for Play, kept out of git (see android/key.properties.example); without it a release is debug-signed.
+// Both signing keys live here, out of git (make setup-android-keystore); without a release key a release is debug-signed.
+val keystoreFolder = rootProject.file("../env_assets/keystore")
 val keyProperties = Properties().apply {
-    val file = rootProject.file("key.properties")
+    val file = keystoreFolder.resolve("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
@@ -40,6 +41,16 @@ android {
     }
 
     signingConfigs {
+        // Penny's own debug key when there is one (make setup-android-keystore), with the passwords every debug key has.
+        val debugKey = keystoreFolder.resolve("debug.keystore")
+        if (debugKey.exists()) {
+            getByName("debug") {
+                storeFile = debugKey
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         if (!keyProperties.isEmpty) {
             create("upload") {
                 storeFile = rootProject.file(keyProperties.getProperty("storeFile"))

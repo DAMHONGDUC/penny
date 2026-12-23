@@ -10,9 +10,9 @@ const String _walletsHint = 'Nhấn giữ một nguồn rồi kéo để đổi 
 const String _applePayLimits = 'Cần iOS 17 trở lên. Chỉ chạy khi chạm thẻ Apple Pay ở quầy thanh toán. '
     'iOS không cho app nào tự cài tự động hoá, nên bạn cần tạo một lần theo các bước.';
 
-/// Taps the screen's one info icon and returns once its sheet is up.
-Future<void> _openInfo(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Xem giải thích').hitTestable());
+/// Taps the screen's one info icon, [inHeader] a round button there, and returns once its sheet is up.
+Future<void> _openInfo(WidgetTester tester, {bool inHeader = false}) async {
+  await tester.tap(inHeader ? find.bySemanticsLabel('Xem giải thích') : find.byTooltip('Xem giải thích').hitTestable());
   await TestApp.settle(tester);
   expect(find.byType(AppExplainSheet), findsOneWidget);
 }
@@ -30,7 +30,7 @@ void main() {
     await app.open(tester, AppRoutes.categories);
     expect(find.text(_categoriesHint), findsNothing);
 
-    await _openInfo(tester);
+    await _openInfo(tester, inHeader: true);
     expect(find.text(_categoriesHint), findsOneWidget);
     await _closeInfo(tester);
     await app.close(tester);

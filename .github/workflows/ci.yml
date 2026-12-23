@@ -1,0 +1,29 @@
+name: CI
+
+# The steps live in script-tools, shared by every app.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A second push to the same branch cancels the first.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: App
+    uses: DAMHONGDUC/script-tools/.github/workflows/flutter-ci.yml@main
+    with:
+      # Drift tests open real SQLite databases.
+      apt_packages: libsqlite3-dev
+
+  functions:
+    name: Cloud Functions
+    uses: DAMHONGDUC/script-tools/.github/workflows/functions-ci.yml@main
+    with:
+      directory: firebase/functions

@@ -73,6 +73,7 @@ flutter:
     - assets/platforms/
     - assets/wallets/
   fonts:
+    - assets/sounds/
     - family: BeVietnamPro
       fonts:
         - asset: assets/fonts/BeVietnamPro-Regular.ttf

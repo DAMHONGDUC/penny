@@ -26,6 +26,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Console only: the accounts that may sync from a simulator, which has no Face ID key.
+    match /config/{id} {
+      allow read, write: if false;
+    }
+
     match /users/{uid} {
       allow read, write: if signedIn(uid) && unlocked();
 

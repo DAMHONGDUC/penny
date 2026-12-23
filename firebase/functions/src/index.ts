@@ -8,14 +8,12 @@ import { CallableRequest, HttpsError, onCall } from 'firebase-functions/v2/https
 import { signedInRecently, userStoragePrefix } from './account.js';
 import { Challenge, challengeTtlMs, checkChallenge, unlockClaims } from './challenge.js';
 import { newNonce, verifyNonce } from './device_crypto.js';
+import { checkSimulator, simulatorConfigPath, simulatorRefusalCode, simulatorUidsField } from './simulator.js';
 
 initializeApp();
 
 /** Close to the users; the app calls the same region (`CloudUnlockGate.region`). */
 const region = 'asia-southeast1';
-
-/** devUnlock answers only here: simulators have no Secure Enclave. */
-const devProject = 'penny-dev';
 
 /** Bill photos are off (`billPhotosProvider` in the app), so the project has no Storage bucket and asking for it throws. */
 const billPhotosInCloud: boolean = false;
@@ -103,16 +101,17 @@ export const verifySignature = onCall(callable, async (request: CallableRequest<
   return { token };
 });
 
-/** Simulator only (§2.1): a token without a signature, refused on every project but penny-dev. */
+/** Simulator only (§2.1): a token without a signature, for the accounts listed in `config/simulator` and nobody else. */
 export const devUnlock = onCall(callable, async (request: CallableRequest<{ deviceId?: unknown }>) => {
-  const project = process.env.GCLOUD_PROJECT;
-
-  if (project !== devProject) {
-    logger.error('devUnlock called outside dev', { project });
-    throw new HttpsError('permission-denied', 'dev only');
-  }
   const uid = uidOf(request);
   const deviceId = deviceIdOf(request);
+  const [registered, config] = await Promise.all([device(uid, deviceId).get(), getFirestore().doc(simulatorConfigPath).get()]);
+  const check = checkSimulator(uid, registered.get('publicKey'), config.get(simulatorUidsField));
+
+  if (check !== 'ok') {
+    logger.warn('devUnlock: refused', { uid, deviceId, check });
+    throw new HttpsError(simulatorRefusalCode(check), check);
+  }
   const token = await getAuth().createCustomToken(uid, unlockClaims(deviceId, Date.now()));
 
   logger.info('devUnlock', { uid, deviceId });

@@ -15,8 +15,9 @@ void main() {
   bool amountFocused(WidgetTester tester) => tester.widget<EditableText>(amountEditable()).focusNode.hasFocus;
 
   /// The sign drawn before the figure, and its colour.
-  Text signOf(WidgetTester tester, String sign) =>
-      tester.widget<Text>(find.descendant(of: find.byType(AppAmountField), matching: find.text(sign)));
+  Text signOf(WidgetTester tester, String sign) {
+      return tester.widget<Text>(find.descendant(of: find.byType(AppAmountField), matching: find.text(sign)));
+    }
 
   testWidgets('tapping the card beside the figure or the currency suffix opens the amount', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);

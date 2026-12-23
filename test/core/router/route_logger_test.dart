@@ -15,7 +15,9 @@ void main() {
     final GoRouter router = GoRouter(
       initialLocation: '/home',
       routes: <RouteBase>[
-        for (final String path in <String>['/home', '/wallet']) GoRoute(path: path, builder: (BuildContext _, GoRouterState _) => Text(path, textDirection: TextDirection.ltr)),
+        for (final String path in <String>['/home', '/wallet']) GoRoute(path: path, builder: (BuildContext _, GoRouterState _) {
+          return Text(path, textDirection: TextDirection.ltr);
+        }),
       ],
     );
     final RouteLogger logger = RouteLogger(router, log: heard.add);

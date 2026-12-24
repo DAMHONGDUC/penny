@@ -46,6 +46,7 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/providers.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
+import 'expanded_page.dart';
 import 'route_logger.dart';
 
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
@@ -101,14 +102,19 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: AppRoutes.add,
-        pageBuilder: (BuildContext _, GoRouterState state) => MaterialPage<void>(key: state.pageKey, child: AppErrorBoundary(child: AddTransactionScreen(
+        pageBuilder: (BuildContext _, GoRouterState state) {
+          final Widget screen = AppErrorBoundary(child: AddTransactionScreen(
             prefill: state.extra is AddPrefill ? state.extra! as AddPrefill : null,
             photo: state.extra is Uint8List ? state.extra! as Uint8List : null,
             amount: MoneyUtils.parseWallet(state.uri.queryParameters[AppRoutes.amountParam] ?? ''),
             title: state.uri.queryParameters[AppRoutes.noteParam],
             fromShortcut: state.uri.queryParameters.containsKey(AppRoutes.amountParam) && !state.uri.queryParameters.containsKey(AppRoutes.sampleParam),
-          )),
-        ),
+          ));
+
+          return state.uri.queryParameters.containsKey(AppRoutes.expandedParam)
+              ? ExpandedPage(key: state.pageKey, child: screen)
+              : MaterialPage<void>(key: state.pageKey, child: screen);
+        },
       ),
       GoRoute(
         path: AppRoutes.scan,

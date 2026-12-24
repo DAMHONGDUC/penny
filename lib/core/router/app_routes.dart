@@ -44,6 +44,9 @@ final class AppRoutes {
 
   /// Query parameter of [scan]: `pick` returns the payload instead of opening the confirm screen.
   static const String modeParam = 'mode';
+
+  /// The add page a sheet was dragged into: it takes the sheet's place with no transition.
+  static const String expandedParam = 'expanded';
   static const String pickMode = 'pick';
 
   /// The camera screen opened on its bill photo mode instead of QR.

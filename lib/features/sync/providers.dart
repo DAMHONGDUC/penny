@@ -12,11 +12,11 @@ import '../../core/constants/preference_keys.dart';
 import '../../core/firebase/firebase_boot.dart';
 import '../../core/firebase/user_store.dart';
 import '../../core/logging/app_logger.dart';
-import '../../core/platform/secure_enclave.dart';
 import '../account/domain/account_gateway.dart';
 import '../account/providers.dart';
 import '../bills/data/bill_cloud.dart';
 import '../bills/providers.dart';
+import '../lock/providers.dart';
 import '../transactions/providers.dart';
 import 'data/cloud_unlock_gate.dart';
 import 'data/local_changes.dart';
@@ -75,16 +75,18 @@ class SyncController extends Notifier<SyncState> {
   }
 
   /// On launch, every [checkEvery] and when the app comes back: syncs once [every] has passed. Never
-  /// asks for Face ID; claims that ran out leave [SyncStatus.needsUnlock] for "Sync now".
+  /// asks for Face ID; with the app lock on, claims that ran out leave [SyncStatus.needsUnlock] for "Sync now".
   Future<void> syncIfDue() async {
     final DateTime? lastAt = state.lastAt;
 
-    if (state.status == SyncStatus.off || state.status == SyncStatus.needsUnlock) return;
+    if (state.status == SyncStatus.off) return;
+    // Turning the app lock off lets a waiting sync go on.
+    if (state.status == SyncStatus.needsUnlock && ref.read(lockProvider).enabled) return;
     if (lastAt != null && DateTime.now().difference(lastAt) < every) return;
     await _run();
   }
 
-  /// "Sync now": asks for Face ID with [reason] when the claims ran out.
+  /// "Sync now": asks for Face ID with [reason] when the claims ran out and the app lock is on.
   Future<SyncOutcome> syncNow(String reason) => _run(reason: reason);
 
   /// Sign in, register this device, then the first sync. Records already on the device are kept and merged.
@@ -100,7 +102,7 @@ class SyncController extends Notifier<SyncState> {
       AppLogger.error(LogFlow.sync, 'session/signIn', 'could not sign in to sync', error, stackTrace, <String, Object?>{'provider': provider.name});
       await _leave();
 
-      return error is SecureEnclaveException && error.failure == SecureEnclaveFailure.notEnrolled ? SyncOutcome.needsBiometrics : SyncOutcome.failed;
+      return SyncOutcome.failed;
     }
 
     return _run(reason: reason);
@@ -129,12 +131,12 @@ class SyncController extends Notifier<SyncState> {
     state = state.copyWith(status: SyncStatus.running);
     try {
       if (!await gate.claimsFresh()) {
-        if (reason == null) {
+        if (!await ref.read(lockProvider.notifier).confirmIfEnabled(reason)) {
           state = state.copyWith(status: SyncStatus.needsUnlock);
 
           return SyncOutcome.cancelled;
         }
-        final CloudUnlockOutcome unlocked = await gate.unlock(reason);
+        final CloudUnlockOutcome unlocked = await gate.unlock();
 
         if (unlocked != CloudUnlockOutcome.unlocked) return await _unlockFailed(unlocked);
       }
@@ -170,10 +172,6 @@ class SyncController extends Notifier<SyncState> {
         await _leave();
 
         return SyncOutcome.needsSignIn;
-      case CloudUnlockOutcome.cancelled:
-        state = state.copyWith(status: SyncStatus.needsUnlock);
-
-        return SyncOutcome.cancelled;
       case CloudUnlockOutcome.offline:
         state = state.copyWith(status: SyncStatus.failed);
 

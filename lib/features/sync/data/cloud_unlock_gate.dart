@@ -16,7 +16,7 @@ import '../../../core/utils/id_utils.dart';
 import '../domain/cloud_unlock_outcome.dart';
 import 'data_copier.dart';
 
-/// The server unlock the sync needs: Face ID signs a server nonce, the server returns a token opening the rules for 30 days.
+/// The server unlock the sync needs: the device key signs a server nonce, the server returns a token opening the rules for 30 days.
 /// Asked for only when those claims are missing or about to run out.
 final class CloudUnlockGate {
   CloudUnlockGate({required this._auth, required this._functions, required this._firestore, required this._preferences});
@@ -94,7 +94,7 @@ final class CloudUnlockGate {
     }
   }
 
-  Future<CloudUnlockOutcome> unlock(String reason) async {
+  Future<CloudUnlockOutcome> unlock() async {
     final String? id = deviceId;
     final String? uid = _auth.currentUser?.uid;
 
@@ -104,21 +104,14 @@ final class CloudUnlockGate {
       return CloudUnlockOutcome.needsSignIn;
     }
     try {
-      final String token = await SecureEnclave.isAvailable() ? await _serverToken(id, reason) : await _devToken(id);
+      final String token = await SecureEnclave.isAvailable() ? await _serverToken(id) : await _devToken(id);
 
       await _auth.signInWithCustomToken(token);
       AppLogger.info(LogFlow.sync, 'cloudUnlock/unlock', 'cloud data unlocked', <String, Object?>{'uid': uid, 'device': id});
 
       return CloudUnlockOutcome.unlocked;
     } on SecureEnclaveException catch (error, stackTrace) {
-      final Map<String, Object?> data = <String, Object?>{'failure': error.failure.name, 'message': error.message};
-
-      // Closing the Face ID prompt is a choice, not a failure.
-      if (error.failure == SecureEnclaveFailure.cancelled) {
-        AppLogger.special(LogFlow.sync, 'cloudUnlock/cancelled', 'cloud not unlocked, Face ID was closed', data);
-      } else {
-        AppLogger.error(LogFlow.sync, 'cloudUnlock/keyRefused', 'cloud not unlocked, the device key was refused', error, stackTrace, data);
-      }
+      AppLogger.error(LogFlow.sync, 'cloudUnlock/keyRefused', 'cloud not unlocked, the device key was refused', error, stackTrace, <String, Object?>{'failure': error.failure.name, 'message': error.message});
 
       return outcomeForKey(error.failure);
     } on FirebaseFunctionsException catch (error, stackTrace) {
@@ -137,11 +130,10 @@ final class CloudUnlockGate {
     }
   }
 
-  /// A key that is gone needs a new sign-in; a closed prompt is just another try.
+  /// A key that is gone needs a new sign-in; anything else is just another try.
   static CloudUnlockOutcome outcomeForKey(SecureEnclaveFailure failure) => switch (failure) {
         SecureEnclaveFailure.missing => CloudUnlockOutcome.needsSignIn,
-        SecureEnclaveFailure.cancelled => CloudUnlockOutcome.cancelled,
-        SecureEnclaveFailure.unavailable || SecureEnclaveFailure.notEnrolled || SecureEnclaveFailure.failed => CloudUnlockOutcome.failed,
+        SecureEnclaveFailure.unavailable || SecureEnclaveFailure.failed => CloudUnlockOutcome.failed,
       };
 
   /// The functions' refusals (`firebase/functions/src/index.ts`): an unknown device or a signature
@@ -153,9 +145,9 @@ final class CloudUnlockGate {
         _ => CloudUnlockOutcome.failed,
       };
 
-  Future<String> _serverToken(String id, String reason) async {
+  Future<String> _serverToken(String id) async {
     final Map<String, Object?> challenge = await _call(issueChallenge, <String, Object?>{'deviceId': id});
-    final Uint8List signature = await SecureEnclave.sign(base64Decode(challenge['nonce']! as String), reason: reason);
+    final Uint8List signature = await SecureEnclave.sign(base64Decode(challenge['nonce']! as String));
     final Map<String, Object?> answer = await _call(verifySignature, <String, Object?>{
       'challengeId': challenge['challengeId'],
       'signature': base64Encode(signature),

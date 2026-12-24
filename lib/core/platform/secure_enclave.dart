@@ -7,14 +7,8 @@ enum SecureEnclaveFailure {
   /// No Secure Enclave (the simulator): the sync uses `devUnlock`, for listed accounts.
   unavailable,
 
-  /// Android with no fingerprint or strong face set up: a key cannot be made until there is one.
-  notEnrolled,
-
-  /// The key is gone (reinstall, or Face ID enrolment changed): sign in again to register a new one.
+  /// The key is gone (reinstall, or one made by an older version): sign in again to register a new one.
   missing,
-
-  /// The user closed the Face ID prompt.
-  cancelled,
   failed,
 }
 
@@ -56,8 +50,8 @@ abstract final class SecureEnclave {
     }
   }
 
-  /// Face ID with [reason], then a DER ECDSA P-256 signature of [nonce].
-  static Future<Uint8List> sign(Uint8List nonce, {required String reason}) => _call('sign', <String, Object?>{'nonce': nonce, 'reason': reason});
+  /// A DER ECDSA P-256 signature of [nonce]. Never prompts: the app lock decides whether to ask for Face ID first.
+  static Future<Uint8List> sign(Uint8List nonce) => _call('sign', <String, Object?>{'nonce': nonce});
 
   static Future<bool> verifyLocal(Uint8List nonce, Uint8List signature) async {
     try {

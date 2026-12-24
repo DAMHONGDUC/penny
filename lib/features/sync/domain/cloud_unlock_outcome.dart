@@ -4,9 +4,8 @@ enum CloudUnlockOutcome {
 
   /// No network: nothing to sync with until the phone is back online.
   offline,
-  cancelled,
 
-  /// The device key is gone or the server no longer knows it (Face ID re-enrolled, reinstall,
+  /// The device key is gone or the server no longer knows it (reinstall, a key from an older version,
   /// device removed from the account): only a new Apple / Google sign-in makes a new key.
   needsSignIn,
   failed,

@@ -5,11 +5,10 @@ import 'package:penny/features/sync/domain/cloud_unlock_outcome.dart';
 
 void main() {
   group('outcome of a refusal', () {
-    test('a key that is gone needs a sign-in; a closed prompt does not', () {
+    test('a key that is gone needs a sign-in; any other refusal is a retry', () {
       expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.missing), CloudUnlockOutcome.needsSignIn);
-      expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.cancelled), CloudUnlockOutcome.cancelled);
       expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.failed), CloudUnlockOutcome.failed);
-      expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.notEnrolled), CloudUnlockOutcome.failed);
+      expect(CloudUnlockGate.outcomeForKey(SecureEnclaveFailure.unavailable), CloudUnlockOutcome.failed);
     });
 
     test('an unknown device or a mismatched signature needs a sign-in; a spent challenge is a retry', () {

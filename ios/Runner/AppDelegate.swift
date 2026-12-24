@@ -328,7 +328,8 @@ enum SoundChannel {
   }
 }
 
-/// Speech to text for the quick note: "listen" answers with the whole text once the user stops, "partial" goes out on the way.
+/// Speech to text for the quick note: "listen" answers with the whole text once the user stops, "partial" and
+/// "level" (0 to 1, how loud) go out on the way.
 enum VoiceChannel {
   private static var listener: VoiceListener?
 
@@ -341,6 +342,7 @@ enum VoiceChannel {
         listener?.finish()
         let next = VoiceListener(
           onPartial: { channel.invokeMethod("partial", arguments: $0) },
+          onLevel: { channel.invokeMethod("level", arguments: $0) },
           onEnd: { text, error in
             result(error.map { FlutterError(code: "voice", message: $0, details: nil) } ?? text)
           }
@@ -366,10 +368,14 @@ final class VoiceListener {
   private static let firstWords: TimeInterval = 6
   private static let pause: TimeInterval = 2
   private static let lastWords: TimeInterval = 1.5
+  /// In dBFS.
+  private static let quiet = -50.0
+  private static let loud = -18.0
 
   private let engine = AVAudioEngine()
   private let request = SFSpeechAudioBufferRecognitionRequest()
   private let onPartial: (String) -> Void
+  private let onLevel: (Double) -> Void
   private let onEnd: (String, String?) -> Void
   private var task: SFSpeechRecognitionTask?
   private var recognizer: SFSpeechRecognizer?
@@ -379,8 +385,9 @@ final class VoiceListener {
   private var ended = false
   private var stopping = false
 
-  init(onPartial: @escaping (String) -> Void, onEnd: @escaping (String, String?) -> Void) {
+  init(onPartial: @escaping (String) -> Void, onLevel: @escaping (Double) -> Void, onEnd: @escaping (String, String?) -> Void) {
     self.onPartial = onPartial
+    self.onLevel = onLevel
     self.onEnd = onEnd
   }
 
@@ -395,13 +402,22 @@ final class VoiceListener {
       let session = AVAudioSession.sharedInstance()
 
       try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+      // Off by default while recording, and the X answers with a tick.
+      try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
       try session.setActive(true, options: .notifyOthersOnDeactivation)
       let input = engine.inputNode
       let format = input.outputFormat(forBus: 0)
 
       // Tapping an input that is not there raises an exception Swift cannot catch.
       guard format.sampleRate > 0, format.channelCount > 0 else { return finish("no microphone") }
-      input.installTap(onBus: 0, bufferSize: 1024, format: format) { [request] buffer, _ in request.append(buffer) }
+      input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self, request] buffer, _ in
+        request.append(buffer)
+        let level = Self.level(of: buffer)
+        DispatchQueue.main.async {
+          guard let self, !self.ended, !self.stopping else { return }
+          self.onLevel(level)
+        }
+      }
       engine.prepare()
       try engine.start()
     } catch {
@@ -453,6 +469,17 @@ final class VoiceListener {
     }
     // Stopping without a word is reported as an error too, and is none.
     if let error { finish(stopping ? nil : error.localizedDescription) }
+  }
+
+  /// The buffer's loudness, a quiet room as 0 and a voice close to the phone as 1.
+  private static func level(of buffer: AVAudioPCMBuffer) -> Double {
+    guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+    var sum: Float = 0
+
+    for index in 0..<Int(buffer.frameLength) { sum += samples[index] * samples[index] }
+    let decibels = 10 * log10(Double(sum) / Double(buffer.frameLength) + 1e-10)
+
+    return min(max((decibels - quiet) / (loud - quiet), 0), 1)
   }
 
   private func closeMicrophone() {

@@ -56,6 +56,9 @@ final class AppRoutes {
   /// Set by the guide's "Try it", so a test run does not count as the shortcut being set up.
   static const String sampleParam = 'sample';
 
+  /// The add page a sheet was dragged into: it takes the sheet's place with no transition.
+  static const String expandedParam = 'expanded';
+
   /// Query parameter of [lock]: where a link was going before the lock stopped it.
   static const String nextParam = 'next';
 

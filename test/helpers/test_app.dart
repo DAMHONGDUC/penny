@@ -11,6 +11,7 @@ import 'package:penny/core/bootstrap/core_providers.dart';
 import 'package:penny/core/constants/preference_keys.dart';
 import 'package:penny/core/db/app_database.dart';
 import 'package:penny/core/notifications/providers.dart';
+import 'package:penny/core/permissions/permission_gateway.dart';
 import 'package:penny/core/permissions/providers.dart';
 import 'package:penny/core/router/app_router.dart';
 import 'package:penny/core/widgets/app_presenters.dart';
@@ -36,6 +37,7 @@ final class TestApp {
     Map<String, Object> preferences = const <String, Object>{},
     AppStyle style = AppStyle.classic,
     List<Override> overrides = const <Override>[],
+    Map<AppPermission, PermissionState> permissions = const <AppPermission, PermissionState>{},
   }) async {
     tester.view
       ..physicalSize = PennyApp.designSize * 3
@@ -46,6 +48,7 @@ final class TestApp {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final TestApp app = TestApp._(TestDatabase.open(), FakeNotificationGateway(), prefs);
 
+    app.permissions.states.addAll(permissions);
     await TestDatabase.dropStarterBills(app.db);
 
     await tester.pumpWidget(

@@ -29,6 +29,9 @@ class NoteDraft {
   /// The source picked for this one; null follows the default.
   String? walletId;
 
+  /// The user chose [category] in the sheet.
+  bool categoryPicked = false;
+
   CategoryKind get kind => category?.kind ?? card.entry.kind;
   bool saving = false;
   TransactionRecord? saved;

@@ -292,7 +292,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
 
   /// The sheet with the basics; its changes stay on the card even when it is closed without saving.
   Future<void> _edit(NoteDraft draft) async {
-    final NoteEditAction? action = await NoteEditSheet.show(context, draft: draft, defaultWalletId: _walletId);
+    final NoteEditAction? action = await NoteEditSheet.show(context, draft: draft, defaultWalletId: _walletId, onExpand: () => unawaited(_more(draft, expanded: true)));
 
     if (!mounted) return;
     setState(() {});
@@ -307,12 +307,21 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   }
 
   /// The add screen, filled in; saving there comes back here, so the other cards are not lost.
-  Future<void> _more(NoteDraft draft) async {
-
+  /// [expanded]: the sheet was dragged into it.
+  Future<void> _more(NoteDraft draft, {bool expanded = false}) async {
     _focus.unfocus();
     final String? id = await context.push<String>(
-      AppRoutes.add,
-      extra: AddPrefill(amount: draft.amount, title: draft.title, kind: draft.kind, category: draft.category, at: draft.card.entry.at, returns: true),
+      expanded ? '${AppRoutes.add}?${AppRoutes.expandedParam}=true' : AppRoutes.add,
+      extra: AddPrefill(
+        amount: draft.amount,
+        title: draft.title,
+        kind: draft.kind,
+        category: draft.category,
+        categoryHold: draft.categoryPicked ? PrefillCategory.picked : PrefillCategory.shown,
+        walletId: draft.walletId ?? _walletId,
+        at: draft.card.entry.at,
+        returns: true,
+      ),
     );
 
     if (id != null) await _refresh(draft, id);

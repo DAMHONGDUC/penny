@@ -10,6 +10,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/date_formats.dart';
 import 'widgets/category_picker_card.dart';
 import '../data/category_advisor.dart';
+import '../data/place_tagger.dart';
 import '../domain/entities/add_prefill.dart';
 import '../../wallets/domain/wallet_group.dart';
 import '../../wallets/providers.dart';
@@ -84,8 +85,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   /// The app it was bought on (Shopee, Grab...); null for none.
   String? _platformId;
 
-  /// Where it was spent; null for none.
+  /// Where it was spent; null for none. Filled in from the phone until the user sets or clears it.
   TransactionPlace? _place;
+  bool _placeSet = false;
+
+  /// The reading begun when the screen opened; a save that comes first leaves it to finish on its own.
+  Future<TransactionPlace?>? _here;
   late DateTime _date = widget.prefill?.at ?? DateTime.now();
   bool _showErrors = false;
   final GlobalKey _amountAnchor = GlobalKey();
@@ -132,6 +137,18 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     if (widget.fromShortcut) unawaited(ref.read(applePayReadyProvider.notifier).markReady());
     unawaited(_suggest());
     unawaited(_loadHistory());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_here == null) unawaited(_locate(_here = ref.read(placeTaggerProvider).here(language: AppLocalizations.of(context).localeName)));
+  }
+
+  Future<void> _locate(Future<TransactionPlace?> reading) async {
+    final TransactionPlace? here = await reading;
+
+    if (mounted && !_saving && !_placeSet && here != null && PlaceTagger.fits(_date)) setState(() => _place = here);
   }
 
   @override
@@ -364,7 +381,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   Future<void> _pickPlace() async {
     final ({TransactionPlace? value})? picked = await PlaceSheet.show(context, _place);
 
-    if (picked != null && mounted) setState(() => _place = picked.value);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _place = picked.value;
+      _placeSet = true;
+    });
   }
 
   /// The same date and time wheels as the transaction detail screen.
@@ -387,6 +408,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     setState(() {
       _date = picked;
       _dateFilled = false;
+      // Where the phone is now says nothing about another day.
+      if (!_placeSet && !PlaceTagger.fits(picked)) _place = null;
       if (otherMonth) {
         _category = null;
         _suggested = false;
@@ -429,6 +452,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               place: _place,
             ),
           );
+      if (_place == null && !_placeSet) unawaited(ref.read(placeTaggerProvider).tag(id, _date, language: l10n.localeName, found: _here));
       final TransactionRecord? saved = _photo == null ? null : await ref.read(transactionRepositoryProvider).get(id);
 
       if (saved != null) await ref.read(transactionActionsProvider).attachPhoto(saved, _photo!, toAlbum: ref.read(billAlbumProvider));

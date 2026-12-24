@@ -40,6 +40,8 @@ void main() {
   Future<TestApp> openSheet(WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
 
+    // Not granted yet, so the add screen reads nothing by itself.
+    app.permissions.states[AppPermission.location] = PermissionState.undetermined;
     await app.open(tester, AppRoutes.add);
     await tester.enterText(find.descendant(of: find.byType(AppAmountInput), matching: find.byType(EditableText)), '65000');
     await TestApp.scrollTo(tester, find.byType(PlaceValue).hitTestable());

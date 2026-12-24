@@ -65,9 +65,10 @@ class NoteReviewCard extends StatelessWidget {
     final AmountKind kind = AmountKind.of(income: income);
     final String day = DateUtils.isSameDay(at, DateTime.now()) ? '${l10n.addToday} · ${AppDateFormats.time.format(at)}' : AppDateFormats.dayTime.format(at);
 
+    // Three lines: what and how much; where it goes and when; the actions.
     return AppCard(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.w16),
+        padding: EdgeInsets.fromLTRB(AppSpacing.w16, AppSpacing.h12, AppSpacing.w16, AppSpacing.h8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -82,37 +83,38 @@ class NoteReviewCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: AppSpacing.h8),
+            SizedBox(height: AppSpacing.h4),
             Row(
               children: <Widget>[
                 AppIcon(AppIcons.forCategory(icon), size: AppIconSize.small, color: palette.categoryColor(icon, tone: tone)),
                 SizedBox(width: AppSpacing.w8),
-                Expanded(child: Text(category, style: AppTypography.body(palette))),
-                if (card.byGemini) AppTagPill(label: l10n.quickNoteAiTag, icon: AppIcons.quickNote),
+                // Wraps rather than cuts the day or the source short.
+                Expanded(child: Text(<String>[if (title.isNotEmpty) category, day, if (saved == null) ?walletName].join(' · '), style: AppTypography.caption(palette))),
               ],
             ),
-            SizedBox(height: AppSpacing.h4),
-            Text(<String>[day, if (saved == null) ?walletName].join(' · '), style: AppTypography.caption(palette)),
-            SizedBox(height: AppSpacing.h16),
-            if (saved == null)
-              Row(
-                children: <Widget>[
-                  Expanded(child: AppButton(label: l10n.commonEdit, variant: AppButtonVariant.secondary, onPressed: onEdit)),
+            SizedBox(height: AppSpacing.h8),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: card.byGemini ? AppTagPill(label: l10n.quickNoteAiTag, icon: AppIcons.quickNote) : null,
+                  ),
+                ),
+                if (saved == null) ...<Widget>[
+                  AppButton(label: l10n.commonEdit, size: AppButtonSize.small, variant: AppButtonVariant.secondary, onPressed: onEdit),
                   SizedBox(width: AppSpacing.actionGap),
-                  Expanded(child: AppButton(label: l10n.commonSave, onPressed: draft.saving ? null : onSave)),
-                ],
-              )
-            else
-              Row(
-                children: <Widget>[
+                  AppButton(label: l10n.commonSave, size: AppButtonSize.small, onPressed: draft.saving ? null : onSave),
+                ] else ...<Widget>[
                   AppStatusPill(label: l10n.quickNoteSaved, kind: AppStatusKind.success),
-                  const Spacer(),
+                  SizedBox(width: AppSpacing.w8),
                   TextButton(
                     onPressed: onOpen,
                     child: Text(l10n.quickNoteOpen, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
                   ),
                 ],
-              ),
+              ],
+            ),
           ],
         ),
       ),

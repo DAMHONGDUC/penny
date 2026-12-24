@@ -79,7 +79,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _finish() async {
     await AppMotion.success();
-    // Only notifications here; every other permission is asked when its feature is first used.
+    // Only notifications here; the location is asked as Home shows, the others when first used.
     await PermissionGuard.askAfterOnboarding(ref.read(permissionGatewayProvider));
     await ref.read(onboardedProvider.notifier).finish(atPage: _page);
   }

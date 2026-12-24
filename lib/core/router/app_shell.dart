@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/bills/presentation/bill_upload_retry.dart';
 import '../../features/qr/presentation/pending_prompt.dart';
 import '../../features/receipt/presentation/receipt_inbox.dart';
+import '../../features/transactions/presentation/location_ask.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_motion.dart';
@@ -47,7 +48,7 @@ class AppShell extends StatelessWidget {
     final Widget screen = Scaffold(
       backgroundColor: palette.background,
       extendBody: true,
-      body: ReceiptInbox(child: BillUploadRetry(child: PendingPrompt(child: shell))),
+      body: ReceiptInbox(child: BillUploadRetry(child: PendingPrompt(child: LocationAsk(child: shell)))),
       bottomNavigationBar: context.android ? _AndroidTabs(selected: shell.currentIndex, onSelect: _go) : SafeArea(
         top: false,
         child: Padding(

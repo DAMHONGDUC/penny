@@ -70,6 +70,7 @@ class PermissionGuideSheet extends StatelessWidget {
       AppPermission.camera => (AppIcons.camera, l10n.permissionCamera, l10n.permissionCameraWhy),
       AppPermission.photos => (AppIcons.photo, l10n.permissionPhotos, l10n.permissionPhotosWhy),
       AppPermission.location => (AppIcons.place, l10n.permissionLocation, l10n.permissionLocationWhy),
+      AppPermission.voice when context.android => (AppIcons.mic, l10n.permissionVoiceAndroid, l10n.permissionVoiceWhyAndroid),
       AppPermission.voice => (AppIcons.mic, l10n.permissionVoice, l10n.permissionVoiceWhy),
     };
     // Android's page lists notifications by themselves, and everything else under Permissions.

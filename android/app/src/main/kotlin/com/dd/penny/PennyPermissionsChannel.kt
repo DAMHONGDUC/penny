@@ -17,7 +17,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
 // Where a permission stands ("granted", "undetermined", "denied"), its dialog, and Penny's page in Settings.
-// Photos and voice need no permission here: the gallery takes the app's own pictures, the voice dialog holds the microphone.
+// Photos need no permission here: the gallery takes the app's own pictures.
 class PennyPermissionsChannel(private val activity: ComponentActivity) {
     private val refused by lazy { activity.getSharedPreferences("penny_permissions", Context.MODE_PRIVATE) }
     private var onAnswer: (() -> Unit)? = null
@@ -94,6 +94,7 @@ class PennyPermissionsChannel(private val activity: ComponentActivity) {
         "camera" -> arrayOf(Manifest.permission.CAMERA)
         "location" -> arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         "notifications" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else emptyArray()
+        "voice" -> arrayOf(Manifest.permission.RECORD_AUDIO)
         else -> emptyArray()
     }
 

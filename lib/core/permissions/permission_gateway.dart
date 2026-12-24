@@ -10,7 +10,7 @@ enum AppPermission {
   photos,
   location,
 
-  /// The microphone and speech recognition together.
+  /// The microphone and speech recognition together; on Android the microphone alone.
   voice,
 }
 

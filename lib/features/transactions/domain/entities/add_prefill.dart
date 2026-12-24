@@ -1,10 +1,8 @@
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/enums/category_enums.dart';
 
-/// How firmly [AddPrefill.category] stands on the add screen.
-/// - [hint]: the user's own history may beat it
-/// - [shown]: it was on screen, so it stands while the title stays as given
-/// - [picked]: the user chose it, so nothing replaces it
+/// How firmly [AddPrefill.category] stands: [hint] yields to history, [shown] was on screen and stands while
+/// the title does, [picked] was chosen by the user and is never replaced.
 enum PrefillCategory { hint, shown, picked }
 
 /// What the add screen opens with, read by the app from a sentence or a bill; an empty field was not found.

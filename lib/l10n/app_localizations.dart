@@ -617,6 +617,36 @@ abstract class AppLocalizations {
   /// **'Ngôn ngữ'**
   String get settingsLanguage;
 
+  /// Settings row: the sound of top notices
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm thông báo'**
+  String get settingsNoticeSound;
+
+  /// Notice sound set, the lightest
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhẹ'**
+  String get noticeSoundAir;
+
+  /// Notice sound set of water drops
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọt nước'**
+  String get noticeSoundDrop;
+
+  /// Notice sound set of small bells
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuông nhỏ'**
+  String get noticeSoundChime;
+
+  /// No notice sound
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt'**
+  String get noticeSoundOff;
+
   /// Vietnamese, always written in Vietnamese
   ///
   /// In vi, this message translates to:

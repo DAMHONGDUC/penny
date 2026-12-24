@@ -287,6 +287,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLanguage => 'Ngôn ngữ';
 
   @override
+  String get settingsNoticeSound => 'Âm thông báo';
+
+  @override
+  String get noticeSoundAir => 'Nhẹ';
+
+  @override
+  String get noticeSoundDrop => 'Giọt nước';
+
+  @override
+  String get noticeSoundChime => 'Chuông nhỏ';
+
+  @override
+  String get noticeSoundOff => 'Tắt';
+
+  @override
   String get languageVi => 'Tiếng Việt';
 
   @override

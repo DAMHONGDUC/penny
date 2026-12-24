@@ -287,6 +287,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguage => 'Language';
 
   @override
+  String get settingsNoticeSound => 'Notice sound';
+
+  @override
+  String get noticeSoundAir => 'Soft';
+
+  @override
+  String get noticeSoundDrop => 'Drop';
+
+  @override
+  String get noticeSoundChime => 'Chime';
+
+  @override
+  String get noticeSoundOff => 'Off';
+
+  @override
   String get languageVi => 'Tiếng Việt';
 
   @override

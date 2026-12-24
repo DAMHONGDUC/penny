@@ -383,6 +383,26 @@
   "@settingsLanguage": {
     "description": "Settings row label"
   },
+  "settingsNoticeSound": "Âm thông báo",
+  "@settingsNoticeSound": {
+    "description": "Settings row: the sound of top notices"
+  },
+  "noticeSoundAir": "Nhẹ",
+  "@noticeSoundAir": {
+    "description": "Notice sound set, the lightest"
+  },
+  "noticeSoundDrop": "Giọt nước",
+  "@noticeSoundDrop": {
+    "description": "Notice sound set of water drops"
+  },
+  "noticeSoundChime": "Chuông nhỏ",
+  "@noticeSoundChime": {
+    "description": "Notice sound set of small bells"
+  },
+  "noticeSoundOff": "Tắt",
+  "@noticeSoundOff": {
+    "description": "No notice sound"
+  },
   "languageVi": "Tiếng Việt",
   "@languageVi": {
     "description": "Vietnamese, always written in Vietnamese"

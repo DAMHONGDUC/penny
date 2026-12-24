@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -67,6 +70,22 @@ final class TestApp {
     await settle(tester);
 
     return app;
+  }
+
+  /// The app's own fonts, for a test that measures text: the test font draws every letter as a square.
+  static Future<void> loadFonts(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      final List<Object?> families = json.decode(await rootBundle.loadString('FontManifest.json')) as List<Object?>;
+
+      for (final Map<String, Object?> family in families.cast<Map<String, Object?>>()) {
+        final FontLoader loader = FontLoader(family['family']! as String);
+
+        for (final Map<String, Object?> font in (family['fonts']! as List<Object?>).cast<Map<String, Object?>>()) {
+          loader.addFont(rootBundle.load(font['asset']! as String));
+        }
+        await loader.load();
+      }
+    });
   }
 
   /// Drift answers on real async gaps, so frames alone never settle a query.

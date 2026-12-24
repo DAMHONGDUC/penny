@@ -7,6 +7,7 @@ import 'package:penny/core/theme/app_palette.dart';
 import 'package:penny/core/theme/app_spacing.dart';
 import 'package:penny/core/widgets/app_button.dart';
 import 'package:penny/core/widgets/app_primitives.dart';
+import 'package:penny/core/widgets/app_status_pill.dart';
 import 'package:penny/features/ai/domain/ai_gateway.dart';
 import 'package:penny/features/ai/providers.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
@@ -45,9 +46,10 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   }
 
-  // The card was 184 high at 390 wide and 177.5 at 360 before it was made smaller.
-  for (final (double width, double before) in <(double, double)>[(390, 184), (360, 177.5)]) {
+  // In the app's fonts the card was 167 high at 390 wide and 161.5 at 360 before it was made smaller.
+  for (final (double width, double before) in <(double, double)>[(390, 167), (360, 161.5)]) {
     testWidgets('a card is a quarter shorter and keeps everything, $width wide', (WidgetTester tester) async {
+      await TestApp.loadFonts(tester);
       final FakeAi ai = FakeAi()..notes = <AiNote>[const AiNote(title: 'cà phê', kind: CategoryKind.expense, amount: 50000)];
       final TestApp app = await open(tester, ai: ai);
 
@@ -68,11 +70,28 @@ void main() {
       Finder inCard(Finder finder) => find.descendant(of: card, matching: finder);
 
       expect(tester.getSize(card).height, lessThanOrEqualTo(before * 0.75));
+      final Rect chat = tester.getRect(find.descendant(of: screen, matching: find.byType(ListView)));
+      final Rect shown = tester.getRect(card);
+      final double room = chat.width - AppSpacing.gutter * 2;
+
+      expect(shown.width, moreOrLessEquals(room * NoteReviewCard.widthShare, epsilon: 0.5));
+      expect(shown.left, moreOrLessEquals(chat.left + AppSpacing.gutter, epsilon: 0.5));
+      // The user's own words stay on the other side.
+      expect(tester.getRect(find.text('coffee fifty thousand')).right, greaterThan(shown.right));
+      final Rect edit = tester.getRect(inCard(find.widgetWithText(AppButton, 'Sửa')));
+      final Rect save = tester.getRect(inCard(find.widgetWithText(AppButton, 'Lưu')));
+
+      expect(edit.width, moreOrLessEquals(save.width, epsilon: 0.5));
+      expect(edit.left - shown.left, moreOrLessEquals(AppSpacing.w16, epsilon: 0.5));
+      expect(shown.right - save.right, moreOrLessEquals(AppSpacing.w16, epsilon: 0.5));
+      expect(save.left - edit.right, moreOrLessEquals(AppSpacing.actionGap, epsilon: 0.5));
       expect(inCard(find.text('Cà phê')), findsOneWidget);
       expect(inCard(find.text('−50.000 đ')), findsOneWidget);
       expect(inCard(find.textContaining('Hôm nay · ')), findsOneWidget);
       expect(inCard(find.textContaining('Tiền mặt')), findsOneWidget);
       expect(inCard(find.text('Penny AI')), findsOneWidget);
+      // One line in the app's fonts: the day and the source do not wrap here.
+      expect(tester.getSize(inCard(find.textContaining('Hôm nay · '))).height, lessThan(AppSpacing.h20));
       final RichText line = tester.widget<RichText>(inCard(find.descendant(of: find.textContaining('Hôm nay · '), matching: find.byType(RichText))));
 
       expect((line.maxLines, line.overflow), (null, TextOverflow.clip));
@@ -83,6 +102,9 @@ void main() {
       await TestApp.settle(tester);
       expect(tester.getSize(inCard(find.byType(TextButton))).height, greaterThanOrEqualTo(AppSpacing.touchTarget));
       expect(tester.getSize(card).height, lessThanOrEqualTo(before * 0.75));
+      expect(tester.getSize(card).width, shown.width);
+      expect(tester.getRect(inCard(find.byType(AppStatusPill))).left - shown.left, moreOrLessEquals(AppSpacing.w16, epsilon: 0.5));
+      expect(shown.right - tester.getRect(inCard(find.byType(TextButton))).right, moreOrLessEquals(AppSpacing.w16, epsilon: 0.5));
       await app.close(tester);
     });
   }
@@ -107,6 +129,13 @@ void main() {
     await TestApp.settle(tester);
     // An overflow would fail the test by itself.
     expect(card, findsWidgets);
+    tester.platformDispatcher.textScaleFactorTestValue = 1;
+    await TestApp.settle(tester);
+    await tester.tap(find.descendant(of: card, matching: find.text('Lưu')).first);
+    await TestApp.settle(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await TestApp.settle(tester);
+    expect(find.byType(AppStatusPill), findsOneWidget);
     await app.close(tester);
   });
 

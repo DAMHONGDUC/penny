@@ -56,6 +56,15 @@ class LockController extends Notifier<LockState> {
     return true;
   }
 
+  /// For an action behind the lock: true at once when the lock is off, so nobody who left it off is ever asked.
+  /// Without a [reason] there is no one to ask, and a lock that is on refuses.
+  Future<bool> confirmIfEnabled(String? reason) async {
+    if (!state.enabled) return true;
+    if (reason == null) return false;
+
+    return ref.read(biometricGateProvider).confirm(reason);
+  }
+
   void appPaused() => _pausedAt = DateTime.now();
 
   void appResumed() {

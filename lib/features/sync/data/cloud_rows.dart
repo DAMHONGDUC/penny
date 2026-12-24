@@ -8,6 +8,7 @@ import '../../fixed_bills/data/cloud/saved_qr_doc.dart';
 import '../../fixed_bills/data/repositories/local_saved_qr_repository.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../../qr/data/cloud/merchant_doc.dart';
+import '../../quick_note/data/cloud/note_message_doc.dart';
 import '../../receipt/data/cloud/receipt_doc.dart';
 import '../../transactions/data/cloud/transaction_doc.dart';
 
@@ -272,6 +273,19 @@ abstract final class CloudRows {
         occurredAt: CloudTime.read(data[ReceiptDoc.occurredAt]),
         source: data[ReceiptDoc.source] as String? ?? '',
         createdAt: CloudTime.readOr(data[ReceiptDoc.createdAt], _epoch),
+      );
+
+  static Map<String, Object?> quickNote(QuickNoteMessageRow row) => <String, Object?>{
+        NoteMessageDoc.message: row.message,
+        NoteMessageDoc.sentAt: CloudTime.write(row.sentAt),
+        NoteMessageDoc.cards: row.cards,
+      };
+
+  static QuickNoteMessageRow quickNoteRow(String id, Map<String, Object?> data) => QuickNoteMessageRow(
+        id: id,
+        message: data[NoteMessageDoc.message] as String? ?? '',
+        sentAt: CloudTime.readOr(data[NoteMessageDoc.sentAt], _epoch),
+        cards: data[NoteMessageDoc.cards] as String? ?? '[]',
       );
 
   static List<int> _offsets(String text) =>

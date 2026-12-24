@@ -8,6 +8,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../bills/data/bill_cloud.dart';
 import '../../bills/data/bill_photo_store.dart';
 import '../../budget/data/local_budget_repository.dart';
+import '../../quick_note/domain/note_message_repository.dart';
 import 'cloud_rows.dart';
 import 'local_changes.dart';
 
@@ -54,6 +55,8 @@ final class DataCopier {
           (WriteBatch batch) => batch.set(_store.merchants.doc(row.merchantKey), CloudRows.merchant(row)),
         for (final ReceiptRow row in await _db.select(_db.receipts).get())
           (WriteBatch batch) => batch.set(_store.receipts.doc(row.id), CloudRows.receipt(row)),
+        for (final QuickNoteMessageRow row in await _db.select(_db.quickNoteMessages).get())
+          (WriteBatch batch) => batch.set(_store.quickNoteMessages.doc(row.id), CloudRows.quickNote(row)),
         (WriteBatch batch) => batch.set(_store.budget, CloudRows.budget(budget, excluded)),
       ];
 
@@ -108,6 +111,7 @@ final class DataCopier {
       final List<SavedQrRow> savedQrs = await _rows(_store.savedQrs, CloudRows.savedQrRow);
       final List<MerchantCategoryRow> merchants = await _rows(_store.merchants, CloudRows.merchantRow);
       final List<ReceiptRow> receipts = await _rows(_store.receipts, CloudRows.receiptRow);
+      final List<QuickNoteMessageRow> messages = await _rows(_store.quickNoteMessages, CloudRows.quickNoteRow);
       final List<BudgetAlertRow> alerts = <BudgetAlertRow>[
         for (final QueryDocumentSnapshot<Map<String, Object?>> doc in (await _store.budgetAlerts.get(server)).docs) ...CloudRows.alertRows(doc.id, doc.data()),
       ];
@@ -134,6 +138,7 @@ final class DataCopier {
             batch.insertAll(_db.budgetExcludedCategories, CloudRows.excludedRows(budget));
           }
         });
+        await _insertMessages(messages, keep);
       });
       final BillCloud? remote = cloud;
       final int downloaded = remote == null ? 0 : await photos?.downloadMissing(_photoPaths(transactions), from: remote) ?? 0;
@@ -163,6 +168,7 @@ final class DataCopier {
       _store.savedQrs: <String>{for (final SavedQrRow row in await _db.select(_db.savedQrs).get()) row.id},
       _store.merchants: <String>{for (final MerchantCategoryRow row in await _db.select(_db.merchantCategories).get()) row.merchantKey},
       _store.receipts: <String>{for (final ReceiptRow row in await _db.select(_db.receipts).get()) row.id},
+      _store.quickNoteMessages: <String>{for (final QuickNoteMessageRow row in await _db.select(_db.quickNoteMessages).get()) row.id},
       _store.budgetAlerts: CloudRows.alertsByDay(await _db.select(_db.budgetAlerts).get()).keys.toSet(),
     };
     final List<DocumentReference<Map<String, Object?>>> gone = <DocumentReference<Map<String, Object?>>>[
@@ -189,6 +195,16 @@ final class DataCopier {
     }
 
     return gone.length;
+  }
+
+  /// A database error quotes the row it refused, so only its type leaves here: no message text in a log.
+  Future<void> _insertMessages(List<QuickNoteMessageRow> messages, InsertMode mode) async {
+    try {
+      await _db.batch((Batch batch) => batch.insertAll(_db.quickNoteMessages, messages, mode: mode));
+    } catch (error, stackTrace) {
+      // Logged by the caller.
+      Error.throwWithStackTrace(NoteStoreException(error.runtimeType), stackTrace);
+    }
   }
 
   static List<String?> _photoPaths(List<TransactionRow> rows) =>

@@ -100,6 +100,50 @@ void main() {
     }
   });
 
+  ScrollPosition fields(WidgetTester tester) =>
+      tester.state<ScrollableState>(find.descendant(of: inSheet(find.byType(SingleChildScrollView)), matching: find.byType(Scrollable)).first).position;
+
+  /// A finger moving up in steps, a frame between each as on a phone, then lifted.
+  Future<void> swipeUp(WidgetTester tester, Offset from, double distance) async {
+    final TestGesture finger = await tester.startGesture(from);
+
+    await finger.moveBy(const Offset(0, -20));
+    await tester.pump();
+    for (double done = 0; done < distance; done += 20) {
+      await finger.moveBy(const Offset(0, -20));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await finger.up();
+    await TestApp.settle(tester);
+  }
+
+  for (final bool reduced in <bool>[false, true]) {
+    testWidgets('the fields stay scrolled after a release short of the top, reduced motion $reduced', (WidgetTester tester) async {
+      if (reduced) reduceMotion(tester);
+      final TestApp app = await openSheet(tester);
+      final Finder list = inSheet(find.byType(SingleChildScrollView));
+      final ScrollPosition position = fields(tester);
+      final Rect rest = tester.getRect(surface);
+      final double end = position.maxScrollExtent;
+
+      expect(end, greaterThan(0));
+      await swipeUp(tester, tester.getCenter(list), 100);
+      expect(page, findsNothing);
+      expect(tester.getRect(surface), rest);
+      expect(position.pixels, moreOrLessEquals(end, epsilon: 0.5));
+      // Part way down, a drag on the header moves the sheet and leaves them there.
+      position.jumpTo(end / 2);
+      await tester.pump();
+      await swipeUp(tester, rest.topCenter + const Offset(0, 8), 60);
+      expect(position.pixels, moreOrLessEquals(end / 2, epsilon: 0.5));
+      // The next scroll is the finger's again.
+      await tester.drag(list, const Offset(0, 300));
+      await TestApp.settle(tester);
+      expect(position.pixels, 0);
+      await app.close(tester);
+    });
+  }
+
   testWidgets('a drag on the fields moves the sheet once they are at their end', (WidgetTester tester) async {
     final TestApp app = await openSheet(tester);
     final Finder list = inSheet(find.byType(SingleChildScrollView));

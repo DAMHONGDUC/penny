@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -65,6 +66,9 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> with SingleTicker
   double _travel = 0;
   bool _expanded = false;
 
+  /// Where the fields were scrolled to as the sheet left its rest.
+  double? scrolled;
+
   bool get moved => _moved != 0;
 
   @override
@@ -89,6 +93,7 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> with SingleTicker
   void drag(double up) {
     if (_expanded) return;
     _begin();
+    if (_moved == 0 && _scroll.hasClients) scrolled ??= _scroll.position.pixels;
     final double next = _moved + up;
 
     // Stops at rest on the way back, so the scroll view inside can take over again.
@@ -116,10 +121,16 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> with SingleTicker
     if (_settle.value == 1) _atRest();
   }
 
-  void _atRest() => setState(() {
-    _moved = 0;
-    _rest = null;
-  });
+  void _atRest() {
+    setState(() {
+      _moved = 0;
+      _rest = null;
+    });
+    // Let go only after the layout at rest has put the fields back.
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (_rest == null) scrolled = null;
+    });
+  }
 
   Future<void> _expand() async {
     final ModalRoute<Object?> sheet = ModalRoute.of(context)!;
@@ -230,8 +241,22 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
     // A positive delta is the finger going down, towards the top of the list.
     final bool atEdge = delta > 0 ? pixels <= minScrollExtent : pixels >= maxScrollExtent;
 
-    if (!sheet.moved && !atEdge) return super.applyUserOffset(delta);
+    if (!sheet.moved && !atEdge) {
+      sheet.scrolled = null;
+
+      return super.applyUserOffset(delta);
+    }
     sheet.drag(-delta);
+  }
+
+  /// A taller sheet leaves less to scroll, which would lose the place; it is held until the sheet rests.
+  @override
+  bool applyContentDimensions(double minScrollExtent, double maxScrollExtent) {
+    final double? held = sheet.scrolled;
+
+    if (held != null) correctPixels(clampDouble(held, minScrollExtent, maxScrollExtent));
+
+    return super.applyContentDimensions(minScrollExtent, maxScrollExtent);
   }
 
   @override

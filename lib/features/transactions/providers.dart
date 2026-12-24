@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../../core/bootstrap/core_providers.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/permissions/permission_gateway.dart';
+import '../../core/permissions/providers.dart';
 import '../../core/utils/month_utils.dart';
 import '../ai/providers.dart';
 import '../bills/data/bill_album.dart';
@@ -12,6 +14,7 @@ import '../budget/providers.dart';
 import '../fixed_bills/providers.dart';
 import '../notifications/providers.dart';
 import 'data/category_advisor.dart';
+import 'data/place_tagger.dart';
 import 'data/repositories/local_transaction_repository.dart';
 import 'data/transaction_actions.dart';
 import 'domain/entities/month_summary.dart';
@@ -125,8 +128,25 @@ final Provider<TransactionActions> transactionActionsProvider = Provider<Transac
     ref.watch(billPhotoStoreProvider),
     BillAlbum(ref.watch(preferencesProvider)),
     inbox: ref.watch(inboxNotesProvider),
+    places: ref.watch(placeTaggerProvider),
   ),
 );
+
+final Provider<PlaceTagger> placeTaggerProvider = Provider<PlaceTagger>(
+  (Ref ref) => PlaceTagger(
+    ref.watch(transactionRepositoryProvider),
+    ref.watch(permissionGatewayProvider),
+    onTagged: (String id) => ref.invalidate(transactionProvider(id)),
+  ),
+);
+
+/// Asks for the location once per launch while the system still can, so the first transaction already gets its place.
+/// "Allow once" goes back to never asked, and is then asked again at the next launch.
+final FutureProvider<void> askLocationProvider = FutureProvider<void>((Ref ref) async {
+  final PermissionGateway gateway = ref.watch(permissionGatewayProvider);
+
+  if (await gateway.status(AppPermission.location) == PermissionState.undetermined) await gateway.request(AppPermission.location);
+});
 
 /// Every transaction, newest first, for search; read again each time the search opens.
 final FutureProvider<List<TransactionRecord>> allTransactionsProvider = FutureProvider<List<TransactionRecord>>((Ref ref) async {

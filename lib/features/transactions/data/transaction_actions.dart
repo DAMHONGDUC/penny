@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import '../../../core/logging/app_logger.dart';
@@ -14,10 +15,11 @@ import '../../fixed_bills/domain/saved_qr_repository.dart';
 import '../../fixed_bills/domain/saved_qr.dart';
 import '../domain/entities/transaction_record.dart';
 import '../domain/repositories/transaction_repository.dart';
+import 'place_tagger.dart';
 
 /// What happens around a save: the budget check, fixed bill periods, reminders and bill photos.
 final class TransactionActions {
-  const TransactionActions(this._transactions, this._budget, this._savedQrs, this._reminders, this._photos, this._album, {this.inbox});
+  const TransactionActions(this._transactions, this._budget, this._savedQrs, this._reminders, this._photos, this._album, {this.inbox, this.places});
 
   final TransactionRepository _transactions;
   final BudgetAlertService _budget;
@@ -26,10 +28,14 @@ final class TransactionActions {
   final BillPhotoStore _photos;
   final BillAlbum _album;
   final InboxNotes? inbox;
+  final PlaceTagger? places;
 
-  /// Saves, then checks today's budget. Returns the new id.
-  Future<String> add(TransactionDraft draft, {required List<Category> categories, required AppLocalizations l10n}) async {
+  /// Saves, notes the place on its own time, then checks today's budget. Returns the new id.
+  /// Off [locate] for a save made from a notification, with the phone maybe far from where it was paid.
+  Future<String> add(TransactionDraft draft, {required List<Category> categories, required AppLocalizations l10n, bool locate = true}) async {
     final String id = await _transactions.add(draft);
+
+    if (locate) unawaited(places?.tag(id, draft.occurredAt, language: l10n.localeName));
     final TransactionRecord? saved = await _transactions.get(id);
 
     if (saved != null) {
@@ -104,6 +110,7 @@ final class TransactionActions {
       ),
       categories: categories,
       l10n: l10n,
+      locate: false,
     );
     await _savedQrs.markPaid(bill.id, period, amount: amount);
     await _reminders.reschedule(l10n);

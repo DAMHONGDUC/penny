@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:penny/core/router/app_routes.dart';
 import 'package:penny/core/utils/date_formats.dart';
 import 'package:penny/core/widgets/app_primitives.dart';
+import 'package:penny/features/account/domain/account_gateway.dart';
+import 'package:penny/features/account/providers.dart';
+import 'package:penny/features/settings/providers.dart';
+import 'package:penny/features/sync/providers.dart';
 import 'package:penny/features/ai/providers.dart';
 import 'package:penny/features/quick_note/domain/note_card.dart';
 import 'package:penny/features/quick_note/domain/note_draft.dart';
@@ -18,6 +22,21 @@ import 'package:penny/features/transactions/domain/entities/transaction_record.d
 
 import '../helpers/fake_ai.dart';
 import '../helpers/test_app.dart';
+
+/// Signed out of the gateway's side; only the account deletion matters here.
+final class _DeletingAccount implements AccountGateway {
+  @override
+  Stream<String?> watchUid() => Stream<String?>.value(null);
+
+  @override
+  Future<bool> deleteAccount() async => true;
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   final Finder note = find.byType(QuickNoteScreen);
@@ -154,6 +173,28 @@ void main() {
     expect(await saved(tester, app), hasLength(1));
     await reopen(tester, app);
     expect(inNote(find.text('cà phê 45k')), findsNothing);
+    await app.close(tester);
+  });
+
+  testWidgets('deleting all data removes the chat', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+
+    await seed(tester, app, <NoteMessage>[message(1, DateTime.now())]);
+    await tester.runAsync(() => app.container(tester).read(dataActionsProvider).deleteAll());
+    expect(await stored(tester, app), 0);
+    await app.close(tester);
+  });
+
+  testWidgets('deleting the account removes the chat and keeps the transactions', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester, overrides: <Override>[accountGatewayProvider.overrideWithValue(_DeletingAccount())]);
+    await app.open(tester, AppRoutes.quickNote);
+    await write(tester, 'cà phê 45k');
+    await tap(tester, find.text('Lưu').last);
+    await tap(tester, find.bySemanticsLabel('Quay lại'));
+
+    expect(await tester.runAsync(() => app.container(tester).read(syncProvider.notifier).deleteAccount()), isTrue);
+    expect(await stored(tester, app), 0);
+    expect(await saved(tester, app), hasLength(1));
     await app.close(tester);
   });
 }

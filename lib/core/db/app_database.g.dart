@@ -6632,6 +6632,315 @@ class InboxEntriesCompanion extends UpdateCompanion<InboxRow> {
   }
 }
 
+class $QuickNoteMessagesTable extends QuickNoteMessages
+    with TableInfo<$QuickNoteMessagesTable, QuickNoteMessageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuickNoteMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _messageMeta = const VerificationMeta(
+    'message',
+  );
+  @override
+  late final GeneratedColumn<String> message = GeneratedColumn<String>(
+    'message',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sentAtMeta = const VerificationMeta('sentAt');
+  @override
+  late final GeneratedColumn<DateTime> sentAt = GeneratedColumn<DateTime>(
+    'sent_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardsMeta = const VerificationMeta('cards');
+  @override
+  late final GeneratedColumn<String> cards = GeneratedColumn<String>(
+    'cards',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, message, sentAt, cards];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quick_note_messages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuickNoteMessageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('message')) {
+      context.handle(
+        _messageMeta,
+        message.isAcceptableOrUnknown(data['message']!, _messageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_messageMeta);
+    }
+    if (data.containsKey('sent_at')) {
+      context.handle(
+        _sentAtMeta,
+        sentAt.isAcceptableOrUnknown(data['sent_at']!, _sentAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sentAtMeta);
+    }
+    if (data.containsKey('cards')) {
+      context.handle(
+        _cardsMeta,
+        cards.isAcceptableOrUnknown(data['cards']!, _cardsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuickNoteMessageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuickNoteMessageRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      message: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}message'],
+      )!,
+      sentAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}sent_at'],
+      )!,
+      cards: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cards'],
+      )!,
+    );
+  }
+
+  @override
+  $QuickNoteMessagesTable createAlias(String alias) {
+    return $QuickNoteMessagesTable(attachedDatabase, alias);
+  }
+}
+
+class QuickNoteMessageRow extends DataClass
+    implements Insertable<QuickNoteMessageRow> {
+  final String id;
+  final String message;
+  final DateTime sentAt;
+
+  /// The cards as JSON (`NoteMessageCodec`); read and written whole, never queried into.
+  final String cards;
+  const QuickNoteMessageRow({
+    required this.id,
+    required this.message,
+    required this.sentAt,
+    required this.cards,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['message'] = Variable<String>(message);
+    map['sent_at'] = Variable<DateTime>(sentAt);
+    map['cards'] = Variable<String>(cards);
+    return map;
+  }
+
+  QuickNoteMessagesCompanion toCompanion(bool nullToAbsent) {
+    return QuickNoteMessagesCompanion(
+      id: Value(id),
+      message: Value(message),
+      sentAt: Value(sentAt),
+      cards: Value(cards),
+    );
+  }
+
+  factory QuickNoteMessageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuickNoteMessageRow(
+      id: serializer.fromJson<String>(json['id']),
+      message: serializer.fromJson<String>(json['message']),
+      sentAt: serializer.fromJson<DateTime>(json['sentAt']),
+      cards: serializer.fromJson<String>(json['cards']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'message': serializer.toJson<String>(message),
+      'sentAt': serializer.toJson<DateTime>(sentAt),
+      'cards': serializer.toJson<String>(cards),
+    };
+  }
+
+  QuickNoteMessageRow copyWith({
+    String? id,
+    String? message,
+    DateTime? sentAt,
+    String? cards,
+  }) => QuickNoteMessageRow(
+    id: id ?? this.id,
+    message: message ?? this.message,
+    sentAt: sentAt ?? this.sentAt,
+    cards: cards ?? this.cards,
+  );
+  QuickNoteMessageRow copyWithCompanion(QuickNoteMessagesCompanion data) {
+    return QuickNoteMessageRow(
+      id: data.id.present ? data.id.value : this.id,
+      message: data.message.present ? data.message.value : this.message,
+      sentAt: data.sentAt.present ? data.sentAt.value : this.sentAt,
+      cards: data.cards.present ? data.cards.value : this.cards,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuickNoteMessageRow(')
+          ..write('id: $id, ')
+          ..write('message: $message, ')
+          ..write('sentAt: $sentAt, ')
+          ..write('cards: $cards')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, message, sentAt, cards);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuickNoteMessageRow &&
+          other.id == this.id &&
+          other.message == this.message &&
+          other.sentAt == this.sentAt &&
+          other.cards == this.cards);
+}
+
+class QuickNoteMessagesCompanion extends UpdateCompanion<QuickNoteMessageRow> {
+  final Value<String> id;
+  final Value<String> message;
+  final Value<DateTime> sentAt;
+  final Value<String> cards;
+  final Value<int> rowid;
+  const QuickNoteMessagesCompanion({
+    this.id = const Value.absent(),
+    this.message = const Value.absent(),
+    this.sentAt = const Value.absent(),
+    this.cards = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuickNoteMessagesCompanion.insert({
+    required String id,
+    required String message,
+    required DateTime sentAt,
+    required String cards,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       message = Value(message),
+       sentAt = Value(sentAt),
+       cards = Value(cards);
+  static Insertable<QuickNoteMessageRow> custom({
+    Expression<String>? id,
+    Expression<String>? message,
+    Expression<DateTime>? sentAt,
+    Expression<String>? cards,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (message != null) 'message': message,
+      if (sentAt != null) 'sent_at': sentAt,
+      if (cards != null) 'cards': cards,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuickNoteMessagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? message,
+    Value<DateTime>? sentAt,
+    Value<String>? cards,
+    Value<int>? rowid,
+  }) {
+    return QuickNoteMessagesCompanion(
+      id: id ?? this.id,
+      message: message ?? this.message,
+      sentAt: sentAt ?? this.sentAt,
+      cards: cards ?? this.cards,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (message.present) {
+      map['message'] = Variable<String>(message.value);
+    }
+    if (sentAt.present) {
+      map['sent_at'] = Variable<DateTime>(sentAt.value);
+    }
+    if (cards.present) {
+      map['cards'] = Variable<String>(cards.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuickNoteMessagesCompanion(')
+          ..write('id: $id, ')
+          ..write('message: $message, ')
+          ..write('sentAt: $sentAt, ')
+          ..write('cards: $cards, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6654,6 +6963,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $MerchantCategoriesTable(this);
   late final $ReceiptsTable receipts = $ReceiptsTable(this);
   late final $InboxEntriesTable inboxEntries = $InboxEntriesTable(this);
+  late final $QuickNoteMessagesTable quickNoteMessages =
+      $QuickNoteMessagesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6671,6 +6982,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     merchantCategories,
     receipts,
     inboxEntries,
+    quickNoteMessages,
   ];
 }
 
@@ -10123,6 +10435,211 @@ typedef $$InboxEntriesTableProcessedTableManager =
       InboxRow,
       PrefetchHooks Function()
     >;
+typedef $$QuickNoteMessagesTableCreateCompanionBuilder =
+    QuickNoteMessagesCompanion Function({
+      required String id,
+      required String message,
+      required DateTime sentAt,
+      required String cards,
+      Value<int> rowid,
+    });
+typedef $$QuickNoteMessagesTableUpdateCompanionBuilder =
+    QuickNoteMessagesCompanion Function({
+      Value<String> id,
+      Value<String> message,
+      Value<DateTime> sentAt,
+      Value<String> cards,
+      Value<int> rowid,
+    });
+
+class $$QuickNoteMessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $QuickNoteMessagesTable> {
+  $$QuickNoteMessagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sentAt => $composableBuilder(
+    column: $table.sentAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cards => $composableBuilder(
+    column: $table.cards,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuickNoteMessagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuickNoteMessagesTable> {
+  $$QuickNoteMessagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sentAt => $composableBuilder(
+    column: $table.sentAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cards => $composableBuilder(
+    column: $table.cards,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuickNoteMessagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuickNoteMessagesTable> {
+  $$QuickNoteMessagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sentAt =>
+      $composableBuilder(column: $table.sentAt, builder: (column) => column);
+
+  GeneratedColumn<String> get cards =>
+      $composableBuilder(column: $table.cards, builder: (column) => column);
+}
+
+class $$QuickNoteMessagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuickNoteMessagesTable,
+          QuickNoteMessageRow,
+          $$QuickNoteMessagesTableFilterComposer,
+          $$QuickNoteMessagesTableOrderingComposer,
+          $$QuickNoteMessagesTableAnnotationComposer,
+          $$QuickNoteMessagesTableCreateCompanionBuilder,
+          $$QuickNoteMessagesTableUpdateCompanionBuilder,
+          (
+            QuickNoteMessageRow,
+            BaseReferences<
+              _$AppDatabase,
+              $QuickNoteMessagesTable,
+              QuickNoteMessageRow
+            >,
+          ),
+          QuickNoteMessageRow,
+          PrefetchHooks Function()
+        > {
+  $$QuickNoteMessagesTableTableManager(
+    _$AppDatabase db,
+    $QuickNoteMessagesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuickNoteMessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuickNoteMessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuickNoteMessagesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> message = const Value.absent(),
+                Value<DateTime> sentAt = const Value.absent(),
+                Value<String> cards = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuickNoteMessagesCompanion(
+                id: id,
+                message: message,
+                sentAt: sentAt,
+                cards: cards,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String message,
+                required DateTime sentAt,
+                required String cards,
+                Value<int> rowid = const Value.absent(),
+              }) => QuickNoteMessagesCompanion.insert(
+                id: id,
+                message: message,
+                sentAt: sentAt,
+                cards: cards,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuickNoteMessagesTable, QuickNoteMessageRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $QuickNoteMessagesTable,
+                    QuickNoteMessageRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuickNoteMessagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuickNoteMessagesTable,
+      QuickNoteMessageRow,
+      $$QuickNoteMessagesTableFilterComposer,
+      $$QuickNoteMessagesTableOrderingComposer,
+      $$QuickNoteMessagesTableAnnotationComposer,
+      $$QuickNoteMessagesTableCreateCompanionBuilder,
+      $$QuickNoteMessagesTableUpdateCompanionBuilder,
+      (
+        QuickNoteMessageRow,
+        BaseReferences<
+          _$AppDatabase,
+          $QuickNoteMessagesTable,
+          QuickNoteMessageRow
+        >,
+      ),
+      QuickNoteMessageRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10154,4 +10671,6 @@ class $AppDatabaseManager {
       $$ReceiptsTableTableManager(_db, _db.receipts);
   $$InboxEntriesTableTableManager get inboxEntries =>
       $$InboxEntriesTableTableManager(_db, _db.inboxEntries);
+  $$QuickNoteMessagesTableTableManager get quickNoteMessages =>
+      $$QuickNoteMessagesTableTableManager(_db, _db.quickNoteMessages);
 }

@@ -10,6 +10,7 @@ import '../../features/fixed_bills/data/tables/saved_qr_tables.dart';
 import '../../features/fixed_bills/domain/saved_qr.dart' show AmountMode, BillRepeat;
 import '../../features/notifications/data/tables/notification_tables.dart';
 import '../../features/qr/data/tables/merchant_tables.dart';
+import '../../features/quick_note/data/tables/note_message_tables.dart';
 import '../../features/receipt/data/tables/receipt_tables.dart';
 import '../../features/transactions/data/default_wallets.dart';
 import '../../features/transactions/data/tables/transaction_tables.dart';
@@ -34,6 +35,7 @@ part 'app_database.g.dart';
     MerchantCategories,
     Receipts,
     InboxEntries,
+    QuickNoteMessages,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -47,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   static const String demoFileName = 'penny_demo';
 
   @override
-  int get schemaVersion => 27;
+  int get schemaVersion => 28;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,11 +180,13 @@ class AppDatabase extends _$AppDatabase {
           // v26: two sections. The wide v25 set moves to Secondary; everything else stays in Main.
           if (from < 26) await moveToSecondary(DefaultCategories.addedV25);
           // v27: where a transaction was made. As with v21, the v20 rebuild already gave v8 to v19 these columns.
-          if (from < 8 || from >= 20) {
+          if (from < 8 || (from >= 20 && from < 27)) {
             await migrator.addColumn(ledgerTransactions, ledgerTransactions.placeName);
             await migrator.addColumn(ledgerTransactions, ledgerTransactions.latitude);
             await migrator.addColumn(ledgerTransactions, ledgerTransactions.longitude);
           }
+          // v28: the quick note chat is kept.
+          if (from < 28) await migrator.createTable(quickNoteMessages);
         },
       );
 

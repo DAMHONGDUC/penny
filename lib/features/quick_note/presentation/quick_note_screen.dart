@@ -157,8 +157,9 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     if (_listening) return voice.stop();
     final String locale = Localizations.localeOf(context).languageCode == 'en' ? 'en-US' : 'vi-VN';
 
-    _focus.unfocus();
     if (!await PermissionGuard.ensure(context, ref, AppPermission.voice) || !mounted || _listening) return;
+    // Only now: a refused microphone leaves the box and its keyboard as they were.
+    _focus.unfocus();
     final String before = _input.text.trim();
 
     _level.value = 0;
@@ -490,18 +491,17 @@ class _InputBar extends StatelessWidget {
         ),
       ),
     );
-    // The field never changes parent: it slides up and widens as the buttons take a line of their own under it.
+    final Widget padded = Padding(
+      padding: listening
+          ? EdgeInsets.fromLTRB(AppSpacing.w8, AppSpacing.h4, AppSpacing.w8, AppSpacing.touchTarget)
+          : EdgeInsets.only(left: onCamera == null ? AppSpacing.w12 : AppSpacing.touchTarget, right: AppSpacing.touchTarget),
+      child: field,
+    );
+    // The padding lands at once and only the box's height moves, so one animation carries the whole change.
     final Widget content = Stack(
       children: <Widget>[
-        AnimatedPadding(
-          duration: duration,
-          curve: AppMotion.enter,
-          padding: listening
-              ? EdgeInsets.fromLTRB(AppSpacing.w8, AppSpacing.h4, AppSpacing.w8, AppSpacing.touchTarget)
-              : EdgeInsets.only(left: onCamera == null ? AppSpacing.w12 : AppSpacing.touchTarget, right: AppSpacing.touchTarget),
-          // An AnimatedSize that takes no time fails in layout, so Reduce Motion goes without one.
-          child: AppMotion.reduced(context) ? field : AnimatedSize(duration: duration, curve: AppMotion.enter, alignment: Alignment.bottomCenter, child: field),
-        ),
+        // An AnimatedSize that takes no time fails in layout, so Reduce Motion goes without one.
+        AppMotion.reduced(context) ? padded : AnimatedSize(duration: duration, curve: Curves.easeInOut, alignment: Alignment.topCenter, child: padded),
         Positioned(
           left: 0,
           right: 0,

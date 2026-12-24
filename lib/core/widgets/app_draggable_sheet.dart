@@ -78,21 +78,28 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> with SingleTicker
     super.dispose();
   }
 
-  void _begin() {
+  /// False while the keyboard is up: the drag puts it away first, so the sheet is measured at its own height.
+  bool _begin() {
     _settle.stop();
-    if (_rest != null) return;
+    if (_rest != null) return true;
+    if (View.of(context).viewInsets.bottom > 0) {
+      FocusManager.instance.primaryFocus?.unfocus();
+
+      return false;
+    }
     final double rest = context.size!.height;
     final double top = MediaQueryData.fromView(View.of(context)).viewPadding.top;
 
     _rest = rest;
-    // With the keyboard up the sheet may be at the top already; it still takes a real drag.
+    // A sheet already near the top still takes a real drag.
     _travel = math.max(MediaQuery.sizeOf(context).height - top - rest, AppSpacing.h56);
     FocusManager.instance.primaryFocus?.unfocus();
+
+    return true;
   }
 
   void drag(double up) {
-    if (_expanded) return;
-    _begin();
+    if (_expanded || !_begin()) return;
     if (_moved == 0 && _scroll.hasClients) scrolled ??= _scroll.position.pixels;
     final double next = _moved + up;
 

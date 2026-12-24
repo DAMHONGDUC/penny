@@ -299,6 +299,33 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('with the keyboard up a drag puts it away first, then moves the sheet with no jump', (WidgetTester tester) async {
+    final TestApp app = await openSheet(tester);
+    final Rect rest = tester.getRect(surface);
+
+    addTearDown(tester.view.resetViewInsets);
+    await tester.showKeyboard(inSheet(find.byType(EditableText)).at(1));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
+    await TestApp.settle(tester);
+    final Rect typing = tester.getRect(surface);
+    final TestGesture finger = await grab(tester);
+
+    await finger.moveBy(const Offset(0, -30));
+    await tester.pump();
+    expect(tester.getRect(surface), typing);
+    expect(tester.testTextInput.isVisible, isFalse);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pump();
+    expect(tester.getRect(surface), rest);
+    await finger.moveBy(const Offset(0, -60));
+    await tester.pump();
+    expect(tester.getRect(surface).top, moreOrLessEquals(rest.top - 60, epsilon: 1));
+    await finger.up();
+    await TestApp.settle(tester);
+    expect(tester.getRect(surface), rest);
+    await app.close(tester);
+  });
+
   testWidgets('with Reduce Motion the drag still works and nothing moves by itself', (WidgetTester tester) async {
     reduceMotion(tester);
     final TestApp app = await openSheet(tester);

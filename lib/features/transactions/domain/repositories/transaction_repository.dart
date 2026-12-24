@@ -1,3 +1,4 @@
+import '../entities/transaction_place.dart';
 import '../entities/transaction_record.dart';
 
 abstract interface class TransactionRepository {
@@ -28,6 +29,9 @@ abstract interface class TransactionRepository {
 
   /// Rewrites every field the user can edit; status, bill photo and fixed bill stay as they are.
   Future<void> update(String id, TransactionDraft draft);
+
+  /// Sets where it was made only while it has no place, so one the user typed is never replaced.
+  Future<void> fillPlace(String id, TransactionPlace place);
 
   /// A pending QR payment the user said they made.
   Future<void> confirm(String id);

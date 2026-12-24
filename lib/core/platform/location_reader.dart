@@ -13,8 +13,8 @@ abstract final class LocationReader {
   /// Longer than the platforms' own limits, so a lost answer never leaves the caller waiting.
   static const Duration _timeout = Duration(seconds: 30);
 
-  /// [language] is the language the place is named in.
-  static Future<LocationFix> current({required String language}) async {
+  /// [language] is the language the place is named in. [automatic]: nobody asked, so no position is no error to report.
+  static Future<LocationFix> current({required String language, bool automatic = false}) async {
     try {
       final Map<String, Object?>? found = await _channel.invokeMapMethod<String, Object?>('current', language).timeout(_timeout);
       final String? name = found?['name'] as String?;
@@ -24,6 +24,10 @@ abstract final class LocationReader {
 
       return fix;
     } catch (error, stackTrace) {
+      if (automatic) {
+        AppLogger.special(LogFlow.transactions, 'place/read', 'no current place for a new transaction', <String, Object?>{'error': error.runtimeType.toString()});
+        rethrow;
+      }
       AppLogger.error(LogFlow.transactions, 'place/read', 'could not read the current place', error, stackTrace);
       rethrow;
     }

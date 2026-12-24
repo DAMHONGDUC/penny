@@ -145,6 +145,20 @@ final class LocalTransactionRepository implements TransactionRepository {
       );
 
   @override
+  Future<void> fillPlace(String id, TransactionPlace place) => _update(
+        id,
+        'fillPlace',
+        'place of the transaction noted',
+        LedgerTransactionsCompanion(
+          placeName: Value<String?>(place.name),
+          latitude: Value<double?>(place.latitude),
+          longitude: Value<double?>(place.longitude),
+          updatedAt: Value<DateTime>(DateTime.now()),
+        ),
+        where: ($LedgerTransactionsTable t) => t.placeName.isNull(),
+      );
+
+  @override
   Future<void> confirm(String id) => _update(
         id,
         'confirm',
@@ -176,9 +190,9 @@ final class LocalTransactionRepository implements TransactionRepository {
     }
   }
 
-  Future<void> _update(String id, String action, String message, LedgerTransactionsCompanion changes) async {
+  Future<void> _update(String id, String action, String message, LedgerTransactionsCompanion changes, {Expression<bool> Function($LedgerTransactionsTable t)? where}) async {
     try {
-      final int updated = await (_db.update(_db.ledgerTransactions)..where(($LedgerTransactionsTable t) => t.id.equals(id))).write(changes);
+      final int updated = await (_db.update(_db.ledgerTransactions)..where(($LedgerTransactionsTable t) => where == null ? t.id.equals(id) : t.id.equals(id) & where(t))).write(changes);
 
       AppLogger.info(LogFlow.transactions, 'transaction/$action', message, <String, Object?>{'id': id, 'updated': updated});
     } catch (error, stackTrace) {

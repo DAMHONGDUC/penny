@@ -36,10 +36,11 @@ import '../../wallets/providers.dart';
 import '../data/quick_note_reader.dart';
 import '../domain/note_card.dart';
 import '../providers.dart';
+import 'note_edit_sheet.dart';
 import 'note_review_card.dart';
 import 'voice_wave.dart';
 
-/// Quick note: a sentence becomes cards to check, and each is saved only by its own Save. Nothing here is stored.
+/// Quick note: a sentence becomes cards to check, a single one opening its sheet at once. Only a Save stores anything.
 class QuickNoteScreen extends ConsumerStatefulWidget {
   const QuickNoteScreen({super.key});
 
@@ -67,6 +68,9 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   final ValueNotifier<double> _level = ValueNotifier<double>(0);
   bool _listening = false;
 
+  /// The source a card is saved on unless it has its own; set by each build.
+  String _walletId = '';
+
   /// What was in the box before the microphone opened; the X puts it back.
   String _beforeVoice = '';
 
@@ -90,7 +94,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider));
+    final String walletId = _walletId = WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider));
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -121,8 +125,8 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
                         return _ExchangeView(
                           key: ObjectKey(exchange),
                           exchange: exchange,
-                          walletName: wallets.where((Wallet w) => w.id == walletId).firstOrNull?.name,
-                          onSave: (NoteDraft draft) => _save(draft, walletId),
+                          walletName: (NoteDraft draft) => wallets.where((Wallet w) => w.id == (draft.walletId ?? walletId)).firstOrNull?.name,
+                          onSave: _save,
                           onEdit: _edit,
                           onOpen: _open,
                         );
@@ -233,6 +237,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
               if (card.entry.amount case final int amount) NoteDraft(card, amount),
           ];
         });
+        if (exchange.cards case <NoteDraft>[final NoteDraft only] when _free) unawaited(_edit(only));
       }
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.quickNote, 'note/read', 'could not read the sentence', error, stackTrace, <String, Object?>{'length': text.length});
@@ -244,32 +249,37 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     }
   }
 
-  Future<void> _save(NoteDraft draft, String walletId) async {
-    final Category? category = draft.card.category;
+  /// Nothing else has begun while the sentence was read, so its sheet interrupts nobody.
+  bool get _free => !_listening && _input.text.isEmpty && (ModalRoute.of(context)?.isCurrent ?? false);
+
+  Future<void> _save(NoteDraft draft) async {
+    final Category? category = draft.category;
 
     if (draft.saving || draft.saved != null) return;
-    // A month with no category at all: the add screen says what is missing.
+    // A month with no category at all: the sheet says what is missing.
     if (category == null) return _edit(draft);
     setState(() => draft.saving = true);
     try {
+      final String language = AppLocalizations.of(context).localeName;
       final String id = await ref
           .read(transactionRepositoryProvider)
           .add(
             TransactionDraft(
-              kind: draft.card.entry.kind,
+              kind: category.kind,
               amount: draft.amount,
               categoryId: category.id,
               categoryName: category.name,
               categoryIcon: category.iconKey,
               categoryRole: category.role,
               categoryTone: category.tone,
-              walletId: walletId,
+              walletId: draft.walletId ?? _walletId,
               note: '',
-              title: draft.card.entry.title,
+              title: draft.title.trim(),
               occurredAt: draft.card.entry.at,
             ),
           );
 
+      unawaited(ref.read(placeTaggerProvider).tag(id, draft.card.entry.at, language: language));
       unawaited(AppMotion.success());
       await _refresh(draft, id);
     } catch (error) {
@@ -280,14 +290,29 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     }
   }
 
-  /// The add screen, filled in; saving there comes back here, so the other cards are not lost.
+  /// The sheet with the basics; its changes stay on the card even when it is closed without saving.
   Future<void> _edit(NoteDraft draft) async {
-    final NoteCard card = draft.card;
+    final NoteEditAction? action = await NoteEditSheet.show(context, draft: draft, defaultWalletId: _walletId);
+
+    if (!mounted) return;
+    setState(() {});
+    switch (action) {
+      case NoteEditAction.save:
+        await _save(draft);
+      case NoteEditAction.more:
+        await _more(draft);
+      case null:
+        return;
+    }
+  }
+
+  /// The add screen, filled in; saving there comes back here, so the other cards are not lost.
+  Future<void> _more(NoteDraft draft) async {
 
     _focus.unfocus();
     final String? id = await context.push<String>(
       AppRoutes.add,
-      extra: AddPrefill(amount: draft.amount, title: card.entry.title, kind: card.entry.kind, category: card.category, at: card.entry.at, returns: true),
+      extra: AddPrefill(amount: draft.amount, title: draft.title, kind: draft.kind, category: draft.category, at: draft.card.entry.at, returns: true),
     );
 
     if (id != null) await _refresh(draft, id);
@@ -353,7 +378,7 @@ class _ExchangeView extends StatelessWidget {
   const _ExchangeView({super.key, required this.exchange, required this.walletName, required this.onSave, required this.onEdit, required this.onOpen});
 
   final _Exchange exchange;
-  final String? walletName;
+  final String? Function(NoteDraft draft) walletName;
   final ValueChanged<NoteDraft> onSave;
   final ValueChanged<NoteDraft> onEdit;
   final ValueChanged<NoteDraft> onOpen;
@@ -393,7 +418,7 @@ class _ExchangeView extends StatelessWidget {
             NoteReviewCard(
               key: ObjectKey(draft),
               draft: draft,
-              walletName: walletName,
+              walletName: walletName(draft),
               onSave: () => onSave(draft),
               onEdit: () => onEdit(draft),
               onOpen: () => onOpen(draft),

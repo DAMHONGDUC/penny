@@ -17,7 +17,7 @@ import '../../../categories/domain/enums/category_enums.dart';
 /// Card 1 of a transaction: its title and the description under it, both typed right on the card.
 /// [onChanged] follows every keystroke; [onCommit] runs when focus leaves a field, where the detail screen saves.
 class TransactionTextCard extends StatefulWidget {
-  const TransactionTextCard({super.key, required this.title, required this.note, required this.onChanged, this.onCommit, this.showEditIcon = true, this.suggested = false});
+  const TransactionTextCard({super.key, required this.title, required this.note, required this.onChanged, this.onCommit, this.showEditIcon = true, this.showNote = true, this.suggested = false});
 
   final String title;
   final String note;
@@ -26,6 +26,9 @@ class TransactionTextCard extends StatefulWidget {
 
   /// The pencils on a saved transaction; a new one being created has nothing to edit yet, so it leaves them out.
   final bool showEditIcon;
+
+  /// Off, the card holds the title alone, as on the quick note's sheet.
+  final bool showNote;
 
   /// The app filled it in and the user has not changed it: the title says so.
   final bool suggested;
@@ -75,7 +78,7 @@ class _TransactionTextCardState extends State<TransactionTextCard> {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     return AppCardSection(
-      title: l10n.transactionTextHeader,
+      title: widget.showNote ? l10n.transactionTextHeader : l10n.transactionTitleHint,
       info: widget.suggested ? const _SuggestedTag() : null,
       child: Column(
         children: <Widget>[
@@ -91,29 +94,31 @@ class _TransactionTextCardState extends State<TransactionTextCard> {
               capitalize: true,
               maxLines: 2,
               minLines: 1,
-              textInputAction: TextInputAction.next,
+              textInputAction: widget.showNote ? TextInputAction.next : TextInputAction.done,
               style: AppTypography.title(palette),
               onChanged: (String _) => widget.onChanged(_title.text, _note.text),
-              onSubmitted: (String _) => _noteFocus.requestFocus(),
+              onSubmitted: (String _) => widget.showNote ? _noteFocus.requestFocus() : _titleFocus.unfocus(),
             ),
           ),
-          const AppDivider(),
-          _EditableLine(
-            showEditIcon: widget.showEditIcon,
-            focusNode: _noteFocus,
-            controller: _note,
-            child: AppTextField(
-              controller: _note,
+          if (widget.showNote) ...<Widget>[
+            const AppDivider(),
+            _EditableLine(
+              showEditIcon: widget.showEditIcon,
               focusNode: _noteFocus,
-              plain: true,
-              hint: l10n.transactionDescHint,
-              capitalize: true,
-              minLines: 1,
-              maxLines: 4,
-              keyboardType: TextInputType.multiline,
-              onChanged: (String _) => widget.onChanged(_title.text, _note.text),
+              controller: _note,
+              child: AppTextField(
+                controller: _note,
+                focusNode: _noteFocus,
+                plain: true,
+                hint: l10n.transactionDescHint,
+                capitalize: true,
+                minLines: 1,
+                maxLines: 4,
+                keyboardType: TextInputType.multiline,
+                onChanged: (String _) => widget.onChanged(_title.text, _note.text),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

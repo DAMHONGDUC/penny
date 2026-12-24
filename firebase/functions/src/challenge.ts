@@ -1,4 +1,4 @@
-/** A challenge lives this long; the app signs it straight after Face ID. */
+/** A challenge lives this long; the app signs it straight away. */
 export const challengeTtlMs = 60_000;
 
 export interface Challenge {

@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // PLAN.md §2.1 and §3. Every path under users/{uid} except devices needs the custom-token claims
-// that verifySignature issues after a Face ID unlock: deviceId, and unlockedAt (seconds) within 30 days.
+// that verifySignature issues once the device key signed its nonce: deviceId, and unlockedAt (seconds) within 30 days.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn(uid) {

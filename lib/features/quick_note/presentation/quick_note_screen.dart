@@ -62,7 +62,6 @@ class _Exchange {
 class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
-  final GlobalKey _field = GlobalKey();
   final List<_Exchange> _exchanges = <_Exchange>[];
   late final VoiceInput? _voice = ref.read(voiceInputProvider);
   final ValueNotifier<double> _level = ValueNotifier<double>(0);
@@ -134,7 +133,6 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
                     ),
             ),
             _InputBar(
-              fieldKey: _field,
               controller: _input,
               focusNode: _focus,
               onSend: () => _send(_input.text),
@@ -292,7 +290,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
 
   /// The sheet with the basics; its changes stay on the card even when it is closed without saving.
   Future<void> _edit(NoteDraft draft) async {
-    final NoteEditAction? action = await NoteEditSheet.show(context, draft: draft, defaultWalletId: _walletId);
+    final NoteEditAction? action = await NoteEditSheet.show(context, draft: draft, defaultWalletId: _walletId, onExpand: () => unawaited(_more(draft, expanded: true)));
 
     if (!mounted) return;
     setState(() {});
@@ -307,12 +305,21 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   }
 
   /// The add screen, filled in; saving there comes back here, so the other cards are not lost.
-  Future<void> _more(NoteDraft draft) async {
-
+  /// [expanded]: the sheet was dragged into it.
+  Future<void> _more(NoteDraft draft, {bool expanded = false}) async {
     _focus.unfocus();
     final String? id = await context.push<String>(
-      AppRoutes.add,
-      extra: AddPrefill(amount: draft.amount, title: draft.title, kind: draft.kind, category: draft.category, at: draft.card.entry.at, returns: true),
+      expanded ? '${AppRoutes.add}?${AppRoutes.expandedParam}=true' : AppRoutes.add,
+      extra: AddPrefill(
+        amount: draft.amount,
+        title: draft.title,
+        kind: draft.kind,
+        category: draft.category,
+        categoryHold: draft.categoryPicked ? PrefillCategory.picked : PrefillCategory.shown,
+        walletId: draft.walletId ?? _walletId,
+        at: draft.card.entry.at,
+        returns: true,
+      ),
     );
 
     if (id != null) await _refresh(draft, id);
@@ -415,13 +422,18 @@ class _ExchangeView extends StatelessWidget {
         else
           for (final (int index, NoteDraft draft) in cards.indexed) ...<Widget>[
             if (index > 0) SizedBox(height: AppSpacing.h12),
-            NoteReviewCard(
-              key: ObjectKey(draft),
-              draft: draft,
-              walletName: walletName(draft),
-              onSave: () => onSave(draft),
-              onEdit: () => onEdit(draft),
-              onOpen: () => onOpen(draft),
+            // Penny's reply sits on its own side, short of the full width.
+            FractionallySizedBox(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: NoteReviewCard.widthShare,
+              child: NoteReviewCard(
+                key: ObjectKey(draft),
+                draft: draft,
+                walletName: walletName(draft),
+                onSave: () => onSave(draft),
+                onEdit: () => onEdit(draft),
+                onOpen: () => onOpen(draft),
+              ),
             ),
           ],
       ],
@@ -431,9 +443,8 @@ class _ExchangeView extends StatelessWidget {
 
 /// One box right above the keyboard: the camera, the sentence and Send share its fill and its focus ring.
 class _InputBar extends StatelessWidget {
-  const _InputBar({required this.fieldKey, required this.controller, required this.focusNode, required this.onSend, required this.onSpeak, required this.onDiscard, required this.listening, required this.level, required this.onCamera});
+  const _InputBar({required this.controller, required this.focusNode, required this.onSend, required this.onSpeak, required this.onDiscard, required this.listening, required this.level, required this.onCamera});
 
-  final GlobalKey fieldKey;
   final TextEditingController controller;
   final FocusNode focusNode;
   final VoidCallback onSend;
@@ -455,66 +466,82 @@ class _InputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-
-    // Keyed: the field moves between the two layouts without losing its text or asking for the keyboard again.
+    final Duration duration = AppMotion.of(context, AppMotion.base);
+    final Widget input = AppTextField(
+      controller: controller,
+      focusNode: focusNode,
+      plain: true,
+      autofocus: true,
+      hint: listening ? l10n.quickNoteListening : l10n.quickNoteHint,
+      minLines: 1,
+      maxLines: 4,
+      keyboardType: TextInputType.text,
+      textInputAction: TextInputAction.send,
+      inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(QuickNoteScreen.maxLength)],
+      onSubmitted: (String _) => onSend(),
+    );
     final Widget field = ConstrainedBox(
-      key: fieldKey,
       constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
       child: Align(
         heightFactor: 1,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4, vertical: AppSpacing.h8),
-          child: AppTextField(
-            controller: controller,
-            focusNode: focusNode,
-            plain: true,
-            autofocus: true,
-            hint: listening ? l10n.quickNoteListening : l10n.quickNoteHint,
-            minLines: 1,
-            maxLines: 4,
-            keyboardType: TextInputType.text,
-            textInputAction: TextInputAction.send,
-            inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(QuickNoteScreen.maxLength)],
-            onSubmitted: (String _) => onSend(),
-          ),
+          child: input,
         ),
       ),
     );
-    final Widget content = Column(
-      mainAxisSize: MainAxisSize.min,
+    // The field never changes parent: it slides up and widens as the buttons take a line of their own under it.
+    final Widget content = Stack(
       children: <Widget>[
-        // While it listens the words have the top to themselves, and the voice moves under them.
-        if (listening) Padding(padding: EdgeInsets.fromLTRB(AppSpacing.w8, AppSpacing.h4, AppSpacing.w8, 0), child: field),
-        Row(
-          // The buttons stay on the last line while the sentence grows.
-          crossAxisAlignment: listening ? CrossAxisAlignment.center : CrossAxisAlignment.end,
-          children: <Widget>[
-            if (listening)
-              _BarButton(icon: AppIcons.close, label: l10n.quickNoteCancelSpeaking, color: palette.muted, onTap: onDiscard)
-            else if (onCamera case final VoidCallback open)
-              _BarButton(icon: AppIcons.camera, label: l10n.homeQuickBill, color: palette.muted, onTap: open)
-            else
-              SizedBox(width: AppSpacing.w12),
-            Expanded(
-              child: listening
-                  ? Padding(
-                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
-                      child: VoiceWave(level: level),
-                    )
-                  : field,
-            ),
-            // One place at the end: the microphone while the box is empty, Send once there is something to send.
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: (BuildContext _, TextEditingValue value, Widget? _) {
-                return switch (onSpeak) {
-                  final VoidCallback stop when listening => _BarButton(icon: AppIcons.stop, label: l10n.quickNoteStopSpeaking, color: palette.primary, onTap: stop),
-                  final VoidCallback speak when value.text.trim().isEmpty => _BarButton(icon: AppIcons.mic, label: l10n.quickNoteSpeak, color: palette.primary, onTap: speak),
-                  _ => _BarButton(icon: AppIcons.send, label: l10n.quickNoteSend, color: palette.primary, onTap: onSend),
-                };
-              },
-            ),
-          ],
+        AnimatedPadding(
+          duration: duration,
+          curve: AppMotion.enter,
+          padding: listening
+              ? EdgeInsets.fromLTRB(AppSpacing.w8, AppSpacing.h4, AppSpacing.w8, AppSpacing.touchTarget)
+              : EdgeInsets.only(left: onCamera == null ? AppSpacing.w12 : AppSpacing.touchTarget, right: AppSpacing.touchTarget),
+          // An AnimatedSize that takes no time fails in layout, so Reduce Motion goes without one.
+          child: AppMotion.reduced(context) ? field : AnimatedSize(duration: duration, curve: AppMotion.enter, alignment: Alignment.bottomCenter, child: field),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Row(
+            children: <Widget>[
+              _Swap(
+                child: listening
+                    ? _BarButton(key: const ValueKey<IconData>(AppIcons.close), icon: AppIcons.close, label: l10n.quickNoteCancelSpeaking, color: palette.muted, onTap: onDiscard)
+                    : switch (onCamera) {
+                        final VoidCallback open => _BarButton(key: const ValueKey<IconData>(AppIcons.camera), icon: AppIcons.camera, label: l10n.homeQuickBill, color: palette.muted, onTap: open),
+                        null => const SizedBox.shrink(),
+                      },
+              ),
+              Expanded(
+                child: _Swap(
+                  child: listening
+                      ? Padding(
+                          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
+                          child: VoiceWave(level: level),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+              // One place at the end: the microphone while the box is empty, Send once there is something to send.
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (BuildContext _, TextEditingValue value, Widget? _) {
+                  final (IconData icon, String label, VoidCallback onTap) = switch (onSpeak) {
+                    final VoidCallback stop when listening => (AppIcons.stop, l10n.quickNoteStopSpeaking, stop),
+                    final VoidCallback speak when value.text.trim().isEmpty => (AppIcons.mic, l10n.quickNoteSpeak, speak),
+                    _ => (AppIcons.send, l10n.quickNoteSend, onSend),
+                  };
+
+                  // Fades only as voice starts or stops: while typing, Send is there at once.
+                  return _Swap(child: _BarButton(key: ValueKey<bool>(listening), icon: icon, label: label, color: palette.primary, onTap: onTap));
+                },
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -524,26 +551,38 @@ class _InputBar extends StatelessWidget {
       child: ListenableBuilder(
         listenable: focusNode,
         builder: (BuildContext _, Widget? row) {
-          return Container(
+          return AnimatedContainer(
+            duration: duration,
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
             decoration: BoxDecoration(
               color: palette.chip,
               borderRadius: BorderRadius.circular(AppSpacing.r24),
-              border: Border.all(color: focusNode.hasFocus || listening ? palette.primary : palette.chip),
+              border: Border.all(color: focusNode.hasFocus || listening ? palette.primary : palette.dash, width: AppSpacing.stroke),
             ),
             child: row,
           );
         },
-        // An AnimatedSize that takes no time fails in layout, so Reduce Motion goes without one.
-        child: AppMotion.reduced(context) ? content : AnimatedSize(duration: AppMotion.base, curve: AppMotion.enter, alignment: Alignment.bottomCenter, child: content),
+        child: content,
       ),
     );
   }
 }
 
+/// Fades one piece of the box into the next.
+class _Swap extends StatelessWidget {
+  const _Swap({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(duration: AppMotion.of(context, AppMotion.base), child: child);
+  }
+}
+
 /// A bare icon inside the input box: no circle of its own, so the box reads as one.
 class _BarButton extends StatelessWidget {
-  const _BarButton({required this.icon, required this.label, required this.color, required this.onTap});
+  const _BarButton({super.key, required this.icon, required this.label, required this.color, required this.onTap});
 
   final IconData icon;
   final String label;

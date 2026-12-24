@@ -8,8 +8,8 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_amount_input.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_draggable_sheet.dart';
 import '../../../core/widgets/app_form_errors.dart';
-import '../../../core/widgets/app_presenters.dart';
 import '../../../core/widgets/app_primitives.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/domain/entities/category.dart';
@@ -31,8 +31,9 @@ class NoteEditSheet extends ConsumerStatefulWidget {
   final NoteDraft draft;
   final String defaultWalletId;
 
-  static Future<NoteEditAction?> show(BuildContext context, {required NoteDraft draft, required String defaultWalletId}) =>
-      AppSheet(child: NoteEditSheet(draft: draft, defaultWalletId: defaultWalletId)).show<NoteEditAction>(context);
+  /// [onExpand] runs when the sheet is dragged to the top; it opens the add screen, and the sheet then leaves.
+  static Future<NoteEditAction?> show(BuildContext context, {required NoteDraft draft, required String defaultWalletId, required VoidCallback onExpand}) =>
+      AppDraggableSheet(onExpand: onExpand, child: NoteEditSheet(draft: draft, defaultWalletId: defaultWalletId)).show<NoteEditAction>(context);
 
   @override
   ConsumerState<NoteEditSheet> createState() => _NoteEditSheetState();
@@ -54,57 +55,73 @@ class _NoteEditSheetState extends ConsumerState<NoteEditSheet> {
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
     final Category? category = _draft.category;
 
+    // Dragged taller than its content, the sheet keeps the buttons at its foot.
     return Column(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.quickNoteCheckTitle, style: AppTypography.title(context.palette)),
-        SizedBox(height: AppSpacing.h16),
         Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                AppFormErrors.anchor(_amountAnchor),
-                TransactionAmountCard(
-                  title: l10n.detailAmount,
-                  amount: _amount,
-                  amountKind: AmountKind.of(income: _draft.kind == CategoryKind.income),
-                  showEditIcon: false,
-                  onChanged: (int amount) => setState(() {
-                    _amount = amount;
-                    if (amount > 0) _draft.amount = amount;
-                  }),
-                ),
-                if (_showErrors && _amount == 0) ...<Widget>[SizedBox(height: AppSpacing.h4), Center(child: AppErrorLine(text: l10n.addAmountMissing))],
-                SizedBox(height: AppSpacing.h12),
-                TransactionTextCard(
-                  title: _draft.title,
-                  note: '',
-                  showNote: false,
-                  showEditIcon: false,
-                  onChanged: (String title, String _) => setState(() => _draft.title = title),
-                ),
-                SizedBox(height: AppSpacing.h12),
-                AppFormErrors.anchor(_categoryAnchor),
-                CategoryPickerCard(
-                  kind: _draft.kind,
-                  at: _draft.card.entry.at,
-                  selectedId: category?.id,
-                  onSelected: (Category picked) => setState(() => _draft.category = picked),
-                ),
-                if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
-                SizedBox(height: AppSpacing.h12),
-                AppCard(
-                  child: WalletPicker(
-                    label: l10n.addWallet,
-                    wallets: wallets,
-                    selectedId: _draft.walletId ?? widget.defaultWalletId,
-                    onChanged: (String id) => setState(() => _draft.walletId = id),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(l10n.quickNoteCheckTitle, style: AppTypography.title(context.palette)),
+              SizedBox(height: AppSpacing.h16),
+              Flexible(
+                child: SingleChildScrollView(
+                  primary: true,
+                  physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      AppFormErrors.anchor(_amountAnchor),
+                      TransactionAmountCard(
+                        title: l10n.detailAmount,
+                        amount: _amount,
+                        amountKind: AmountKind.of(income: _draft.kind == CategoryKind.income),
+                        showEditIcon: false,
+                        onChanged: (int amount) => setState(() {
+                          _amount = amount;
+                          if (amount > 0) _draft.amount = amount;
+                        }),
+                      ),
+                      if (_showErrors && _amount == 0) ...<Widget>[SizedBox(height: AppSpacing.h4), Center(child: AppErrorLine(text: l10n.addAmountMissing))],
+                      SizedBox(height: AppSpacing.h12),
+                      TransactionTextCard(
+                        title: _draft.title,
+                        note: '',
+                        showNote: false,
+                        showEditIcon: false,
+                        onChanged: (String title, String _) => setState(() => _draft.title = title),
+                      ),
+                      SizedBox(height: AppSpacing.h12),
+                      AppFormErrors.anchor(_categoryAnchor),
+                      CategoryPickerCard(
+                        kind: _draft.kind,
+                        at: _draft.card.entry.at,
+                        selectedId: category?.id,
+                        onSelected: (Category picked) => setState(() {
+                          _draft
+                            ..category = picked
+                            ..categoryPicked = true;
+                        }),
+                      ),
+                      if (_showErrors && category == null) ...<Widget>[SizedBox(height: AppSpacing.h8), AppErrorLine(text: l10n.addCategoryMissing)],
+                      SizedBox(height: AppSpacing.h12),
+                      AppCard(
+                        child: WalletPicker(
+                          label: l10n.addWallet,
+                          wallets: wallets,
+                          selectedId: _draft.walletId ?? widget.defaultWalletId,
+                          onChanged: (String id) => setState(() => _draft.walletId = id),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         AppBottomActions(

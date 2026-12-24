@@ -130,6 +130,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       _amount = prefill.amount ?? 0;
       _title = prefill.title;
       _note = prefill.note;
+      _walletId = prefill.walletId;
+      if (prefill.categoryHold == PrefillCategory.picked) _category = prefill.category;
     }
     if (amount != null || title.isNotEmpty) {
       AppLogger.special(LogFlow.transactions, 'transaction/openAddFromLink', 'add screen opened from a link', <String, Object?>{'amount': amount, 'hasTitle': title.isNotEmpty});
@@ -174,7 +176,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
 
     if (!_stillAbout(title, month, kind)) return;
     final CategoryAdvisor advisor = ref.read(categoryAdvisorProvider);
-    final Category? hint = advisor.onPhone(title, history: _history, categories: categories, at: _date, amount: _amount) ?? _given(categories);
+    final Category? given = _given(categories);
+
+    // "Unknown" as given stays as it was: it is the catch-all, not a suggestion.
+    if (given != null && widget.prefill?.categoryHold == PrefillCategory.shown) return _show(_isCatchAll(given) ? null : given, categories);
+    final Category? hint = advisor.onPhone(title, history: _history, categories: categories, at: _date, amount: _amount) ?? (given == null || _isCatchAll(given) ? null : given);
 
     _show(hint, categories);
     if (hint != null || !advisor.canAsk(title)) return;
@@ -199,8 +205,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   Category? _given(List<Category> categories) {
     final AddPrefill? prefill = widget.prefill;
 
-    return prefill == null || prefill.title != _title ? null : categories.where((Category c) => c.id == prefill.category?.id && !DefaultCategories.catchAllIds.contains(c.id)).firstOrNull;
+    return prefill == null || prefill.title != _title ? null : categories.where((Category c) => c.id == prefill.category?.id).firstOrNull;
   }
+
+  bool _isCatchAll(Category category) => DefaultCategories.catchAllIds.contains(category.id);
 
   void _show(Category? hint, List<Category> categories) {
     final Category? unknown = categories.where((Category c) => c.id == DefaultCategories.catchAllOf(_kind)).firstOrNull;

@@ -237,8 +237,10 @@ class _SheetScrollPosition extends ScrollPositionWithSingleContext {
   @override
   void goBallistic(double velocity) {
     // Also called when the sizes change; only the end of a drag releases the sheet.
-    if (activity is! DragScrollActivity || !sheet.moved) return super.goBallistic(velocity);
+    if (activity is! DragScrollActivity) return super.goBallistic(velocity);
+    final bool moved = sheet.moved;
+
     sheet.release(-velocity);
-    super.goBallistic(0);
+    super.goBallistic(moved ? 0 : velocity);
   }
 }

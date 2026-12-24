@@ -461,7 +461,6 @@ class _InputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
-
     final Duration duration = AppMotion.of(context, AppMotion.base);
     final Widget input = AppTextField(
       controller: controller,

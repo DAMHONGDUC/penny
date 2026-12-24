@@ -422,13 +422,18 @@ class _ExchangeView extends StatelessWidget {
         else
           for (final (int index, NoteDraft draft) in cards.indexed) ...<Widget>[
             if (index > 0) SizedBox(height: AppSpacing.h12),
-            NoteReviewCard(
-              key: ObjectKey(draft),
-              draft: draft,
-              walletName: walletName(draft),
-              onSave: () => onSave(draft),
-              onEdit: () => onEdit(draft),
-              onOpen: () => onOpen(draft),
+            // Penny's reply sits on its own side, short of the full width.
+            FractionallySizedBox(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: NoteReviewCard.widthShare,
+              child: NoteReviewCard(
+                key: ObjectKey(draft),
+                draft: draft,
+                walletName: walletName(draft),
+                onSave: () => onSave(draft),
+                onEdit: () => onEdit(draft),
+                onOpen: () => onOpen(draft),
+              ),
             ),
           ],
       ],

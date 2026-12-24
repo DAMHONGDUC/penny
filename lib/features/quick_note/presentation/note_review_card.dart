@@ -41,6 +41,9 @@ class NoteDraft {
 class NoteReviewCard extends StatelessWidget {
   const NoteReviewCard({super.key, required this.draft, required this.walletName, required this.onSave, required this.onEdit, required this.onOpen});
 
+  /// How much of the chat's width a card takes.
+  static const double widthShare = 0.85;
+
   final NoteDraft draft;
 
   /// The source it will be saved on.
@@ -75,7 +78,18 @@ class NoteReviewCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(child: Text(title.isEmpty ? category : title, style: AppTypography.bodyStrong(palette))),
+                // The mark follows the title, and drops under a long one.
+                Expanded(
+                  child: Wrap(
+                    spacing: AppSpacing.w8,
+                    runSpacing: AppSpacing.h4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text(title.isEmpty ? category : title, style: AppTypography.bodyStrong(palette)),
+                      if (card.byGemini) AppTagPill(label: l10n.quickNoteAiTag, icon: AppIcons.quickNote),
+                    ],
+                  ),
+                ),
                 SizedBox(width: AppSpacing.w12),
                 Text(
                   '${MoneyUtils.signed(amount, isIncome: income)} ${l10n.currencySuffix}',
@@ -93,28 +107,29 @@ class NoteReviewCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: AppSpacing.h8),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: card.byGemini ? AppTagPill(label: l10n.quickNoteAiTag, icon: AppIcons.quickNote) : null,
-                  ),
-                ),
-                if (saved == null) ...<Widget>[
-                  AppButton(label: l10n.commonEdit, size: AppButtonSize.small, variant: AppButtonVariant.secondary, onPressed: onEdit),
+            if (saved == null)
+              Row(
+                children: <Widget>[
+                  Expanded(child: AppButton(label: l10n.commonEdit, size: AppButtonSize.small, variant: AppButtonVariant.secondary, onPressed: onEdit)),
                   SizedBox(width: AppSpacing.actionGap),
-                  AppButton(label: l10n.commonSave, size: AppButtonSize.small, onPressed: draft.saving ? null : onSave),
-                ] else ...<Widget>[
-                  AppStatusPill(label: l10n.quickNoteSaved, kind: AppStatusKind.success),
-                  SizedBox(width: AppSpacing.w8),
+                  Expanded(child: AppButton(label: l10n.commonSave, size: AppButtonSize.small, onPressed: draft.saving ? null : onSave)),
+                ],
+              )
+            else
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AppStatusPill(label: l10n.quickNoteSaved, kind: AppStatusKind.success),
+                    ),
+                  ),
                   TextButton(
                     onPressed: onOpen,
                     child: Text(l10n.quickNoteOpen, style: AppTypography.captionStrong(palette).copyWith(color: palette.primary)),
                   ),
                 ],
-              ],
-            ),
+              ),
           ],
         ),
       ),

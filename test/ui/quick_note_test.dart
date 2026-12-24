@@ -13,13 +13,19 @@ import 'package:penny/core/widgets/app_primitives.dart';
 import 'package:penny/features/ai/domain/ai_gateway.dart';
 import 'package:penny/features/ai/providers.dart';
 import 'package:penny/features/bill_scan/providers.dart';
+import 'package:penny/core/utils/month_utils.dart';
+import 'package:penny/features/categories/domain/entities/category.dart';
 import 'package:penny/features/categories/domain/enums/category_enums.dart';
+import 'package:penny/features/categories/providers.dart';
 import 'package:penny/features/qr/presentation/scan_screen.dart';
+import 'package:penny/features/quick_note/presentation/note_edit_sheet.dart';
 import 'package:penny/features/quick_note/presentation/note_review_card.dart';
 import 'package:penny/features/quick_note/presentation/quick_note_screen.dart';
 import 'package:penny/features/transactions/domain/entities/add_prefill.dart';
 import 'package:penny/features/transactions/domain/entities/transaction_record.dart';
 import 'package:penny/features/transactions/presentation/add_transaction_screen.dart';
+import 'package:penny/features/transactions/presentation/widgets/category_picker_card.dart';
+import 'package:penny/features/transactions/presentation/widgets/wallet_picker.dart';
 import 'package:penny/features/transactions/providers.dart';
 
 import '../helpers/fake_ai.dart';
@@ -73,14 +79,53 @@ void main() {
     await app.open(tester, AppRoutes.quickNote);
     await write(tester, 'cà phê 45k');
 
-    expect(find.text('−45.000 đ'), findsOneWidget);
+    // One transaction: its sheet is open already.
+    expect(find.byType(NoteEditSheet), findsOneWidget);
     expect(await saved(tester, app), isEmpty);
-    await tester.tap(find.text('Lưu'));
+    await tester.tap(find.text('Lưu').last);
     await TestApp.settle(tester);
+    expect(find.byType(NoteEditSheet), findsNothing);
+    expect(find.text('−45.000 đ'), findsOneWidget);
     expect(find.text('Đã lưu'), findsOneWidget);
     final TransactionRecord record = (await saved(tester, app)).single;
 
     expect((record.title, record.amount, record.categoryId), ('Cà phê', 45000, 'coffee'));
+    await app.close(tester);
+  });
+
+  testWidgets('the sheet changes the title, category and source, and the changes outlive closing it', (WidgetTester tester) async {
+    final TestApp app = await TestApp.pump(tester);
+    final Finder sheet = find.byType(NoteEditSheet);
+    Finder inSheet(Finder finder) => find.descendant(of: sheet, matching: finder);
+    await app.open(tester, AppRoutes.quickNote);
+    await write(tester, 'phở 45k');
+
+    await tester.enterText(inSheet(find.byType(EditableText)).at(1), 'Phở Thìn');
+    tester.widget<CategoryPickerCard>(inSheet(find.byType(CategoryPickerCard))).onSelected(
+      (await tester.runAsync(() => app.container(tester).read(monthCategoriesProvider((MonthUtils.currentKey(), CategoryKind.expense)).future)))!.firstWhere((Category c) => c.id == 'coffee'),
+    );
+    final WalletPicker wallets = tester.widget<WalletPicker>(inSheet(find.byType(WalletPicker)));
+    final String other = wallets.wallets.firstWhere((Wallet w) => w.id != wallets.selectedId).id;
+
+    wallets.onChanged(other);
+    await TestApp.settle(tester);
+    await tester.tap(find.byTooltip('Đóng').last);
+    await TestApp.settle(tester);
+    expect(sheet, findsNothing);
+    expect(find.text('Phở Thìn'), findsOneWidget);
+    expect(await saved(tester, app), isEmpty);
+    await tester.tap(find.text('Sửa'));
+    await TestApp.settle(tester);
+    await tester.enterText(inSheet(find.byType(EditableText)).first, '');
+    await tester.tap(find.text('Lưu').last);
+    await TestApp.settle(tester);
+    expect(sheet, findsOneWidget);
+    await tester.enterText(inSheet(find.byType(EditableText)).first, '50000');
+    await tester.tap(find.text('Lưu').last);
+    await TestApp.settle(tester);
+    final TransactionRecord record = (await saved(tester, app)).single;
+
+    expect((record.title, record.amount, record.categoryId, record.walletId), ('Phở Thìn', 50000, 'coffee', other));
     await app.close(tester);
   });
 
@@ -95,11 +140,14 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('Edit opens the add screen filled in, and saving there comes back to the chat', (WidgetTester tester) async {
+  testWidgets('several give cards with no sheet; More details opens the add screen, and saving there comes back to the chat', (WidgetTester tester) async {
     final TestApp app = await TestApp.pump(tester);
     await app.open(tester, AppRoutes.quickNote);
     await write(tester, 'cà phê 45k, grab 60k');
+    expect(find.byType(NoteEditSheet), findsNothing);
     await tester.tap(find.text('Sửa').first);
+    await TestApp.settle(tester);
+    await tester.tap(find.text('Thêm chi tiết'));
     await TestApp.settle(tester);
 
     expect(find.byType(AddTransactionScreen), findsOneWidget);
@@ -122,6 +170,8 @@ void main() {
       );
       await app.open(tester, AppRoutes.quickNote);
       await write(tester, 'cà phê 45k');
+      await tester.tap(find.byTooltip('Đóng').last);
+      await TestApp.settle(tester);
       await write(tester, 'aaaa');
       expect(ai.calls, 0);
       await write(tester, 'coffee fifty thousand');

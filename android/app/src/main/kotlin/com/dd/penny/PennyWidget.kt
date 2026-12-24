@@ -73,17 +73,27 @@ class PennySnapshot(private val json: JSONObject) {
     }
 }
 
-/** Penny on the home screen in three sizes: the month and today; plus Scan, Add and the week; plus what is due and the latest rows. */
-class PennyWidget : AppWidgetProvider() {
+/**
+ * Penny on the home screen: the month and today; plus Scan, Add and the week; plus what is due and the latest rows.
+ * One row high it is a strip with what is left.
+ */
+open class PennyWidget : AppWidgetProvider() {
     companion object {
         const val HOME = "penny://app/"
         private const val SCAN = "penny://app/scan"
         private const val ADD = "penny://app/add"
 
+        // The least size each layout needs, in dp; below SMALL_HEIGHT or MEDIUM_HEIGHT the widget is a strip.
+        private const val WIDE = 250
+        private const val SMALL_HEIGHT = 150
+        private const val MEDIUM_HEIGHT = 130
+        private const val LARGE_HEIGHT = 280
+
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, PennyWidget::class.java))
-            ids.forEach { update(context, manager, it) }
+            listOf(PennyWidget::class.java, PennySmallWidget::class.java).forEach { widget ->
+                manager.getAppWidgetIds(ComponentName(context, widget)).forEach { update(context, manager, it) }
+            }
         }
 
         private fun update(context: Context, manager: AppWidgetManager, id: Int) {
@@ -91,9 +101,11 @@ class PennyWidget : AppWidgetProvider() {
             val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 RemoteViews(
                     mapOf(
-                        SizeF(110f, 110f) to small(context, snapshot),
-                        SizeF(250f, 110f) to medium(context, snapshot),
-                        SizeF(250f, 280f) to large(context, snapshot),
+                        SizeF(110f, 40f) to strip(context, snapshot, actions = false),
+                        SizeF(WIDE.toFloat(), 40f) to strip(context, snapshot, actions = true),
+                        SizeF(110f, SMALL_HEIGHT.toFloat()) to small(context, snapshot),
+                        SizeF(WIDE.toFloat(), MEDIUM_HEIGHT.toFloat()) to medium(context, snapshot),
+                        SizeF(WIDE.toFloat(), LARGE_HEIGHT.toFloat()) to large(context, snapshot),
                     ),
                 )
             } else {
@@ -101,15 +113,23 @@ class PennyWidget : AppWidgetProvider() {
                 val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
                 val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
                 when {
-                    width >= 250 && height >= 280 -> large(context, snapshot)
-                    width >= 250 -> medium(context, snapshot)
-                    else -> small(context, snapshot)
+                    width >= WIDE && height >= LARGE_HEIGHT -> large(context, snapshot)
+                    width >= WIDE && height >= MEDIUM_HEIGHT -> medium(context, snapshot)
+                    width < WIDE && height >= SMALL_HEIGHT -> small(context, snapshot)
+                    else -> strip(context, snapshot, actions = width >= WIDE)
                 }
             }
             manager.updateAppWidget(id, views)
         }
 
         // Sizes
+
+        private fun strip(context: Context, s: PennySnapshot, actions: Boolean) = RemoteViews(context.packageName, R.layout.penny_widget_strip).apply {
+            left(context, s)
+            setViewVisibility(R.id.actions, if (actions) View.VISIBLE else View.GONE)
+            actions(context, s)
+            setOnClickPendingIntent(R.id.root, link(context, HOME, 0))
+        }
 
         private fun small(context: Context, s: PennySnapshot) = RemoteViews(context.packageName, R.layout.penny_widget_small).apply {
             month(context, s)
@@ -145,10 +165,14 @@ class PennyWidget : AppWidgetProvider() {
 
         // Blocks
 
-        private fun RemoteViews.month(context: Context, s: PennySnapshot) {
+        private fun RemoteViews.left(context: Context, s: PennySnapshot) {
             setTextViewText(R.id.left_title, s.text("leftTitle"))
             setTextViewText(R.id.left, s.text("left", "—"))
             setTextColor(R.id.left, context.getColor(if (s.flag("leftOver")) R.color.penny_danger else R.color.penny_ink))
+        }
+
+        private fun RemoteViews.month(context: Context, s: PennySnapshot) {
+            left(context, s)
             setTextViewText(R.id.per_day, s.text("perDay"))
             setViewVisibility(R.id.per_day, if (s.text("perDay").isEmpty()) View.GONE else View.VISIBLE)
         }
@@ -260,6 +284,9 @@ class PennyWidget : AppWidgetProvider() {
         update(context, manager, id)
     }
 }
+
+/** The same widget, offered at 2x2 in the picker: some launchers cannot resize one. */
+class PennySmallWidget : PennyWidget()
 
 /** The ring, the today bar and the week bars, drawn as bitmaps: RemoteViews cannot size or tint views freely. */
 private object PennyDraw {

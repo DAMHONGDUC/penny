@@ -10,6 +10,7 @@ import '../../categories/domain/savings_kinds.dart';
 import '../../savings/domain/savings_goal.dart';
 import '../../../core/bootstrap/core_providers.dart';
 import '../../../core/constants/app_env.dart';
+import '../../../core/platform/app_sound.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
@@ -196,6 +197,18 @@ class SettingsScreen extends ConsumerWidget {
                   ],
                   selected: language,
                   onChanged: (AppLanguage value) => ref.read(languageProvider.notifier).select(value),
+                ),
+                const AppDivider(),
+                AppOptionRow<NoticeSoundSet>(
+                  label: l10n.settingsNoticeSound,
+                  options: <AppOption<NoticeSoundSet>>[
+                    AppOption<NoticeSoundSet>(NoticeSoundSet.air, l10n.noticeSoundAir),
+                    AppOption<NoticeSoundSet>(NoticeSoundSet.drop, l10n.noticeSoundDrop),
+                    AppOption<NoticeSoundSet>(NoticeSoundSet.chime, l10n.noticeSoundChime),
+                    AppOption<NoticeSoundSet>(NoticeSoundSet.off, l10n.noticeSoundOff),
+                  ],
+                  selected: ref.watch(noticeSoundProvider),
+                  onChanged: (NoticeSoundSet set) => ref.read(noticeSoundProvider.notifier).select(set),
                 ),
               ],
             ),

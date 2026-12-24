@@ -2617,6 +2617,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickNoteTitle => 'Quick note';
 
   @override
+  String get quickNoteClear => 'Clear history';
+
+  @override
+  String get quickNoteClearBody =>
+      'Every message in this chat is removed. Saved transactions stay.';
+
+  @override
   String get quickNoteInfo =>
       'Write a sentence such as “coffee 45k” or “grab 60k yesterday, lunch 50k”. Penny reads the amount, day and category, then opens them for you to change the title, category and source.\n\nA transaction is recorded only when you tap Save. What you write is not kept once this screen closes.\n\nTap the microphone to speak instead of typing. The phone recognises speech itself when it can; if not, the sound goes to Apple or Google. Penny keeps no sound.\n\nA sentence the phone cannot read alone may go to Google\'s Gemini; turn that off in Settings → Data.';
 

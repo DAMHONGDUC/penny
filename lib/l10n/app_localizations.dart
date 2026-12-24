@@ -4883,6 +4883,18 @@ abstract class AppLocalizations {
   /// **'Ghi nhanh'**
   String get quickNoteTitle;
 
+  /// Quick note: removes the chat history, button and dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá lịch sử'**
+  String get quickNoteClear;
+
+  /// Quick note: confirmation before the chat history is removed
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi tin nhắn trong đoạn chat này sẽ bị xoá. Giao dịch đã lưu vẫn giữ nguyên.'**
+  String get quickNoteClearBody;
+
   /// Quick note: explanation behind the info button
   ///
   /// In vi, this message translates to:

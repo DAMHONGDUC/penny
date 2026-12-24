@@ -798,6 +798,14 @@
   "signInLocalBody": "Signing out deletes nothing here.",
   "signInOptional": "Penny works the same without signing in.",
   "quickNoteTitle": "Quick note",
+  "quickNoteClear": "Clear history",
+  "@quickNoteClear": {
+    "description": "Quick note: removes the chat history, button and dialog title"
+  },
+  "quickNoteClearBody": "Every message in this chat is removed. Saved transactions stay.",
+  "@quickNoteClearBody": {
+    "description": "Quick note: confirmation before the chat history is removed"
+  },
   "quickNoteInfo": "Write a sentence such as “coffee 45k” or “grab 60k yesterday, lunch 50k”. Penny reads the amount, day and category, then opens them for you to change the title, category and source.\n\nA transaction is recorded only when you tap Save. What you write is not kept once this screen closes.\n\nTap the microphone to speak instead of typing. The phone recognises speech itself when it can; if not, the sound goes to Apple or Google. Penny keeps no sound.\n\nA sentence the phone cannot read alone may go to Google's Gemini; turn that off in Settings → Data.",
   "quickNoteHint": "Coffee 45k",
   "quickNoteEmptyTitle": "Write a sentence, Penny fills it in",

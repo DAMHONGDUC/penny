@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:system_design/system_design.dart';
 
@@ -18,7 +19,7 @@ extension AppNoticePresenter on AppNotice {
   /// The one way to show a notice: with its sound, and an error is reported before the user sees it.
   void show(BuildContext context) {
     if (kind == AppNoticeKind.error) AppLogger.errorNotice();
-    sound.play();
+    sound.play(ProviderScope.containerOf(context, listen: false).read(noticeSoundProvider));
     SDNoticePresenter(this).show(context);
   }
 

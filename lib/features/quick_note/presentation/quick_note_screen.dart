@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,6 +37,7 @@ import '../data/quick_note_reader.dart';
 import '../domain/note_card.dart';
 import '../providers.dart';
 import 'note_review_card.dart';
+import 'voice_wave.dart';
 
 /// Quick note: a sentence becomes cards to check, and each is saved only by its own Save. Nothing here is stored.
 class QuickNoteScreen extends ConsumerStatefulWidget {
@@ -59,9 +61,14 @@ class _Exchange {
 class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
+  final GlobalKey _field = GlobalKey();
   final List<_Exchange> _exchanges = <_Exchange>[];
   late final VoiceInput? _voice = ref.read(voiceInputProvider);
+  final ValueNotifier<double> _level = ValueNotifier<double>(0);
   bool _listening = false;
+
+  /// What was in the box before the microphone opened; the X puts it back.
+  String _beforeVoice = '';
 
   @override
   void initState() {
@@ -74,6 +81,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     if (_listening) unawaited(_voice?.cancel());
     _focus.dispose();
     _input.dispose();
+    _level.dispose();
     super.dispose();
   }
 
@@ -122,11 +130,14 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
                     ),
             ),
             _InputBar(
+              fieldKey: _field,
               controller: _input,
               focusNode: _focus,
               onSend: () => _send(_input.text),
               onSpeak: _voice == null ? null : _speak,
+              onDiscard: _discardVoice,
               listening: _listening,
+              level: _level,
               onCamera: ref.watch(billModeProvider) ? () => context.push('${AppRoutes.scan}?${AppRoutes.modeParam}=${AppRoutes.receiptMode}') : null,
             ),
           ],
@@ -140,6 +151,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     final VoiceInput? voice = _voice;
 
     if (voice == null) return;
+    unawaited(AppMotion.success());
     if (_listening) return voice.stop();
     final String locale = Localizations.localeOf(context).languageCode == 'en' ? 'en-US' : 'vi-VN';
 
@@ -147,9 +159,11 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     if (!await PermissionGuard.ensure(context, ref, AppPermission.voice) || !mounted || _listening) return;
     final String before = _input.text.trim();
 
+    _level.value = 0;
+    _beforeVoice = _input.text;
     setState(() => _listening = true);
     try {
-      final String heard = await voice.listen(locale: locale, onPartial: (String text) => _hear(before, text));
+      final String heard = await voice.listen(locale: locale, onPartial: (String text) => _hear(before, text), onLevel: _louder);
 
       if (!mounted || !_listening) return;
       _hear(before, heard);
@@ -162,6 +176,10 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     }
   }
 
+  void _louder(double level) {
+    if (mounted && _listening) _level.value = level;
+  }
+
   void _hear(String before, String heard) {
     if (!mounted || !_listening || heard.trim().isEmpty) return;
     final String text = <String>[if (before.isNotEmpty) before, heard.trim()].join(' ').characters.take(QuickNoteScreen.maxLength).toString();
@@ -172,6 +190,14 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   /// A tap into the box, or a sentence sent another way, ends listening; the words so far stay.
   void _typeInstead() {
     if (_focus.hasFocus) _endVoice();
+  }
+
+  /// The X: ends listening and drops what was heard.
+  void _discardVoice() {
+    if (!_listening) return;
+    unawaited(AppMotion.success());
+    _endVoice();
+    _input.value = TextEditingValue(text: _beforeVoice, selection: TextSelection.collapsed(offset: _beforeVoice.length));
   }
 
   void _endVoice() {
@@ -380,15 +406,22 @@ class _ExchangeView extends StatelessWidget {
 
 /// One box right above the keyboard: the camera, the sentence and Send share its fill and its focus ring.
 class _InputBar extends StatelessWidget {
-  const _InputBar({required this.controller, required this.focusNode, required this.onSend, required this.onSpeak, required this.listening, required this.onCamera});
+  const _InputBar({required this.fieldKey, required this.controller, required this.focusNode, required this.onSend, required this.onSpeak, required this.onDiscard, required this.listening, required this.level, required this.onCamera});
 
+  final GlobalKey fieldKey;
   final TextEditingController controller;
   final FocusNode focusNode;
   final VoidCallback onSend;
 
   /// Starts listening, or stops it; null where the phone cannot listen.
   final VoidCallback? onSpeak;
+
+  /// Stops listening and forgets what was said.
+  final VoidCallback onDiscard;
   final bool listening;
+
+  /// How loud the voice is, 0 to 1.
+  final ValueListenable<double> level;
 
   /// Null where bills cannot be read.
   final VoidCallback? onCamera;
@@ -397,6 +430,69 @@ class _InputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
+
+    // Keyed: the field moves between the two layouts without losing its text or asking for the keyboard again.
+    final Widget field = ConstrainedBox(
+      key: fieldKey,
+      constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
+      child: Align(
+        heightFactor: 1,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4, vertical: AppSpacing.h8),
+          child: AppTextField(
+            controller: controller,
+            focusNode: focusNode,
+            plain: true,
+            autofocus: true,
+            hint: listening ? l10n.quickNoteListening : l10n.quickNoteHint,
+            minLines: 1,
+            maxLines: 4,
+            keyboardType: TextInputType.text,
+            textInputAction: TextInputAction.send,
+            inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(QuickNoteScreen.maxLength)],
+            onSubmitted: (String _) => onSend(),
+          ),
+        ),
+      ),
+    );
+    final Widget content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        // While it listens the words have the top to themselves, and the voice moves under them.
+        if (listening) Padding(padding: EdgeInsets.fromLTRB(AppSpacing.w8, AppSpacing.h4, AppSpacing.w8, 0), child: field),
+        Row(
+          // The buttons stay on the last line while the sentence grows.
+          crossAxisAlignment: listening ? CrossAxisAlignment.center : CrossAxisAlignment.end,
+          children: <Widget>[
+            if (listening)
+              _BarButton(icon: AppIcons.close, label: l10n.quickNoteCancelSpeaking, color: palette.muted, onTap: onDiscard)
+            else if (onCamera case final VoidCallback open)
+              _BarButton(icon: AppIcons.camera, label: l10n.homeQuickBill, color: palette.muted, onTap: open)
+            else
+              SizedBox(width: AppSpacing.w12),
+            Expanded(
+              child: listening
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4),
+                      child: VoiceWave(level: level),
+                    )
+                  : field,
+            ),
+            // One place at the end: the microphone while the box is empty, Send once there is something to send.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (BuildContext _, TextEditingValue value, Widget? _) {
+                return switch (onSpeak) {
+                  final VoidCallback stop when listening => _BarButton(icon: AppIcons.stop, label: l10n.quickNoteStopSpeaking, color: palette.primary, onTap: stop),
+                  final VoidCallback speak when value.text.trim().isEmpty => _BarButton(icon: AppIcons.mic, label: l10n.quickNoteSpeak, color: palette.primary, onTap: speak),
+                  _ => _BarButton(icon: AppIcons.send, label: l10n.quickNoteSend, color: palette.primary, onTap: onSend),
+                };
+              },
+            ),
+          ],
+        ),
+      ],
+    );
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h8),
@@ -413,48 +509,8 @@ class _InputBar extends StatelessWidget {
             child: row,
           );
         },
-        child: Row(
-          // The buttons stay on the last line while the sentence grows.
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            if (onCamera case final VoidCallback open) _BarButton(icon: AppIcons.camera, label: l10n.homeQuickBill, color: palette.muted, onTap: open) else SizedBox(width: AppSpacing.w12),
-            Expanded(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: AppSpacing.touchTarget),
-                child: Align(
-                  heightFactor: 1,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.w4, vertical: AppSpacing.h8),
-                    child: AppTextField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      plain: true,
-                      autofocus: true,
-                      hint: listening ? l10n.quickNoteListening : l10n.quickNoteHint,
-                      minLines: 1,
-                      maxLines: 4,
-                      keyboardType: TextInputType.text,
-                      textInputAction: TextInputAction.send,
-                      inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(QuickNoteScreen.maxLength)],
-                      onSubmitted: (String _) => onSend(),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // One place at the end: the microphone while the box is empty, Send once there is something to send.
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: (BuildContext _, TextEditingValue value, Widget? _) {
-                return switch (onSpeak) {
-                  final VoidCallback stop when listening => _BarButton(icon: AppIcons.stop, label: l10n.quickNoteStopSpeaking, color: palette.primary, onTap: stop),
-                  final VoidCallback speak when value.text.trim().isEmpty => _BarButton(icon: AppIcons.mic, label: l10n.quickNoteSpeak, color: palette.primary, onTap: speak),
-                  _ => _BarButton(icon: AppIcons.send, label: l10n.quickNoteSend, color: palette.primary, onTap: onSend),
-                };
-              },
-            ),
-          ],
-        ),
+        // An AnimatedSize that takes no time fails in layout, so Reduce Motion goes without one.
+        child: AppMotion.reduced(context) ? content : AnimatedSize(duration: AppMotion.base, curve: AppMotion.enter, alignment: Alignment.bottomCenter, child: content),
       ),
     );
   }
@@ -476,9 +532,10 @@ class _BarButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: InkResponse(
+      // No ripple in the box; the microphone and the X answer with a tick instead.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        radius: AppSpacing.touchTarget / 2,
         child: SizedBox.square(
           dimension: AppSpacing.touchTarget,
           child: Center(child: AppIcon(icon, color: color)),

@@ -8,8 +8,8 @@ import '../logging/app_logger.dart';
 /// Speech to text, behind a contract so widget tests run without a microphone.
 abstract interface class VoiceInput {
   /// Listens until the user stops or falls silent, and answers with the whole text: empty when nothing was said.
-  /// [onPartial] gets the text so far. Throws when the phone cannot listen.
-  Future<String> listen({required String locale, required ValueChanged<String> onPartial});
+  /// [onPartial] gets the text so far, [onLevel] how loud it is, 0 to 1. Throws when the phone cannot listen.
+  Future<String> listen({required String locale, required ValueChanged<String> onPartial, required ValueChanged<double> onLevel});
 
   /// No more sound; [listen] then answers with the last words in it.
   Future<void> stop();
@@ -21,14 +21,19 @@ abstract interface class VoiceInput {
 /// Null where there is nothing to listen with, so no button is shown.
 final Provider<VoiceInput?> voiceInputProvider = Provider<VoiceInput?>((Ref ref) => Platform.isIOS || Platform.isAndroid ? ChannelVoiceInput() : null);
 
-/// The phone's own recogniser through `penny/voice`: Apple's Speech, or Android's voice dialog. What was said is never logged.
+/// The phone's own recogniser through `penny/voice`: Apple's Speech, or Android's SpeechRecognizer. What was said is never logged.
 final class ChannelVoiceInput implements VoiceInput {
   static const MethodChannel _channel = MethodChannel('penny/voice');
 
   @override
-  Future<String> listen({required String locale, required ValueChanged<String> onPartial}) async {
+  Future<String> listen({required String locale, required ValueChanged<String> onPartial, required ValueChanged<double> onLevel}) async {
     _channel.setMethodCallHandler((MethodCall call) async {
-      if (call.method == 'partial') onPartial(call.arguments as String);
+      switch (call.method) {
+        case 'partial':
+          onPartial(call.arguments as String);
+        case 'level':
+          onLevel((call.arguments as num).toDouble());
+      }
     });
     try {
       final String text = await _channel.invokeMethod<String>('listen', locale) ?? '';

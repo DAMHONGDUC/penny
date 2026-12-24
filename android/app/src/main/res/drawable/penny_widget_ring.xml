@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The month's ring in the picker's small preview; the widget itself draws its own. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="30dp" android:height="30dp" android:viewportWidth="30" android:viewportHeight="30">
+    <path android:pathData="M15,2.5 A12.5,12.5 0 1,1 14.99,2.5 Z" android:strokeColor="@color/penny_soft" android:strokeWidth="5" />
+    <path android:pathData="M15,2.5 A12.5,12.5 0 0,1 15,27.5" android:strokeColor="@color/penny_primary" android:strokeWidth="5" android:strokeLineCap="round" />
+</vector>

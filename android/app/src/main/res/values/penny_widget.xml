@@ -11,6 +11,7 @@
     <color name="penny_income">#FF12805C</color>
     <color name="penny_fixed">#FFA35A06</color>
     <string name="penny_widget_description">Left this month, today\'s budget, the last 7 days and what is due.</string>
+    <string name="penny_widget_small_description">Left this month and today\'s budget.</string>
     <!-- The widget picker's sample: what a month could look like. -->
     <string name="penny_widget_preview_left_title">Left this month</string>
     <string name="penny_widget_preview_left" translatable="false">4.972.000 đ</string>

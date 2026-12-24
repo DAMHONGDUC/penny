@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="penny_widget_description">Còn lại tháng này, ngân sách hôm nay, 7 ngày qua và các khoản sắp đến hạn.</string>
+    <string name="penny_widget_small_description">Còn lại tháng này và ngân sách hôm nay.</string>
     <string name="penny_widget_preview_left_title">Còn lại tháng này</string>
     <string name="penny_widget_preview_caption">Còn 17 ngày · 292.470/ngày</string>
     <string name="penny_widget_preview_today_title">Hôm nay</string>

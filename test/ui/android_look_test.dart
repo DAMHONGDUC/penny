@@ -52,11 +52,13 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('sign-in offers Apple and Google, as on the iPhone', (WidgetTester tester) async {
+  testWidgets('sign-in offers Google only: Apple is for the iPhone', (WidgetTester tester) async {
     final TestApp app = await pump(tester);
 
     await app.open(tester, AppRoutes.signIn);
-    expect(find.byType(AppSocialButton), findsNWidgets(2));
+    expect(find.byType(AppSocialButton), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.textContaining('Apple'), findsNothing);
     await app.close(tester);
   });
 

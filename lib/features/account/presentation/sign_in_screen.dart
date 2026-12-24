@@ -6,6 +6,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_style.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_actions.dart';
 import '../../../core/widgets/app_button.dart';
@@ -19,7 +20,7 @@ import '../../sync/providers.dart';
 import '../domain/account_gateway.dart';
 import '../providers.dart';
 
-/// Sign in with Apple or Google, opened from Settings: what an account adds, then the two buttons. Optional, never a gate.
+/// Sign in with Apple (iPhone only) or Google, opened from Settings: what an account adds, then the buttons. Optional, never a gate.
 /// Signs in and runs the first sync, then goes back; a sign-in that failed or was cancelled stays here.
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -66,17 +67,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
             AppBottomActions(
               above: <Widget>[
-                AppSocialButton(
-                  provider: AppSocialProvider.apple,
-                  label: l10n.storageSignInApple,
-                  variant: AppButtonVariant.primary,
-                  onPressed: () => _signIn(AccountProvider.apple),
-                ),
+                if (!context.android)
+                  AppSocialButton(
+                    provider: AppSocialProvider.apple,
+                    label: l10n.storageSignInApple,
+                    variant: AppButtonVariant.primary,
+                    onPressed: () => _signIn(AccountProvider.apple),
+                  ),
               ],
               actions: <Widget>[
                 AppSocialButton(
                   provider: AppSocialProvider.google,
                   label: l10n.storageSignInGoogle,
+                  variant: context.android ? AppButtonVariant.primary : AppButtonVariant.secondary,
                   onPressed: () => _signIn(AccountProvider.google),
                 ),
               ],

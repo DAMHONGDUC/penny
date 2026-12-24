@@ -5,7 +5,7 @@ enum SyncStatus {
   idle,
   running,
 
-  /// The unlock claims ran out; the next sync needs Face ID, so only "Sync now" does it.
+  /// The unlock claims ran out while the app lock is on: the next sync needs Face ID, so only "Sync now" does it.
   needsUnlock,
   failed,
 }
@@ -16,9 +16,6 @@ enum SyncOutcome {
   cancelled,
   offline,
   needsSignIn,
-
-  /// The phone has no fingerprint or strong face to lock the device key with.
-  needsBiometrics,
   failed,
 }
 

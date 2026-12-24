@@ -4796,7 +4796,7 @@ abstract class AppLocalizations {
   /// Permission guide sheet
   ///
   /// In vi, this message translates to:
-  /// **'Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
+  /// **'Penny cần vị trí để tự ghi nơi bạn chi tiêu khi bạn tạo giao dịch. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.'**
   String get permissionLocationWhy;
 
   /// Sign-in screen: over the whole screen while it signs in and syncs the first time
@@ -4856,7 +4856,7 @@ abstract class AppLocalizations {
   /// Quick note: explanation behind the info button
   ///
   /// In vi, this message translates to:
-  /// **'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục để bạn xem lại.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.'**
+  /// **'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục, rồi mở ra để bạn sửa tiêu đề, danh mục và nguồn tiền.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.'**
   String get quickNoteInfo;
 
   /// Quick note: placeholder of the input
@@ -4906,6 +4906,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nói'**
   String get quickNoteSpeak;
+
+  /// Quick note: the X beside the sound wave, for screen readers
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ, bỏ phần vừa nói'**
+  String get quickNoteCancelSpeaking;
 
   /// Quick note: button that ends listening
   ///
@@ -4960,6 +4966,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã lưu'**
   String get quickNoteSaved;
+
+  /// Quick note: title of the sheet to check and edit what was read
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra giao dịch'**
+  String get quickNoteCheckTitle;
+
+  /// Button in that sheet: opens the full add screen
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chi tiết'**
+  String get quickNoteMore;
 
   /// Quick note: opens the saved transaction
   ///
@@ -5027,17 +5045,23 @@ abstract class AppLocalizations {
   /// **'Chọn Cho phép, rồi quay lại Penny'**
   String get permissionStepTurnOnAndroid;
 
-  /// Sign-in notice on Android: the sync key needs a fingerprint or face
-  ///
-  /// In vi, this message translates to:
-  /// **'Máy chưa có vân tay hoặc khuôn mặt. Thêm trong Cài đặt của máy, rồi đăng nhập lại.'**
-  String get syncNeedsBiometrics;
-
   /// Account card on Android: the unlock ran out
   ///
   /// In vi, this message translates to:
   /// **'Cần xác nhận vân tay để đồng bộ tiếp'**
   String get syncNeedsUnlockAndroid;
+
+  /// Permission guide sheet on Android; the name used in its Settings
+  ///
+  /// In vi, this message translates to:
+  /// **'Micrô'**
+  String get permissionVoiceAndroid;
+
+  /// Permission guide sheet on Android
+  ///
+  /// In vi, this message translates to:
+  /// **'Penny cần quyền này để đổi câu bạn đọc thành chữ ở Ghi nhanh. Bạn đã tắt quyền, nên chỉ bật lại được trong Cài đặt.'**
+  String get permissionVoiceWhyAndroid;
 }
 
 class _AppLocalizationsDelegate

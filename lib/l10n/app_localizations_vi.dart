@@ -2560,7 +2560,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get permissionLocationWhy =>
-      'Penny cần vị trí để ghi nơi bạn chi tiêu khi bạn bấm Dùng vị trí hiện tại. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
+      'Penny cần vị trí để tự ghi nơi bạn chi tiêu khi bạn tạo giao dịch. Bạn đã tắt quyền này, nên chỉ bật lại được trong Cài đặt.';
 
   @override
   String get signInRunning => 'Đang đăng nhập…';
@@ -2593,7 +2593,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quickNoteInfo =>
-      'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục để bạn xem lại.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.';
+      'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục, rồi mở ra để bạn sửa tiêu đề, danh mục và nguồn tiền.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.';
 
   @override
   String get quickNoteHint => 'Cà phê 45k';
@@ -2618,6 +2618,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quickNoteSpeak => 'Nói';
+
+  @override
+  String get quickNoteCancelSpeaking => 'Huỷ, bỏ phần vừa nói';
 
   @override
   String get quickNoteStopSpeaking => 'Dừng nghe';
@@ -2647,6 +2650,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get quickNoteSaved => 'Đã lưu';
+
+  @override
+  String get quickNoteCheckTitle => 'Kiểm tra giao dịch';
+
+  @override
+  String get quickNoteMore => 'Thêm chi tiết';
 
   @override
   String get quickNoteOpen => 'Xem';
@@ -2687,9 +2696,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get permissionStepTurnOnAndroid => 'Chọn Cho phép, rồi quay lại Penny';
 
   @override
-  String get syncNeedsBiometrics =>
-      'Máy chưa có vân tay hoặc khuôn mặt. Thêm trong Cài đặt của máy, rồi đăng nhập lại.';
+  String get syncNeedsUnlockAndroid => 'Cần xác nhận vân tay để đồng bộ tiếp';
 
   @override
-  String get syncNeedsUnlockAndroid => 'Cần xác nhận vân tay để đồng bộ tiếp';
+  String get permissionVoiceAndroid => 'Micrô';
+
+  @override
+  String get permissionVoiceWhyAndroid =>
+      'Penny cần quyền này để đổi câu bạn đọc thành chữ ở Ghi nhanh. Bạn đã tắt quyền, nên chỉ bật lại được trong Cài đặt.';
 }

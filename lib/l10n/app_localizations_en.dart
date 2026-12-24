@@ -2570,7 +2570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionLocationWhy =>
-      'Penny needs your location to record where you spent when you tap Use current location. You turned this off, so only Settings can turn it back on.';
+      'Penny needs your location to note where you spent when you add a transaction. You turned this off, so only Settings can turn it back on.';
 
   @override
   String get signInRunning => 'Signing in…';
@@ -2603,7 +2603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickNoteInfo =>
-      'Write a sentence such as “coffee 45k” or “grab 60k yesterday, lunch 50k”. Penny reads the amount, day and category for you to check.\n\nA transaction is recorded only when you tap Save. What you write is not kept once this screen closes.\n\nTap the microphone to speak instead of typing. The phone recognises speech itself when it can; if not, the sound goes to Apple or Google. Penny keeps no sound.\n\nA sentence the phone cannot read alone may go to Google\'s Gemini; turn that off in Settings → Data.';
+      'Write a sentence such as “coffee 45k” or “grab 60k yesterday, lunch 50k”. Penny reads the amount, day and category, then opens them for you to change the title, category and source.\n\nA transaction is recorded only when you tap Save. What you write is not kept once this screen closes.\n\nTap the microphone to speak instead of typing. The phone recognises speech itself when it can; if not, the sound goes to Apple or Google. Penny keeps no sound.\n\nA sentence the phone cannot read alone may go to Google\'s Gemini; turn that off in Settings → Data.';
 
   @override
   String get quickNoteHint => 'Coffee 45k';
@@ -2628,6 +2628,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickNoteSpeak => 'Speak';
+
+  @override
+  String get quickNoteCancelSpeaking => 'Cancel, drop what was said';
 
   @override
   String get quickNoteStopSpeaking => 'Stop listening';
@@ -2657,6 +2660,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickNoteSaved => 'Saved';
+
+  @override
+  String get quickNoteCheckTitle => 'Check the transaction';
+
+  @override
+  String get quickNoteMore => 'More details';
 
   @override
   String get quickNoteOpen => 'View';
@@ -2698,10 +2707,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose Allow, then come back to Penny';
 
   @override
-  String get syncNeedsBiometrics =>
-      'This phone has no fingerprint or face set up. Add one in its Settings, then sign in again.';
-
-  @override
   String get syncNeedsUnlockAndroid =>
       'Confirm with your fingerprint to keep syncing';
+
+  @override
+  String get permissionVoiceAndroid => 'Microphone';
+
+  @override
+  String get permissionVoiceWhyAndroid =>
+      'Penny needs it to turn what you say into text in Quick note. You turned it off, so only Settings can turn it back on.';
 }

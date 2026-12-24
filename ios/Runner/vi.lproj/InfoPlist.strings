@@ -1,7 +1,7 @@
 /* What iOS shows when Penny asks for a permission. Every language has the same keys as Info.plist. */
 "NSCameraUsageDescription" = "Penny dùng camera để quét mã QR thanh toán và chụp ảnh hoá đơn.";
 "NSFaceIDUsageDescription" = "Penny dùng Face ID để mở khoá sổ chi tiêu của bạn.";
-"NSLocationWhenInUseUsageDescription" = "Penny dùng vị trí để ghi nơi bạn chi tiêu khi bạn chọn Dùng vị trí hiện tại.";
+"NSLocationWhenInUseUsageDescription" = "Penny dùng vị trí để tự ghi nơi bạn chi tiêu khi bạn tạo giao dịch.";
 "NSMicrophoneUsageDescription" = "Penny dùng micrô để nghe câu bạn đọc khi bạn bấm nút nói ở Ghi nhanh.";
 "NSPhotoLibraryAddUsageDescription" = "Penny lưu ảnh mã QR vào Ảnh khi bạn chọn Lưu ảnh QR.";
 "NSPhotoLibraryUsageDescription" = "Penny đọc ảnh bạn chọn để lấy mã QR, và khi bạn bật album Penny thì lưu ảnh hoá đơn vào album đó.";

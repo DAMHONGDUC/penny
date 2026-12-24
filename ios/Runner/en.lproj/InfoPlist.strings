@@ -1,7 +1,7 @@
 /* What iOS shows when Penny asks for a permission. Every language has the same keys as Info.plist. */
 "NSCameraUsageDescription" = "Penny uses the camera to scan payment QR codes and photograph bills.";
 "NSFaceIDUsageDescription" = "Penny uses Face ID to unlock your spending book.";
-"NSLocationWhenInUseUsageDescription" = "Penny uses your location to note where you spent, when you choose Use current location.";
+"NSLocationWhenInUseUsageDescription" = "Penny uses your location to note where you spent when you add a transaction.";
 "NSMicrophoneUsageDescription" = "Penny uses the microphone to hear what you say when you tap the voice button in Quick note.";
 "NSPhotoLibraryAddUsageDescription" = "Penny saves the QR picture to Photos when you choose Save QR image.";
 "NSPhotoLibraryUsageDescription" = "Penny reads the photos you pick to find a QR code and, when you turn on the Penny album, saves bill photos to it.";

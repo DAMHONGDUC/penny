@@ -19,7 +19,7 @@ import '../../transactions/presentation/widgets/category_picker_card.dart';
 import '../../transactions/presentation/widgets/transaction_cards.dart';
 import '../../transactions/presentation/widgets/wallet_picker.dart';
 import '../../transactions/providers.dart';
-import 'note_review_card.dart';
+import '../domain/note_draft.dart';
 
 /// What the user chose on [NoteEditSheet]; closing it chooses nothing, and what was changed stays on the card.
 enum NoteEditAction { save, more }

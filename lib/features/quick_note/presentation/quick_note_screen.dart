@@ -39,6 +39,7 @@ import '../providers.dart';
 import 'note_edit_sheet.dart';
 import 'note_review_card.dart';
 import 'voice_wave.dart';
+import '../domain/note_draft.dart';
 
 /// Quick note: a sentence becomes cards to check, a single one opening its sheet at once. Only a Save stores anything.
 class QuickNoteScreen extends ConsumerStatefulWidget {

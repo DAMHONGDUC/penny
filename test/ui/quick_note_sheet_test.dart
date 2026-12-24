@@ -172,6 +172,18 @@ void main() {
     await app.close(tester);
   });
 
+  testWidgets('the page it becomes still closes by swiping back on iOS', (WidgetTester tester) async {
+    final TestApp app = await openSheet(tester);
+
+    await dragToTop(tester);
+    expect(page, findsOneWidget);
+    await tester.dragFrom(const Offset(4, 420), const Offset(320, 0));
+    await TestApp.settle(tester);
+    expect(page, findsNothing);
+    expect(find.text('Lưu'), findsOneWidget);
+    await app.close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('a picked category and the day said are not replaced by history', (WidgetTester tester) async {
     final TestApp app = await openSheet(tester);
 

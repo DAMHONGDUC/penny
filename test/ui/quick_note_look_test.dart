@@ -87,6 +87,29 @@ void main() {
     });
   }
 
+  testWidgets('a card holds its actions on a narrow screen with large text', (WidgetTester tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final TestApp app = await open(tester);
+
+    tester.view.physicalSize = const Size(360, 844) * 3;
+    await tester.pump();
+    await tester.enterText(box, 'cà phê 45k, grab 60k');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Gửi'));
+    for (int i = 0; i < 100; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      if (i > 3 && find.byType(AppLoading).evaluate().isEmpty) break;
+    }
+    await TestApp.settle(tester);
+    // Enlarged only now: the welcome chips before the first sentence are not this test's subject.
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await TestApp.settle(tester);
+    // An overflow would fail the test by itself.
+    expect(card, findsWidgets);
+    await app.close(tester);
+  });
+
   testWidgets('the border shows when idle and blends to the accent on focus and while listening', (WidgetTester tester) async {
     for (final Brightness brightness in Brightness.values) {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;

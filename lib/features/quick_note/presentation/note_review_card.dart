@@ -12,16 +12,24 @@ import '../../../core/widgets/app_primitives.dart';
 import '../../../core/widgets/app_status_pill.dart';
 import '../../../core/widgets/app_tag_pill.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../categories/domain/entities/category.dart';
 import '../../categories/domain/enums/category_enums.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
 import '../domain/note_card.dart';
 
-/// A card on screen: what was read, and the transaction once saved.
+/// A card on screen: what was read, as corrected in the edit sheet, and the transaction once saved.
 class NoteDraft {
-  NoteDraft(this.card, this.amount);
+  NoteDraft(this.card, this.amount) : title = card.entry.title, category = card.category;
 
   final NoteCard card;
-  final int amount;
+  int amount;
+  String title;
+  Category? category;
+
+  /// The source picked for this one; null follows the default.
+  String? walletId;
+
+  CategoryKind get kind => category?.kind ?? card.entry.kind;
   bool saving = false;
   TransactionRecord? saved;
 }
@@ -44,11 +52,11 @@ class NoteReviewCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TransactionRecord? saved = draft.saved;
     final NoteCard card = draft.card;
-    final bool income = saved?.isIncome ?? card.entry.kind == CategoryKind.income;
-    final String category = saved?.categoryName ?? card.category?.name ?? '';
-    final String icon = saved?.categoryIcon ?? card.category?.iconKey ?? '';
-    final int? tone = saved == null ? card.category?.tone : saved.categoryTone;
-    final String title = saved?.title ?? card.entry.title;
+    final bool income = saved?.isIncome ?? draft.kind == CategoryKind.income;
+    final String category = saved?.categoryName ?? draft.category?.name ?? '';
+    final String icon = saved?.categoryIcon ?? draft.category?.iconKey ?? '';
+    final int? tone = saved == null ? draft.category?.tone : saved.categoryTone;
+    final String title = saved?.title ?? draft.title;
     final DateTime at = saved?.occurredAt ?? card.entry.at;
     final int amount = saved?.amount ?? draft.amount;
     final AmountKind kind = AmountKind.of(income: income);

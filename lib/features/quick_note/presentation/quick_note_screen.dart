@@ -557,7 +557,11 @@ class _InputBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.chip,
               borderRadius: BorderRadius.circular(AppSpacing.r24),
-              border: Border.all(color: focusNode.hasFocus || listening ? palette.primary : palette.dash, width: AppSpacing.stroke),
+              border: Border.all(color: listening
+                    ? palette.primary
+                    : focusNode.hasFocus
+                        ? palette.focusBorder
+                        : palette.dash, width: AppSpacing.stroke),
             ),
             child: row,
           );

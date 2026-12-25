@@ -7,7 +7,7 @@ class QuickNoteMessages extends Table {
   TextColumn get message => text()();
   DateTimeColumn get sentAt => dateTime()();
 
-  /// The cards as JSON (`NoteMessageCodec`); read and written whole, never queried into.
+  /// The cards as JSON (`NoteCardsCodec`); read and written whole, never queried into.
   TextColumn get cards => text()();
 
   @override

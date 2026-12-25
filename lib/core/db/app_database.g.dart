@@ -6759,7 +6759,7 @@ class QuickNoteMessageRow extends DataClass
   final String message;
   final DateTime sentAt;
 
-  /// The cards as JSON (`NoteMessageCodec`); read and written whole, never queried into.
+  /// The cards as JSON (`NoteCardsCodec`); read and written whole, never queried into.
   final String cards;
   const QuickNoteMessageRow({
     required this.id,

@@ -1,5 +1,6 @@
 {
   "projects": {
-    "prod": "penny-prod-55946"
+    "prod": "penny-prod-55946",
+    "dev": "penny-prod-55946"
   }
 }

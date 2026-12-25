@@ -22,7 +22,7 @@ final class LocalNoteMessageRepository implements NoteMessageRepository {
   final TransactionRepository _transactions;
 
   @override
-  Future<void> add(NoteMessage message) => _guarded('history/add', <String, Object?>{'id': message.id, 'cards': message.cards?.length}, () {
+  Future<void> add(NoteMessage message) => _guarded('add', <String, Object?>{'id': message.id, 'cards': message.cards?.length}, () {
     return _db.into(_db.quickNoteMessages).insert(
           QuickNoteMessagesCompanion.insert(
             id: message.id,
@@ -34,14 +34,14 @@ final class LocalNoteMessageRepository implements NoteMessageRepository {
   });
 
   @override
-  Future<void> update(NoteMessage message) => _guarded('history/update', <String, Object?>{'id': message.id}, () {
+  Future<void> update(NoteMessage message) => _guarded('update', <String, Object?>{'id': message.id}, () {
     final QuickNoteMessagesCompanion change = QuickNoteMessagesCompanion(cards: Value<String>(NoteCardsCodec.encode(message.cards ?? const <NoteDraft>[])));
 
     return (_db.update(_db.quickNoteMessages)..where(($QuickNoteMessagesTable t) => t.id.equals(message.id))).write(change);
   });
 
   @override
-  Future<List<NoteMessage>> page({NoteMessage? before, int limit = pageSize}) => _guarded('history/page', <String, Object?>{'before': before?.id}, () async {
+  Future<List<NoteMessage>> page({NoteMessage? before, int limit = pageSize}) => _guarded('page', <String, Object?>{'before': before?.id}, () async {
     final SimpleSelectStatement<$QuickNoteMessagesTable, QuickNoteMessageRow> query = _db.select(_db.quickNoteMessages)
       ..orderBy(<OrderingTerm Function($QuickNoteMessagesTable)>[
         ($QuickNoteMessagesTable t) => OrderingTerm.desc(t.sentAt),
@@ -74,20 +74,20 @@ final class LocalNoteMessageRepository implements NoteMessageRepository {
   });
 
   @override
-  Future<void> clear() => _guarded('history/clear', const <String, Object?>{}, () => _db.delete(_db.quickNoteMessages).go());
+  Future<void> clear() => _guarded('clear', const <String, Object?>{}, () => _db.delete(_db.quickNoteMessages).go());
 
   /// Logs and rethrows the type only: a database or JSON error quotes the message it failed on.
-  Future<T> _guarded<T>(String step, Map<String, Object?> data, Future<T> Function() run) async {
+  Future<T> _guarded<T>(String action, Map<String, Object?> data, Future<T> Function() run) async {
     try {
       final T result = await run();
 
-      AppLogger.info(LogFlow.quickNote, step, 'chat history done', data);
+      AppLogger.info(LogFlow.quickNote, 'history/$action', 'chat history done', data);
 
       return result;
     } catch (error, stackTrace) {
       final NoteStoreException safe = NoteStoreException(error.runtimeType);
 
-      AppLogger.error(LogFlow.quickNote, step, 'chat history failed', safe, stackTrace, data);
+      AppLogger.error(LogFlow.quickNote, 'history/$action', 'chat history failed', safe, stackTrace, data);
       Error.throwWithStackTrace(safe, stackTrace);
     }
   }

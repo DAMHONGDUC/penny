@@ -163,6 +163,58 @@ void main() {
     await app.close(tester);
   });
 
+  /// What the eye gets from [finder]: nothing once hidden, else the product of the fades over it.
+  double shown(WidgetTester tester, Finder finder) {
+    if (finder.evaluate().isEmpty) return 0;
+    double opacity = 1;
+
+    tester.element(finder).visitAncestorElements((Element ancestor) {
+      final Widget widget = ancestor.widget;
+
+      if (widget is FadeTransition) opacity *= widget.opacity.value;
+      if (widget is Visibility && !widget.visible) opacity = 0;
+
+      return true;
+    });
+
+    return opacity;
+  }
+
+  double corner(WidgetTester tester) => ((tester.widget<Material>(surface).shape! as RoundedRectangleBorder).borderRadius as BorderRadius).topLeft.x;
+
+  testWidgets('dragged to the top it cross-fades into the screen: no blank frame and no corner snapping', (WidgetTester tester) async {
+    final TestApp app = await openSheet(tester);
+    final List<double> corners = <double>[corner(tester)];
+    final List<double> fades = <double>[];
+    final TestGesture finger = await grab(tester);
+
+    for (int i = 0; i < 100 && page.evaluate().isEmpty; i++) {
+      await finger.moveBy(const Offset(0, -10));
+      await tester.pump();
+      if (sheet.evaluate().isNotEmpty) corners.add(corner(tester));
+    }
+    expect(page, findsOneWidget);
+    await finger.up();
+    for (int i = 0; i < 30; i++) {
+      final double over = shown(tester, page);
+
+      // The sheet counts only while the screen above it lets it through.
+      expect(shown(tester, sheet) > 0 && over < 1 || over > 0, isTrue, reason: 'blank at frame $i');
+      if (sheet.evaluate().isNotEmpty) corners.add(corner(tester));
+      fades.add(over);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(fades.where((double value) => value > 0 && value < 1), isNotEmpty);
+    expect(fades.last, 1);
+    for (int i = 1; i < corners.length; i++) {
+      expect((corners[i] - corners[i - 1]).abs(), lessThan(4), reason: 'corner snapped at step $i');
+    }
+    expect(corners.last, lessThan(1));
+    await TestApp.settle(tester);
+    expect(sheet, findsNothing);
+    await app.close(tester);
+  });
+
   testWidgets('dragged to the top it becomes the add screen with every value, and Save marks the card', (WidgetTester tester) async {
     final TestApp app = await openSheet(tester);
 

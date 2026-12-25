@@ -554,7 +554,7 @@ abstract class AppLocalizations {
   /// Confirm body
   ///
   /// In vi, this message translates to:
-  /// **'Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.'**
+  /// **'Mọi giao dịch và đoạn chat ghi nhanh trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.'**
   String get deleteAllBody;
 
   /// Confirm button
@@ -590,7 +590,7 @@ abstract class AppLocalizations {
   /// Confirm dialog body
   ///
   /// In vi, this message translates to:
-  /// **'Tài khoản và mọi dữ liệu trên cloud sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.'**
+  /// **'Tài khoản, mọi dữ liệu trên cloud và đoạn chat ghi nhanh sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.'**
   String get deleteAccountBody;
 
   /// Confirm dialog button
@@ -616,6 +616,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngôn ngữ'**
   String get settingsLanguage;
+
+  /// Settings row: the sound of top notices
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm thông báo'**
+  String get settingsNoticeSound;
+
+  /// Notice sound set, the lightest
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhẹ'**
+  String get noticeSoundAir;
+
+  /// Notice sound set of water drops
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọt nước'**
+  String get noticeSoundDrop;
+
+  /// Notice sound set of small bells
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuông nhỏ'**
+  String get noticeSoundChime;
+
+  /// No notice sound
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt'**
+  String get noticeSoundOff;
 
   /// Vietnamese, always written in Vietnamese
   ///
@@ -4853,10 +4883,22 @@ abstract class AppLocalizations {
   /// **'Ghi nhanh'**
   String get quickNoteTitle;
 
+  /// Quick note: removes the chat history, button and dialog title
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá lịch sử'**
+  String get quickNoteClear;
+
+  /// Quick note: confirmation before the chat history is removed
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi tin nhắn trong đoạn chat này sẽ bị xoá. Giao dịch đã lưu vẫn giữ nguyên.'**
+  String get quickNoteClearBody;
+
   /// Quick note: explanation behind the info button
   ///
   /// In vi, this message translates to:
-  /// **'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục, rồi mở ra để bạn sửa tiêu đề, danh mục và nguồn tiền.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.'**
+  /// **'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục, rồi mở ra để bạn sửa tiêu đề, danh mục và nguồn tiền.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết được giữ trong đoạn chat trên máy này, và được đồng bộ lên đám mây khi bạn đã đăng nhập, cho đến khi bạn xoá.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.'**
   String get quickNoteInfo;
 
   /// Quick note: placeholder of the input

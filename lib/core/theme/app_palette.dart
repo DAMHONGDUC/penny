@@ -148,6 +148,9 @@ final class AppPalette extends SDTheme {
   /// Donut segments, largest category first; the rest fall back to the last.
   final List<Color> chart;
 
+  /// The ring of a focused input: the accent, a step softer, seen in light and dark.
+  Color get focusBorder => chart[2];
+
   /// One colour per [CategoryTones] index: the category's icon, and its slice in charts.
   final List<Color> categoryColors;
 

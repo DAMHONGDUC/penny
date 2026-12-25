@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:penny/core/bootstrap/core_providers.dart';
 import 'package:penny/core/logging/app_logger.dart';
 import 'package:penny/core/theme/app_theme.dart';
 import 'package:penny/core/widgets/app_presenters.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:system_design_core/common.dart';
 
 final class _Reports implements SDCrashReporter {
@@ -54,15 +57,22 @@ void main() {
 
     SDCrashReporter.attach(reports);
     addTearDown(SDCrashReporter.detach);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light(),
-        home: Builder(
-          builder: (BuildContext inner) {
-            context = inner;
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
 
-            return const SizedBox.shrink();
-          },
+    // A notice reads the picked sound, so it needs the app's providers.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [preferencesProvider.overrideWithValue(preferences)],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (BuildContext inner) {
+              context = inner;
+
+              return const SizedBox.shrink();
+            },
+          ),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:penny/core/permissions/permission_gateway.dart';
 final class FakePermissionGateway implements PermissionGateway {
   final Map<AppPermission, PermissionState> states = <AppPermission, PermissionState>{};
   final List<AppPermission> requested = <AppPermission>[];
+  final Set<AppPermission> refusedWhenAsked = <AppPermission>{};
   int settingsOpened = 0;
 
   @override
@@ -13,7 +14,7 @@ final class FakePermissionGateway implements PermissionGateway {
   Future<bool> request(AppPermission permission) async {
     requested.add(permission);
 
-    return states[permission] != PermissionState.denied;
+    return states[permission] != PermissionState.denied && !refusedWhenAsked.contains(permission);
   }
 
   @override

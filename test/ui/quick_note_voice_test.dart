@@ -17,7 +17,33 @@ void main() {
   Finder speak() => find.bySemanticsLabel('Nói');
   Finder stop() => find.bySemanticsLabel('Dừng nghe');
   Finder send() => find.bySemanticsLabel('Gửi');
+  final Finder frame = find.descendant(of: find.byType(QuickNoteScreen), matching: find.byType(AnimatedContainer)).last;
   final Finder box = find.descendant(of: find.byType(QuickNoteScreen), matching: find.byType(TextField)).last;
+
+  /// The box's height on each of the next frames.
+  Future<List<double>> heights(WidgetTester tester, {void Function(int i)? onFrame}) async {
+    final List<double> seen = <double>[tester.getSize(frame).height];
+
+    for (int i = 0; i < 30; i++) {
+      onFrame?.call(i);
+      await tester.pump(const Duration(milliseconds: 16));
+      seen.add(tester.getSize(frame).height);
+    }
+
+    return seen;
+  }
+
+  /// One motion: every frame goes the same way, and none covers more than a quarter of it.
+  void expectOneMotion(List<double> seen) {
+    final double change = seen.last - seen.first;
+
+    for (int i = 1; i < seen.length; i++) {
+      final double step = seen[i] - seen[i - 1];
+
+      expect(step * change.sign, greaterThanOrEqualTo(-0.01), reason: 'reverses at frame $i of $seen');
+      expect(step.abs(), lessThanOrEqualTo(change.abs() / 4), reason: 'jumps at frame $i of $seen');
+    }
+  }
 
   Future<TestApp> open(WidgetTester tester, FakeVoice voice) async {
     final TestApp app = await TestApp.pump(
@@ -31,6 +57,46 @@ void main() {
   }
 
   String text(WidgetTester tester) => tester.widget<TextField>(box).controller!.text;
+
+  for (final bool keyboard in <bool>[false, true]) {
+    // One line across the listening box, two between the buttons: the hardest case on the way back.
+    for (final String words in <String>['phở 45k', 'phở bò tái nạm và cà phê sữa đá 75k']) {
+      testWidgets('voice moves the box in one motion, keyboard ${keyboard ? 'open' : 'closed'}, "$words"', (WidgetTester tester) async {
+        await TestApp.loadFonts(tester);
+        final FakeVoice voice = FakeVoice();
+        final TestApp app = await open(tester, voice);
+        const double inset = 900;
+
+        if (keyboard) {
+          tester.view.viewInsets = const FakeViewPadding(bottom: inset);
+        } else {
+          FocusManager.instance.primaryFocus?.unfocus();
+        }
+        await TestApp.settle(tester);
+        // The keyboard leaves over the same frames as the box grows.
+        void close(int i) {
+          if (keyboard) tester.view.viewInsets = FakeViewPadding(bottom: i < 15 ? inset * (14 - i) / 15 : 0);
+        }
+
+        final double idle = tester.getSize(frame).height;
+
+        await tester.tap(speak());
+        final List<double> grow = await heights(tester, onFrame: close);
+
+        expect(grow.last, greaterThan(idle));
+        expectOneMotion(grow);
+        await TestApp.settle(tester);
+        voice.say(words);
+        await tester.pump();
+        expectOneMotion(await heights(tester));
+        await TestApp.settle(tester);
+        await tester.tap(stop());
+        voice.end(words);
+        expectOneMotion(await heights(tester));
+        await app.close(tester);
+      });
+    }
+  }
 
   testWidgets('speech fills the box as it is heard, and only Send reads it', (WidgetTester tester) async {
     final FakeVoice voice = FakeVoice();
@@ -172,12 +238,33 @@ void main() {
 
   testWidgets('a refused permission shows the way to Settings and does not listen', (WidgetTester tester) async {
     final TestApp app = await open(tester, FakeVoice());
+    final double idle = tester.getSize(frame).height;
 
     app.permissions.states[AppPermission.voice] = PermissionState.denied;
     await tester.tap(speak());
     await TestApp.settle(tester);
     expect(find.byType(PermissionGuideSheet), findsOneWidget);
     expect(stop(), findsNothing);
+    Navigator.of(tester.element(find.byType(PermissionGuideSheet))).pop();
+    await TestApp.settle(tester);
+    expect(tester.getSize(frame).height, idle);
+    await app.close(tester);
+  });
+
+  testWidgets('refusing at the system prompt leaves the box, its focus and keyboard', (WidgetTester tester) async {
+    final TestApp app = await open(tester, FakeVoice());
+    final double idle = tester.getSize(frame).height;
+
+    app.permissions.states[AppPermission.voice] = PermissionState.undetermined;
+    app.permissions.refusedWhenAsked.add(AppPermission.voice);
+    await tester.tap(speak());
+    await TestApp.settle(tester);
+
+    expect(app.permissions.requested, contains(AppPermission.voice));
+    expect(stop(), findsNothing);
+    expect(tester.getSize(frame).height, idle);
+    expect(tester.widget<TextField>(box).focusNode!.hasFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
     await app.close(tester);
   });
 

@@ -15,7 +15,8 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/date_formats.dart';
+import '../../../core/utils/id_utils.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_header.dart';
@@ -30,6 +31,7 @@ import '../../bill_scan/providers.dart';
 import '../../categories/domain/entities/category.dart';
 import '../../transactions/domain/entities/add_prefill.dart';
 import '../../transactions/domain/entities/transaction_record.dart';
+import '../../transactions/domain/repositories/transaction_repository.dart';
 import '../../transactions/providers.dart';
 import '../../wallets/domain/wallet_group.dart';
 import '../../wallets/providers.dart';
@@ -37,10 +39,13 @@ import '../data/quick_note_reader.dart';
 import '../domain/note_card.dart';
 import '../providers.dart';
 import 'note_edit_sheet.dart';
-import 'note_review_card.dart';
+import 'note_exchange_view.dart';
 import 'voice_wave.dart';
+import '../domain/note_draft.dart';
+import '../domain/note_message.dart';
+import '../domain/note_message_repository.dart';
 
-/// Quick note: a sentence becomes cards to check, a single one opening its sheet at once. Only a Save stores anything.
+/// Quick note: a sentence becomes cards to check, a single one opening its sheet at once. The chat is kept until cleared; only a Save records money.
 class QuickNoteScreen extends ConsumerStatefulWidget {
   const QuickNoteScreen({super.key});
 
@@ -51,24 +56,28 @@ class QuickNoteScreen extends ConsumerStatefulWidget {
   ConsumerState<QuickNoteScreen> createState() => _QuickNoteScreenState();
 }
 
-/// One sentence and the cards it gave; [cards] is null while it is read, and empty when it was not clear.
-class _Exchange {
-  _Exchange(this.text);
-
-  final String text;
-  List<NoteDraft>? cards;
-}
-
 class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   final TextEditingController _input = TextEditingController();
   final FocusNode _focus = FocusNode();
-  final List<_Exchange> _exchanges = <_Exchange>[];
+  final List<NoteMessage> _messages = <NoteMessage>[];
+  final ScrollController _scroll = ScrollController();
+  late final NoteMessageRepository _store = ref.read(noteMessageRepositoryProvider);
+  late final TransactionRepository _transactions = ref.read(transactionRepositoryProvider);
+
+  /// The oldest stored message shown; the next page goes back from it.
+  NoteMessage? _oldest;
+  bool _hasOlder = true;
+  bool _loading = false;
+
+  /// The first page has arrived, so an empty chat may show the welcome.
+  bool _loaded = false;
   late final VoiceInput? _voice = ref.read(voiceInputProvider);
   final ValueNotifier<double> _level = ValueNotifier<double>(0);
   bool _listening = false;
 
   /// The source a card is saved on unless it has its own; set by each build.
   String _walletId = '';
+  Set<String> _walletIds = const <String>{};
 
   /// What was in the box before the microphone opened; the X puts it back.
   String _beforeVoice = '';
@@ -77,12 +86,18 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   void initState() {
     super.initState();
     _focus.addListener(_typeInstead);
+    _scroll.addListener(_nearTop);
+    // Read now: a save or a reading still running after the screen is left needs both.
+    _store;
+    _transactions;
+    unawaited(_loadOlder());
   }
 
   @override
   void dispose() {
     if (_listening) unawaited(_voice?.cancel());
     _focus.dispose();
+    _scroll.dispose();
     _input.dispose();
     _level.dispose();
     super.dispose();
@@ -93,7 +108,8 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     final AppPalette palette = context.palette;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Wallet> wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
-    final String walletId = _walletId = WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider));
+    _walletId = WalletGroup.pickDefault(WalletGroup.offered(wallets), ref.watch(lastWalletProvider), orElse: ref.watch(defaultWalletProvider));
+    _walletIds = <String>{for (final Wallet wallet in wallets) wallet.id};
 
     return Scaffold(
       backgroundColor: palette.background,
@@ -101,30 +117,36 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
         title: l10n.quickNoteTitle,
         // In the title's place, only while Gemini may really be asked: this build has it, and Settings leaves it on.
         tag: ref.watch(aiGatewayProvider) == null ? null : AppTagPill(label: l10n.quickNoteAiTag, icon: AppIcons.quickNote),
-        actions: <Widget>[AppInfoRoundButton(title: l10n.quickNoteTitle, message: l10n.quickNoteInfo)],
+        actions: <Widget>[
+          if (_messages.isNotEmpty) AppRoundButton(icon: AppIcons.delete, label: l10n.quickNoteClear, onTap: _clear),
+          AppInfoRoundButton(title: l10n.quickNoteTitle, message: l10n.quickNoteInfo),
+        ],
       ),
       body: SafeArea(
         top: false,
         child: Column(
           children: <Widget>[
             Expanded(
-              child: _exchanges.isEmpty
-                  ? _Welcome(onExample: _send)
+              child: _messages.isEmpty
+                  ? (_loaded ? _Welcome(onExample: _send) : const SizedBox.shrink())
                   // Reversed, so the newest sentence stays right above the input.
                   : ListView.separated(
+                      controller: _scroll,
                       reverse: true,
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.h12),
-                      itemCount: _exchanges.length,
+                      itemCount: _messages.length,
                       separatorBuilder: (BuildContext _, int _) {
                         return SizedBox(height: AppSpacing.sectionGap);
                       },
                       itemBuilder: (BuildContext _, int index) {
-                        final _Exchange exchange = _exchanges[_exchanges.length - 1 - index];
+                        final int at = _messages.length - 1 - index;
+                        final NoteMessage message = _messages[at];
 
-                        return _ExchangeView(
-                          key: ObjectKey(exchange),
-                          exchange: exchange,
-                          walletName: (NoteDraft draft) => wallets.where((Wallet w) => w.id == (draft.walletId ?? walletId)).firstOrNull?.name,
+                        return NoteExchangeView(
+                          key: ObjectKey(message),
+                          day: at > 0 && DateUtils.isSameDay(_messages[at - 1].sentAt, message.sentAt) ? null : _dayLabel(l10n, message.sentAt),
+                          exchange: message,
+                          walletName: (NoteDraft draft) => wallets.where((Wallet w) => w.id == _walletOf(draft)).firstOrNull?.name,
                           onSave: _save,
                           onEdit: _edit,
                           onOpen: _open,
@@ -148,6 +170,73 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     );
   }
 
+  String _dayLabel(AppLocalizations l10n, DateTime at) => DateUtils.isSameDay(at, DateTime.now()) ? l10n.addToday : AppDateFormats.day.format(at);
+
+  /// The card's own source while it still exists, else the default.
+  String _walletOf(NoteDraft draft) => _walletIds.contains(draft.walletId) ? draft.walletId! : _walletId;
+
+  /// The list is reversed, so its far end is the oldest message.
+  void _nearTop() {
+    if (_scroll.position.extentAfter < _scroll.position.viewportDimension) unawaited(_loadOlder());
+  }
+
+  /// Shows stored messages only: no sheet opens and nothing is read again.
+  Future<void> _loadOlder() async {
+    if (_loading || !_hasOlder) return;
+    _loading = true;
+    try {
+      final List<NoteMessage> page = await _store.page(before: _oldest);
+
+      // Cleared meanwhile: the page is of a chat that is gone.
+      if (!mounted || !_hasOlder) return;
+      setState(() {
+        _hasOlder = page.isNotEmpty;
+        _oldest = page.firstOrNull ?? _oldest;
+        final Set<String> shown = <String>{for (final NoteMessage message in _messages) message.id};
+
+        _messages.insertAll(0, page.where((NoteMessage message) => !shown.contains(message.id)));
+      });
+    } catch (_) {
+      // The repository logged it.
+      _hasOlder = false;
+      if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+    } finally {
+      _loading = false;
+      if (mounted) setState(() => _loaded = true);
+    }
+  }
+
+  Future<void> _clear() async {
+    _focus.unfocus();
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool confirmed = await AppConfirmDialog(title: l10n.quickNoteClear, body: l10n.quickNoteClearBody, confirmLabel: l10n.commonDelete, cancelLabel: l10n.commonCancel).show(context);
+
+    if (!confirmed || !mounted) return;
+    await _persist(() async {
+      await _store.clear();
+      _messages.clear();
+      _oldest = null;
+      _hasOlder = false;
+    });
+    if (mounted) setState(() {});
+  }
+
+  /// Writes a card's changes to the message that holds it.
+  Future<void> _keep(NoteDraft draft) async {
+    final NoteMessage? message = _messages.where((NoteMessage m) => m.cards?.contains(draft) ?? false).firstOrNull;
+
+    if (message != null) await _persist(() => _store.update(message));
+  }
+
+  Future<void> _persist(Future<void> Function() write) async {
+    try {
+      await write();
+    } catch (_) {
+      // The repository logged it.
+      if (mounted) AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
+    }
+  }
+
   /// Speech goes into the box after what is there, to be read over and sent like a typed sentence. A second tap stops it.
   Future<void> _speak() async {
     final VoiceInput? voice = _voice;
@@ -157,8 +246,9 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     if (_listening) return voice.stop();
     final String locale = Localizations.localeOf(context).languageCode == 'en' ? 'en-US' : 'vi-VN';
 
-    _focus.unfocus();
     if (!await PermissionGuard.ensure(context, ref, AppPermission.voice) || !mounted || _listening) return;
+    // Only now: a refused microphone leaves the box and its keyboard as they were.
+    _focus.unfocus();
     final String before = _input.text.trim();
 
     _level.value = 0;
@@ -216,32 +306,34 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     // The keyboard's own Send drops the focus; the next sentence is typed right after.
     _focus.requestFocus();
     if (text.isEmpty) return;
-    final _Exchange exchange = _Exchange(text);
     final DateTime now = DateTime.now();
+    final NoteMessage exchange = NoteMessage(id: IdUtils.newOrderedId(), text: text, sentAt: now);
 
     _input.clear();
-    setState(() => _exchanges.add(exchange));
+    setState(() => _messages.add(exchange));
+    if (_scroll.hasClients) _scroll.jumpTo(0);
     try {
       final QuickNoteReader reader = ref.read(quickNoteReaderProvider);
       List<NoteCard> cards = await reader.onPhone(text, now);
 
+      // A screen left meanwhile keeps what the phone read; Gemini is asked only for someone still looking.
+      if (mounted) cards = await reader.refine(text, now, cards);
+      // A reading with no amount is no transaction: with none left, the reply says it is not clear.
+      exchange.cards = <NoteDraft>[
+        for (final NoteCard card in cards)
+          if (card.entry.amount case final int amount) NoteDraft(card, amount),
+      ];
+      // Cleared while it was read: it stays cleared.
+      if (!_messages.contains(exchange)) return;
+      unawaited(_persist(() => _store.add(exchange)));
       if (!mounted) return;
-      cards = await reader.refine(text, now, cards);
-      if (mounted) {
-        setState(() {
-          // A reading with no amount is no transaction: with none left, the reply says it is not clear.
-          exchange.cards = <NoteDraft>[
-            for (final NoteCard card in cards)
-              if (card.entry.amount case final int amount) NoteDraft(card, amount),
-          ];
-        });
-        if (exchange.cards case <NoteDraft>[final NoteDraft only] when _free) unawaited(_edit(only));
-      }
+      setState(() {});
+      if (exchange.cards case <NoteDraft>[final NoteDraft only] when _free) unawaited(_edit(only));
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.quickNote, 'note/read', 'could not read the sentence', error, stackTrace, <String, Object?>{'length': text.length});
       if (!mounted) return;
       // The words go back to the input, so nothing has to be typed again.
-      setState(() => _exchanges.remove(exchange));
+      setState(() => _messages.remove(exchange));
       if (_input.text.isEmpty) _input.text = text;
       AppNotice(message: AppLocalizations.of(context).commonFailed, kind: AppNoticeKind.error).show(context);
     }
@@ -259,8 +351,9 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
     setState(() => draft.saving = true);
     try {
       final String language = AppLocalizations.of(context).localeName;
-      final String id = await ref
-          .read(transactionRepositoryProvider)
+      // Read before the save: the screen may be left while it runs.
+      final Future<void> Function(String id, DateTime at, {required String language}) tag = ref.read(placeTaggerProvider).tag;
+      final String id = await _transactions
           .add(
             TransactionDraft(
               kind: category.kind,
@@ -270,14 +363,14 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
               categoryIcon: category.iconKey,
               categoryRole: category.role,
               categoryTone: category.tone,
-              walletId: draft.walletId ?? _walletId,
+              walletId: _walletOf(draft),
               note: '',
               title: draft.title.trim(),
               occurredAt: draft.card.entry.at,
             ),
           );
 
-      unawaited(ref.read(placeTaggerProvider).tag(id, draft.card.entry.at, language: language));
+      unawaited(tag(id, draft.card.entry.at, language: language));
       unawaited(AppMotion.success());
       await _refresh(draft, id);
     } catch (error) {
@@ -292,6 +385,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   Future<void> _edit(NoteDraft draft) async {
     final NoteEditAction? action = await NoteEditSheet.show(context, draft: draft, defaultWalletId: _walletId, onExpand: () => unawaited(_more(draft, expanded: true)));
 
+    unawaited(_keep(draft));
     if (!mounted) return;
     setState(() {});
     switch (action) {
@@ -316,7 +410,7 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
         kind: draft.kind,
         category: draft.category,
         categoryHold: draft.categoryPicked ? PrefillCategory.picked : PrefillCategory.shown,
-        walletId: draft.walletId ?? _walletId,
+        walletId: _walletOf(draft),
         at: draft.card.entry.at,
         returns: true,
       ),
@@ -337,9 +431,9 @@ class _QuickNoteScreenState extends ConsumerState<QuickNoteScreen> {
   /// Shows what is stored; a transaction deleted on its detail screen makes the card savable again.
   Future<void> _refresh(NoteDraft draft, String id) async {
     try {
-      final TransactionRecord? record = await ref.read(transactionRepositoryProvider).get(id);
-
-      if (mounted) setState(() => draft.saved = record);
+      draft.saved = await _transactions.get(id);
+      if (mounted) setState(() {});
+      await _keep(draft);
     } catch (error, stackTrace) {
       AppLogger.error(LogFlow.quickNote, 'note/refresh', 'could not read the saved transaction', error, stackTrace, <String, Object?>{'id': id});
     }
@@ -377,66 +471,6 @@ class _Welcome extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ExchangeView extends StatelessWidget {
-  const _ExchangeView({super.key, required this.exchange, required this.walletName, required this.onSave, required this.onEdit, required this.onOpen});
-
-  final _Exchange exchange;
-  final String? Function(NoteDraft draft) walletName;
-  final ValueChanged<NoteDraft> onSave;
-  final ValueChanged<NoteDraft> onEdit;
-  final ValueChanged<NoteDraft> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = context.palette;
-    final List<NoteDraft>? cards = exchange.cards;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        // What the user wrote, on their side of the chat.
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Container(
-            margin: EdgeInsetsDirectional.only(start: AppSpacing.h48),
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.w16, vertical: AppSpacing.h12),
-            decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(AppSpacing.r20)),
-            child: Text(exchange.text, style: AppTypography.body(palette)),
-          ),
-        ),
-        SizedBox(height: AppSpacing.h12),
-        if (cards == null)
-          Row(
-            children: <Widget>[
-              const AppLoading(),
-              SizedBox(width: AppSpacing.w8),
-              Text(AppLocalizations.of(context).quickNoteReading, style: AppTypography.caption(palette)),
-            ],
-          )
-        else if (cards.isEmpty)
-          Text(AppLocalizations.of(context).quickNoteUnclear, style: AppTypography.body(palette).copyWith(color: palette.muted))
-        else
-          for (final (int index, NoteDraft draft) in cards.indexed) ...<Widget>[
-            if (index > 0) SizedBox(height: AppSpacing.h12),
-            // Penny's reply sits on its own side, short of the full width.
-            FractionallySizedBox(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: NoteReviewCard.widthShare,
-              child: NoteReviewCard(
-                key: ObjectKey(draft),
-                draft: draft,
-                walletName: walletName(draft),
-                onSave: () => onSave(draft),
-                onEdit: () => onEdit(draft),
-                onOpen: () => onOpen(draft),
-              ),
-            ),
-          ],
-      ],
     );
   }
 }
@@ -490,18 +524,17 @@ class _InputBar extends StatelessWidget {
         ),
       ),
     );
-    // The field never changes parent: it slides up and widens as the buttons take a line of their own under it.
+    final Widget padded = Padding(
+      padding: listening
+          ? EdgeInsets.fromLTRB(AppSpacing.w8, AppSpacing.h4, AppSpacing.w8, AppSpacing.touchTarget)
+          : EdgeInsets.only(left: onCamera == null ? AppSpacing.w12 : AppSpacing.touchTarget, right: AppSpacing.touchTarget),
+      child: field,
+    );
+    // The padding lands at once and only the box's height moves, so one animation carries the whole change.
     final Widget content = Stack(
       children: <Widget>[
-        AnimatedPadding(
-          duration: duration,
-          curve: AppMotion.enter,
-          padding: listening
-              ? EdgeInsets.fromLTRB(AppSpacing.w8, AppSpacing.h4, AppSpacing.w8, AppSpacing.touchTarget)
-              : EdgeInsets.only(left: onCamera == null ? AppSpacing.w12 : AppSpacing.touchTarget, right: AppSpacing.touchTarget),
-          // An AnimatedSize that takes no time fails in layout, so Reduce Motion goes without one.
-          child: AppMotion.reduced(context) ? field : AnimatedSize(duration: duration, curve: AppMotion.enter, alignment: Alignment.bottomCenter, child: field),
-        ),
+        // An AnimatedSize that takes no time fails in layout, so Reduce Motion goes without one.
+        AppMotion.reduced(context) ? padded : AnimatedSize(duration: duration, curve: Curves.easeInOut, alignment: Alignment.topCenter, child: padded),
         Positioned(
           left: 0,
           right: 0,
@@ -557,7 +590,11 @@ class _InputBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.chip,
               borderRadius: BorderRadius.circular(AppSpacing.r24),
-              border: Border.all(color: focusNode.hasFocus || listening ? palette.primary : palette.dash, width: AppSpacing.stroke),
+              border: Border.all(color: listening
+                    ? palette.primary
+                    : focusNode.hasFocus
+                        ? palette.focusBorder
+                        : palette.dash, width: AppSpacing.stroke),
             ),
             child: row,
           );

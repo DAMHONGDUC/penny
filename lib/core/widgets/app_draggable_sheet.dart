@@ -143,13 +143,16 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> with SingleTicker
     final ModalRoute<Object?> sheet = ModalRoute.of(context)!;
     final NavigatorState navigator = Navigator.of(context);
 
-    setState(() => _expanded = true);
+    final Duration covering = AppMotion.of(context, AppMotion.base);
+
+    _expanded = true;
     unawaited(AppMotion.success());
     widget.onExpand();
-    // Removed only once the page covers it, so what is underneath never shows.
+    // Removed only once the page has faded in over it, so no frame is left blank.
     while (mounted && sheet.isCurrent) {
       await WidgetsBinding.instance.endOfFrame;
     }
+    await Future<void>.delayed(covering);
     if (sheet.isActive) navigator.removeRoute(sheet);
   }
 
@@ -158,8 +161,11 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> with SingleTicker
     final AppPalette palette = context.palette;
     final double screen = MediaQuery.sizeOf(context).height;
     final double? rest = _rest;
+    final bool raised = rest != null && _moved > 0;
     // Null is as tall as the content.
-    final double? height = _expanded ? screen : (rest != null && _moved > 0 ? rest + _moved : null);
+    final double? height = raised ? rest + _moved : null;
+    // The corners square off with the finger, so they are flat by the time the sheet is a page.
+    final double corner = raised ? AppSpacing.r24 * (1 - _moved / _travel) : AppSpacing.r24;
 
     return Transform.translate(
       offset: Offset(0, math.max(0, -_moved)),
@@ -172,10 +178,12 @@ class _AppDraggableSheetState extends State<AppDraggableSheet> with SingleTicker
         child: Material(
           color: palette.background,
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(_expanded ? 0 : AppSpacing.r24))),
+          // The shape follows the finger; Material would otherwise trail behind it.
+          animationDuration: Duration.zero,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(corner))),
           child: SizedBox(
             height: height,
-            child: Visibility.maintain(visible: !_expanded, child: _content(context, palette, maxHeight: height == null ? screen * AppSheet.maxHeightFactor : double.infinity)),
+            child: _content(context, palette, maxHeight: height == null ? screen * AppSheet.maxHeightFactor : double.infinity),
           ),
         ),
       ),

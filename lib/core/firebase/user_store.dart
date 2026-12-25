@@ -32,6 +32,8 @@ final class UserStore {
 
   CollectionReference<Map<String, Object?>> get savedQrs => user.collection('saved_qrs');
 
+  CollectionReference<Map<String, Object?>> get quickNoteMessages => user.collection('quick_note_messages');
+
   DocumentReference<Map<String, Object?>> get budget => user.collection('settings').doc('budget');
 
   CollectionReference<Map<String, Object?>> get budgetAlerts => user.collection('budget_alerts');

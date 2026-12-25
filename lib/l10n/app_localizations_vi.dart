@@ -253,7 +253,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteAllBody =>
-      'Mọi giao dịch trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.';
+      'Mọi giao dịch và đoạn chat ghi nhanh trên máy này sẽ mất và không khôi phục được, trừ khi bạn đã đồng bộ lên đám mây.';
 
   @override
   String get deleteAllConfirm => 'Xoá hết';
@@ -272,7 +272,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Tài khoản và mọi dữ liệu trên cloud sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.';
+      'Tài khoản, mọi dữ liệu trên cloud và đoạn chat ghi nhanh sẽ bị xoá vĩnh viễn. Bạn cần đăng nhập lại một lần để xác nhận.';
 
   @override
   String get deleteAccountConfirm => 'Xoá vĩnh viễn';
@@ -285,6 +285,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsLanguage => 'Ngôn ngữ';
+
+  @override
+  String get settingsNoticeSound => 'Âm thông báo';
+
+  @override
+  String get noticeSoundAir => 'Nhẹ';
+
+  @override
+  String get noticeSoundDrop => 'Giọt nước';
+
+  @override
+  String get noticeSoundChime => 'Chuông nhỏ';
+
+  @override
+  String get noticeSoundOff => 'Tắt';
 
   @override
   String get languageVi => 'Tiếng Việt';
@@ -2592,8 +2607,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get quickNoteTitle => 'Ghi nhanh';
 
   @override
+  String get quickNoteClear => 'Xoá lịch sử';
+
+  @override
+  String get quickNoteClearBody =>
+      'Mọi tin nhắn trong đoạn chat này sẽ bị xoá. Giao dịch đã lưu vẫn giữ nguyên.';
+
+  @override
   String get quickNoteInfo =>
-      'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục, rồi mở ra để bạn sửa tiêu đề, danh mục và nguồn tiền.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết không được giữ lại khi đóng màn hình này.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.';
+      'Viết một câu như “cà phê 45k” hay “hôm qua grab 60k, ăn trưa 50k”. Penny đọc ra số tiền, ngày và danh mục, rồi mở ra để bạn sửa tiêu đề, danh mục và nguồn tiền.\n\nChỉ khi bạn bấm Lưu thì giao dịch mới được ghi. Câu bạn viết được giữ trong đoạn chat trên máy này, và được đồng bộ lên đám mây khi bạn đã đăng nhập, cho đến khi bạn xoá.\n\nBấm nút micrô để nói thay vì gõ. Máy tự nhận giọng nói khi có thể; nếu không, âm thanh được gửi cho Apple hoặc Google để nhận giúp. Penny không lưu âm thanh.\n\nCâu nào máy không tự đọc được thì có thể được gửi cho Gemini của Google; tắt trong Cài đặt → Dữ liệu.';
 
   @override
   String get quickNoteHint => 'Cà phê 45k';

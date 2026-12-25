@@ -17,6 +17,7 @@ import '../account/providers.dart';
 import '../bills/data/bill_cloud.dart';
 import '../bills/providers.dart';
 import '../lock/providers.dart';
+import '../quick_note/providers.dart';
 import '../transactions/providers.dart';
 import 'data/cloud_unlock_gate.dart';
 import 'data/local_changes.dart';
@@ -111,14 +112,24 @@ class SyncController extends Notifier<SyncState> {
   /// The data stays on this device and in the cloud; only the link between them goes.
   Future<void> signOut() => _leave();
 
-  /// False when the user closed the sign-in sheet; throws when the server refused. The device data stays.
+  /// False when the user closed the sign-in sheet; throws when the server refused.
+  /// The device data stays, except the quick note chat.
   Future<bool> deleteAccount() async {
     final AccountGateway? accounts = ref.read(accountGatewayProvider);
 
     if (accounts == null || !await accounts.deleteAccount()) return false;
+    await _clearChat();
     await _leave();
 
     return true;
+  }
+
+  Future<void> _clearChat() async {
+    try {
+      await ref.read(noteMessageRepositoryProvider).clear();
+    } catch (_) {
+      // Logged by the repository; the account is already gone, so the sign-out goes on.
+    }
   }
 
   Future<SyncOutcome> _run({String? reason}) async {

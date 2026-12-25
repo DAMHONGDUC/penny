@@ -139,7 +139,7 @@ void main() {
     await app.close(tester);
   });
 
-  testWidgets('the border shows when idle and blends to the accent on focus and while listening', (WidgetTester tester) async {
+  testWidgets('the border shows when idle and blends to a soft accent on focus and the full one while listening', (WidgetTester tester) async {
     for (final Brightness brightness in Brightness.values) {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
@@ -147,16 +147,17 @@ void main() {
       final TestApp app = await open(tester, voice: voice);
       final AppPalette palette = tester.element(screen).palette;
 
-      expect(border(tester), palette.primary);
+      expect(border(tester), palette.focusBorder);
       FocusManager.instance.primaryFocus?.unfocus();
       await TestApp.settle(tester);
       expect(border(tester), palette.dash);
       await tester.tap(box);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
-      expect(border(tester), isNot(anyOf(palette.dash, palette.primary)));
+      expect(border(tester), isNot(anyOf(palette.dash, palette.focusBorder)));
       await TestApp.settle(tester);
-      expect(border(tester), palette.primary);
+      expect(border(tester), palette.focusBorder);
+      expect(palette.focusBorder, isNot(palette.primary));
       FocusManager.instance.primaryFocus?.unfocus();
       await TestApp.settle(tester);
       await tester.tap(find.bySemanticsLabel('Nói'));

@@ -12,6 +12,8 @@ final class PreferenceKeys {
   static String logSlotOn(String slot) => 'log_remind_${slot}_on';
   static String logSlotMinutes(String slot) => 'log_remind_${slot}_minutes';
   static const String language = 'language';
+  /// The notice sound set picked in Settings; unset means the lightest.
+  static const String noticeSound = 'notice_sound';
   static const String statsChart = 'stats_chart';
   static const String demoData = 'demo_data';
   static const String onboarded = 'onboarded';

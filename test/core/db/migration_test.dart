@@ -22,6 +22,7 @@ import 'generated/schema_v24.dart' as v24;
 import 'generated/schema_v20.dart' as v20;
 import 'generated/schema_v25.dart' as v25;
 import 'generated/schema_v26.dart' as v26;
+import 'generated/schema_v27.dart' as v27;
 
 void main() {
   late SchemaVerifier verifier;
@@ -30,7 +31,7 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   // The app always migrates to its current version, so every older schema is checked against it.
-  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21, 22, 23, 24, 25]) {
+  for (final int from in <int>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 20, 21, 22, 23, 24, 25, 26, 27]) {
     test('v$from upgrades to exactly the current schema', () async {
       final InitializedSchema schema = await verifier.schemaAt(from);
       final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
@@ -516,6 +517,36 @@ void main() {
     final TransactionRow row = await db.select(db.ledgerTransactions).getSingle();
 
     expect((row.id, row.amount, row.platformId, row.placeName, row.latitude, row.longitude), ('t1', 45000, null, null, null, null));
+    await db.close();
+  });
+
+  test('v27 to v28: a transaction is kept and the chat starts empty', () async {
+    final InitializedSchema schema = await verifier.schemaAt(27);
+    final v27.DatabaseAtV27 old = v27.DatabaseAtV27(schema.newConnection());
+    final int at = DateTime(2026, 12, 1).millisecondsSinceEpoch ~/ 1000;
+
+    await old.into(old.ledgerTransactions).insert(
+          v27.LedgerTransactionsCompanion.insert(
+            id: 't1',
+            monthKey: '2026-12',
+            kind: 'expense',
+            amount: 45000,
+            categoryId: 'food',
+            categoryName: 'Ăn uống',
+            categoryIcon: 'food',
+            categoryRole: 'spending',
+            walletId: 'cash',
+            occurredAt: at,
+            createdAt: at,
+            updatedAt: at,
+          ),
+        );
+    await old.close();
+
+    final AppDatabase db = AppDatabase.forTesting(schema.newConnection());
+
+    expect((await db.select(db.ledgerTransactions).getSingle()).amount, 45000);
+    expect(await db.select(db.quickNoteMessages).get(), isEmpty);
     await db.close();
   });
 }

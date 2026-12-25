@@ -1,11 +1,9 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_motion.dart';
 import '../theme/app_palette.dart';
 
-/// The page a sheet turned into: it stands where the sheet stood at once, its content fading in, and leaves like any page.
+/// The page a sheet turned into: it fades in where the sheet stands, and leaves like any page.
 class ExpandedPage extends Page<void> {
   const ExpandedPage({super.key, required this.child});
 
@@ -18,50 +16,35 @@ class ExpandedPage extends Page<void> {
 class _ExpandedRoute extends PageRoute<void> with MaterialRouteTransitionMixin<void> {
   _ExpandedRoute(ExpandedPage page) : super(settings: page);
 
+  /// Both follow the route only once it has arrived, so entering it fades without sliding.
+  final ProxyAnimation _fade = ProxyAnimation(kAlwaysDismissedAnimation);
+  final ProxyAnimation _move = ProxyAnimation(kAlwaysCompleteAnimation);
+
   @override
-  Widget buildContent(BuildContext context) => _FadeIn(child: (settings as ExpandedPage).child);
+  Widget buildContent(BuildContext context) => ColoredBox(color: context.palette.background, child: (settings as ExpandedPage).child);
 
   @override
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => Duration.zero;
-}
-
-/// The content over the page's own colour, so no other page shows through while it appears.
-class _FadeIn extends StatefulWidget {
-  const _FadeIn({required this.child});
-
-  final Widget child;
+  Duration get transitionDuration => AppMotion.of(navigator!.context, AppMotion.base);
 
   @override
-  State<_FadeIn> createState() => _FadeInState();
-}
+  void install() {
+    super.install();
+    _fade.parent = animation;
+    animation!.addStatusListener(_arrived);
+  }
 
-class _FadeInState extends State<_FadeIn> with SingleTickerProviderStateMixin {
-  late final AnimationController _fade = AnimationController(vsync: this, duration: AppMotion.base);
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (AppMotion.reduced(context)) {
-      _fade.value = 1;
-    } else if (!_fade.isCompleted) {
-      unawaited(_fade.forward());
-    }
+  void _arrived(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    animation!.removeStatusListener(_arrived);
+    _fade.parent = kAlwaysCompleteAnimation;
+    _move.parent = animation;
   }
 
   @override
-  void dispose() {
-    _fade.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.palette.background,
-      child: FadeTransition(opacity: _fade, child: widget.child),
-    );
+  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    return FadeTransition(opacity: _fade, child: super.buildTransitions(context, _move, secondaryAnimation, child));
   }
 }

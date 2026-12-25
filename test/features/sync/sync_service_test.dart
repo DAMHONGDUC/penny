@@ -68,6 +68,12 @@ final class _Phone {
     ),
   );
 
+  Future<void> say(String id, String message) => db
+      .into(db.quickNoteMessages)
+      .insert(QuickNoteMessagesCompanion.insert(id: id, message: message, sentAt: DateTime(2026, 12, 14, 9), cards: '[]'));
+
+  Future<Set<String>> messages() async => <String>{for (final QuickNoteMessageRow row in await db.select(db.quickNoteMessages).get()) row.message};
+
   Future<Set<int>> amounts() async => <int>{for (final TransactionRow row in await db.select(db.ledgerTransactions).get()) row.amount};
 
   Future<void> close() async {
@@ -156,5 +162,31 @@ void main() {
     expect(await a.sync.run(), SyncAction.download);
     expect(await a.amounts(), <int>{3000});
     expect(a.changes.dirty, isFalse);
+  });
+
+  Future<Set<Object?>> cloudMessages() async => <Object?>{for (final doc in (await store.quickNoteMessages.get()).docs) doc.data()['message']};
+
+  test('the quick note chat is uploaded, merged and downloaded', () async {
+    await a.say('1', 'coffee 30k');
+    expect(await a.sync.run(), SyncAction.upload);
+    expect(await cloudMessages(), <String>{'coffee 30k'});
+
+    await b.say('2', 'lunch 50k');
+    expect(await b.sync.run(), SyncAction.merge);
+    expect(await b.messages(), <String>{'coffee 30k', 'lunch 50k'});
+    expect(await a.sync.run(), SyncAction.download);
+    expect(await a.messages(), <String>{'coffee 30k', 'lunch 50k'});
+    expect(a.changes.dirty, isFalse);
+  });
+
+  test('a cleared chat leaves the cloud with the next sync, and no transaction goes with it', () async {
+    await a.add(1000);
+    await a.say('1', 'coffee 30k');
+    await a.sync.run();
+
+    await a.db.delete(a.db.quickNoteMessages).go();
+    expect(await a.sync.run(), SyncAction.upload);
+    expect(await cloudMessages(), isEmpty);
+    expect(await cloudAmounts(), <int>{1000});
   });
 }
